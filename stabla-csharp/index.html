@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stabla u C# — interaktivna mapa znanja i kvizovi | III razred</title>
+<meta name="description" content="Binarna stabla u C# za učenike III razreda: interaktivna mapa znanja sa vezama preduslova, lekcije sa dijagramima primera (5 → 9,2 → 4,7), rekurzivni zadaci (BrojCvorova, Zbir, BrojListova) i kvizovi sa objašnjenjima." />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Preskoči na sadržaj</a>
+
+<header class="site-header">
+  <a class="brand" href="#/mapa" aria-label="Stabla u C# — početna">
+    <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect width="48" height="48" rx="12" fill="#17322f"/>
+      <line x1="24" y1="14" x2="13" y2="32" stroke="#e2a63d" stroke-width="2.6"/>
+      <line x1="24" y1="14" x2="35" y2="32" stroke="#e2a63d" stroke-width="2.6"/>
+      <circle cx="24" cy="13" r="5.2" fill="#f6f1e6"/>
+      <circle cx="13" cy="34" r="4.6" fill="#0e6f62" stroke="#f6f1e6" stroke-width="2"/>
+      <circle cx="35" cy="34" r="4.6" fill="#0e6f62" stroke="#f6f1e6" stroke-width="2"/>
+    </svg>
+    <span class="brand-text"><strong>Stabla u C#</strong><small>Mapa znanja · Kvizovi</small></span>
+  </a>
+  <nav class="main-nav" aria-label="Glavna navigacija">
+    <a class="nav-link" data-view="mapa" href="#/mapa">🗺 Mapa znanja</a>
+    <a class="nav-link" data-view="lekcije" href="#/lekcije">📖 Lekcije</a>
+    <a class="nav-link" data-view="kvizovi" href="#/kvizovi">✎ Kvizovi</a>
+    <a class="nav-link" data-view="napredak" href="#/napredak">◔ Napredak</a>
+  </nav>
+  <div class="header-progress" id="headerProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <!-- MAPA ZNANJA -->
+  <section class="view" id="view-mapa" aria-labelledby="mapaTitle">
+    <div class="hero">
+      <div>
+        <h1 id="mapaTitle">Binarna stabla — <em>mapa znanja</em></h1>
+        <p>Gradivo III razreda (Strukture podataka). Svaki čvor je tema; strelice pokazuju preduslove. Klikni temu, pročitaj lekciju, prođi kviz — mapa se boji kako napreduješ.</p>
+      </div>
+      <div class="legend" aria-label="Legenda statusa">
+        <span><i class="l-todo"></i> Nije početo</span>
+        <span><i class="l-learning"></i> U učenju</span>
+        <span><i class="l-done"></i> Savladano</span>
+      </div>
+    </div>
+    <div class="map-shell">
+      <div class="map-toolbar" aria-label="Zoom">
+        <button id="zoomIn" title="Uvećaj" aria-label="Uvećaj mapu">＋</button>
+        <button id="zoomOut" title="Umanji" aria-label="Umanji mapu">－</button>
+        <button id="zoomReset" title="Centriraj" aria-label="Vrati pogled">⌂</button>
+      </div>
+      <div class="map-scroll">
+        <svg id="mapSvg" viewBox="0 0 1411 742" role="application" aria-label="Interaktivna mapa znanja o stablima"></svg>
+      </div>
+      <aside class="node-panel" id="nodePanel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- LEKCIJE -->
+  <section class="view" id="view-lekcije" aria-labelledby="lekcijeTitle">
+    <div class="section-head">
+      <div><h1 id="lekcijeTitle">Lekcije</h1><p>Redosled prati preporučenu putanju kroz mapu — od formalne definicije do rekurzivnih zadataka.</p></div>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+  </section>
+
+  <!-- POJEDINAČNA LEKCIJA -->
+  <section class="view" id="view-lekcija" aria-label="Lekcija">
+    <div id="lessonView"></div>
+  </section>
+
+  <!-- KVIZOVI -->
+  <section class="view" id="view-kvizovi" aria-labelledby="kvizoviTitle">
+    <div class="section-head">
+      <div><h1 id="kvizoviTitle">Kvizovi</h1><p>Svaka tema ima kviz sa objašnjenjima. Za „savladano“ treba ≥ 70%. Na kraju te čeka završni ispit.</p></div>
+    </div>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <!-- KVIZ RUNNER -->
+  <section class="view" id="view-kviz" aria-label="Kviz">
+    <div class="quiz-panel" id="quizRunner"></div>
+  </section>
+
+  <!-- NAPREDAK -->
+  <section class="view" id="view-napredak" aria-labelledby="napredakTitle">
+    <div class="section-head">
+      <div><h1 id="napredakTitle">Napredak</h1><p>Čuva se lokalno u tvom pregledaču. Klikni temu za kviz, obriši napredak dugmetom desno.</p></div>
+      <button class="btn danger" id="resetProgress">Obriši napredak</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-card">
+        <div id="overallRing"></div>
+        <h2>Savladano gradivo</h2>
+        <div class="overall-stats" id="overallStats"></div>
+      </div>
+      <div class="progress-list">
+        <h2>Po temama</h2>
+        <div id="progressRows"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span><strong>Stabla u C#</strong> · III razred · Strukture podataka</span>
+  <span>Gradivo: „Stabla — Prvi čas: binarna stabla u C#“ (teorija i beleške). Ispunjeno lokalno — bez računa i bez slanja podataka.</span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data-graph.js"></script>
+<script src="data-lessons.js"></script>
+<script src="data-quizzes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
