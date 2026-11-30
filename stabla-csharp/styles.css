@@ -72,8 +72,10 @@ body {
 .hp-text { font: 600 .72rem var(--font-mono); color: var(--ink-soft); }
 
 /* ---------- views ---------- */
-.view { display: none; }
-.view.active { display: block; animation: viewIn .35s ease; }
+/* Bez JavaScripta prikazujemo sve sekcije navedene redom (fallback umesto praznog ekrana). */
+.view { display: block; }
+html.js .view { display: none; }
+html.js .view.active { display: block; animation: viewIn .35s ease; }
 @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 main { max-width: 1440px; margin: 0 auto; padding: 1.2rem 1.4rem 4rem; }
 

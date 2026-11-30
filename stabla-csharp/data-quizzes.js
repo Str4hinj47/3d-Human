@@ -114,8 +114,6 @@ const QUIZZES = {
   ]},
 };
 
-const PASS_RATIO = 0.7;
-
 const FINAL_EXAM = { title: 'Završni ispit — Stabla u C#', passRatio: 0.7, questions: [
   { q: 'U stablu sa n = 6 čvorova, broj grana je:', options: ['6', '5', '7', '4'], answer: 1, explain: '|E| = |V| − 1 = 5.' },
   { q: 'Dubina čvora 7 u primeru stabla je:', options: ['1', '2', '0', '3'], answer: 1, explain: '5 → 9 → 7: dve grane.' },
