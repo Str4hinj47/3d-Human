@@ -238,24 +238,82 @@ def build_rialto_moderne() -> None:
     s03.finalize()
 
     # =========================================================================
-    # 04: Recessed Glazed Foyer, Curved Ticket Counter & Poster Vitrines
+    # 04: REAL-LIFE GRAND CINEMA ENTRANCE — Recessed Foyer, Island Ticket Booth,
+    #     4 Pairs of Deco Doors, Warm Interior Lobby, & Wing-Wall Poster Cases
     # =========================================================================
     s04 = ModerneMesh("04_Recessed_Foyer_BoxOffice_And_Posters")
-    s04.box(-0.8, 6.2, -6.25, -6.05, 0.16, 3.85, m["glass"])
-    for mx in (-0.8, 0.95, 2.7, 4.45, 6.2):
-        s04.box(mx - 0.07, mx + 0.07, -6.32, -6.00, 0.16, 3.85, m["chrome"])
-    s04.box(-0.8, 6.2, -6.32, -6.00, 2.55, 2.68, m["chrome"])
 
-    # Streamline curved ticket booth tucked under the marquee
-    s04.cyl(1.2, -7.6, 0.16, 1.28, 1.05, m["cobalt"], 18)
-    s04.cyl(1.2, -7.6, 1.28, 2.43, 0.96, m["glass"], 18)
-    s04.cyl(1.2, -7.6, 1.25, 1.35, 1.12, m["chrome"], 18)
-    s04.cyl(1.2, -7.6, 2.41, 2.55, 1.10, m["chrome"], 18)
+    # Polished terrazzo entrance floor + crimson velvet carpet runner
+    s04.box(-1.4, 6.4, -10.6, -5.0, 0.16, 0.22, m["terrazzo"])
+    s04.box(0.8, 4.2, -10.6, -5.2, 0.22, 0.25, m["velvet"])
+    # Brushed chrome carpet trim strips
+    s04.box(0.74, 0.80, -10.6, -5.2, 0.22, 0.26, m["chrome"])
+    s04.box(4.20, 4.26, -10.6, -5.2, 0.22, 0.26, m["chrome"])
 
-    # 3 backlit movie poster vitrines
-    for px in (3.2, 4.6, 6.0):
-        s04.box(px - 0.50, px + 0.50, -6.35, -6.22, 0.95, 2.45, m["chrome"])
-        s04.box(px - 0.42, px + 0.42, -6.38, -6.30, 1.03, 2.37, m["poster"])
+    # Solid flanking cobalt-granite & chrome entrance wing walls (x = -1.4..-0.8 and 5.8..6.4)
+    s04.box(-1.5, -0.7, -8.8, -5.2, 0.16, 3.85, m["cobalt"])
+    s04.box(5.7, 6.5, -8.8, -5.2, 0.16, 3.85, m["cobalt"])
+    # Horizontal chrome speedlines on flanking wing walls
+    for z_sp in (0.95, 2.55, 3.65):
+        s04.box(-1.56, -0.66, -8.86, -5.2, z_sp, z_sp + 0.08, m["chrome"])
+        s04.box(5.66, 6.56, -8.86, -5.2, z_sp, z_sp + 0.08, m["chrome"])
+
+    # Warm-lit interior grand lobby backdrop behind the glass doors (adds real depth!)
+    s04.box(-0.7, 5.7, -5.3, -5.0, 0.22, 3.85, m["warm_glow"])
+    # Interior marble lobby columns visible through the glass
+    for cx_in in (0.6, 2.5, 4.4):
+        s04.cyl(cx_in, -5.55, 0.22, 3.80, 0.24, m["stucco"], 16)
+        s04.cyl(cx_in, -5.55, 0.22, 0.55, 0.28, m["chrome"], 16)
+
+    # 4 pairs of authentic recessed Art-Deco chrome-framed cinema entry doors (y = -6.0)
+    s04.box(-0.7, 5.7, -6.10, -5.96, 0.22, 3.85, m["glass"])
+    # Heavy chrome transom bar & Deco horizontal speedline muntins above doors
+    s04.box(-0.75, 5.75, -6.16, -5.92, 2.48, 2.64, m["chrome"])
+    s04.box(-0.75, 5.75, -6.14, -5.94, 3.15, 3.23, m["chrome"])
+    s04.box(-0.75, 5.75, -6.16, -5.92, 3.74, 3.86, m["chrome"])
+    # Vertical door stiles, kick-plates, and Art-Deco tubular chrome push-bars
+    door_xs = (-0.7, 0.9, 2.5, 4.1, 5.7)
+    for mx in door_xs:
+        s04.box(mx - 0.07, mx + 0.07, -6.18, -5.90, 0.22, 3.85, m["chrome"])
+    for i in range(4):
+        x0, x1 = door_xs[i], door_xs[i + 1]
+        xm = 0.5 * (x0 + x1)
+        # Center meeting stile between each pair of doors
+        s04.box(xm - 0.03, xm + 0.03, -6.14, -5.94, 0.22, 2.48, m["chrome"])
+        # Brushed chrome kick-plates at bottom of doors
+        s04.box(x0 + 0.07, x1 - 0.07, -6.14, -5.94, 0.22, 0.44, m["chrome"])
+        # Horizontal Deco push-bars + vertical pulls
+        s04.box(x0 + 0.14, xm - 0.08, -6.22, -6.14, 1.12, 1.18, m["chrome"])
+        s04.box(xm + 0.08, x1 - 0.14, -6.22, -6.14, 1.12, 1.18, m["chrome"])
+        s04.box(xm - 0.12, xm - 0.08, -6.24, -6.14, 1.00, 1.48, m["chrome"])
+        s04.box(xm + 0.08, xm + 0.12, -6.24, -6.14, 1.00, 1.48, m["chrome"])
+
+    # Centered Streamline Moderne Island Ticket Box Office (x = 2.5, y = -8.25)
+    bx, by = 2.5, -8.25
+    # Stepped black-granite plinth + fluted cobalt counter base
+    s04.cyl(bx, by, 0.22, 0.36, 1.18, m["dark_steel"], 24)
+    s04.cyl(bx, by, 0.36, 1.24, 1.08, m["cobalt"], 24)
+    # Brushed chrome deal-tray counter ledge
+    s04.cyl(bx, by, 1.24, 1.34, 1.22, m["chrome"], 24)
+    # Curved glass booth with warm interior glow & 6 slender chrome mullions
+    s04.cyl(bx, by, 1.34, 2.52, 0.98, m["glass"], 24)
+    s04.cyl(bx, by, 1.34, 2.45, 0.72, m["warm_glow"], 16)
+    for k in range(6):
+        ang = k * (math.pi / 3.0)
+        s04.cyl(bx + 1.00 * math.cos(ang), by + 1.00 * math.sin(ang), 1.34, 2.52, 0.035, m["chrome"], 8)
+    # Stepped Art-Deco chrome & cobalt crown linking smoothly to marquee soffit
+    s04.cyl(bx, by, 2.52, 2.74, 1.18, m["chrome"], 24)
+    s04.cyl(bx, by, 2.74, 3.02, 1.06, m["cobalt"], 24)
+    s04.cyl(bx, by, 3.02, 3.82, 0.88, m["chrome"], 24)
+
+    # 4 Recessed Illuminated Movie Poster Vitrines mounted on the solid flanking wing walls
+    for py in (-8.1, -6.7):
+        # Left wing wall (facing +X into the foyer)
+        s04.box(-0.74, -0.64, py - 0.52, py + 0.52, 1.05, 2.48, m["chrome"])
+        s04.box(-0.68, -0.62, py - 0.44, py + 0.44, 1.13, 2.40, m["poster"])
+        # Right wing wall (facing -X into the foyer)
+        s04.box(5.64, 5.74, py - 0.52, py + 0.52, 1.05, 2.48, m["chrome"])
+        s04.box(5.62, 5.68, py - 0.44, py + 0.44, 1.13, 2.40, m["poster"])
     s04.finalize()
 
     # =========================================================================
