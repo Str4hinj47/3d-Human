@@ -39,9 +39,32 @@
         </div>
 
         <div class="top-controls">
-          <!-- Building Switcher -->
+          <!-- Compact Dropdown Building Picker (always accessible, primary on mobile) -->
+          <select id="bldg-select" class="bldg-select" aria-label="Select Building">
+            <option value="bldg08" selected>08 · Orpheum Theater</option>
+            <option value="bldg08b">08B · Orpheum Moderne</option>
+            <option value="bldg07b">07B · Astoria Terracotta</option>
+            <option value="bldg07">07 · Grand Astoria</option>
+            <option value="bldg06b">06B · Precinct 7 Navy</option>
+            <option value="bldg06">06 · Precinct 7 EMS</option>
+            <option value="bldg05b">05B · Foundry Cream</option>
+            <option value="bldg05">05 · Foundry Works</option>
+            <option value="bldg04b">04B · Athenaeum Marble</option>
+            <option value="bldg04">04 · Civic Athenaeum</option>
+            <option value="bldg03b">03B · Linden Nordic</option>
+            <option value="bldg03">03 · Linden Courtyard</option>
+            <option value="bldg02b">02B · Meridian Emerald</option>
+            <option value="bldg02">02 · Meridian Financial</option>
+            <option value="bldg01b">01B · Mercer Copper</option>
+            <option value="bldg01">01 · Mercer Exchange</option>
+            <option value="avenue">City Avenue (Side-by-Side)</option>
+          </select>
+
+          <!-- Building Switcher (horizontally scrollable pill strip on desktop) -->
           <div class="seg-group bldg-switcher" id="bldg-group" role="group" aria-label="Building Selector">
-            <button class="seg-btn active" data-bldg="bldg07b" title="Building 07B: Grand Astoria Hotel Terracotta Jazz-Age Variant">07B · Astoria Terracotta</button>
+            <button class="seg-btn active" data-bldg="bldg08" title="Building 08: The Orpheum Grand Cinema &amp; Jazz Theater">08 · Orpheum Theater</button>
+            <button class="seg-btn" data-bldg="bldg08b" title="Building 08B: Orpheum Theater Midnight Cobalt &amp; Chrome Moderne Variant">08B · Orpheum Moderne</button>
+            <button class="seg-btn" data-bldg="bldg07b" title="Building 07B: Grand Astoria Hotel Terracotta Jazz-Age Variant">07B · Astoria Terracotta</button>
             <button class="seg-btn" data-bldg="bldg06b" title="Building 06B: Precinct 7 Cobalt-Navy &amp; Charcoal Variant">06B · Precinct 7 Navy</button>
             <button class="seg-btn" data-bldg="bldg05b" title="Building 05B: Foundry Works Cream-City Brick &amp; Forest-Green Iron Variant">05B · Foundry Cream</button>
             <button class="seg-btn" data-bldg="bldg04b" title="Building 04B: Civic Athenaeum White Marble &amp; Charcoal Zinc Variant">04B · Athenaeum Marble</button>

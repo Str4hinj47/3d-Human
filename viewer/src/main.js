@@ -13,6 +13,72 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg08: {
+    id: 'bldg08',
+    badge: 'BLDG 08 · BUILT',
+    title: 'The Orpheum Grand Cinema & Jazz Theater',
+    address: '800 Theater Row',
+    dims: '24.0m × 22.0m × 22.80m',
+    url: './models/bldg_08_orpheum_theater.glb',
+    poster: '/models/bldg_08_orpheum_theater_poster.png',
+    cutawayHide: ['02_ArtDeco_Theater_Front_Facade', '05_Auditorium_Hall_Shell'],
+    warmLights: [
+      { pos: [0.0, 3.8, 8.8], intensity: 26, distance: 18 },
+      { pos: [0.0, 10.0, 9.8], intensity: 18, distance: 14 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Art-Deco Cinema', pos: [24.0, 16.0, 26.0], target: [0.0, 10.5, 0.0] },
+      { key: 'marquee', label: 'Marquee & Ticket Booth', pos: [7.5, 3.8, 17.5], target: [0.0, 3.5, 7.5] },
+      { key: 'flytower', label: 'Stage Fly-Tower & Dock', pos: [-19.0, 16.0, -21.0], target: [0.0, 9.5, -5.0] },
+    ],
+    subsystems: {
+      '01_Sidewalk_And_Terrazzo_Forecourt': { code: '01', label: 'Terrazzo Forecourt & Lamps', desc: 'Granite curb, concrete sidewalk, terrazzo theater vestibule & twin globe streetlamps.', explode: [0, -2.0, 0] },
+      '02_ArtDeco_Theater_Front_Facade': { code: '02', label: 'Art-Deco Limestone Facade', desc: 'Stepped cream-limestone Art-Deco frontispiece with crimson enamel & brass flutes.', explode: [0, 0.8, 3.6] },
+      '03_Cinema_Marquee_And_Blade_Tower': { code: '03', label: 'Marquee & Vertical Blade', desc: 'Cantilevered illuminated marquee with warm soffit bulbs & vertical ORPHEUM blade sign.', explode: [0, 0.8, 5.8] },
+      '04_Ticket_BoxOffice_And_Posters': { code: '04', label: 'Box Office & Poster Cases', desc: 'Cylindrical Art-Deco ticket booth with curved glass & 4 backlit movie poster frames.', explode: [0, 0.4, 4.4] },
+      '05_Auditorium_Hall_Shell': { code: '05', label: 'Auditorium Acoustic Shell', desc: 'Windowless limestone auditorium enclosure with pilaster bays & flat TPO roof.', explode: [0, 1.2, 0] },
+      '06_Stage_FlyTower_Loft': { code: '06', label: '22.8m Stage Fly-Tower', desc: 'Tall red-brick stage rigging fly-tower crowned by an acoustic smoke-vent louver.', explode: [0, 3.0, -3.4] },
+      '07_Interior_Auditorium_And_Stage': { code: '07', label: 'Raked Seating & Stage', desc: 'Stepped velvet auditorium seating, raised proscenium stage & framed cinema screen.', explode: [0, 0.6, 0] },
+      '08_Parapet_And_Coping': { code: '08', label: 'Parapet & Brass Coping', desc: 'Limestone roof parapet walls capped with brushed-brass Art-Deco coping.', explode: [0, 3.2, 0] },
+      '09_Rooftop_HVAC_Chillers': { code: '09', label: 'Twin Auditorium Chillers', desc: 'Dual rooftop galvanized HVAC chiller units serving the auditorium plenum.', explode: [0, 5.0, 0] },
+      '10_Side_Emergency_Exits': { code: '10', label: 'Illuminated Side Exits', desc: 'Code-required crimson steel fire-exit doors with glowing exit sconces on both flanks.', explode: [3.2, 0.2, 0] },
+      '11_Rear_Scenery_Loading_Dock': { code: '11', label: 'Scenery Loading Dock', desc: 'Rear stage roll-up scenery loading door with protective steel canopy.', explode: [0, 0.4, -4.4] },
+      '12_Downspouts_And_FDC': { code: '12', label: 'Downspouts & Brass FDC', desc: 'Full-height galvanized downspouts & Siamese brass Fire Department Connection.', explode: [0, 0.2, -5.2] },
+    },
+  },
+  bldg08b: {
+    id: 'bldg08b',
+    badge: 'BLDG 08B · VARIANT',
+    title: 'The Orpheum Theater (Cobalt & Chrome Moderne)',
+    address: '820 Theater Row',
+    dims: '24.0m × 22.0m × 22.80m',
+    url: './models/bldg_08b_orpheum_moderne.glb',
+    poster: '/models/bldg_08b_orpheum_moderne_poster.png',
+    cutawayHide: ['02_ArtDeco_Theater_Front_Facade', '05_Auditorium_Hall_Shell'],
+    warmLights: [
+      { pos: [0.0, 3.8, 8.8], intensity: 26, distance: 18 },
+      { pos: [0.0, 10.0, 9.8], intensity: 18, distance: 14 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Moderne Cinema', pos: [24.0, 16.0, 26.0], target: [0.0, 10.5, 0.0] },
+      { key: 'marquee', label: 'Cobalt Marquee & Booth', pos: [7.5, 3.8, 17.5], target: [0.0, 3.5, 7.5] },
+      { key: 'flytower', label: 'Charcoal Fly-Tower', pos: [-19.0, 16.0, -21.0], target: [0.0, 9.5, -5.0] },
+    ],
+    subsystems: {
+      '01_Sidewalk_And_Terrazzo_Forecourt': { code: '01', label: 'Terrazzo Forecourt & Lamps', desc: 'Granite curb, concrete sidewalk, terrazzo vestibule & twin globe streetlamps.', explode: [0, -2.0, 0] },
+      '02_ArtDeco_Theater_Front_Facade': { code: '02', label: 'White Ceramic Moderne Facade', desc: 'Glazed white ceramic-tile Streamline Moderne facade with cobalt enamel & chrome flutes.', explode: [0, 0.8, 3.6] },
+      '03_Cinema_Marquee_And_Blade_Tower': { code: '03', label: 'Cobalt Marquee & Blade', desc: 'Midnight cobalt-blue & polished-chrome marquee with illuminated ORPHEUM blade tower.', explode: [0, 0.8, 5.8] },
+      '04_Ticket_BoxOffice_And_Posters': { code: '04', label: 'Box Office & Poster Cases', desc: 'Cobalt & chrome cylindrical ticket booth with 4 backlit movie poster frames.', explode: [0, 0.4, 4.4] },
+      '05_Auditorium_Hall_Shell': { code: '05', label: 'White Ceramic Auditorium', desc: 'Windowless white glazed-ceramic acoustic hall enclosure & flat TPO roof.', explode: [0, 1.2, 0] },
+      '06_Stage_FlyTower_Loft': { code: '06', label: 'Charcoal Stage Fly-Tower', desc: '22.8m charcoal-slate stage rigging fly-tower crowned by an acoustic smoke-vent louver.', explode: [0, 3.0, -3.4] },
+      '07_Interior_Auditorium_And_Stage': { code: '07', label: 'Raked Seating & Stage', desc: 'Stepped velvet auditorium seating, raised proscenium stage & framed cinema screen.', explode: [0, 0.6, 0] },
+      '08_Parapet_And_Coping': { code: '08', label: 'Parapet & Chrome Coping', desc: 'Ceramic parapet walls capped with brushed-chrome Streamline Moderne coping.', explode: [0, 3.2, 0] },
+      '09_Rooftop_HVAC_Chillers': { code: '09', label: 'Twin Auditorium Chillers', desc: 'Dual rooftop galvanized HVAC chiller units serving the auditorium plenum.', explode: [0, 5.0, 0] },
+      '10_Side_Emergency_Exits': { code: '10', label: 'Cobalt Fire Exits', desc: 'Code-required cobalt-blue steel fire-exit doors with glowing exit sconces.', explode: [3.2, 0.2, 0] },
+      '11_Rear_Scenery_Loading_Dock': { code: '11', label: 'Scenery Loading Dock', desc: 'Rear stage roll-up scenery loading door with protective steel canopy.', explode: [0, 0.4, -4.4] },
+      '12_Downspouts_And_FDC': { code: '12', label: 'Downspouts & Chrome FDC', desc: 'Full-height galvanized downspouts & Siamese Fire Department Connection.', explode: [0, 0.2, -5.2] },
+    },
+  },
   bldg07b: {
     id: 'bldg07b',
     badge: 'BLDG 07B · VARIANT',
@@ -1216,11 +1282,27 @@ explodeSlider.addEventListener('input', () => {
 // TOP-BAR, MODAL & VIEWPORT CLICK-TO-INSPECT BINDINGS
 // ============================================================================
 
+const bldgSelect = document.getElementById('bldg-select');
+if (bldgSelect) {
+  bldgSelect.addEventListener('change', () => {
+    switchBuildingMode(bldgSelect.value, false);
+  });
+}
+
 document.querySelectorAll('#bldg-group .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    if (bldgSelect) bldgSelect.value = btn.dataset.bldg;
     switchBuildingMode(btn.dataset.bldg, false);
   });
 });
+
+// Auto-collapse inspector panel on narrow/mobile screens so the 3D building is visible immediately
+if (window.innerWidth <= 900) {
+  const insp = document.getElementById('inspector-panel');
+  const toggleBtn = document.getElementById('btn-toggle-panel');
+  if (insp) insp.classList.add('collapsed');
+  if (toggleBtn) toggleBtn.textContent = '+';
+}
 
 document.querySelectorAll('#lighting-group .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -1339,8 +1421,8 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 07B: Grand Astoria Terracotta Jazz-Age Variant!
-switchBuildingMode('bldg07b', true);
+// Boot directly into Building 08: The Orpheum Grand Cinema & Jazz Theater!
+switchBuildingMode('bldg08', true);
 
 const clock = new THREE.Clock();
 function animate() {

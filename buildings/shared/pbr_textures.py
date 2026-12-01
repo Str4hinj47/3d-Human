@@ -814,6 +814,9 @@ def ensure_all_textures(tex_dir: str | Path) -> Path:
     if not (out / "sign_grand_astoria.png").exists():
         generate_astoria_signage(out)
 
+    if not (out / "sign_orpheum_marquee.png").exists():
+        generate_orpheum_signage(out)
+
     return out
 
 
@@ -1222,6 +1225,34 @@ def generate_astoria_signage(out_dir: Path) -> None:
     dr.text((w // 2, 82), "THE GRAND ASTORIA", fill=(246, 222, 148), anchor="mm", font=f1)
     dr.text((w // 2, 154), "HOTEL  ·  ROOFTOP CONSERVATORY  ·  EST. 1929", fill=(208, 186, 128), anchor="mm", font=f2)
     img.save(out_dir / "sign_grand_astoria.png")
+
+
+def generate_orpheum_signage(out_dir: Path) -> None:
+    """Art-Deco Orpheum Theater marquee (1024x256 -> 4:1) & vertical blade sign (256x1024 -> 1:4)."""
+    # 1. Marquee Readerboard (4:1)
+    w, h = 1024, 256
+    img = Image.new("RGB", (w, h), (250, 244, 224))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([0, 0, w, 24], fill=(168, 24, 28))
+    dr.rectangle([0, h - 24, w, h], fill=(168, 24, 28))
+    dr.rectangle([16, 30, w - 17, h - 31], outline=(196, 152, 48), width=4)
+    f1 = _load_best_font(56, bold=True)
+    f2 = _load_best_font(34, bold=True)
+    dr.text((w // 2, 92), "NOW PLAYING  ·  METROPOLIS", fill=(26, 22, 20), anchor="mm", font=f1)
+    dr.text((w // 2, 174), "LIVE JAZZ ORCHESTRA  ·  8:00 PM NIGHTLY", fill=(168, 24, 28), anchor="mm", font=f2)
+    img.save(out_dir / "sign_orpheum_marquee.png")
+
+    # 2. Vertical Blade Tower Sign (1:4)
+    bw, bh = 256, 1024
+    bimg = Image.new("RGB", (bw, bh), (146, 18, 24))
+    bdr = ImageDraw.Draw(bimg)
+    bdr.rectangle([12, 12, bw - 13, bh - 13], outline=(244, 208, 96), width=10)
+    f_let = _load_best_font(104, bold=True)
+    letters = list("ORPHEUM")
+    for idx, ch in enumerate(letters):
+        ly = 110 + idx * 134
+        bdr.text((bw // 2, ly), ch, fill=(252, 236, 162), anchor="mm", font=f_let)
+    bimg.save(out_dir / "sign_orpheum_blade.png")
 
 
 if __name__ == "__main__":
