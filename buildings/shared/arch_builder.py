@@ -711,6 +711,14 @@ class SubsystemMesh:
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces[:])
         self.bm.normal_update()
 
+        uv_layer = self.bm.loops.layers.uv.verify()
+        missing_uv_faces = [
+            f for f in self.bm.faces
+            if all(abs(lp[uv_layer].uv.x) < 1e-6 and abs(lp[uv_layer].uv.y) < 1e-6 for lp in f.loops)
+        ]
+        if missing_uv_faces:
+            self._assign_triplanar_uv(missing_uv_faces, 2.0)
+
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
         self.bm.free()
