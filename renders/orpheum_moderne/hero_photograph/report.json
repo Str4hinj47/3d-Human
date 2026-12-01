@@ -8,19 +8,19 @@
       "az": 38.0,
       "el": 25.0,
       "path": "/home/user/3d-Human/renders/orpheum_moderne/hero_photograph/views/00_iso_front.png",
-      "render_sec": 44.916,
+      "render_sec": 48.265,
       "camera": {
         "location": [
-          51.1168,
-          -65.4265,
-          49.4615
+          48.8422,
+          -62.5152,
+          46.7329
         ],
         "target": [
-          0.1544,
-          -0.1976,
-          10.8621
+          0.4509,
+          -0.5771,
+          10.0809
         ],
-        "distance": 91.3339,
+        "distance": 86.7261,
         "ortho": false,
         "lens_mm": 52.0,
         "axes_2d": {
@@ -50,36 +50,36 @@
   "scene": {
     "blender_version": "4.3.0",
     "object_count": 12,
-    "total_vertices": 2768,
-    "total_edges": 3848,
-    "total_faces": 1640,
-    "total_triangles": 1640,
+    "total_vertices": 9064,
+    "total_edges": 13531,
+    "total_faces": 5998,
+    "total_triangles": 5998,
     "bbox_min": [
       -12.0,
-      -11.0,
+      -11.12,
       0.0
     ],
     "bbox_max": [
       12.0,
       11.0,
-      22.8
+      23.1
     ],
     "dimensions": [
       24.0,
-      22.0,
-      22.8
+      22.12,
+      23.1
     ],
     "center": [
       0.0,
-      0.0,
-      11.4
+      -0.06,
+      11.55
     ],
-    "bounding_radius": 19.8736,
+    "bounding_radius": 19.9932,
     "user_lights": [],
     "user_cameras": [],
     "objects": [
       {
-        "name": "01_Sidewalk_And_Terrazzo_Forecourt",
+        "name": "01_Curved_Terrazzo_Plaza_And_Bollards",
         "type": "MESH",
         "location": [
           0.0,
@@ -104,38 +104,38 @@
         "bbox_max": [
           12.0,
           11.0,
-          4.65
+          4.9
         ],
         "dimensions": [
           24.0,
           22.0,
-          4.65
+          4.9
         ],
         "center": [
           0.0,
           0.0,
-          2.325
+          2.45
         ],
-        "vertices": 352,
-        "edges": 522,
-        "faces": 228,
-        "triangles": 228,
+        "vertices": 916,
+        "edges": 1492,
+        "faces": 688,
+        "triangles": 688,
         "materials": [
           "Mat_Asphalt_Road",
           "Mat_Concrete_Sidewalk",
-          "Mat_Orpheum_Vestibule_Terrazzo",
           "Mat_Granite_Curb",
-          "Mat_Theater_Dark_Bronze",
-          "Mat_Marquee_Warm_Bulb"
+          "Mat_Rialto_Terrazzo",
+          "Mat_Moderne_Charcoal_Steel",
+          "Mat_Moderne_Warm_Neon"
         ],
         "modifiers": [],
-        "non_manifold_edges": 360,
+        "non_manifold_edges": 920,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
       },
       {
-        "name": "02_ArtDeco_Theater_Front_Facade",
+        "name": "02_Streamline_Corner_Rotunda_Tower",
         "type": "MESH",
         "location": [
           0.0,
@@ -153,42 +153,44 @@
           1.0
         ],
         "bbox_min": [
-          -9.4,
-          -7.86,
+          -10.02,
+          -9.62,
           0.16
         ],
         "bbox_max": [
-          9.4,
-          -5.75,
-          17.05
+          -0.38,
+          0.02,
+          21.9
         ],
         "dimensions": [
-          18.8,
-          2.11,
-          16.89
+          9.64,
+          9.64,
+          21.74
         ],
         "center": [
-          0.0,
-          -6.805,
-          8.605
+          -5.2,
+          -4.8,
+          11.03
         ],
-        "vertices": 312,
-        "edges": 390,
-        "faces": 156,
-        "triangles": 156,
+        "vertices": 1688,
+        "edges": 3070,
+        "faces": 1484,
+        "triangles": 1484,
         "materials": [
-          "Mat_Moderne_White_Ceramic",
-          "Mat_Theater_Polished_Brass",
-          "Mat_Theater_Crimson_Enamel"
+          "Mat_Moderne_Cobalt_Enamel",
+          "Mat_Moderne_Stucco_White",
+          "Mat_Moderne_Polished_Chrome",
+          "Mat_Moderne_Curtain_Glass",
+          "Mat_Moderne_Cyan_Neon"
         ],
         "modifiers": [],
-        "non_manifold_edges": 312,
+        "non_manifold_edges": 1688,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
       },
       {
-        "name": "03_Cinema_Marquee_And_Blade_Tower",
+        "name": "03_WrapAround_Curved_Marquee_And_Fin",
         "type": "MESH",
         "location": [
           0.0,
@@ -206,44 +208,45 @@
           1.0
         ],
         "bbox_min": [
-          -5.5,
-          -10.39,
-          4.0
+          -11.52,
+          -11.12,
+          0.16
         ],
         "bbox_max": [
-          5.5,
-          -7.45,
-          14.68
+          8.6,
+          1.52,
+          23.1
         ],
         "dimensions": [
-          11.0,
-          2.94,
-          10.68
+          20.12,
+          12.64,
+          22.94
         ],
         "center": [
-          0.0,
-          -8.92,
-          9.34
+          -1.46,
+          -4.8,
+          11.63
         ],
-        "vertices": 612,
-        "edges": 945,
-        "faces": 426,
-        "triangles": 426,
+        "vertices": 976,
+        "edges": 1568,
+        "faces": 720,
+        "triangles": 720,
         "materials": [
-          "Mat_Theater_Crimson_Enamel",
-          "Mat_Theater_Polished_Brass",
+          "Mat_Moderne_Cobalt_Enamel",
+          "Mat_Moderne_Polished_Chrome",
+          "Mat_Moderne_Cyan_Neon",
+          "Mat_Moderne_Warm_Neon",
           "Mat_Sign_Orpheum_Marquee",
-          "Mat_Marquee_Warm_Bulb",
           "Mat_Sign_Orpheum_Blade"
         ],
         "modifiers": [],
-        "non_manifold_edges": 612,
+        "non_manifold_edges": 976,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
       },
       {
-        "name": "04_Ticket_BoxOffice_And_Posters",
+        "name": "04_Recessed_Foyer_BoxOffice_And_Posters",
         "type": "MESH",
         "location": [
           0.0,
@@ -261,43 +264,43 @@
           1.0
         ],
         "bbox_min": [
-          -7.95,
-          -8.56,
-          0.17
+          -0.87,
+          -8.72,
+          0.16
         ],
         "bbox_max": [
-          7.95,
-          -5.73,
-          3.1
+          6.5,
+          -6.0,
+          3.85
         ],
         "dimensions": [
-          15.9,
-          2.83,
-          2.93
+          7.37,
+          2.72,
+          3.69
         ],
         "center": [
-          0.0,
-          -7.145,
-          1.635
+          2.815,
+          -7.36,
+          2.005
         ],
-        "vertices": 456,
-        "edges": 642,
-        "faces": 276,
-        "triangles": 276,
+        "vertices": 632,
+        "edges": 958,
+        "faces": 428,
+        "triangles": 428,
         "materials": [
-          "Mat_Theater_Crimson_Enamel",
-          "Mat_BoxOffice_Glass",
-          "Mat_Theater_Polished_Brass",
+          "Mat_Moderne_Curtain_Glass",
+          "Mat_Moderne_Polished_Chrome",
+          "Mat_Moderne_Cobalt_Enamel",
           "Mat_Poster_Backlight"
         ],
         "modifiers": [],
-        "non_manifold_edges": 456,
+        "non_manifold_edges": 632,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
       },
       {
-        "name": "05_Auditorium_Hall_Shell",
+        "name": "05_Auditorium_Shell_And_Portholes",
         "type": "MESH",
         "location": [
           0.0,
@@ -315,41 +318,43 @@
           1.0
         ],
         "bbox_min": [
-          -9.62,
-          -5.8,
+          -9.05,
+          -5.12,
           0.16
         ],
         "bbox_max": [
-          9.62,
-          4.6,
-          14.2
+          9.05,
+          8.92,
+          12.6
         ],
         "dimensions": [
-          19.24,
-          10.4,
-          14.04
+          18.1,
+          14.04,
+          12.44
         ],
         "center": [
           0.0,
-          -0.6,
-          7.18
+          1.9,
+          6.38
         ],
-        "vertices": 216,
-        "edges": 270,
-        "faces": 108,
-        "triangles": 108,
+        "vertices": 1704,
+        "edges": 2418,
+        "faces": 1044,
+        "triangles": 1044,
         "materials": [
-          "Mat_Moderne_White_Ceramic",
-          "Mat_TPO_Roof"
+          "Mat_Moderne_Stucco_White",
+          "Mat_Moderne_Cobalt_Enamel",
+          "Mat_Moderne_Polished_Chrome",
+          "Mat_Moderne_Curtain_Glass"
         ],
         "modifiers": [],
-        "non_manifold_edges": 216,
+        "non_manifold_edges": 1704,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
       },
       {
-        "name": "06_Stage_FlyTower_Loft",
+        "name": "06_BarrelVault_Curved_Auditorium_Roof",
         "type": "MESH",
         "location": [
           0.0,
@@ -367,33 +372,193 @@
           1.0
         ],
         "bbox_min": [
-          -9.55,
-          4.45,
-          0.16
+          -8.8939,
+          -4.7,
+          12.6
         ],
         "bbox_max": [
-          9.55,
-          9.35,
-          22.8
+          8.8939,
+          8.5,
+          19.7625
         ],
         "dimensions": [
-          19.1,
-          4.9,
-          22.64
+          17.7878,
+          13.2,
+          7.1625
         ],
         "center": [
           0.0,
-          6.9,
-          11.48
+          1.9,
+          16.1812
+        ],
+        "vertices": 2112,
+        "edges": 2640,
+        "faces": 1056,
+        "triangles": 1056,
+        "materials": [
+          "Mat_BarrelVault_Zinc",
+          "Mat_Moderne_Polished_Chrome",
+          "Mat_Moderne_Cobalt_Enamel"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 2112,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Rooftop_SkyLounge_And_Terrace",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -1.4,
+          -7.4,
+          12.5
+        ],
+        "bbox_max": [
+          6.4,
+          -4.5,
+          16.32
+        ],
+        "dimensions": [
+          7.8,
+          2.9,
+          3.82
+        ],
+        "center": [
+          2.5,
+          -5.95,
+          14.41
+        ],
+        "vertices": 144,
+        "edges": 180,
+        "faces": 72,
+        "triangles": 72,
+        "materials": [
+          "Mat_Moderne_Cobalt_Enamel",
+          "Mat_Moderne_Curtain_Glass",
+          "Mat_Moderne_Warm_Neon",
+          "Mat_Moderne_Polished_Chrome"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 144,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "08_Interior_Raked_Seating_And_Screen",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.4,
+          -3.8,
+          0.2
+        ],
+        "bbox_max": [
+          7.4,
+          7.88,
+          8.6
+        ],
+        "dimensions": [
+          14.8,
+          11.68,
+          8.4
+        ],
+        "center": [
+          0.0,
+          2.04,
+          4.4
+        ],
+        "vertices": 240,
+        "edges": 300,
+        "faces": 120,
+        "triangles": 120,
+        "materials": [
+          "Mat_Auditorium_Midnight_Velvet",
+          "Mat_Moderne_Charcoal_Steel",
+          "Mat_Poster_Backlight",
+          "Mat_Moderne_Polished_Chrome"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 240,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "09_Rooftop_HVAC_And_Acoustic_Screen",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -6.0,
+          8.4,
+          12.6
+        ],
+        "bbox_max": [
+          6.0,
+          9.9,
+          14.6
+        ],
+        "dimensions": [
+          12.0,
+          1.5,
+          2.0
+        ],
+        "center": [
+          0.0,
+          9.15,
+          13.6
         ],
         "vertices": 72,
         "edges": 90,
         "faces": 36,
         "triangles": 36,
         "materials": [
-          "Mat_Moderne_Charcoal_Stage",
-          "Mat_Moderne_White_Ceramic",
-          "Mat_Acoustic_Louver"
+          "Mat_Galvanized_Steel",
+          "Mat_Moderne_Charcoal_Steel"
         ],
         "modifiers": [],
         "non_manifold_edges": 72,
@@ -402,7 +567,7 @@
         "signed_volume": null
       },
       {
-        "name": "07_Interior_Auditorium_And_Stage",
+        "name": "10_Side_Exits_And_Canopies",
         "type": "MESH",
         "location": [
           0.0,
@@ -420,198 +585,95 @@
           1.0
         ],
         "bbox_min": [
-          -8.2,
-          -3.6,
-          0.18
-        ],
-        "bbox_max": [
-          8.2,
-          5.2,
-          9.8
-        ],
-        "dimensions": [
-          16.4,
-          8.8,
-          9.62
-        ],
-        "center": [
-          0.0,
-          0.8,
-          4.99
-        ],
-        "vertices": 216,
-        "edges": 270,
-        "faces": 108,
-        "triangles": 108,
-        "materials": [
-          "Mat_Auditorium_Velvet_Red",
-          "Mat_Theater_Dark_Bronze",
-          "Mat_Theater_Crimson_Enamel",
-          "Mat_Theater_Polished_Brass"
-        ],
-        "modifiers": [],
-        "non_manifold_edges": 216,
-        "degenerate_faces": 0,
-        "loose_verts": 0,
-        "signed_volume": null
-      },
-      {
-        "name": "08_Parapet_And_Coping",
-        "type": "MESH",
-        "location": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "bbox_min": [
-          -9.46,
-          -5.8,
-          14.2
-        ],
-        "bbox_max": [
-          9.46,
-          4.6,
-          15.22
-        ],
-        "dimensions": [
-          18.92,
-          10.4,
-          1.02
-        ],
-        "center": [
-          0.0,
-          -0.6,
-          14.71
-        ],
-        "vertices": 96,
-        "edges": 120,
-        "faces": 48,
-        "triangles": 48,
-        "materials": [
-          "Mat_Moderne_White_Ceramic",
-          "Mat_Theater_Polished_Brass"
-        ],
-        "modifiers": [],
-        "non_manifold_edges": 96,
-        "degenerate_faces": 0,
-        "loose_verts": 0,
-        "signed_volume": null
-      },
-      {
-        "name": "09_Rooftop_HVAC_Chillers",
-        "type": "MESH",
-        "location": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "bbox_min": [
-          -6.2,
-          -2.0,
-          14.2
-        ],
-        "bbox_max": [
-          6.2,
-          2.2,
-          16.4
-        ],
-        "dimensions": [
-          12.4,
-          4.2,
-          2.2
-        ],
-        "center": [
-          0.0,
-          0.1,
-          15.3
-        ],
-        "vertices": 48,
-        "edges": 60,
-        "faces": 24,
-        "triangles": 24,
-        "materials": [
-          "Mat_Galvanized_Steel"
-        ],
-        "modifiers": [],
-        "non_manifold_edges": 48,
-        "degenerate_faces": 0,
-        "loose_verts": 0,
-        "signed_volume": null
-      },
-      {
-        "name": "10_Side_Emergency_Exits",
-        "type": "MESH",
-        "location": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "bbox_min": [
-          -9.58,
-          -2.9,
+          -9.67,
+          -0.45,
           0.16
         ],
         "bbox_max": [
-          9.58,
-          2.7,
-          2.95
+          9.67,
+          5.45,
+          2.9
         ],
         "dimensions": [
-          19.16,
-          5.6,
-          2.79
+          19.34,
+          5.9,
+          2.74
         ],
         "center": [
           0.0,
-          -0.1,
-          1.555
+          2.5,
+          1.53
         ],
-        "vertices": 192,
-        "edges": 240,
+        "vertices": 288,
+        "edges": 360,
+        "faces": 144,
+        "triangles": 144,
+        "materials": [
+          "Mat_Moderne_Cobalt_Enamel",
+          "Mat_Moderne_Polished_Chrome",
+          "Mat_Moderne_Warm_Neon"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 288,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Rear_Stage_Service_And_Dock",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -3.3951,
+          8.8,
+          0.16
+        ],
+        "bbox_max": [
+          3.3951,
+          9.7,
+          4.38
+        ],
+        "dimensions": [
+          6.7902,
+          0.9,
+          4.22
+        ],
+        "center": [
+          0.0,
+          9.25,
+          2.27
+        ],
+        "vertices": 144,
+        "edges": 216,
         "faces": 96,
         "triangles": 96,
         "materials": [
-          "Mat_Theater_Crimson_Enamel",
-          "Mat_Marquee_Warm_Bulb"
+          "Mat_Moderne_Charcoal_Steel",
+          "Mat_Galvanized_Steel",
+          "Mat_Moderne_Polished_Chrome"
         ],
         "modifiers": [],
-        "non_manifold_edges": 192,
+        "non_manifold_edges": 144,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
       },
       {
-        "name": "11_Rear_Scenery_Loading_Dock",
+        "name": "12_Stormwater_Downspouts_And_FDC",
         "type": "MESH",
         "location": [
           0.0,
@@ -629,76 +691,24 @@
           1.0
         ],
         "bbox_min": [
-          -3.4,
-          9.15,
+          -8.5761,
+          8.83,
           0.16
         ],
         "bbox_max": [
-          3.4,
-          9.38,
-          4.8
+          8.5761,
+          9.07,
+          12.64
         ],
         "dimensions": [
-          6.8,
-          0.23,
-          4.64
+          17.1522,
+          0.24,
+          12.48
         ],
         "center": [
           0.0,
-          9.265,
-          2.48
-        ],
-        "vertices": 48,
-        "edges": 60,
-        "faces": 24,
-        "triangles": 24,
-        "materials": [
-          "Mat_Theater_Dark_Bronze",
-          "Mat_Galvanized_Steel"
-        ],
-        "modifiers": [],
-        "non_manifold_edges": 48,
-        "degenerate_faces": 0,
-        "loose_verts": 0,
-        "signed_volume": null
-      },
-      {
-        "name": "12_Downspouts_And_FDC",
-        "type": "MESH",
-        "location": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "rotation_deg": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "bbox_min": [
-          -8.8618,
-          9.215,
-          0.2
-        ],
-        "bbox_max": [
-          8.8618,
-          9.355,
-          21.4
-        ],
-        "dimensions": [
-          17.7236,
-          0.14,
-          21.2
-        ],
-        "center": [
-          0.0,
-          9.285,
-          10.8
+          8.95,
+          6.4
         ],
         "vertices": 148,
         "edges": 239,
@@ -706,7 +716,7 @@
         "triangles": 110,
         "materials": [
           "Mat_Galvanized_Steel",
-          "Mat_Theater_Polished_Brass",
+          "Mat_Moderne_Polished_Chrome",
           "Mat_Sign_FDC"
         ],
         "modifiers": [],
@@ -722,10 +732,10 @@
   "grid_step": 5.0,
   "grid_z": 0.0,
   "timings": {
-    "total_sec": 45.054,
-    "render_sec": 44.92
+    "total_sec": 48.413,
+    "render_sec": 48.276
   },
-  "peak_rss_mb": 665.0,
+  "peak_rss_mb": 667.3,
   "diagnostics": {
     "status": "ok",
     "error_count": 0,
