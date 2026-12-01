@@ -1,0 +1,811 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "meridian_financial_hero",
+      "label": "MERIDIAN_FINANCIAL_HERO",
+      "style": "scene",
+      "az": 36.0,
+      "el": 13.0,
+      "path": "/home/user/3d-Human/renders/meridian_financial/hero_photograph/views/00_meridian_financial_hero.png",
+      "render_sec": 64.001,
+      "camera": {
+        "location": [
+          62.3895,
+          -85.8717,
+          51.2166
+        ],
+        "target": [
+          0.0919,
+          -0.1265,
+          26.7476
+        ],
+        "distance": 108.7748,
+        "ortho": false,
+        "lens_mm": 36.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.809,
+            "sy": -0.1322,
+            "depth": -0.5727
+          },
+          "y": {
+            "sx": 0.5878,
+            "sy": 0.182,
+            "depth": 0.7883
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9744,
+            "depth": -0.225
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/buildings/bldg_02_meridian_financial.py",
+    "source_type": "py",
+    "script_exec_sec": 0.291,
+    "hid_untouched_default_cube": false
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 22640,
+    "total_edges": 39668,
+    "total_faces": 19782,
+    "total_triangles": 39924,
+    "bbox_min": [
+      -14.5,
+      -12.5,
+      0.0
+    ],
+    "bbox_max": [
+      14.5,
+      12.5,
+      54.85
+    ],
+    "dimensions": [
+      29.0,
+      25.0,
+      54.85
+    ],
+    "center": [
+      0.0,
+      0.0,
+      27.425
+    ],
+    "bounding_radius": 33.4459,
+    "user_lights": [
+      "Meridian_Sun_Key",
+      "Light_Lobby_Center",
+      "Light_Lobby_West",
+      "Light_Private_Bank"
+    ],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Plaza_Curbs_And_Monument",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -14.5,
+          -12.5,
+          0.0
+        ],
+        "bbox_max": [
+          14.5,
+          12.5,
+          4.61
+        ],
+        "dimensions": [
+          29.0,
+          25.0,
+          4.61
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.305
+        ],
+        "vertices": 3582,
+        "edges": 6363,
+        "faces": 3124,
+        "triangles": 6484,
+        "materials": [
+          "Mat_Street_Asphalt_Collar",
+          "Mat_Plaza_Flamed_Slate",
+          "Mat_Sidewalk_Concrete",
+          "Mat_Cast_Iron_Tactile",
+          "Mat_Jet_Mist_Granite",
+          "Mat_Roman_Travertine",
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Sign_Meridian_Tower",
+          "Mat_Crown_Linear_LED_3200K",
+          "Mat_Travertine_Honed_Trim",
+          "Mat_EPDM_Walkway_And_Bumper",
+          "Mat_Ornamental_Tree_Bark",
+          "Mat_Plaza_Foliage_Green",
+          "Mat_Plaza_Foliage_Sunlit",
+          "Mat_Brushed_Stainless_316"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 3,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_Travertine_Colonnade_Podium",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.16,
+          -10.55,
+          0.16
+        ],
+        "bbox_max": [
+          11.16,
+          9.16,
+          8.55
+        ],
+        "dimensions": [
+          22.32,
+          19.71,
+          8.39
+        ],
+        "center": [
+          0.0,
+          -0.695,
+          4.355
+        ],
+        "vertices": 1052,
+        "edges": 2042,
+        "faces": 1074,
+        "triangles": 1936,
+        "materials": [
+          "Mat_Jet_Mist_Granite",
+          "Mat_Brushed_Stainless_316",
+          "Mat_Roman_Travertine",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Core_Wall_WarmGray",
+          "Mat_Travertine_Honed_Trim",
+          "Mat_Slatted_Cedar_Soffit",
+          "Mat_Lobby_Cove_Glow_3000K",
+          "Mat_Sign_Meridian_Tower",
+          "Mat_Sign_Meridian_Bank",
+          "Mat_Laminated_Balustrade_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 497.987853
+      },
+      {
+        "name": "03_Revolving_Doors_And_Bank_Portal",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.2,
+          -7.44,
+          0.16
+        ],
+        "bbox_max": [
+          10.2,
+          8.38,
+          7.42
+        ],
+        "dimensions": [
+          20.4,
+          15.82,
+          7.26
+        ],
+        "center": [
+          0.0,
+          0.47,
+          3.79
+        ],
+        "vertices": 1638,
+        "edges": 2795,
+        "faces": 1392,
+        "triangles": 2808,
+        "materials": [
+          "Mat_LowIron_Lobby_Glass",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_Brushed_Stainless_316",
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_Lobby_Cove_Glow_3000K"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_Tower_Core_Slabs_And_Lobby_Interior",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.4,
+          -7.65,
+          0.12
+        ],
+        "bbox_max": [
+          10.35,
+          8.4,
+          47.8
+        ],
+        "dimensions": [
+          20.75,
+          16.05,
+          47.68
+        ],
+        "center": [
+          -0.025,
+          0.375,
+          23.96
+        ],
+        "vertices": 1056,
+        "edges": 1752,
+        "faces": 844,
+        "triangles": 1816,
+        "materials": [
+          "Mat_Core_Wall_WarmGray",
+          "Mat_Slatted_Cedar_Soffit",
+          "Mat_Brushed_Stainless_316",
+          "Mat_Crown_Linear_LED_3200K",
+          "Mat_Plaza_Flamed_Slate",
+          "Mat_Roman_Travertine",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_Office_Carpet_And_Slab",
+          "Mat_Lobby_Cove_Glow_3000K",
+          "Mat_LED_Troffer_Ceiling_3500K",
+          "Mat_Office_Ceiling_Dimmed"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3284.648053
+      },
+      {
+        "name": "05_Unitized_Curtain_Wall_Spandrels",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.89,
+          -8.165,
+          8.55
+        ],
+        "bbox_max": [
+          10.89,
+          8.19,
+          47.8
+        ],
+        "dimensions": [
+          21.78,
+          16.355,
+          39.25
+        ],
+        "center": [
+          0.0,
+          0.0125,
+          28.175
+        ],
+        "vertices": 2664,
+        "edges": 5224,
+        "faces": 2582,
+        "triangles": 5308,
+        "materials": [
+          "Mat_ShadowBox_Backpan_Dark",
+          "Mat_Spandrel_Frit_Glass",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Acoustic_Storm_Louver",
+          "Mat_Brushed_Stainless_316"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 24,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_Curtain_Wall_Mullions_And_Glazing",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.045,
+          -8.345,
+          8.55
+        ],
+        "bbox_max": [
+          11.045,
+          8.345,
+          47.8
+        ],
+        "dimensions": [
+          22.09,
+          16.69,
+          39.25
+        ],
+        "center": [
+          0.0,
+          0.0,
+          28.175
+        ],
+        "vertices": 5608,
+        "edges": 9072,
+        "faces": 4666,
+        "triangles": 8932,
+        "materials": [
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_LowE_Vision_Glass",
+          "Mat_Solar_Roller_Shade"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 120,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Setback_Sky_Terrace_Floor08",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.72,
+          -8.02,
+          27.55
+        ],
+        "bbox_max": [
+          10.72,
+          -5.05,
+          30.57
+        ],
+        "dimensions": [
+          21.44,
+          2.97,
+          3.02
+        ],
+        "center": [
+          0.0,
+          -6.535,
+          29.06
+        ],
+        "vertices": 992,
+        "edges": 1836,
+        "faces": 976,
+        "triangles": 1720,
+        "materials": [
+          "Mat_Plaza_Flamed_Slate",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_Brushed_Stainless_316",
+          "Mat_Jet_Mist_Granite",
+          "Mat_Travertine_Honed_Trim",
+          "Mat_Plaza_Foliage_Green",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Slatted_Cedar_Soffit"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 18.258802
+      },
+      {
+        "name": "08_Illuminated_Crown_And_Louver_Screen",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.14,
+          -5.44,
+          47.8
+        ],
+        "bbox_max": [
+          11.14,
+          8.44,
+          51.45
+        ],
+        "dimensions": [
+          22.28,
+          13.88,
+          3.65
+        ],
+        "center": [
+          0.0,
+          1.5,
+          49.625
+        ],
+        "vertices": 732,
+        "edges": 1464,
+        "faces": 780,
+        "triangles": 1368,
+        "materials": [
+          "Mat_Acoustic_Storm_Louver",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Crown_Linear_LED_3200K"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 87.1779
+      },
+      {
+        "name": "09_CoolRoof_Core_Penthouse_And_BMU",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.48,
+          -4.78,
+          47.6
+        ],
+        "bbox_max": [
+          10.48,
+          7.78,
+          54.85
+        ],
+        "dimensions": [
+          20.96,
+          12.56,
+          7.25
+        ],
+        "center": [
+          0.0,
+          1.5,
+          51.225
+        ],
+        "vertices": 1600,
+        "edges": 3084,
+        "faces": 1610,
+        "triangles": 2948,
+        "materials": [
+          "Mat_TPO_CoolRoof_Membrane",
+          "Mat_EPDM_Walkway_And_Bumper",
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_Anodized_Champagne_Bronze",
+          "Mat_Sidewalk_Concrete",
+          "Mat_Galvanized_Structural_Steel",
+          "Mat_Crown_Linear_LED_3200K",
+          "Mat_Painted_Steel_I_Beam",
+          "Mat_OSHA_Safety_Yellow",
+          "Mat_Brushed_Stainless_316",
+          "Mat_FAA_Obstruction_Red",
+          "Mat_Copper_Conductor"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 232.933854
+      },
+      {
+        "name": "10_Cooling_Towers_And_Chilled_Water_Plant",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.55,
+          -3.0354,
+          47.92
+        ],
+        "bbox_max": [
+          8.42,
+          5.6,
+          51.57
+        ],
+        "dimensions": [
+          16.97,
+          8.6354,
+          3.65
+        ],
+        "center": [
+          -0.065,
+          1.2823,
+          49.745
+        ],
+        "vertices": 2120,
+        "edges": 3444,
+        "faces": 1542,
+        "triangles": 3804,
+        "materials": [
+          "Mat_Painted_Steel_I_Beam",
+          "Mat_Galvanized_Structural_Steel",
+          "Mat_Acoustic_Storm_Louver",
+          "Mat_CoolingTower_FRP_Gray",
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_Brushed_Stainless_316",
+          "Mat_OSHA_Safety_Yellow",
+          "Mat_Polished_Brass",
+          "Mat_Fire_Standpipe_Red",
+          "Mat_Solar_PV_Cells"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 63.749841
+      },
+      {
+        "name": "11_Rear_Loading_Dock_And_Generator",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.84,
+          -3.26,
+          0.16
+        ],
+        "bbox_max": [
+          8.6,
+          9.75,
+          8.95
+        ],
+        "dimensions": [
+          19.44,
+          13.01,
+          8.79
+        ],
+        "center": [
+          -1.12,
+          3.245,
+          4.555
+        ],
+        "vertices": 776,
+        "edges": 1266,
+        "faces": 606,
+        "triangles": 1320,
+        "materials": [
+          "Mat_Sidewalk_Concrete",
+          "Mat_EPDM_Walkway_And_Bumper",
+          "Mat_Galvanized_Structural_Steel",
+          "Mat_Brushed_Stainless_316",
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_OSHA_Safety_Yellow",
+          "Mat_Crown_Linear_LED_3200K",
+          "Mat_Acoustic_Storm_Louver",
+          "Mat_Anodized_Champagne_Bronze"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 12.893039
+      },
+      {
+        "name": "12_Fire_LifeSafety_And_Utility_Vaults",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -13.735,
+          4.035,
+          0.16
+        ],
+        "bbox_max": [
+          7.76,
+          9.88,
+          2.45
+        ],
+        "dimensions": [
+          21.495,
+          5.845,
+          2.29
+        ],
+        "center": [
+          -2.9875,
+          6.9575,
+          1.305
+        ],
+        "vertices": 820,
+        "edges": 1326,
+        "faces": 586,
+        "triangles": 1480,
+        "materials": [
+          "Mat_Sidewalk_Concrete",
+          "Mat_Pad_Transformer_Green",
+          "Mat_OSHA_Safety_Yellow",
+          "Mat_Polished_Brass",
+          "Mat_Fire_Standpipe_Red",
+          "Mat_Sign_HighRise_FDC",
+          "Mat_CurtainWall_Charcoal_Alum",
+          "Mat_Galvanized_Structural_Steel",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_EPDM_Walkway_And_Bumper",
+          "Mat_Spandrel_Frit_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8.417746
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "scene_native",
+  "timings": {
+    "total_sec": 64.351,
+    "render_sec": 64.017
+  },
+  "peak_rss_mb": 698.2,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/meridian_financial/hero_photograph/contact_sheet.png"
+}

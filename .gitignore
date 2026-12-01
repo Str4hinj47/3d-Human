@@ -1,0 +1,21 @@
+# Python & packaging artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# Node / Vite build & dependency directories
+node_modules/
+dist/
+.vite/
+.parcel-cache/
+
+# Blender backup saves & scratch renders
+*.blend1
+*.blend2
+renders/*_v[0-9]*/
+renders/bldg_*/
+Unselected files/

@@ -1,0 +1,808 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "mercer_exchange_hero",
+      "label": "MERCER_EXCHANGE_HERO",
+      "style": "scene",
+      "az": 38.0,
+      "el": 14.0,
+      "path": "/home/user/3d-Human/renders/mercer_exchange/hero_photograph/views/00_mercer_exchange_hero.png",
+      "render_sec": 83.634,
+      "camera": {
+        "location": [
+          33.8399,
+          -43.2732,
+          24.7623
+        ],
+        "target": [
+          0.5657,
+          -0.6841,
+          11.287
+        ],
+        "distance": 55.7009,
+        "ortho": false,
+        "lens_mm": 36.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.1489,
+            "depth": -0.5974
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.1906,
+            "depth": 0.7646
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9703,
+            "depth": -0.2419
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/buildings/bldg_01_mercer_exchange.py",
+    "source_type": "py",
+    "script_exec_sec": 1.238,
+    "hid_untouched_default_cube": false
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 61479,
+    "total_edges": 110104,
+    "total_faces": 56303,
+    "total_triangles": 109662,
+    "bbox_min": [
+      -9.95,
+      -9.75,
+      0.0
+    ],
+    "bbox_max": [
+      10.95,
+      8.55,
+      23.43
+    ],
+    "dimensions": [
+      20.9,
+      18.3,
+      23.43
+    ],
+    "center": [
+      0.5,
+      -0.6,
+      11.715
+    ],
+    "bounding_radius": 18.1705,
+    "user_lights": [
+      "Arch_Sun_Key",
+      "Light_Bistro_West",
+      "Light_Bistro_East",
+      "Light_Atelier_Books",
+      "Light_Lobby_142"
+    ],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Site_Streetscape_Plinth",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.95,
+          -9.75,
+          0.0
+        ],
+        "bbox_max": [
+          10.95,
+          8.55,
+          4.5219
+        ],
+        "dimensions": [
+          20.9,
+          18.3,
+          4.5219
+        ],
+        "center": [
+          0.5,
+          -0.6,
+          2.261
+        ],
+        "vertices": 3886,
+        "edges": 6563,
+        "faces": 3060,
+        "triangles": 6944,
+        "materials": [
+          "Mat_Street_Asphalt_Collar",
+          "Mat_Sidewalk_Concrete",
+          "Mat_Cast_Iron_RustDark",
+          "Mat_Flamed_Granite",
+          "Mat_Wrought_Iron_Black",
+          "Mat_Tree_Bark",
+          "Mat_Urban_Foliage_Green",
+          "Mat_Urban_Foliage_CanopyTop",
+          "Mat_Warm_Luminaire_2900K",
+          "Mat_Polished_Brass",
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Warm_Oak_Timber"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 65,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_Ground_Limestone_Plinth",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.96,
+          -6.76,
+          0.16
+        ],
+        "bbox_max": [
+          7.89,
+          6.47,
+          5.02
+        ],
+        "dimensions": [
+          15.85,
+          13.23,
+          4.86
+        ],
+        "center": [
+          -0.035,
+          -0.145,
+          2.59
+        ],
+        "vertices": 6756,
+        "edges": 13535,
+        "faces": 7297,
+        "triangles": 12486,
+        "materials": [
+          "Mat_Indiana_Limestone",
+          "Mat_Interior_Plaster_Warm",
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Heritage_Brick",
+          "Mat_Flamed_Granite"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 5,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "03_Storefront_And_Entries",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -6.84,
+          -7.68,
+          0.16
+        ],
+        "bbox_max": [
+          8.88,
+          6.055,
+          4.9786
+        ],
+        "dimensions": [
+          15.72,
+          13.735,
+          4.8186
+        ],
+        "center": [
+          1.02,
+          -0.8125,
+          2.5693
+        ],
+        "vertices": 2804,
+        "edges": 4892,
+        "faces": 2394,
+        "triangles": 5128,
+        "materials": [
+          "Mat_Dark_Bronze_Aluminum",
+          "Mat_Frosted_Transom_Glass",
+          "Mat_Arch_Clear_Glass",
+          "Mat_Awning_Bistro_Canvas",
+          "Mat_Wrought_Iron_Black",
+          "Mat_Flamed_Granite",
+          "Mat_Polished_Brass",
+          "Mat_Brushed_Stainless",
+          "Mat_Awning_Books_Canvas",
+          "Mat_Sign_Mercer_Bistro",
+          "Mat_Warm_Luminaire_2900K",
+          "Mat_Sign_Atelier_Books",
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Laminated_Canopy_Glass",
+          "Mat_Sign_Address_142",
+          "Mat_Warm_Oak_Timber"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 126,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_Upper_Brick_Shaft_And_Quoins",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.76,
+          -6.56,
+          5.02
+        ],
+        "bbox_max": [
+          7.76,
+          6.56,
+          18.62
+        ],
+        "dimensions": [
+          15.52,
+          13.12,
+          13.6
+        ],
+        "center": [
+          0.0,
+          0.0,
+          11.82
+        ],
+        "vertices": 12254,
+        "edges": 24628,
+        "faces": 13135,
+        "triangles": 23022,
+        "materials": [
+          "Mat_Heritage_Brick",
+          "Mat_Interior_Plaster_Warm",
+          "Mat_Heritage_Brick_Spandrel",
+          "Mat_Indiana_Limestone",
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Wrought_Iron_Black"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 18,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "05_Deep_Window_Assemblies",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.705,
+          -6.505,
+          5.2
+        ],
+        "bbox_max": [
+          7.705,
+          6.505,
+          18.155
+        ],
+        "dimensions": [
+          15.41,
+          13.01,
+          12.955
+        ],
+        "center": [
+          0.0,
+          0.0,
+          11.6775
+        ],
+        "vertices": 17694,
+        "edges": 31329,
+        "faces": 16675,
+        "triangles": 31212,
+        "materials": [
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Indiana_Limestone",
+          "Mat_Window_Sash_Frame",
+          "Mat_Window_Sash_Inner",
+          "Mat_Arch_Clear_Glass",
+          "Mat_Interior_Blind_Warm",
+          "Mat_Frosted_Transom_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1684,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_Interior_Rooms_And_Lighting",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.2,
+          -6.0763,
+          0.16
+        ],
+        "bbox_max": [
+          7.2763,
+          6.0,
+          18.62
+        ],
+        "dimensions": [
+          14.4763,
+          12.0763,
+          18.46
+        ],
+        "center": [
+          0.0382,
+          -0.0382,
+          9.39
+        ],
+        "vertices": 956,
+        "edges": 1506,
+        "faces": 696,
+        "triangles": 1632,
+        "materials": [
+          "Mat_Interior_Hardwood_Slab",
+          "Mat_Interior_Plaster_Warm",
+          "Mat_Warm_Oak_Timber",
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Wrought_Iron_Black",
+          "Mat_Polished_Brass",
+          "Mat_Warm_Luminaire_2900K",
+          "Mat_Interior_Ceiling_Soffit"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 6,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Balconies_And_Planters",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -6.45,
+          -7.36,
+          4.44
+        ],
+        "bbox_max": [
+          7.8121,
+          -4.2073,
+          13.165
+        ],
+        "dimensions": [
+          14.2621,
+          3.1527,
+          8.725
+        ],
+        "center": [
+          0.6811,
+          -5.7836,
+          8.8025
+        ],
+        "vertices": 4536,
+        "edges": 7356,
+        "faces": 3608,
+        "triangles": 7496,
+        "materials": [
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Wrought_Iron_Black",
+          "Mat_Polished_Brass",
+          "Mat_Terracotta_Planter",
+          "Mat_Urban_Foliage_Green"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5.01092
+      },
+      {
+        "name": "08_Exterior_Steel_Fire_Escape",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          7.131,
+          0.38,
+          2.75
+        ],
+        "bbox_max": [
+          8.788,
+          2.96,
+          21.3683
+        ],
+        "dimensions": [
+          1.657,
+          2.58,
+          18.6183
+        ],
+        "center": [
+          7.9595,
+          1.67,
+          12.0591
+        ],
+        "vertices": 2952,
+        "edges": 4524,
+        "faces": 2134,
+        "triangles": 4780,
+        "materials": [
+          "Mat_Wrought_Iron_Black"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1.290643
+      },
+      {
+        "name": "09_Main_Cornice_And_Parapet_Crown",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.74,
+          -7.0,
+          18.62
+        ],
+        "bbox_max": [
+          8.2,
+          6.54,
+          20.322
+        ],
+        "dimensions": [
+          15.94,
+          13.54,
+          1.702
+        ],
+        "center": [
+          0.23,
+          -0.23,
+          19.471
+        ],
+        "vertices": 1069,
+        "edges": 1650,
+        "faces": 798,
+        "triangles": 1714,
+        "materials": [
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Heritage_Brick",
+          "Mat_Heritage_Brick_Spandrel",
+          "Mat_Preweathered_Zinc_Coping"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 5,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "10_Roof_Deck_And_Penthouse",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.24,
+          -6.04,
+          18.62
+        ],
+        "bbox_max": [
+          7.24,
+          6.04,
+          23.43
+        ],
+        "dimensions": [
+          14.48,
+          12.08,
+          4.81
+        ],
+        "center": [
+          0.0,
+          0.0,
+          21.025
+        ],
+        "vertices": 1418,
+        "edges": 2433,
+        "faces": 1222,
+        "triangles": 2428,
+        "materials": [
+          "Mat_Roof_SBS_Membrane",
+          "Mat_Galvanized_Steel",
+          "Mat_Roof_Walkway_Rubber",
+          "Mat_Heritage_Brick",
+          "Mat_Standing_Seam_Cladding",
+          "Mat_Preweathered_Zinc_Coping",
+          "Mat_Sidewalk_Concrete",
+          "Mat_HVAC_Cabinet_TanGray",
+          "Mat_Brushed_Stainless",
+          "Mat_Warm_Luminaire_2900K",
+          "Mat_OSHA_Safety_Yellow",
+          "Mat_Copper_Lightning",
+          "Mat_Polished_Brass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 3,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Rooftop_MEP_HVAC_And_Solar",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -6.4,
+          -5.07,
+          19.0
+        ],
+        "bbox_max": [
+          6.334,
+          5.44,
+          21.85
+        ],
+        "dimensions": [
+          12.734,
+          10.51,
+          2.85
+        ],
+        "center": [
+          -0.033,
+          0.185,
+          20.425
+        ],
+        "vertices": 2764,
+        "edges": 4602,
+        "faces": 2168,
+        "triangles": 4868,
+        "materials": [
+          "Mat_Galvanized_Steel",
+          "Mat_HVAC_Cabinet_TanGray",
+          "Mat_Wrought_Iron_Black",
+          "Mat_Preweathered_Zinc_Coping",
+          "Mat_Brushed_Stainless",
+          "Mat_Roof_Walkway_Rubber",
+          "Mat_Cast_Iron_RustDark",
+          "Mat_Solar_PV_Cells",
+          "Mat_Sidewalk_Concrete",
+          "Mat_Window_Sash_Inner"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 17.152677
+      },
+      {
+        "name": "12_Rear_Alley_Utilities_And_Drainage",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.16,
+          -5.22,
+          0.1578
+        ],
+        "bbox_max": [
+          6.47,
+          7.39,
+          19.18
+        ],
+        "dimensions": [
+          14.63,
+          12.61,
+          19.0222
+        ],
+        "center": [
+          -0.845,
+          1.085,
+          9.6689
+        ],
+        "vertices": 4390,
+        "edges": 7086,
+        "faces": 3116,
+        "triangles": 7952,
+        "materials": [
+          "Mat_Galvanized_Steel",
+          "Mat_Wrought_Iron_Black",
+          "Mat_Sidewalk_Concrete",
+          "Mat_Polished_Brass",
+          "Mat_Fire_Safety_Red",
+          "Mat_Sign_FDC",
+          "Mat_HVAC_Cabinet_TanGray",
+          "Mat_Warm_Luminaire_2900K",
+          "Mat_Window_Sash_Inner",
+          "Mat_Frosted_Transom_Glass",
+          "Mat_OSHA_Safety_Yellow",
+          "Mat_Dumpster_Green",
+          "Mat_Recycling_Blue",
+          "Mat_Limestone_Carved_Trim",
+          "Mat_Dark_Bronze_Aluminum"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 6,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "scene_native",
+  "timings": {
+    "total_sec": 85.061,
+    "render_sec": 83.667
+  },
+  "peak_rss_mb": 746.5,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/mercer_exchange/hero_photograph/contact_sheet.png"
+}

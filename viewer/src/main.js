@@ -1,0 +1,897 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
+
+// ============================================================================
+// BUILDING CATALOG — BLDG 02 (Meridian Financial) & BLDG 01 (Mercer Exchange)
+// Note on glTF Y-up coordinate mapping from Blender Z-up:
+//   Blender (x, y, z) -> Three.js (x, z, -y)
+//   Front (-Y in Blender)     -> +Z in Three.js
+//   Side  (+X in Blender)     -> +X in Three.js
+//   Rear  (+Y in Blender)     -> -Z in Three.js
+// ============================================================================
+
+const BUILDINGS = {
+  bldg02: {
+    id: 'bldg02',
+    badge: 'BLDG 02 · BUILT',
+    title: 'The Meridian Financial Center',
+    address: '200 Meridian Plaza',
+    dims: '29.0m × 25.0m × 54.85m',
+    url: './models/bldg_02_meridian_financial.glb',
+    poster: '/models/poster_bldg_02.png',
+    cutawayHide: ['05_Unitized_Curtain_Wall_Spandrels', '06_Curtain_Wall_Mullions_And_Glazing'],
+    warmLights: [
+      { pos: [0.0, 4.2, 6.2], intensity: 22, distance: 18 },    // Double-height lobby & concierge
+      { pos: [0.0, 4.5, 10.6], intensity: 16, distance: 14 },   // Revolving door canopy uplight
+      { pos: [8.6, 4.2, 1.5], intensity: 18, distance: 15 },    // Meridian Private Bank hall
+      { pos: [-7.2, 31.8, 6.5], intensity: 14, distance: 14 },  // 8th-floor sky terrace lounge
+      { pos: [0.0, 52.0, 9.2], intensity: 20, distance: 22 },   // Illuminated crown front strip
+      { pos: [0.0, 52.0, -9.2], intensity: 16, distance: 20 },  // Illuminated crown rear strip
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Tower', pos: [37.5, 29.5, 44.5], target: [0.0, 24.5, 0.0] },
+      { key: 'plaza', label: 'Plaza & Revolving Doors', pos: [11.5, 5.2, 23.5], target: [0.0, 4.2, 6.5] },
+      { key: 'bank', label: 'Private Bank Colonnade', pos: [24.5, 5.8, 11.5], target: [8.5, 4.4, 1.5] },
+      { key: 'terrace', label: '8th-Floor Sky Terrace', pos: [18.5, 36.5, 24.5], target: [-1.5, 30.8, 4.8] },
+      { key: 'crown', label: 'Crown Plant & BMU', pos: [24.0, 62.5, 25.0], target: [0.0, 48.2, 0.0] },
+      { key: 'dock', label: 'Loading Dock & FDC', pos: [-22.5, 11.5, -26.5], target: [-1.0, 5.2, -7.5] },
+      { key: 'interior', label: 'Core & Office Cutaway', pos: [29.0, 26.0, 32.0], target: [0.0, 21.0, 0.0] },
+    ],
+    subsystems: {
+      '01_Plaza_Curbs_And_Monument': {
+        code: '01',
+        label: 'Granite Plaza, Trees & Monument',
+        desc: 'Honed charcoal granite civic plaza (+0.16m), street curbs, ADA tactile ramps, architectural light columns, illuminated security bollards, travertine planter benches with plaza trees, and glowing 200 Meridian Plaza monument sign.',
+        explode: [0, -3.2, 0],
+      },
+      '02_Travertine_Colonnade_Podium': {
+        code: '02',
+        label: 'Travertine Colonnade Podium',
+        desc: 'Double-height (7.20m) honed Roman travertine colonnade piers on flamed black granite bases with brushed stainless capitals, cedar slatted arcade soffit with recessed LED downlights, and carved entablature.',
+        explode: [0, 0, 0],
+      },
+      '03_Revolving_Doors_And_Bank_Portal': {
+        code: '03',
+        label: 'Revolving Doors & Bank Portal',
+        desc: 'Twin 4-wing curved-glass revolving doors with stainless drum canopies, cantilevered spider-fittings glass entrance marquee, ADA swing doors, spider-fittings lobby curtain wall, and Meridian Private Bank portal + 24h ATM vestibule.',
+        explode: [3.2, 0.4, 4.2],
+      },
+      '04_Tower_Core_Slabs_And_Lobby_Interior': {
+        code: '04',
+        label: 'Core, Floor Slabs & Lobby Interior',
+        desc: 'Reinforced concrete elevator/stair core, 12 multi-story floor plates, perimeter structural columns, travertine concierge desk, optical security turnstile lanes, stainless elevator bank with hall lanterns, and illuminated office ceilings.',
+        explode: [0, 1.8, 0],
+      },
+      '05_Unitized_Curtain_Wall_Spandrels': {
+        code: '05',
+        label: 'Shadow-Box Spandrels & Bracing',
+        desc: 'Unitized deep blue-silver shadow-box spandrel cassettes at every floor slab edge, champagne-bronze aluminum sill/head trim bands, re-entrant corner pilasters, and Floor 8 mid-tower stainless wind-bracing X-chevrons.',
+        explode: [4.2, 3.0, 4.2],
+      },
+      '06_Curtain_Wall_Mullions_And_Glazing': {
+        code: '06',
+        label: 'Low-E Glazing, Mullions & Fins',
+        desc: '1.5m-module unitized low-E reflective vision glazing (Floors 2–12), charcoal aluminum vertical/horizontal mullions, varied interior solar roller shades, and projecting 0.34m champagne-bronze vertical solar fins.',
+        explode: [6.8, 3.4, 6.8],
+      },
+      '07_Setback_Sky_Terrace_Floor08': {
+        code: '07',
+        label: '8th-Floor Setback Sky Terrace',
+        desc: 'Landscaped executive sky terrace at Z=30.0m with pedestal granite pavers, laminated glass wind-screen balustrade & stainless handrail, bronze louver pergola, travertine planters with shrubs, and outdoor lounge seating.',
+        explode: [0, 4.8, 5.5],
+      },
+      '08_Illuminated_Crown_And_Louver_Screen': {
+        code: '08',
+        label: 'Illuminated Architectural Crown',
+        desc: '4.80m-tall acoustic louver mechanical screen (Z=47.4m–52.2m) framed by vertical champagne-bronze pilasters, mitered crown coping, and continuous warm architectural LED frieze strips.',
+        explode: [0, 8.2, 0],
+      },
+      '09_CoolRoof_Core_Penthouse_And_BMU': {
+        code: '09',
+        label: 'TPO Roof, Penthouse & BMU Crane',
+        desc: 'White TPO cool-roof membrane, galvanized steel perimeter rail-track with parked telescoping BMU facade-maintenance gondola crane, elevator overrun penthouse, access ladders, and glowing red dual FAA obstruction beacons.',
+        explode: [0, 11.5, 0],
+      },
+      '10_Cooling_Towers_And_Chilled_Water_Plant': {
+        code: '10',
+        label: 'Cooling Towers & Chilled-Water Plant',
+        desc: 'Twin induced-draft counterflow cooling towers on elevated steel dunnage beams with 6-blade axial fans & fill louvers, color-coded Supply/Return chilled-water header piping, DOAS air handler, and stair pressurization fans.',
+        explode: [0, 14.8, 0],
+      },
+      '11_Rear_Loading_Dock_And_Generator': {
+        code: '11',
+        label: 'Freight Loading Dock & Generator',
+        desc: 'Recessed concrete freight loading bay with motorized ribbed steel roll-up shutter, rubber dock bumpers, safety-yellow steel bollards, acoustic generator intake/exhaust louvers, and roof-vented stainless exhaust silencer.',
+        explode: [0, 1.2, -5.2],
+      },
+      '12_Fire_LifeSafety_And_Utility_Vaults': {
+        code: '12',
+        label: 'High-Rise FDCs & Transformer Yard',
+        desc: 'Twin brass high-rise Siamese Fire Department Connections (Standpipe + Auto-Sprinkler) with red indicator signage & alarm gong, fenced pad-mounted 3-phase green utility transformer, sidewalk grates, and security CCTV.',
+        explode: [-4.5, 1.0, -4.5],
+      },
+    },
+  },
+
+  bldg01: {
+    id: 'bldg01',
+    badge: 'BLDG 01 · BUILT',
+    title: 'The Mercer Exchange',
+    address: '142 Mercer Ave',
+    dims: '20.9m × 18.3m × 23.43m',
+    url: './models/bldg_01_mercer_exchange.glb',
+    poster: '/models/poster.png',
+    cutawayHide: ['04_Upper_Brick_Shaft_And_Quoins', '05_Deep_Window_Assemblies'],
+    warmLights: [
+      { pos: [-2.2, 3.3, 4.2], intensity: 14, distance: 12 },
+      { pos: [3.2, 3.3, 4.2], intensity: 14, distance: 12 },
+      { pos: [5.4, 3.3, -1.0], intensity: 13, distance: 11 },
+      { pos: [5.6, 3.2, -4.8], intensity: 10, distance: 9 },
+      { pos: [4.55, 4.1, 8.9], intensity: 11, distance: 14 },
+      { pos: [3.15, 2.9, -6.65], intensity: 7, distance: 9 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Corner', pos: [23.5, 13.8, 25.5], target: [0.6, 10.2, -0.4] },
+      { key: 'bistro', label: 'Mercer Bistro', pos: [-1.6, 3.2, 17.8], target: [-1.0, 3.4, 4.8] },
+      { key: 'books', label: 'Books & Fire Escape', pos: [21.8, 8.8, 2.2], target: [5.8, 8.6, -1.0] },
+      { key: 'rooftop', label: 'Rooftop MEP & Solar', pos: [13.5, 29.5, 14.5], target: [-0.8, 19.6, -0.8] },
+      { key: 'alley', label: 'Rear Service Alley', pos: [-16.8, 9.8, -21.5], target: [-0.4, 7.6, -5.2] },
+      { key: 'interior', label: 'Interior Cutaway', pos: [18.5, 9.2, 19.5], target: [0.5, 6.8, 0.5] },
+    ],
+    subsystems: {
+      '01_Site_Streetscape_Plinth': {
+        code: '01',
+        label: 'Site, Curbs & Streetscape',
+        desc: 'Asphalt collar, expansion-jointed concrete sidewalks (+0.16m), segmented granite curbs, ADA tactile blister ramp, cast-iron streetlamp, tree grate & urban tree, bollards, and outdoor bistro tables.',
+        explode: [0, -1.6, 0],
+      },
+      '02_Ground_Limestone_Plinth': {
+        code: '02',
+        label: 'Limestone Plinth & Belt Course',
+        desc: 'Flamed dark-granite water-table splash course, 8-course rusticated Indiana limestone piers, granite storefront bulkheads, and mitered entablature belt course with carved dentils.',
+        explode: [0, 0.0, 0],
+      },
+      '03_Storefront_And_Entries': {
+        code: '03',
+        label: 'Storefronts, Canopy & Signage',
+        desc: 'Anodized dark-bronze storefront glazing, frosted clerestory transoms, 45° chamfered steel & glass tie-rod canopy, striped canvas awnings, gold-leaf signage, and residential lobby 142.',
+        explode: [2.4, 0.3, 2.4],
+      },
+      '04_Upper_Brick_Shaft_And_Quoins': {
+        code: '04',
+        label: 'Upper Brick Shaft & Quoins',
+        desc: '360mm running-bond heritage clay brick masonry (Floors 2–5), recessed spandrel panels, interlocking limestone corner quoins, 5th-floor stringcourse, and cast-iron seismic star tie-rods.',
+        explode: [0, 2.2, 0],
+      },
+      '05_Deep_Window_Assemblies': {
+        code: '05',
+        label: 'Deep Window Assemblies',
+        desc: '180mm recessed masonry jamb reveals, eared limestone sills with sloped washes, jack-arch lintels, offset double-hung cream sashes with muntins, glazing, and varied interior blinds.',
+        explode: [3.2, 2.2, 3.2],
+      },
+      '06_Interior_Rooms_And_Lighting': {
+        code: '06',
+        label: 'Interior Rooms & Lighting',
+        desc: 'Multi-story hardwood floor slabs, partition walls, ground-floor oak & limestone espresso bar, bistro tables, bookstore stacks, brass pendant globes, and warm 2900K illuminated ceilings.',
+        explode: [0, 1.2, 0],
+      },
+      '07_Balconies_And_Planters': {
+        code: '07',
+        label: 'Stone Balconies & Ironwork',
+        desc: 'Cantilevered molded limestone balconies supported by carved S-curve stone corbels, 1.06m code wrought-iron railings with brass finials, and terracotta greenery planters.',
+        explode: [4.5, 2.4, 4.5],
+      },
+      '08_Exterior_Steel_Fire_Escape': {
+        code: '08',
+        label: 'Exterior Steel Fire Escape',
+        desc: 'Multi-story steel egress fire escape on +X cross-street facade with open-bar grating decks, diagonal wall gussets, channel stairs, counterbalanced drop ladder, and roof gooseneck.',
+        explode: [5.5, 2.6, 0.0],
+      },
+      '09_Main_Cornice_And_Parapet_Crown': {
+        code: '09',
+        label: 'Main Cornice & Zinc Parapet',
+        desc: 'Monumental 0.60m projecting classical cornice with exact 135° & 90° miters and modillion brackets, 1.22m brick parapet with scupper cutouts, and sloped zinc standing-seam coping.',
+        explode: [0, 5.2, 0],
+      },
+      '10_Roof_Deck_And_Penthouse': {
+        code: '10',
+        label: 'SBS Roof Deck & Penthouse',
+        desc: 'Recessed SBS modified-bitumen granule roof membrane, 45° cant strips & counter-flashing, rubber walkway pads, standing-seam elevator/stair penthouse, safety rail, and copper lightning rods.',
+        explode: [0, 6.8, 0],
+      },
+      '11_Rooftop_MEP_HVAC_And_Solar': {
+        code: '11',
+        label: 'Rooftop HVAC, Ducts & Solar PV',
+        desc: 'Dual packaged RTU HVAC units on insulated curbs with 3D 5-blade condenser fans & TDC ductwork, kitchen upblast hood, soil vents, roof drains, cellular sled, and 6 South-tilted solar panels.',
+        explode: [0, 9.2, 0],
+      },
+      '12_Rear_Alley_Utilities_And_Drainage': {
+        code: '12',
+        label: 'Alley Drainage, FDC & Meters',
+        desc: 'Parapet scuppers, box leader heads & strapped galvanized downspouts to cast-iron boots; brass Siamese FDC & gong bell; smart electric meters; gas regulator & bollards; mini-splits & dumpsters.',
+        explode: [-3.8, 1.8, -3.8],
+      },
+    },
+  },
+};
+
+const PAIR_CAMERAS = [
+  { key: 'avenue', label: 'Avenue Skyline (01 + 02)', pos: [26.0, 24.0, 58.0], target: [1.0, 18.0, 2.0] },
+  { key: 'eyelevel', label: 'Pedestrian Streetfront', pos: [-6.0, 2.6, 31.0], target: [2.0, 8.0, 6.0] },
+  { key: 'roofs', label: 'Rooftop MEP Comparison', pos: [18.0, 58.0, 42.0], target: [2.0, 24.0, 0.0] },
+  { key: 'service', label: 'Rear Service & Loading', pos: [-22.0, 18.0, -44.0], target: [1.0, 12.0, -4.0] },
+];
+
+// ============================================================================
+// THREE.JS SCENE, RENDERER & LIGHTING
+// ============================================================================
+
+const canvas = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131922);
+scene.fog = new THREE.FogExp2(0x131922, 0.0028);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.2, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.maxDistance = 165;
+controls.minDistance = 2.5;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+// Subtle urban ground receiver disc beneath the site aprons
+const groundGeo = new THREE.CircleGeometry(115, 72);
+groundGeo.rotateX(-Math.PI / 2);
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x151b24,
+  roughness: 0.94,
+  metalness: 0.04,
+});
+const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+groundMesh.position.y = -0.02;
+groundMesh.receiveShadow = true;
+scene.add(groundMesh);
+
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+let envRenderTarget = null;
+
+const hemiLight = new THREE.HemisphereLight(0xcfe4ff, 0x3d352e, 0.65);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xffe6c2, 3.1);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 2;
+sunLight.shadow.camera.far = 170;
+const sc = 48;
+sunLight.shadow.camera.left = -sc;
+sunLight.shadow.camera.right = sc;
+sunLight.shadow.camera.top = sc + 18;
+sunLight.shadow.camera.bottom = -sc + 4;
+sunLight.shadow.bias = -0.00035;
+sunLight.shadow.normalBias = 0.025;
+scene.add(sunLight);
+scene.add(sunLight.target);
+sunLight.target.position.set(0, 18, 0);
+
+const dynamicWarmGroup = new THREE.Group();
+scene.add(dynamicWarmGroup);
+let warmLightObjs = [];
+
+function rebuildWarmLights(configs) {
+  while (dynamicWarmGroup.children.length) {
+    dynamicWarmGroup.remove(dynamicWarmGroup.children[0]);
+  }
+  warmLightObjs = configs.map((cfg) => {
+    const pl = new THREE.PointLight(0xffb969, cfg.intensity, cfg.distance, 1.7);
+    pl.position.set(...cfg.pos);
+    dynamicWarmGroup.add(pl);
+    return { light: pl, baseIntensity: cfg.intensity };
+  });
+}
+
+function updateSkyEnvironment(elevationDeg, azimuthDeg, turbidity = 4.5, rayleigh = 1.6) {
+  const sky = new Sky();
+  sky.scale.setScalar(500);
+  const uniforms = sky.material.uniforms;
+  uniforms['turbidity'].value = turbidity;
+  uniforms['rayleigh'].value = rayleigh;
+  uniforms['mieCoefficient'].value = 0.005;
+  uniforms['mieDirectionalG'].value = 0.8;
+
+  const phi = THREE.MathUtils.degToRad(90 - elevationDeg);
+  const theta = THREE.MathUtils.degToRad(azimuthDeg);
+  const sunVec = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
+  uniforms['sunPosition'].value.copy(sunVec);
+
+  sunLight.position.copy(sunVec).multiplyScalar(78);
+  sunLight.position.y = Math.max(sunLight.position.y, 9);
+
+  const skyScene = new THREE.Scene();
+  skyScene.add(sky);
+  if (envRenderTarget) envRenderTarget.dispose();
+  envRenderTarget = pmremGenerator.fromScene(skyScene, 0.03);
+  scene.environment = envRenderTarget.texture;
+}
+
+const clayMaterial = new THREE.MeshStandardMaterial({
+  color: 0xdcd7ce,
+  roughness: 0.72,
+  metalness: 0.03,
+});
+
+// ============================================================================
+// MODEL CACHE, ACTIVE VIEW MODE & SUBSYSTEM STATE
+// ============================================================================
+
+const loader = new GLTFLoader();
+const loadedModels = new Map(); // id -> { root, tris, subsystems: Map(name->obj), origMats: Map(mesh->mat) }
+
+let activeMode = 'bldg02'; // 'bldg02' | 'bldg01' | 'pair'
+let currentLightMode = 'golden';
+let wireframeEnabled = false;
+let soloKey = null;
+let activePresets = [];
+let camAnim = null;
+
+// Active subsystem registry for inspector: key -> { obj, meta, bldgId }
+const activeSubsystems = new Map();
+
+function loadBuildingGLB(bldgId) {
+  if (loadedModels.has(bldgId)) {
+    return Promise.resolve(loadedModels.get(bldgId));
+  }
+
+  const spec = BUILDINGS[bldgId];
+  const loaderOverlay = document.getElementById('loader');
+  const progressBar = document.getElementById('progress-bar');
+  const progressLabel = document.getElementById('progress-label');
+
+  document.getElementById('loader-kicker').textContent =
+    `URBAN ARCHITECTURAL DIGITAL TWIN · ${spec.badge}`;
+  document.getElementById('loader-title').textContent = spec.title;
+  document.getElementById('loader-sub').textContent = `${spec.address} · ${spec.dims}`;
+  loaderOverlay.style.backgroundImage =
+    `linear-gradient(180deg, rgba(11, 15, 21, 0.82), rgba(11, 15, 21, 0.94)), url('${spec.poster}')`;
+  progressBar.style.width = '12%';
+  progressLabel.textContent = `Loading ${spec.title}…`;
+  loaderOverlay.classList.remove('done');
+
+  return new Promise((resolve, reject) => {
+    loader.load(
+      spec.url,
+      (gltf) => {
+        const root = gltf.scene;
+        let tris = 0;
+        const origMats = new Map();
+        const subsystems = new Map();
+
+        root.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            origMats.set(child, child.material);
+
+            if (child.geometry) {
+              const idx = child.geometry.index;
+              tris += idx ? idx.count / 3 : child.geometry.attributes.position.count / 3;
+            }
+
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (!m) return;
+              if (m.transparent || m.opacity < 0.98) {
+                m.transparent = true;
+                m.depthWrite = false;
+                m.roughness = Math.min(m.roughness ?? 0.05, 0.14);
+                m.envMapIntensity = 1.7;
+              }
+            });
+          }
+        });
+
+        root.children.forEach((obj) => {
+          obj.userData.basePosition = obj.position.clone();
+          obj.userData.bldgId = bldgId;
+          subsystems.set(obj.name, obj);
+        });
+
+        const record = { root, tris: Math.round(tris), subsystems, origMats };
+        loadedModels.set(bldgId, record);
+        scene.add(root);
+
+        progressBar.style.width = '100%';
+        progressLabel.textContent = 'Ready';
+        setTimeout(() => loaderOverlay.classList.add('done'), 160);
+        resolve(record);
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.min(98, Math.round((xhr.loaded / xhr.total) * 100));
+          progressBar.style.width = `${Math.max(pct, 12)}%`;
+          const mb = (xhr.loaded / (1024 * 1024)).toFixed(1);
+          const totalMb = (xhr.total / (1024 * 1024)).toFixed(1);
+          progressLabel.textContent = `Streaming GLB (${mb} / ${totalMb} MB)…`;
+        }
+      },
+      (err) => {
+        console.error('Failed to load GLB:', err);
+        progressLabel.textContent = 'Error loading 3D model — check console.';
+        reject(err);
+      }
+    );
+  });
+}
+
+function applyLightingMode(mode) {
+  currentLightMode = mode;
+
+  // Restore materials on all loaded models first
+  loadedModels.forEach((rec) => {
+    rec.origMats.forEach((mat, mesh) => {
+      mesh.material = mat;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((m) => {
+        if (m) m.wireframe = wireframeEnabled;
+      });
+    });
+  });
+
+  if (mode === 'golden') {
+    updateSkyEnvironment(27, 40, 5.0, 1.85);
+    scene.background.setHex(0x151c26);
+    scene.fog.color.setHex(0x151c26);
+    sunLight.color.setHex(0xffdfb3);
+    sunLight.intensity = 3.25;
+    hemiLight.intensity = 0.68;
+    scene.environmentIntensity = 0.84;
+    renderer.toneMappingExposure = 1.06;
+    warmLightObjs.forEach(({ light, baseIntensity }) => (light.intensity = baseIntensity * 0.55));
+  } else if (mode === 'midday') {
+    updateSkyEnvironment(58, 28, 3.0, 1.1);
+    scene.background.setHex(0x1b2430);
+    scene.fog.color.setHex(0x1b2430);
+    sunLight.color.setHex(0xfff7eb);
+    sunLight.intensity = 3.6;
+    hemiLight.intensity = 0.92;
+    scene.environmentIntensity = 0.96;
+    renderer.toneMappingExposure = 1.0;
+    warmLightObjs.forEach(({ light, baseIntensity }) => (light.intensity = baseIntensity * 0.25));
+  } else if (mode === 'dusk') {
+    updateSkyEnvironment(3.5, 55, 8.0, 3.2);
+    scene.background.setHex(0x0b1019);
+    scene.fog.color.setHex(0x0b1019);
+    sunLight.color.setHex(0x7ca2ff);
+    sunLight.intensity = 0.78;
+    hemiLight.intensity = 0.34;
+    scene.environmentIntensity = 0.38;
+    renderer.toneMappingExposure = 1.18;
+    warmLightObjs.forEach(({ light, baseIntensity }) => (light.intensity = baseIntensity * 2.0));
+  } else if (mode === 'clay') {
+    updateSkyEnvironment(42, 38, 3.5, 1.2);
+    scene.background.setHex(0x181d24);
+    scene.fog.color.setHex(0x181d24);
+    sunLight.color.setHex(0xfff3e0);
+    sunLight.intensity = 3.1;
+    hemiLight.intensity = 0.8;
+    scene.environmentIntensity = 0.65;
+    renderer.toneMappingExposure = 1.02;
+    warmLightObjs.forEach(({ light }) => (light.intensity = 0));
+    clayMaterial.wireframe = wireframeEnabled;
+    loadedModels.forEach((rec) => {
+      rec.origMats.forEach((_, mesh) => {
+        mesh.material = clayMaterial;
+      });
+    });
+  }
+}
+
+function resetSubsystemTransformsAndVisibility() {
+  soloKey = null;
+  const explodeSlider = document.getElementById('explode-slider');
+  const explodeVal = document.getElementById('explode-val');
+  explodeSlider.value = '0';
+  explodeVal.textContent = '0%';
+
+  loadedModels.forEach((rec) => {
+    rec.subsystems.forEach((obj) => {
+      obj.visible = true;
+      if (obj.userData.basePosition) obj.position.copy(obj.userData.basePosition);
+    });
+  });
+}
+
+async function switchBuildingMode(mode, instantCam = false) {
+  activeMode = mode;
+  document.getElementById('pick-card').classList.add('hidden');
+
+  document.querySelectorAll('#bldg-group .seg-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.bldg === mode);
+  });
+
+  // Hide all currently loaded roots before positioning active ones
+  loadedModels.forEach((rec) => {
+    rec.root.visible = false;
+  });
+
+  activeSubsystems.clear();
+
+  if (mode === 'pair') {
+    const [rec01, rec02] = await Promise.all([
+      loadBuildingGLB('bldg01'),
+      loadBuildingGLB('bldg02'),
+    ]);
+    resetSubsystemTransformsAndVisibility();
+
+    // Align front avenue curbs along Z = +12.5m with a 4.0m cross-street gap between aprons
+    rec01.root.position.set(-16.5, 0, 3.35);
+    rec02.root.position.set(12.5, 0, 0.0);
+    rec01.root.visible = true;
+    rec02.root.visible = true;
+
+    sunLight.target.position.set(0, 18, 0);
+
+    const shiftedLights = [
+      ...BUILDINGS.bldg01.warmLights.map((l) => ({
+        ...l,
+        pos: [l.pos[0] - 16.5, l.pos[1], l.pos[2] + 3.35],
+      })),
+      ...BUILDINGS.bldg02.warmLights.map((l) => ({
+        ...l,
+        pos: [l.pos[0] + 12.5, l.pos[1], l.pos[2]],
+      })),
+    ];
+    rebuildWarmLights(shiftedLights);
+
+    // Register all 24 subsystems across both buildings
+    Object.entries(BUILDINGS.bldg02.subsystems).forEach(([name, meta]) => {
+      const obj = rec02.subsystems.get(name);
+      if (obj) {
+        activeSubsystems.set(`bldg02:${name}`, {
+          obj,
+          meta: { ...meta, code: `02·${meta.code}`, label: meta.label },
+          bldgId: 'bldg02',
+        });
+      }
+    });
+    Object.entries(BUILDINGS.bldg01.subsystems).forEach(([name, meta]) => {
+      const obj = rec01.subsystems.get(name);
+      if (obj) {
+        activeSubsystems.set(`bldg01:${name}`, {
+          obj,
+          meta: { ...meta, code: `01·${meta.code}`, label: meta.label },
+          bldgId: 'bldg01',
+        });
+      }
+    });
+
+    document.getElementById('bldg-badge').textContent = 'CITY BLOCK · 01 + 02';
+    document.getElementById('bldg-title').textContent = 'Mercer Exchange + Meridian Financial';
+    document.getElementById('bldg-addr').textContent = '1:1 Urban Streetfront Scale';
+    document.getElementById('scene-metrics').textContent =
+      `53.9m Streetfront × 54.85m Peak · 24 Subsystems · ${(rec01.tris + rec02.tris).toLocaleString()} Tris · Real-Time PBR`;
+    document.getElementById('panel-subtitle').textContent = '24 Combined Subsystems';
+
+    activePresets = PAIR_CAMERAS;
+  } else {
+    const spec = BUILDINGS[mode];
+    const rec = await loadBuildingGLB(mode);
+    resetSubsystemTransformsAndVisibility();
+
+    rec.root.position.set(0, 0, 0);
+    rec.root.visible = true;
+    sunLight.target.position.set(0, mode === 'bldg02' ? 22 : 9, 0);
+
+    rebuildWarmLights(spec.warmLights);
+
+    Object.entries(spec.subsystems).forEach(([name, meta]) => {
+      const obj = rec.subsystems.get(name);
+      if (obj) {
+        activeSubsystems.set(`${mode}:${name}`, { obj, meta, bldgId: mode });
+      }
+    });
+
+    document.getElementById('bldg-badge').textContent = spec.badge;
+    document.getElementById('bldg-title').textContent = spec.title;
+    document.getElementById('bldg-addr').textContent = spec.address;
+    document.getElementById('scene-metrics').textContent =
+      `${spec.dims} · ${rec.subsystems.size} Subsystems · ${rec.tris.toLocaleString()} Tris · Real-Time PBR`;
+    document.getElementById('panel-subtitle').textContent = `${rec.subsystems.size} Building Subsystems`;
+
+    activePresets = spec.cameras;
+  }
+
+  buildCameraDock();
+  buildSubsystemList();
+  applyLightingMode(currentLightMode);
+  flyToPreset(activePresets[0].key, instantCam);
+}
+
+// ============================================================================
+// CAMERA BOOKMARK DOCK & FLIGHT
+// ============================================================================
+
+function buildCameraDock() {
+  const dock = document.getElementById('camera-dock');
+  dock.innerHTML = '';
+  activePresets.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = `cam-btn${idx === 0 ? ' active' : ''}`;
+    btn.dataset.cam = p.key;
+    btn.textContent = p.label;
+    btn.addEventListener('click', () => {
+      dock.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (p.key !== 'interior' && soloKey === null) {
+        activeSubsystems.forEach(({ obj }) => (obj.visible = true));
+        syncSubsystemUI();
+      }
+      flyToPreset(p.key, false);
+    });
+    dock.appendChild(btn);
+  });
+}
+
+function flyToPreset(key, instant = false) {
+  const preset = activePresets.find((p) => p.key === key);
+  if (!preset) return;
+
+  if (instant) {
+    camera.position.set(...preset.pos);
+    controls.target.set(...preset.target);
+    controls.update();
+    camAnim = null;
+  } else {
+    camAnim = {
+      startPos: camera.position.clone(),
+      endPos: new THREE.Vector3(...preset.pos),
+      startTarget: controls.target.clone(),
+      endTarget: new THREE.Vector3(...preset.target),
+      t: 0,
+    };
+  }
+
+  if (key === 'interior' && activeMode !== 'pair') {
+    const spec = BUILDINGS[activeMode];
+    const rec = loadedModels.get(activeMode);
+    if (spec && rec) {
+      spec.cutawayHide.forEach((subName) => {
+        const obj = rec.subsystems.get(subName);
+        if (obj) obj.visible = false;
+      });
+      syncSubsystemUI();
+    }
+  }
+}
+
+// ============================================================================
+// SUBSYSTEM INSPECTOR LIST, SOLO & TECTONIC EXPLODE
+// ============================================================================
+
+const listEl = document.getElementById('subsystem-list');
+
+function buildSubsystemList() {
+  listEl.innerHTML = '';
+
+  activeSubsystems.forEach(({ obj, meta }, key) => {
+    const row = document.createElement('div');
+    row.className = 'sub-item';
+    row.dataset.sub = key;
+
+    row.innerHTML = `
+      <div class="sub-left">
+        <span class="sub-num">${meta.code}</span>
+        <span class="sub-name" title="${meta.label}">${meta.label}</span>
+      </div>
+      <div class="sub-actions">
+        <button class="solo-btn" data-solo="${key}" title="Solo Subsystem">SOLO</button>
+      </div>
+    `;
+
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.solo-btn')) return;
+      soloKey = null;
+      obj.visible = !obj.visible;
+      syncSubsystemUI();
+    });
+
+    row.querySelector('.solo-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (soloKey === key) {
+        soloKey = null;
+        activeSubsystems.forEach((entry) => (entry.obj.visible = true));
+      } else {
+        soloKey = key;
+        activeSubsystems.forEach((entry, k) => (entry.obj.visible = k === key));
+      }
+      syncSubsystemUI();
+    });
+
+    listEl.appendChild(row);
+  });
+}
+
+function syncSubsystemUI() {
+  document.querySelectorAll('.sub-item').forEach((row) => {
+    const entry = activeSubsystems.get(row.dataset.sub);
+    row.classList.toggle('hidden-sub', entry ? !entry.obj.visible : false);
+    const sbtn = row.querySelector('.solo-btn');
+    if (sbtn) sbtn.classList.toggle('active', soloKey === row.dataset.sub);
+  });
+}
+
+const explodeSlider = document.getElementById('explode-slider');
+const explodeVal = document.getElementById('explode-val');
+explodeSlider.addEventListener('input', () => {
+  const frac = Number(explodeSlider.value) / 100;
+  explodeVal.textContent = `${explodeSlider.value}%`;
+  activeSubsystems.forEach(({ obj, meta }) => {
+    const base = obj.userData.basePosition || new THREE.Vector3();
+    const off = meta.explode || [0, 0, 0];
+    obj.position.set(base.x + off[0] * frac, base.y + off[1] * frac, base.z + off[2] * frac);
+  });
+});
+
+// ============================================================================
+// TOP-BAR, MODAL & VIEWPORT CLICK-TO-INSPECT BINDINGS
+// ============================================================================
+
+document.querySelectorAll('#bldg-group .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    switchBuildingMode(btn.dataset.bldg, false);
+  });
+});
+
+document.querySelectorAll('#lighting-group .seg-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#lighting-group .seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyLightingMode(btn.dataset.light);
+  });
+});
+
+document.getElementById('btn-show-all').addEventListener('click', () => {
+  resetSubsystemTransformsAndVisibility();
+  syncSubsystemUI();
+});
+
+const wireBtn = document.getElementById('btn-wireframe');
+wireBtn.addEventListener('click', () => {
+  wireframeEnabled = !wireframeEnabled;
+  wireBtn.classList.toggle('active', wireframeEnabled);
+  clayMaterial.wireframe = wireframeEnabled;
+  loadedModels.forEach((rec) => {
+    rec.origMats.forEach((_, mesh) => {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((m) => {
+        if (m) m.wireframe = wireframeEnabled;
+      });
+    });
+  });
+});
+
+const autoBtn = document.getElementById('btn-autorotate');
+autoBtn.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  controls.autoRotateSpeed = 1.05;
+  autoBtn.classList.toggle('active', controls.autoRotate);
+});
+
+const panelEl = document.getElementById('inspector-panel');
+const togglePanelBtn = document.getElementById('btn-toggle-panel');
+togglePanelBtn.addEventListener('click', () => {
+  const collapsed = panelEl.classList.toggle('collapsed');
+  togglePanelBtn.textContent = collapsed ? '+' : '−';
+});
+
+const modalEl = document.getElementById('masterplan-modal');
+document.getElementById('btn-masterplan').addEventListener('click', () => modalEl.classList.remove('hidden'));
+document.getElementById('modal-close').addEventListener('click', () => modalEl.classList.add('hidden'));
+modalEl.addEventListener('click', (e) => {
+  if (e.target === modalEl) modalEl.classList.add('hidden');
+});
+
+document.querySelectorAll('[data-jump-bldg]').forEach((card) => {
+  card.addEventListener('click', () => {
+    modalEl.classList.add('hidden');
+    switchBuildingMode(card.dataset.jumpBldg, false);
+  });
+});
+
+// Raycast Click-to-Inspect
+const raycaster = new THREE.Raycaster();
+const pointerDown = new THREE.Vector2();
+const pickCard = document.getElementById('pick-card');
+
+canvas.addEventListener('pointerdown', (e) => {
+  pointerDown.set(e.clientX, e.clientY);
+  camAnim = null;
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 5) return;
+  const ndc = new THREE.Vector2(
+    (e.clientX / window.innerWidth) * 2 - 1,
+    -(e.clientY / window.innerHeight) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+
+  const candidates = [];
+  activeSubsystems.forEach(({ obj }) => {
+    if (obj.visible) candidates.push(obj);
+  });
+  const hits = raycaster.intersectObjects(candidates, true);
+  if (!hits.length) return;
+
+  const hitMesh = hits[0].object;
+  let topObj = hitMesh;
+  while (topObj.parent && !topObj.userData.bldgId) {
+    topObj = topObj.parent;
+  }
+  const bldgId = topObj.userData.bldgId || 'bldg02';
+  const entry = activeSubsystems.get(`${bldgId}:${topObj.name}`);
+  const meta = entry?.meta || {
+    code: '•',
+    label: topObj.name,
+    desc: 'Architectural building subsystem.',
+  };
+
+  const rec = loadedModels.get(bldgId);
+  const origMat = rec?.origMats.get(hitMesh);
+  const matName = Array.isArray(origMat)
+    ? origMat.map((m) => m?.name).join(', ')
+    : origMat?.name || hitMesh.material?.name || 'PBR Material';
+
+  document.getElementById('pick-code').textContent = meta.code;
+  document.getElementById('pick-title').textContent = meta.label;
+  document.getElementById('pick-mat').textContent = `Material: ${matName}`;
+  document.getElementById('pick-desc').textContent = meta.desc;
+  pickCard.classList.remove('hidden');
+});
+
+document.getElementById('pick-close').addEventListener('click', () => {
+  pickCard.classList.add('hidden');
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Boot directly into Building 02: The Meridian Financial Center!
+switchBuildingMode('bldg02', true);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 1.9);
+    const ease = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+    controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();

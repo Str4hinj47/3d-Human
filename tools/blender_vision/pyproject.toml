@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blender-vision"
+version = "0.1.0"
+description = "Headless 3D visual feedback tool for Arena.ai Agent Mode — lets AI agents see and inspect the Blender models they build by code as multi-angle screenshots."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "Pillow>=9.0.0",
+]
+
+[project.scripts]
+blender-vision = "blender_vision.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["blender_vision*"]
