@@ -13,6 +13,105 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg07b: {
+    id: 'bldg07b',
+    badge: 'BLDG 07B · VARIANT',
+    title: 'The Grand Astoria (Terracotta Jazz-Age)',
+    address: '760 Grand Boulevard',
+    dims: '24.0m × 20.0m × 32.40m',
+    url: './models/bldg_07b_astoria_terracotta.glb',
+    poster: '/models/poster_bldg_07b.png',
+    cutawayHide: ['04_ArtDeco_Limestone_Tower_Shaft', '05_Bronze_Spandrels_And_Windows'],
+    warmLights: [
+      { pos: [0.0, 3.8, 7.2], intensity: 22, distance: 16 },
+      { pos: [0.0, 29.0, 0.0], intensity: 20, distance: 16 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Terracotta Hotel', pos: [26.0, 20.0, 28.0], target: [0.0, 14.5, 0.0] },
+      { key: 'marquee', label: 'Brass Marquee & Arrival', pos: [8.5, 4.2, 16.5], target: [0.0, 3.2, 6.2] },
+      { key: 'conservatory', label: 'Rooftop Glass Conservatory', pos: [15.0, 32.0, 16.0], target: [0.0, 28.0, 0.0] },
+    ],
+    subsystems: {
+      '01_Valet_Plaza_And_RedCarpet': { code: '01', label: 'Valet Plaza & Arrival Carpet', desc: 'Slate arrival plaza, carpet runner with brass stanchions & Art-Deco streetlamps.', explode: [0, -2.0, 0] },
+      '02_BlackGranite_Grand_Podium': { code: '02', label: 'Black Granite Grand Podium', desc: 'Flamed black-granite arrival podium crowned by a polished brass Art-Deco frieze.', explode: [0, 0, 0] },
+      '03_ArtDeco_Marquee_And_BladeSign': { code: '03', label: 'Brass Marquee & Revolving Door', desc: 'Cantilevered brass-and-bronze hotel marquee with 1:1 THE GRAND ASTORIA sign & revolving drum.', explode: [0, 0.4, 4.4] },
+      '04_ArtDeco_Limestone_Tower_Shaft': { code: '04', label: 'Jazz-Age Terracotta Shaft', desc: 'Warm Jazz-Age terracotta Art-Deco tower shaft with fluted pilasters & brass Deco finials.', explode: [0, 1.0, 0] },
+      '05_Bronze_Spandrels_And_Windows': { code: '05', label: 'Bronze Spandrels & Windows', desc: 'Dark-bronze recessed spandrel panels & multi-story hotel suite casement glazing.', explode: [0, 1.0, 3.0] },
+      '06_Floor07_Setback_And_Terrace': { code: '06', label: '7th-Floor Setback Terrace', desc: 'Executive 7th-floor terracotta setback suite level with glass & brass balustrade terrace.', explode: [0, 3.4, 0] },
+      '07_Rooftop_Glass_Conservatory': { code: '07', label: 'Rooftop Glass Conservatory', desc: '8th-floor bronze-ribbed glass conservatory & sky bar crowned by an Art-Deco brass spire.', explode: [0, 6.2, 0] },
+      '08_Interior_Lobby_And_SkyBar': { code: '08', label: 'Lobby Terrazzo & Chandeliers', desc: 'Grand terrazzo lobby floor & glowing warm rooftop sky-bar chandeliers.', explode: [0, 0.8, 0] },
+      '09_Side_Glazing_And_Brass_Fins': { code: '09', label: 'Side Suite Glazing', desc: 'Side elevation hotel suite windows.', explode: [2.4, 1.0, 0] },
+      '10_Rooftop_HVAC_Plant': { code: '10', label: 'Rooftop Cooling Plant', desc: 'Screened rooftop HVAC equipment.', explode: [0, 5.2, -2.0] },
+      '11_Rear_Service_Linen_Dock': { code: '11', label: 'Rear Valet & Linen Dock', desc: 'Rear hotel service & linen delivery bay.', explode: [0, 0.2, -4.0] },
+      '12_Downspouts_And_FDC': { code: '12', label: 'Downspouts & Brass FDC', desc: 'Bronze stormwater downspouts & polished brass Siamese FDC with alarm gong.', explode: [0, 0.2, -4.4] },
+    },
+  },
+  bldg06b: {
+    id: 'bldg06b',
+    badge: 'BLDG 06B · VARIANT',
+    title: 'Precinct 7 (Cobalt-Navy & Charcoal)',
+    address: '720 Civic Parkway',
+    dims: '22.0m × 18.0m × 19.60m',
+    url: './models/bldg_06b_precinct7_navy.glb',
+    poster: '/models/poster_bldg_06b.png',
+    cutawayHide: ['05_Glazed_Ceramic_Rainscreen_Upper', '06_Clinical_Ribbon_Windows_And_Sunshades'],
+    warmLights: [
+      { pos: [-2.0, 4.2, 1.5], intensity: 22, distance: 16 },
+      { pos: [8.2, 3.6, 1.0], intensity: 16, distance: 12 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Cobalt-Navy EMS', pos: [22.0, 14.5, 22.5], target: [-0.8, 7.2, 0.0] },
+      { key: 'bays', label: 'Cobalt-Blue Apparatus Bays', pos: [-6.5, 4.2, 16.5], target: [-2.2, 3.2, 4.5] },
+      { key: 'comms', label: 'Comms Tower & Solar Roof', pos: [-16.0, 22.0, 15.0], target: [-2.5, 14.5, -1.0] },
+    ],
+    subsystems: {
+      '01_Apron_TrenchDrain_And_Streetscape': { code: '01', label: 'Apron, Trench Drain & Bollards', desc: 'Concrete apparatus driveway apron, slotted trench drain, safety bollards & LED streetlamps.', explode: [0, -2.0, 0] },
+      '02_Precast_Concrete_Base_And_Portals': { code: '02', label: 'Charcoal Precast & Navy Portals', desc: 'Dark charcoal architectural precast base framed by municipal cobalt-navy apparatus portals.', explode: [0, 0, 1.8] },
+      '03_Apparatus_Bay_BiFold_Doors_And_Beacons': { code: '03', label: 'Cobalt-Navy Bi-Fold Doors', desc: 'Two 4.2m x 4.4m cobalt-navy glazed sectional apparatus doors & Red/Green beacons.', explode: [0, 0.3, 3.8] },
+      '04_Urgent_Care_Canopy_And_Ambulance_Dropoff': { code: '04', label: '24/7 Urgent Care Canopy', desc: 'Cantilevered white-and-navy ambulance drop-off canopy & automatic sliding glass doors.', explode: [4.6, 0.2, 0] },
+      '05_Glazed_Ceramic_Rainscreen_Upper': { code: '05', label: 'Glazed Ceramic Rainscreen', desc: 'Crisp silver-white glazed ceramic rainscreen tiles with cobalt-navy crown band.', explode: [0, 1.2, 0] },
+      '06_Clinical_Ribbon_Windows_And_Sunshades': { code: '06', label: 'Clinical Ribbon Windows', desc: 'Horizontal low-E clinical ribbon windows with aluminum brise-soleil sunshades.', explode: [0, 1.0, 3.2] },
+      '07_Interior_Apparatus_Bay_And_Clinic': { code: '07', label: 'Apparatus Bay & Clinic', desc: 'Epoxy apparatus bay floor, parked emergency rig silhouette & brass fireman pole.', explode: [0, 0.8, 0] },
+      '08_Parapet_TPO_Roof_And_Bulkhead': { code: '08', label: 'TPO Roof & Charcoal Bulkhead', desc: 'White TPO cool-roof deck & charcoal precast hose-drying bulkhead.', explode: [0, 3.2, 0] },
+      '09_Rooftop_Lattice_Comms_Tower': { code: '09', label: '7.2m Lattice Dispatch Tower', desc: 'Galvanized steel lattice radio/dispatch tower with microwave drum & FAA beacon.', explode: [-2.0, 6.0, -1.0] },
+      '10_Rooftop_Medical_HVAC_And_Solar': { code: '10', label: 'Medical HEPA/DOAS & 6 Solar PV', desc: 'Medical HEPA/DOAS air-handling unit & 6 resilient microgrid solar PV panels.', explode: [1.2, 5.2, 0] },
+      '11_Emergency_Diesel_Generator_And_MedGas': { code: '11', label: 'Backup Generator & O2 Manifold', desc: 'Fenced rear resilience yard with backup diesel generator & green O2 cylinders.', explode: [2.2, 0.2, -4.6] },
+      '12_Stormwater_FDC_And_Rear_Bay_Doors': { code: '12', label: 'Rear Drive-Thru Bays & FDC', desc: 'Rear cobalt-navy drive-thru exit bays, downspouts & polished brass Siamese FDC.', explode: [-1.2, 0.2, -4.6] },
+    },
+  },
+  bldg05b: {
+    id: 'bldg05b',
+    badge: 'BLDG 05B · VARIANT',
+    title: 'Foundry Works (Cream-City Brick)',
+    address: '524 Foundry Row',
+    dims: '26.0m × 18.0m × 24.30m',
+    url: './models/bldg_05b_foundry_cream.glb',
+    poster: '/models/poster_bldg_05b.png',
+    cutawayHide: ['03_Soot_Brick_Walls_And_Corbel_Cornice', '04_Factory_Sash_Windows_And_Arches'],
+    warmLights: [
+      { pos: [-6.8, 3.8, 3.5], intensity: 20, distance: 15 },
+      { pos: [-1.0, 11.5, 2.0], intensity: 16, distance: 16 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Cream-City Loft', pos: [24.0, 17.5, 25.0], target: [-0.8, 10.5, 0.0] },
+      { key: 'dock', label: 'Raised Truck Loading Dock', pos: [23.0, 5.2, 7.5], target: [10.0, 3.2, 0.0] },
+      { key: 'watertower', label: 'Water Tower & Cyclone', pos: [-18.0, 28.0, 14.0], target: [-3.5, 20.5, -1.5] },
+    ],
+    subsystems: {
+      '01_Cobblestone_Apron_And_Streetscape': { code: '01', label: 'Streetscape & Taproom Patio', desc: 'Granite curbs, concrete sidewalk, forest-green streetlamps & taproom tables.', explode: [0, -2.0, 0] },
+      '02_Granite_Plinth_And_CastIron_Pilasters': { code: '02', label: 'Granite Plinth & Green Pilasters', desc: 'Rusticated granite foundation plinth & heritage forest-green cast-iron pilasters.', explode: [0, 0, 1.8] },
+      '03_Soot_Brick_Walls_And_Corbel_Cornice': { code: '03', label: 'Cream-City Buff Brick Walls', desc: '4-story Milwaukee/Chicago Cream-City yellow-buff brick walls, corbels & star plates.', explode: [0, 0.5, 0] },
+      '04_Factory_Sash_Windows_And_Arches': { code: '04', label: 'Forest-Green Factory Sash', desc: '4x4 divided-lite heritage forest-green steel factory casement windows.', explode: [0, 0.4, 3.4] },
+      '05_Brewpub_Entry_And_Steel_Canopy': { code: '05', label: 'Taproom Portal & Canopy', desc: 'Industrial glazed storefront, corrugated tie-rod canopy & gooseneck barn lamps.', explode: [-2.8, 0.2, 3.6] },
+      '06_Raised_Loading_Dock_And_RollUp_Doors': { code: '06', label: 'Raised 1.2m Truck Loading Dock', desc: 'Concrete truck dock, rubber bumpers, 2 corrugated roll-up doors & 1:1 stencil sign.', explode: [4.8, 0.2, 0] },
+      '07_Cantilevered_Pratt_Hoist_Beam': { code: '07', label: 'Pratt-Truss Monorail Hoist', desc: '4th-floor timber freight hatch with cantilevered steel I-beam hoist & pulley.', explode: [2.4, 1.8, 3.4] },
+      '08_Heavy_Timber_Interior_And_Lofts': { code: '08', label: 'Heavy-Timber Lofts & Copper Tanks', desc: 'Heavy-timber slabs, post-and-beam columns & ground-floor copper fermentation tanks.', explode: [0, 1.0, 0] },
+      '09_Stepped_Parapet_And_Roof_Deck': { code: '09', label: 'Copper Coping & Roof Deck', desc: 'Built-up roof deck, Cream-City brick parapet & patinated verdigris copper coping.', explode: [0, 3.0, 0] },
+      '10_Rooftop_Cedar_Water_Tower': { code: '10', label: 'Cedar Water Tower & Green Cap', desc: 'Cedar-stave water tank with heritage green steel tension hoops & conical cap.', explode: [-2.0, 5.8, 0] },
+      '11_Brick_Boiler_Chimney_And_Cyclone': { code: '11', label: 'Cream-Brick Chimney & Cyclone', desc: 'Cream-City brick boiler chimney stack & galvanized cyclone dust separator.', explode: [1.5, 6.2, -1.8] },
+      '12_Exterior_Fire_Escape_FDC_And_Utilities': { code: '12', label: 'Fire Escape, FDC & Dumpsters', desc: 'Rear steel fire escape, galvanized downspouts, brass FDC & refuse dumpsters.', explode: [0, 0.2, -4.6] },
+    },
+  },
   bldg04b: {
     id: 'bldg04b',
     badge: 'BLDG 04B · VARIANT',
@@ -722,7 +821,7 @@ const clayMaterial = new THREE.MeshStandardMaterial({
 const loader = new GLTFLoader();
 const loadedModels = new Map();
 
-let activeMode = 'bldg04b'; // 'bldg04b' | 'bldg03b' | 'bldg02b' | 'bldg07' | 'bldg01b' | 'bldg06' | 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
+let activeMode = 'bldg07b'; // 'bldg07b' | 'bldg06b' | 'bldg05b' | 'bldg04b' | 'bldg03b' | 'bldg02b' | 'bldg07' | 'bldg01b' | 'bldg06' | 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
 let currentLightMode = 'golden';
 let wireframeEnabled = false;
 let soloKey = null;
@@ -1240,8 +1339,8 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 04B: Civic Athenaeum White Marble & Charcoal Zinc Variant!
-switchBuildingMode('bldg04b', true);
+// Boot directly into Building 07B: Grand Astoria Terracotta Jazz-Age Variant!
+switchBuildingMode('bldg07b', true);
 
 const clock = new THREE.Clock();
 function animate() {
