@@ -54,6 +54,7 @@
       <p id="areaStablaDesc">Binarna stabla od formalne definicije do rekurzivnih zadataka: BrojCvorova, Zbir vrednosti, BrojListova, stabla pretrage i primene.</p>
       <div class="area-meta"><span>18 tema</span><span>19 kvizova</span><span>1 završni ispit</span></div>
       <div class="area-progress" aria-hidden="true"><span class="ap-track"><span class="ap-fill" id="stablaBar"></span></span><span class="ap-text"><strong id="stablaDone">0</strong>/18 savladano</span></div>
+      <div class="area-game" id="stablaGame"></div>
       <span class="area-cta">Otvori mapu i lekcije <span class="cta-arrow">→</span></span>
     </a>
 
@@ -63,6 +64,7 @@
       <p id="areaAsdDesc">Analiza petlji i rast funkcija, Master teorem sa primerima i stablom poziva, stek / red / deque, uravnotežene zagrade, grafovi i usmereni grafovi.</p>
       <div class="area-meta"><span>12 tema</span><span>12 kvizova</span><span>1 završni ispit</span></div>
       <div class="area-progress" aria-hidden="true"><span class="ap-track"><span class="ap-fill" id="asdBar"></span></span><span class="ap-text"><strong id="asdDone">0</strong>/12 savladano</span></div>
+      <div class="area-game" id="asdGame"></div>
       <span class="area-cta">Otvori mapu i lekcije <span class="cta-arrow">→</span></span>
     </a>
   </div>
@@ -97,6 +99,7 @@
   <span><a href="stabla.html" style="color:inherit">🌳 Stabla u C#</a> · <a href="asd.html" style="color:inherit">Σ Algoritmi i strukture →</a></span>
 </footer>
 
+<script src="gamification.js"></script>
 <script>
 /* Učenje — početna: napredak iz localStorage-a + pretraga lekcija (bez zavisnosti) */
 'use strict';
@@ -153,6 +156,18 @@ document.getElementById('asdDone').textContent = asdDone.size;
 document.getElementById('stablaBar').style.width = (Math.min(stablaDone.size, 18) / 18 * 100) + '%';
 document.getElementById('asdBar').style.width = (Math.min(asdDone.size, 12) / 12 * 100) + '%';
 document.querySelectorAll('.groupDone').forEach(el => { el.textContent = el.dataset.area === 'stabla' ? stablaDone.size : asdDone.size; });
+
+function gameLine(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key)) || {};
+    const xp = raw.xp || 0;
+    const streak = (raw.streak && raw.streak.count) || 0;
+    const lvl = GameKit.computeLevel(xp);
+    return `<span class="ag-chip">${lvl.emoji} Lv ${lvl.level} · ${xp} XP</span><span class="ag-chip">🔥 ${streak} ${streak === 1 ? 'dan' : 'dana'}</span><span class="ag-chip ag-muted">${lvl.name}</span>`;
+  } catch { return ''; }
+}
+document.getElementById('stablaGame').innerHTML = gameLine('stabla-csharp-progress-v1');
+document.getElementById('asdGame').innerHTML = gameLine('asd-progress-v1');
 
 const input = document.getElementById('hubSearch');
 const clearBtn = document.getElementById('hubClear');

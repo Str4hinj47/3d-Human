@@ -37,6 +37,7 @@
     <a class="nav-link nav-ext" href="asd.html" title="Algoritmi i strukture podataka — novi odeljak">Σ ASD · Algoritmi</a>
   </nav>
   <div class="header-progress" id="headerProgress" aria-hidden="true"></div>
+  <div class="arcade-hud" id="arcadeHud" aria-hidden="true"></div>
 </header>
 
 <main id="main">
@@ -54,6 +55,7 @@
         <span><i class="l-done"></i> Savladano</span>
       </div>
     </div>
+    <div class="next-step" id="nextStep" aria-live="polite"></div>
     <div class="map-shell">
       <div class="map-toolbar" aria-label="Zoom">
         <button id="zoomIn" title="Uvećaj" aria-label="Uvećaj mapu">＋</button>
@@ -105,6 +107,14 @@
         <h2>Savladano gradivo</h2>
         <div class="overall-stats" id="overallStats"></div>
       </div>
+      <div class="progress-card game-card">
+        <h2>Tvoja igra</h2>
+        <div class="level-meter" id="levelMeter"></div>
+        <div class="game-stats" id="gameStats"></div>
+        <div class="streak-row"><span class="streak-big" id="streakBig"></span></div>
+        <h2 class="ach-title">Bedževi</h2>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </div>
       <div class="progress-list">
         <h2>Po temama</h2>
         <div id="progressRows"></div>
@@ -125,6 +135,7 @@
 <script src="data-graph.js"></script>
 <script src="data-lessons.js"></script>
 <script src="data-quizzes.js"></script>
+<script src="gamification.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

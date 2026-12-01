@@ -10,11 +10,101 @@ const TOTAL_NODES = GRAPH_NODES.length;
 
 /* ---------- čuvanje stanja ---------- */
 function loadState() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY)) || { nodes: {}, final: null }; }
-  catch { return { nodes: {}, final: null }; }
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY)) || freshState();
+    const merged = Object.assign(freshState(), s);
+    merged.streak = Object.assign({ count: 0, last: null }, s && s.streak);
+    merged.achievements = Array.isArray(s && s.achievements) ? s.achievements : [];
+    return merged;
+  } catch { return freshState(); }
 }
 function saveState(s) { try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch { /* storage nedostupan — napredak vazi samo za ovu sesiju */ } }
 let STATE = loadState();
+
+/* ---------- igra: XP, nivoi, bedževi, serija ---------- */
+function freshState() {
+  return Object.assign({ nodes: {}, final: null }, GameKit.freshGameState());
+}
+function readCount() {
+  return GRAPH_NODES.filter(n => nodeEntry(n.id).read).length;
+}
+function statsSnapshot() {
+  return {
+    read: readCount(),
+    done: doneCount(),
+    total: TOTAL_NODES,
+    perfect: STATE.perfectCount || 0,
+    attempts: STATE.attemptCount || 0,
+    streak: (STATE.streak && STATE.streak.count) || 0,
+    examPassed: !!(STATE.final && STATE.final.passed),
+    examBest: STATE.final ? STATE.final.best : 0,
+    xp: STATE.xp || 0,
+  };
+}
+function noteActivity() {
+  const prevCount = (STATE.streak && STATE.streak.count) || 0;
+  STATE.streak = GameKit.touchStreak(STATE.streak);
+  if (STATE.streak.count > prevCount && STATE.streak.count >= 2) toast('🔥 Serija: ' + STATE.streak.count + ' dana zaredom');
+  saveState(STATE);
+}
+function checkAchievements() {
+  const newly = GameKit.evaluateAchievements(statsSnapshot(), STATE.achievements || []);
+  if (!newly.length) return;
+  STATE.achievements = (STATE.achievements || []).concat(newly.map(a => a.id));
+  STATE.xp = (STATE.xp || 0) + newly.length * 15;
+  saveState(STATE);
+  GameKit.showUnlockModal(newly);
+  renderGameHud();
+}
+function grantXP(n, anchorEl) {
+  if (n <= 0) return 0;
+  STATE.xp = (STATE.xp || 0) + n;
+  saveState(STATE);
+  GameKit.floatXp(n, anchorEl);
+  renderGameHud();
+  checkAchievements();
+  return n;
+}
+function renderGameHud() {
+  const hud = document.getElementById('arcadeHud');
+  if (hud) {
+    const lvl = GameKit.computeLevel(STATE.xp || 0);
+    const flame = (STATE.streak && STATE.streak.count) || 0;
+    hud.innerHTML = `<span class="hud-chip hud-level" title="${escapeHtml(lvl.name)} · ${STATE.xp || 0} XP">${lvl.emoji} Lv ${lvl.level} · ${STATE.xp || 0} XP</span><span class="hud-chip hud-streak" title="Serija učenja — uči bar kratko svaki dan">🔥 ${flame} ${flame === 1 ? 'dan' : 'dana'}</span>`;
+  }
+  renderNextStep();
+}
+function renderNextStep() {
+  const el = document.getElementById('nextStep');
+  if (!el) return;
+  const nextId = GRAPH_NODES.map(n => n.id).find(id => !nodeEntry(id).done);
+  if (!nextId) {
+    el.innerHTML = `<div class="ns-inner ns-done"><span class="ns-emoji" aria-hidden="true">👑</span><div><strong>Mapa je u potpunosti savladana!</strong><small>Ostalo ti je samo da uživaš u znanju — ili jurni savršen završni ispit.</small></div><a class="btn primary sm" href="#/napredak">Pogledaj napredak →</a></div>`;
+    return;
+  }
+  const n = NODE_INDEX[nextId];
+  el.innerHTML = `<div class="ns-inner"><span class="ns-emoji" aria-hidden="true">🎯</span><div><strong>Sledeći korak: ${escapeHtml(n.title)}</strong><small>${escapeHtml(GameKit.goalGradientLine(doneCount(), TOTAL_NODES))}</small></div><button class="btn primary sm" data-lesson="${nextId}">Nastavi →</button></div>`;
+}
+function nextLessonTeaser(currentId) {
+  const idx = GRAPH_NODES.findIndex(n => n.id === currentId);
+  const after = GRAPH_NODES.slice(idx + 1).find(n => !nodeEntry(n.id).done) || GRAPH_NODES.find(n => n.id !== currentId && !nodeEntry(n.id).done);
+  if (!after) return `<div class="next-card next-final"><span class="nc-emoji" aria-hidden="true">🎓</span><div><strong>Stigao si do kraja mape!</strong><small>Sve lekcije su iza tebe — proveri se završnim ispitom.</small></div><button class="btn primary sm" data-quiz="__final__">Završni ispit →</button></div>`;
+  return `<div class="next-card"><span class="nc-emoji" aria-hidden="true">🔮</span><div><strong>Šta je sledeće?</strong><small>„${escapeHtml(NODE_INDEX[after.id].title)}“ — ${escapeHtml(NODE_INDEX[after.id].short || '')}</small></div><button class="btn primary sm" data-lesson="${after.id}">Otvori →</button></div>`;
+}
+function renderProgressGame() {
+  const lm = document.getElementById('levelMeter');
+  if (lm) lm.innerHTML = GameKit.levelMeterHtml(STATE.xp || 0);
+  const sb = document.getElementById('streakBig');
+  if (sb) {
+    const flame = (STATE.streak && STATE.streak.count) || 0;
+    sb.innerHTML = `<span class="streak-flame" aria-hidden="true">🔥</span><span class="streak-txt"><strong>${flame}</strong> ${flame === 1 ? 'dan' : 'dana'} zaredom<small>${escapeHtml(GameKit.streakHint(flame))}</small></span>`;
+  }
+  const rs = document.getElementById('gameStats');
+  if (rs) rs.innerHTML = `<span>📖 Pročitano: <strong>${readCount()}/${TOTAL_NODES}</strong></span><span>💯 Savršenih: <strong>${STATE.perfectCount || 0}</strong></span><span>🔁 Pokušaja: <strong>${STATE.attemptCount || 0}</strong></span>`;
+  const ag = document.getElementById('achievementsGrid');
+  if (ag) ag.innerHTML = GameKit.achievementsGridHtml(STATE.achievements || []);
+}
+
 
 function nodeEntry(id) {
   return STATE.nodes[id] || { read: false, best: 0, attempts: 0, done: false };
@@ -138,6 +228,7 @@ function renderHeaderProgress() {
 /* ---------- render: mapa znanja ---------- */
 let mapTransform = { x: 0, y: 0, k: 1 };
 let selectedNode = null;
+let justCompletedId = null;
 
 function nodeFill(status) {
   return status === 'done' ? 'var(--ok)' : status === 'learning' ? 'var(--warn)' : 'var(--todo)';
@@ -186,6 +277,11 @@ function buildMap() {
     g.addEventListener('click', open);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   });
+  if (justCompletedId) {
+    const g = svg.querySelector(`.map-node[data-id="${justCompletedId}"]`);
+    if (g) g.classList.add('just-completed');
+    justCompletedId = null;
+  }
   applyMapTransform();
 }
 function applyMapTransform() {
@@ -276,11 +372,19 @@ function renderLesson(id) {
         <button class="btn primary" id="markReadBtn">${nodeEntry(id).read ? '✓ Označeno kao pročitano' : 'Označi kao pročitano'}</button>
         <button class="btn ghost" data-quiz="${id}">Proveri se kvizom →</button>
       </footer>
+      ${nextLessonTeaser(id)}
     </article>`;
-  document.getElementById('markReadBtn').addEventListener('click', () => {
+  document.getElementById('markReadBtn').addEventListener('click', (e) => {
+    const wasRead = nodeEntry(id).read;
     setNodeEntry(id, { read: true });
     document.getElementById('markReadBtn').textContent = '✓ Označeno kao pročitano';
-    toast('Lekcija označena kao pročitana');
+    if (!wasRead) {
+      noteActivity();
+      grantXP(10, e.target);
+      toast('+10 XP ✦ — lekcija pročitana');
+    } else {
+      toast('Lekcija označena kao pročitana');
+    }
     renderHeaderProgress();
     renderLessonsList();
   });
@@ -312,7 +416,7 @@ function renderQuizList() {
 let RUN = null;
 function startQuiz(id) {
   const source = id === '__final__' ? FINAL_EXAM : QUIZZES[id];
-  RUN = { id, source, index: 0, picked: [], answered: false };
+  RUN = { id, source, index: 0, picked: [], answered: false, combo: 0 };
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-kviz').classList.add('active');
   renderQuestion();
@@ -349,10 +453,11 @@ function answerQuestion(i) {
     if (bi === q.answer) btn.classList.add('correct');
     else if (bi === i) btn.classList.add('wrong');
   });
+  if (ok) RUN.combo = (RUN.combo || 0) + 1; else RUN.combo = 0;
   const fb = document.getElementById('qFeedback');
   fb.hidden = false;
   fb.className = 'q-feedback ' + (ok ? 'ok' : 'bad');
-  fb.innerHTML = `<strong>${ok ? 'Tačno!' : 'Nije tačno.'}</strong> ${escapeHtml(q.explain)}`;
+  fb.innerHTML = `<strong>${ok ? GameKit.praise(RUN.combo) : 'Nije tačno.'}</strong> ${escapeHtml(q.explain)}`;
   document.getElementById('quizNext').disabled = false;
   quiz_scoreUpdate();
 }
@@ -374,29 +479,45 @@ function finishQuiz() {
     const ok = picked === q.answer;
     return `<li class="${ok ? 'ok' : 'bad'}"><span class="rev-mark">${ok ? '✓' : '✗'}</span><div><p>${escapeHtml(q.q)}</p><p class="rev-ans">${picked == null ? 'Bez odgovora' : 'Tvoj odgovor: ' + escapeHtml(q.options[picked])} · Tačno: ${escapeHtml(q.options[q.answer])}</p></div></li>`;
   }).join('');
+  let xpGain = 0;
   if (RUN.id === '__final__') {
+    const hadPass = !!(STATE.final && STATE.final.passed);
     const best = Math.max(pct, STATE.final ? STATE.final.best : 0);
-    STATE.final = { attempts: (STATE.final?.attempts || 0) + 1, best, passed: passed || (STATE.final?.passed || false) };
-    saveState(STATE);
+    STATE.final = { attempts: (STATE.final?.attempts || 0) + 1, best, passed: passed || hadPass };
+    if (passed) xpGain = hadPass ? 15 : 50;
   } else {
     const prev = nodeEntry(RUN.id);
     setNodeEntry(RUN.id, { attempts: prev.attempts + 1, best: Math.max(prev.best, pct), done: prev.done || passed });
+    if (passed) xpGain = prev.done ? 10 : 25;
+    if (passed && !prev.done) justCompletedId = RUN.id;
   }
-  renderHeaderProgress(); renderQuizList(); renderLessonsList();
+  if (pct === 100) { STATE.perfectCount = (STATE.perfectCount || 0) + 1; xpGain += 10; }
+  STATE.attemptCount = (STATE.attemptCount || 0) + 1;
+  noteActivity();
+  if (xpGain > 0) STATE.xp = (STATE.xp || 0) + xpGain;
+  saveState(STATE);
+  buildMap();
+  renderHeaderProgress(); renderQuizList(); renderLessonsList(); renderGameHud();
   const quiz = document.getElementById('quizRunner');
   quiz.innerHTML = `
     <div class="result ${passed ? 'pass' : 'fail'}">
       <div class="result-ring">${ringSVG(pct, passed)}</div>
-      <h2>${passed ? 'Odlično — savladano!' : 'Skoro! Pregledaj i pokušaj opet.'}</h2>
+      <h2>${passed ? (pct === 100 ? 'Savršeno! 🏆' : 'Odlično — savladano! 🎉') : 'Skoro! Pregledaj i pokušaj opet.'}</h2>
       <p class="result-sub">${correct} od ${total} tačnih · ${pct}% · granica prolaznosti ${Math.round(PASS_RATIO * 100)}%</p>
+      ${passed
+        ? `<div class="result-reward"><span class="rr-xp">+${xpGain} XP ✦</span><span class="rr-goal">${escapeHtml(GameKit.goalGradientLine(doneCount(), TOTAL_NODES))}</span></div>`
+        : `<p class="result-encourage">Poraz je samo podatak — crvena polja ispod pokazuju gde treba da se vratiš. 💡</p>`}
       <div class="result-actions">
-        <button class="btn primary" id="retryBtn">↻ Ponovi</button>
+        ${!passed && RUN.id !== '__final__' ? `<a class="btn primary" href="#/lekcija/${RUN.id}">← Pročitaj lekciju</a>` : ''}
+        <button class="btn ${passed ? 'primary' : 'ghost'}" id="retryBtn">↻ Ponovi</button>
         <a class="btn ghost" href="#/kvizovi">Svi kvizovi</a>
         <a class="btn ghost" href="#/mapa">Mapa znanja</a>
       </div>
       <ol class="review">${review}</ol>
     </div>`;
   document.getElementById('retryBtn').addEventListener('click', () => startQuiz(RUN.id));
+  if (passed) GameKit.confettiBurst(RUN.id === '__final__' || doneCount() === TOTAL_NODES ? 2 : 1);
+  checkAchievements();
 }
 
 /* ---------- prsten rezultata/napretka ---------- */
@@ -423,6 +544,7 @@ function renderProgress() {
       <span class="prow-state ${cls}">${e.done ? '✓' : pctBest ? pctBest + '%' : e.read ? 'čitano' : '—'}</span>
     </div>`;
   }).join('');
+  renderProgressGame();
 }
 
 /* ---------- utils ---------- */
@@ -454,6 +576,7 @@ function init() {
   buildMap();
   setupMapPanZoom();
   renderHeaderProgress();
+  renderGameHud();
   // delegirani klik-akcije
   document.addEventListener('click', e => {
     const lesson = e.target.closest('[data-lesson]');
@@ -479,9 +602,9 @@ function init() {
   });
   document.getElementById('resetProgress').addEventListener('click', () => {
     if (confirm('Obrisati sav napredak (pročitane lekcije, rezultati kvizova i ispit)?')) {
-      STATE = { nodes: {}, final: null };
+      STATE = freshState();
       saveState(STATE);
-      renderHeaderProgress(); renderLessonsList(); renderQuizList(); renderProgress(); buildMap();
+      renderHeaderProgress(); renderLessonsList(); renderQuizList(); renderProgress(); buildMap(); renderGameHud();
       toast('Napredak je obrisan');
     }
   });

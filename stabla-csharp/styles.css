@@ -456,3 +456,110 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
 /* ---------- lekcijske figure (slike sa slajdova) ---------- */
 .tree-fig img { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #f7f7fa; box-shadow: var(--shadow-sm); }
 .tree-fig figcaption em { font-style: normal; color: var(--muted); }
+
+/* ============ Igra: HUD, nivoi, bedževi, konfete ============ */
+.arcade-hud { display: flex; gap: .4rem; align-items: center; margin-left: .5rem; }
+.hud-chip { display: inline-flex; align-items: center; gap: .3rem; font: 600 .72rem var(--font-mono); padding: .34rem .62rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); white-space: nowrap; box-shadow: var(--shadow-sm); }
+.hud-level { border-color: #d8c99a; background: linear-gradient(135deg, #fffdf4, #f7efd8); }
+.hud-streak { border-color: #e8c9a0; background: linear-gradient(135deg, #fff6ea, #fbe6cf); }
+
+/* sledeći korak / goal-gradient traka */
+.next-step { margin: .2rem 0 1.1rem; }
+.ns-inner { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; border-radius: 16px; border: 1px solid #d8c99a; background: linear-gradient(120deg, #fffdf2 0%, #fdf6dd 60%, #fdf1d3 100%); box-shadow: var(--shadow-sm); }
+.ns-done { border-color: #bcdcc7; background: linear-gradient(120deg, #f2faf3, #e6f4ea); }
+.ns-emoji { font-size: 1.55rem; line-height: 1; animation: nsBob 2.4s ease-in-out infinite; }
+@keyframes nsBob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(5deg); } }
+.ns-inner div { display: flex; flex-direction: column; gap: .1rem; min-width: 0; flex: 1; }
+.ns-inner strong { font-size: .92rem; }
+.ns-inner small { color: var(--muted); font-size: .76rem; }
+.btn.sm { padding: .45rem .85rem; font-size: .82rem; }
+
+/* nagrada posle kviza */
+.result-reward { display: flex; align-items: center; justify-content: center; gap: .7rem; flex-wrap: wrap; margin: .6rem 0 .2rem; }
+.rr-xp { font: 700 1.05rem var(--font-mono); color: #8a5a00; background: linear-gradient(135deg, #ffe89e, #ffd34d); border: 1px solid #d8b64a; padding: .4rem .9rem; border-radius: 999px; box-shadow: 0 2px 0 #c9a53c; animation: rrPop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.rr-goal { color: var(--muted); font-size: .82rem; max-width: 34ch; }
+@keyframes rrPop { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 60% { transform: scale(1.25) rotate(2deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.result-encourage { color: var(--muted); font-size: .86rem; margin: .4rem 0; }
+
+/* teaser za sledeću lekciju */
+.next-card { display: flex; align-items: center; gap: .8rem; margin-top: 1.1rem; padding: .75rem .9rem; border-radius: 16px; border: 1px dashed var(--line-strong); background: var(--paper-2, #f3eee0); }
+.next-card.next-final { border-style: solid; border-color: #cfe3d3; background: #eef7ef; }
+.nc-emoji { font-size: 1.4rem; animation: nsBob 2.8s ease-in-out infinite; }
+.next-card div { display: flex; flex-direction: column; gap: .1rem; min-width: 0; flex: 1; }
+.next-card small { color: var(--muted); font-size: .78rem; }
+
+/* napredak → igra sekcija */
+.game-card { display: flex; flex-direction: column; gap: .8rem; }
+.level-meter { display: flex; flex-direction: column; gap: .45rem; }
+.level-top { display: flex; align-items: center; gap: .65rem; }
+.level-badge { font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .15)); animation: nsBob 3.2s ease-in-out infinite; }
+.level-meta { display: flex; flex-direction: column; }
+.level-meta strong { font-size: .95rem; }
+.level-meta small { color: var(--muted); font-size: .75rem; }
+.level-track { height: 14px; border-radius: 999px; background: var(--paper-2, #ece5d2); border: 1px solid var(--line); overflow: hidden; }
+.level-fill { height: 100%; border-radius: 999px; background: repeating-linear-gradient(-55deg, #0e6f62 0 14px, #12836f 14px 28px); background-size: 200% 100%; animation: levelShine 2.6s linear infinite; transition: width .9s cubic-bezier(.2, .8, .3, 1); }
+@keyframes levelShine { from { background-position: 0 0; } to { background-position: 56px 0; } }
+.game-stats { display: flex; gap: .8rem; flex-wrap: wrap; color: var(--muted); font-size: .82rem; }
+.game-stats strong { color: var(--ink); }
+.streak-row { display: flex; }
+.streak-big { display: flex; align-items: center; gap: .7rem; background: linear-gradient(135deg, #fff6ea, #ffe9d2); border: 1px solid #e8c9a0; border-radius: 16px; padding: .55rem .9rem; }
+.streak-flame { font-size: 1.9rem; animation: flameWiggle 1.1s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flameWiggle { 0%, 100% { transform: scale(1) rotate(-3deg); } 50% { transform: scale(1.18) rotate(4deg); } }
+.streak-txt { display: flex; flex-direction: column; font-size: .9rem; }
+.streak-txt strong { font-size: 1.05rem; }
+.streak-txt small { color: var(--muted); font-size: .74rem; }
+
+.ach-title { margin-bottom: -.35rem; }
+.achievements-grid .ach-summary { font-size: .82rem; color: var(--muted); }
+.achievements-grid .ach-summary strong { color: var(--ink); }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .5rem; }
+.ach { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem .3rem; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); text-align: center; transition: transform .18s ease; }
+.ach:hover, .ach:focus-visible { transform: translateY(-3px) scale(1.04); }
+.ach.on { border-color: #d8c99a; background: linear-gradient(160deg, #fffdf2, #fbeecb); box-shadow: var(--shadow-sm); }
+.ach.off { opacity: .55; filter: grayscale(1); }
+.ach-emoji { font-size: 1.5rem; line-height: 1; }
+.ach-name { font-size: .68rem; font-weight: 600; letter-spacing: .01em; }
+
+/* +XP plutajući tekst */
+.xp-float { position: fixed; z-index: 80; transform: translate(-50%, 0); font: 700 .95rem var(--font-mono); color: #8a5a00; background: linear-gradient(135deg, #ffe89e, #ffd34d); border: 1px solid #d8b64a; border-radius: 999px; padding: .3rem .75rem; pointer-events: none; animation: xpFloat 1.6s ease-out forwards; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); white-space: nowrap; }
+@keyframes xpFloat { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 18% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -72px) scale(1); } }
+
+/* pop animacija za tek savladani čvor mape */
+.map-node.just-completed { animation: nodePop .65s cubic-bezier(.2, 1.6, .4, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes nodePop { 0% { transform: scale(.4); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+/* bedž-modal */
+.unlock-overlay { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(23, 50, 47, .55); backdrop-filter: blur(3px); animation: overlayIn .25s ease-out; }
+@keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+.unlock-card { width: min(420px, 100%); background: var(--paper, #f6f1e6); border-radius: 22px; border: 1px solid var(--line); padding: 1.4rem 1.3rem 1.1rem; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); animation: cardSpring .55s cubic-bezier(.2, 1.5, .35, 1); display: flex; flex-direction: column; gap: .8rem; }
+@keyframes cardSpring { 0% { transform: scale(.4) translateY(60px); opacity: 0; } 60% { transform: scale(1.08) translateY(-8px); opacity: 1; } 100% { transform: scale(1) translateY(0); } }
+.unlock-kicker { font: 700 .78rem var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: #8a5a00; }
+.unlock-list { display: flex; flex-direction: column; gap: .6rem; max-height: 45vh; overflow: auto; }
+.unlock-item { display: flex; align-items: center; gap: .8rem; text-align: left; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 16px; padding: .6rem .7rem; }
+.unlock-emoji { font-size: 2.1rem; line-height: 1; }
+.unlock-meta { display: flex; flex-direction: column; gap: .1rem; }
+.unlock-meta small { color: var(--muted); font-size: .74rem; }
+.unlock-xp { font: 700 1rem var(--font-mono); color: #8a5a00; }
+
+/* konfete canvas */
+.confetti-canvas { position: fixed; inset: 0; z-index: 85; width: 100vw; height: 100vh; pointer-events: none; }
+
+/* hub: mini game čipovi po oblasti */
+.area-game { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .35rem; }
+.ag-chip { font: 600 .72rem var(--font-mono); padding: .28rem .6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); }
+.ag-muted { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .arcade-hud { margin-left: 0; }
+  .hud-streak { display: none; }
+  .hud-chip { font-size: .66rem; padding: .28rem .5rem; }
+  .ns-inner { flex-wrap: wrap; }
+  .ns-inner strong { font-size: .85rem; }
+  .ach-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+}
+
+/* manje pokreta = manje animacija */
+@media (prefers-reduced-motion: reduce) {
+  .ns-emoji, .nc-emoji, .level-badge, .streak-flame, .level-fill { animation: none !important; }
+  .map-node.just-completed, .rr-xp, .unlock-card, .xp-float { animation: none !important; }
+}
