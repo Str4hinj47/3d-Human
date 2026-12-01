@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f1e6" />
+<title>Algoritmi i strukture podataka — interaktivna mapa znanja i kvizovi</title>
+<meta name="description" content="Analiza algoritama i strukture podataka: analiza petlji, poređenje rasta funkcija, Master teorem, stablo poziva, stek, red, deque, uravnotežene zagrade, grafovi (matrica i lista susedstva), usmereni graf — sa kvizovima." />
+<link rel="icon" type="image/svg+xml" href="asd-favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Preskoči na sadržaj</a>
+
+<header class="site-header">
+  <a class="brand" href="asd.html" aria-label="Algoritmi i strukture podataka — početna">
+    <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect width="48" height="48" rx="12" fill="#17322f"/>
+      <circle cx="15" cy="14" r="5.4" fill="#f6f1e6"/><circle cx="35" cy="17" r="4.4" fill="#0e6f62" stroke="#f6f1e6" stroke-width="2"/><circle cx="22" cy="35" r="4.8" fill="#e2a63d"/>
+      <line x1="19" y1="18" x2="21" y2="31" stroke="#e2a63d" stroke-width="2.6"/><line x1="20" y1="16" x2="31" y2="18" stroke="#e2a63d" stroke-width="2.6"/><line x1="32" y1="21" x2="25" y2="31" stroke="#e2a63d" stroke-width="2.6"/>
+    </svg>
+    <span class="brand-text"><strong>Algoritmi i strukture</strong><small>ASD · Gradivo kursa</small></span>
+  </a>
+  <nav class="main-nav" aria-label="Glavna navigacija">
+    <a class="nav-link" data-view="mapa" href="#/mapa">🗺 Mapa znanja</a>
+    <a class="nav-link" data-view="lekcije" href="#/lekcije">📖 Lekcije</a>
+    <a class="nav-link" data-view="kvizovi" href="#/kvizovi">✎ Kvizovi</a>
+    <a class="nav-link" data-view="napredak" href="#/napredak">◔ Napredak</a>
+    <a class="nav-link nav-ext" href="index.html" title="Interaktivni kurs o stablima u C#">🌳 Stabla u C#</a>
+  </nav>
+  <div class="header-progress" id="headerProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <!-- MAPA ZNANJA -->
+  <section class="view" id="view-mapa" aria-labelledby="mapaTitle">
+    <div class="hero">
+      <div>
+        <h1 id="mapaTitle">Algoritmi i strukture — <em>mapa znanja</em></h1>
+        <p>Analiza algoritama i strukture podataka. Svaki čvor je tema; strelice pokazuju preduslove. Klikni temu, pročitaj lekciju, prođi kviz — mapa se boji kako napreduješ.</p>
+      </div>
+      <div class="legend" aria-label="Legenda statusa">
+        <span><i class="l-todo"></i> Nije početo</span>
+        <span><i class="l-learning"></i> U učenju</span>
+        <span><i class="l-done"></i> Savladano</span>
+      </div>
+    </div>
+    <div class="map-shell">
+      <div class="map-toolbar" aria-label="Zoom">
+        <button id="zoomIn" title="Uvećaj" aria-label="Uvećaj mapu">＋</button>
+        <button id="zoomOut" title="Umanji" aria-label="Umanji mapu">－</button>
+        <button id="zoomReset" title="Centriraj" aria-label="Vrati pogled">⌂</button>
+      </div>
+      <div class="map-scroll">
+        <svg id="mapSvg" viewBox="0 0 1411 742" role="application" aria-label="Interaktivna mapa znanja o algoritmima i strukturama podataka"></svg>
+      </div>
+      <aside class="node-panel" id="nodePanel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- LEKCIJE -->
+  <section class="view" id="view-lekcije" aria-labelledby="lekcijeTitle">
+    <div class="section-head">
+      <div><h1 id="lekcijeTitle">Lekcije</h1><p>Redosled prati mapu — od analize petlji i poređenja rasta do Master teorema, struktura (stek/red/deque) i grafova.</p></div>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+  </section>
+
+  <!-- POJEDINAČNA LEKCIJA -->
+  <section class="view" id="view-lekcija" aria-label="Lekcija">
+    <div id="lessonView"></div>
+  </section>
+
+  <!-- KVIZOVI -->
+  <section class="view" id="view-kvizovi" aria-labelledby="kvizoviTitle">
+    <div class="section-head">
+      <div><h1 id="kvizoviTitle">Kvizovi</h1><p>Svaka tema ima kviz sa objašnjenjima. Za „savladano“ treba ≥ 70%. Na kraju te čeka završni ispit iz analize algoritama.</p></div>
+    </div>
+    <div class="quiz-grid" id="quizGrid"></div>
+  </section>
+
+  <!-- KVIZ RUNNER -->
+  <section class="view" id="view-kviz" aria-label="Kviz">
+    <div class="quiz-panel" id="quizRunner"></div>
+  </section>
+
+  <!-- NAPREDAK -->
+  <section class="view" id="view-napredak" aria-labelledby="napredakTitle">
+    <div class="section-head">
+      <div><h1 id="napredakTitle">Napredak</h1><p>Čuva se lokalno u tvom pregledaču. Klikni temu za kviz, obriši napredak dugmetom desno.</p></div>
+      <button class="btn danger" id="resetProgress">Obriši napredak</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-card">
+        <div id="overallRing"></div>
+        <h2>Savladano gradivo</h2>
+        <div class="overall-stats" id="overallStats"></div>
+      </div>
+      <div class="progress-list">
+        <h2>Po temama</h2>
+        <div id="progressRows"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span><strong>Algoritmi i strukture podataka</strong> · Analiza algoritama</span>
+  <span>Izvor: rukom pisane beleške (grafovi, stek/red/deque, Master teorem, analiza petlji). Ispunjeno lokalno — bez računa i bez slanja podataka.</span>
+  <span><a href="index.html" style="color:inherit">🌳 Stabla u C# →</a></span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="data-asd-graph.js"></script>
+<script src="data-asd-lessons.js"></script>
+<script src="data-asd-quizzes.js"></script>
+<script src="asd.js"></script>
+</body>
+</html>

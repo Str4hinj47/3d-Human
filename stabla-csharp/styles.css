@@ -367,3 +367,15 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
   .code .cm { color: #444; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto; } }
+
+/* ---------- ASD figure ---------- */
+.fig-box { fill: var(--card); stroke: var(--teal-deep); stroke-width: 1.8; }
+.fig-box.hot { fill: var(--amber-soft); stroke: var(--amber-deep); }
+.fig-box.dim { fill: var(--paper-2); stroke: var(--line-strong); }
+.fig-node { fill: var(--paper); stroke: var(--teal-deep); stroke-width: 2; }
+.fig-edge { stroke: var(--ink-soft); stroke-width: 2.1; fill: none; }
+.fig-arc { stroke: var(--ink-soft); stroke-width: 1.6; fill: none; opacity: .85; }
+.fig-text { font: 700 14px var(--font-mono); fill: var(--ink); text-anchor: middle; }
+.fig-note { font: 600 10.5px var(--font-body); fill: var(--muted); letter-spacing: .04em; }
+.nav-ext { color: var(--muted); }
+.nav-ext:hover { color: var(--teal-deep); }
