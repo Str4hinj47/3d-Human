@@ -5,9 +5,10 @@
 const LESSONS = [
   { id: 'hijerarhija', title: 'Redosled i hijerarhija', minutes: 6, html: `
 <p class="lead">Neki podaci žive u nizu — jedan element prati drugi. Drugi podaci se <strong>granaju</strong>: jedan element može otvoriti više potomaka. Stablo je struktura za upravo takve podatke.</p>
+<figure class="lesson-fig"><img src="fig/hijerarhija-folderi.jpg" alt="Projekat sa podfolderima Slike, Dokumenti (logo.png i uputstvo.pdf) i Program (Program.cs)" loading="lazy" decoding="async"><figcaption>Isti «Projekat» u pregledaču datoteka — grane pokazuju <strong>pripadnost</strong>, ne redosled.</figcaption></figure>
 <div class="compare">
   <div class="compare-col"><h4>Redosled</h4><div class="seq">1 → 2 → 3 → 4</div><p>Jedan element prati sledeći. Primeri: niz, spregnuta lista, red.</p></div>
-  <div class="compare-col accent"><h4>Hijerarhija</h4><div class="hier">Projekat<br>├─ Slike<br>├─ Dokumenti<br>│&nbsp;&nbsp; ├─ logo.png<br>│&nbsp;&nbsp; └─ uputstvo.pdf<br>└─ Program<br>&nbsp;&nbsp;&nbsp; └─ Program.cs</div><p>Veze pokazuju <strong>pripadnost</strong>, ne redosled.</p></div>
+  <div class="compare-col accent"><h4>Hijerarhija</h4><p>Veze pokazuju <strong>pripadnost</strong>, ne redosled.</p></div>
 </div>
 <h3>Kada biramo stablo?</h3>
 <p>Izbor strukture zavisi od <strong>prirode podataka</strong>, <strong>operacija koje najčešće izvršavamo</strong> i njihove cene, <strong>potrošnje memorije</strong> i <strong>jednostavnosti implementacije</strong>. Stablo biramo kada takva organizacija odgovara problemu — npr. kada podaci već jesu hijerarhijski, ili kada želimo bržu pretragu kolekcije.</p>
@@ -76,12 +77,34 @@ const LESSONS = [
 
   { id: 'binarno-stablo', title: 'Binarno stablo', minutes: 5, html: `
 <p class="lead">Posebna, najčešća vrsta stabla: svaki čvor ima <strong>najviše dvoje dece</strong> — i levo i desno dete imaju fiksirano mesto.</p>
-<div class="cases">
-  <div class="case"><div class="case-tree">5</div><span>Bez dece</span></div>
-  <div class="case"><div class="case-tree">5<br>└ 9</div><span>Samo levo</span></div>
-  <div class="case"><div class="case-tree">5<br>&nbsp;&nbsp;&nbsp;&nbsp;└ 2</div><span>Samo desno</span></div>
-  <div class="case"><div class="case-tree">5<br>9 &nbsp;2</div><span>Oba deteta</span></div>
-</div>
+<figure class="lesson-fig">
+<svg viewBox="0 0 660 196" role="img" aria-label="Četiri slučaja deteta u binarnom stablu: bez dece, samo levo, samo desno, oba deteta">
+  <line class="fig-edge null-edge" x1="86" y1="52" x2="46" y2="98"/><line class="fig-edge null-edge" x1="86" y1="52" x2="126" y2="98"/>
+  <circle class="fig-node" cx="86" cy="36" r="17"/><text class="fig-text" x="86" y="41.5">5</text>
+  <circle class="fig-null" cx="46" cy="108" r="11"/><text class="fig-null-text" x="46" y="111.5">∅</text>
+  <circle class="fig-null" cx="126" cy="108" r="11"/><text class="fig-null-text" x="126" y="111.5">∅</text>
+  <text class="fig-note" x="86" y="156" text-anchor="middle">Bez dece</text>
+
+  <line class="fig-edge" x1="251" y1="52" x2="211" y2="98"/><line class="fig-edge null-edge" x1="251" y1="52" x2="291" y2="98"/>
+  <circle class="fig-node" cx="251" cy="36" r="17"/><text class="fig-text" x="251" y="41.5">5</text>
+  <circle class="fig-node hot" cx="211" cy="108" r="15"/><text class="fig-text" x="211" y="113.5">9</text>
+  <circle class="fig-null" cx="291" cy="108" r="11"/><text class="fig-null-text" x="291" y="111.5">∅</text>
+  <text class="fig-note" x="251" y="156" text-anchor="middle">Samo levo</text>
+
+  <line class="fig-edge null-edge" x1="416" y1="52" x2="376" y2="98"/><line class="fig-edge" x1="416" y1="52" x2="456" y2="98"/>
+  <circle class="fig-node" cx="416" cy="36" r="17"/><text class="fig-text" x="416" y="41.5">5</text>
+  <circle class="fig-null" cx="376" cy="108" r="11"/><text class="fig-null-text" x="376" y="111.5">∅</text>
+  <circle class="fig-node hot" cx="456" cy="108" r="15"/><text class="fig-text" x="456" y="113.5">2</text>
+  <text class="fig-note" x="416" y="156" text-anchor="middle">Samo desno</text>
+
+  <line class="fig-edge" x1="581" y1="52" x2="541" y2="98"/><line class="fig-edge" x1="581" y1="52" x2="621" y2="98"/>
+  <circle class="fig-node" cx="581" cy="36" r="17"/><text class="fig-text" x="581" y="41.5">5</text>
+  <circle class="fig-node hot" cx="541" cy="108" r="15"/><text class="fig-text" x="541" y="113.5">9</text>
+  <circle class="fig-node hot" cx="621" cy="108" r="15"/><text class="fig-text" x="621" y="113.5">2</text>
+  <text class="fig-note" x="581" y="156" text-anchor="middle">Oba deteta</text>
+</svg>
+<figcaption>Četiri moguća slučaja svakog čvora: isprekidani prazni krug je <code>null</code> — dete ne postoji.</figcaption>
+</figure>
 <p>Razlikujemo levo i desno dete: <code>9</code> je levo, <code>2</code> desno dete korena; zamena nije isto stablo. Za četiri moguća slučaja svakog pojedinačnog čvora.</p>
 <h3>Obično binarno stablo i stablo pretrage</h3>
 <p>U <strong>običnom</strong> binarnom stablu vrednosti mogu biti u <em>bilo kom poretku</em>. <strong>Stablo pretrage</strong> je posebna vrsta sa dodatnim pravilom o poretku vrednosti — o njemu kasnije.</p>
@@ -121,6 +144,7 @@ const LESSONS = [
 
   { id: 'new-referenca', title: 'new i reference', minutes: 6, html: `
 <p class="lead"><code>new</code> pravi objekat u memoriji. Promenljiva nikada ne „sadrži“ objekat — ona čuva <strong>referencu</strong> (adresu) do njega.</p>
+<figure class="lesson-fig"><img src="fig/nova-referenca-memorija.jpg" alt="Pet objekata u memoriji povezano amber strelicama; isprekidani prazni kvadrat pored korena predstavlja null slot" loading="lazy" decoding="async"><figcaption>U memoriji: objekti su odvojeni jedni od drugih, a strelice čuvaju <strong>adresu</strong> deteta. Isprekidani slot je <code>null</code> — odsustvo deteta.</figcaption></figure>
 <pre class="code"><span class="ln">1</span> Cvor koren = new Cvor(5);</pre>
 <table class="tbl">
   <thead><tr><th>Promenljiva</th><th>Levo</th><th>Vrednost</th><th>Desno</th></tr></thead>
@@ -288,6 +312,7 @@ ISPIŠI koren.levo.desno.vrednost</pre>
 
   { id: 'primena', title: 'Primene i algoritamski značaj', minutes: 6, html: `
 <p class="lead">Zašto sve ovo? Stabla su svuda — od datotečnih sistema do baza podataka.</p>
+<figure class="lesson-fig"><img src="fig/primena-stabla.jpg" alt="Drvo čije su grane: pregledač datoteka, pretraga dokumenta, baza podataka i mrežni graf" loading="lazy" decoding="async"><figcaption>Pregledač datoteka, pretraga, indeksi baza podataka i mrežni grafovi — stabla rade u pozadini svuda.</figcaption></figure>
 <h3>Hijerarhijski podaci</h3>
 <p>Stablo čuva odnose pripadnosti: organizaciju direktorijuma i datoteka, strukturu dokumenta, raspored elemenata u meniju. Tu poredak nema ulogu — bitna je granačka struktura.</p>
 <h3>Kolekcije za pretragu</h3>

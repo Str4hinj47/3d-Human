@@ -193,10 +193,15 @@ main { max-width: 1440px; margin: 0 auto; padding: 1.2rem 1.4rem 4rem; }
 .compare-col.accent { border-color: var(--teal); background: var(--teal-soft); }
 .compare-col h4 { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .seq { font: 700 1.35rem var(--font-mono); color: var(--ink); letter-spacing: .1em; margin: .4rem 0; }
-.hier { font: .82rem var(--font-mono); background: var(--ink); color: #d7e8e2; border-radius: 8px; padding: .6rem .7rem; margin: .4rem 0; line-height: 1.6; white-space: pre; overflow-x: auto; max-width: 100%; }
-.case-tree { font: .8rem var(--font-mono); background: var(--ink); color: #d7e8e2; border-radius: 8px; padding: .5rem .6rem; margin-bottom: .35rem; white-space: pre; line-height: 1.5; overflow-x: auto; max-width: 100%; }
-.cases { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 1rem 0; }
-.case { border: 1px solid var(--line); border-radius: 12px; padding: .6rem; text-align: center; font-size: .72rem; color: var(--ink-soft); background: var(--paper); }
+/* lekcijske figure (AI/slike sa prezentacije) */
+.lesson-fig { margin: 1rem auto 1.2rem; text-align: center; }
+.lesson-fig img { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #f7f4ec; box-shadow: var(--shadow-sm); }
+.lesson-fig figcaption { font-size: .75rem; color: var(--muted); margin-top: .4rem; max-width: 62ch; margin-left: auto; margin-right: auto; }
+.lesson-fig svg { width: min(660px, 100%); height: auto; display: block; margin: 0 auto; }
+.fig-null { fill: none; stroke: var(--line-strong); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.fig-null-text { font: 600 10px var(--font-mono); fill: var(--muted); text-anchor: middle; }
+.null-edge { stroke-dasharray: 4 4; opacity: .6; }
+.fig-node.hot { fill: var(--amber-soft); stroke: var(--amber-deep); }
 .tbl { width: 100%; border-collapse: collapse; font-size: .85rem; margin: 1rem 0; }
 .tbl th, .tbl td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl thead th { font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); border-bottom: 2px solid var(--line-strong); }
@@ -313,8 +318,7 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
   .hero p { font-size: .88rem; }
   .legend { gap: .35rem; }
   .legend span { font-size: .68rem; padding: .2rem .5rem; }
-  .compare, .cases { grid-template-columns: 1fr; }
-  .cases { grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+  .compare { grid-template-columns: 1fr; }
   .tbl { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; font-size: .8rem; }
   .lesson, .quiz-panel { padding: 1rem .85rem; border-radius: 12px; }
   .lesson-foot .btn { flex: 1 1 auto; justify-content: center; }
@@ -343,7 +347,6 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
   .lesson-grid, .quiz-grid { gap: .6rem; }
   .lesson-card { padding: .75rem; }
   .lesson-card h3 { font-size: .95rem; }
-  .cases { grid-template-columns: repeat(2, 1fr); }
   #mapSvg { height: 48vh; min-height: 300px; }
   .map-toolbar button { width: 34px; height: 34px; font-size: .95rem; }
   .q-text { font-size: 1.05rem; }
@@ -357,7 +360,7 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
   .view { display: block !important; }
   #view-mapa .map-shell { display: none; }
   .lesson { box-shadow: none; border: none; padding: 0; max-width: none; }
-  .code, .hier, .case-tree { background: #fff !important; color: #111 !important; border: 1px solid #ccc; }
+  .code { background: #fff !important; color: #111 !important; border: 1px solid #ccc; }
   .code .cm { color: #444; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto; } }
