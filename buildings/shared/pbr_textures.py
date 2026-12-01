@@ -546,6 +546,175 @@ def generate_meridian_signage(out_dir: Path) -> None:
     img3.save(out_dir / "sign_standpipe_fdc.png")
 
 
+def generate_terracotta_rainscreen_pbr(out_dir: Path) -> None:
+    """Kiln-fired fluted terracotta architectural rainscreen panels (2.4m x 2.4m tile: 4 cols x 8 courses)."""
+    s = 768
+    yy = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[None, :]
+
+    n_clay = _fbm_tileable(s, s, [(16, 16, 0.7), (48, 48, 0.45), (128, 128, 0.3)], seed=301)
+    rows, cols = 8, 4
+    ry = yy * rows
+    r_idx = np.floor(ry).astype(np.int32)
+    fy = ry - r_idx
+    rx = xx * cols + (r_idx % 2) * 0.5
+    c_idx = np.floor(rx).astype(np.int32) % cols
+    fx = rx - np.floor(rx)
+
+    # Open 12mm rainscreen shadow joints + 4 horizontal architectural flutes per terracotta panel
+    joint_y = np.minimum(fy, 1.0 - fy) < 0.032
+    joint_x = np.minimum(fx, 1.0 - fx) < 0.016
+    is_joint = joint_y | joint_x
+
+    flute_wave = 0.5 + 0.5 * np.cos(fy * 4.0 * 2.0 * math.pi)
+    rng = np.random.default_rng(302)
+    kiln_var = rng.uniform(-0.065, 0.065, size=(rows, cols)).astype(np.float32)[r_idx % rows, c_idx]
+
+    shade = np.clip(0.76 + kiln_var + 0.08 * (flute_wave - 0.5) + 0.07 * (n_clay - 0.5), 0.45, 0.96)
+    rgb = np.stack([shade * 206.0, shade * 108.0, shade * 76.0], axis=-1)
+    # Dark anodized aluminum rainscreen sub-framing visible in open joints
+    rgb[is_joint] = np.array([32.0, 34.0, 38.0], dtype=np.float32)
+
+    h_map = np.where(is_joint, 0.05, 0.62 + 0.24 * flute_wave + 0.10 * n_clay)
+    rough = np.where(is_joint, 0.72, np.clip(0.54 + 0.14 * (1.0 - flute_wave) + 0.12 * n_clay, 0.38, 0.78))
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "terracotta_rainscreen_albedo.png")
+    Image.fromarray(np.clip(_height_to_normal(h_map, strength=3.8), 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "terracotta_rainscreen_normal.png")
+    Image.fromarray(np.clip(rough * 255.0, 0, 255).astype(np.uint8), mode="L").save(out_dir / "terracotta_rainscreen_rough.png")
+
+
+def generate_board_concrete_pbr(out_dir: Path) -> None:
+    """Architectural board-formed concrete (3.0m x 3.0m tile: horizontal timber plank impressions + tie cones)."""
+    s = 768
+    yy = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[None, :]
+
+    planks = 18
+    py = yy * planks
+    p_idx = np.floor(py).astype(np.int32)
+    fpy = py - p_idx
+
+    # Elongated horizontal wood-grain impression from rough-sawn formwork boards
+    n_grain = _fbm_tileable(s, s, [(48, 6, 0.85), (96, 10, 0.5), (32, 32, 0.35)], seed=311)
+    rng = np.random.default_rng(312)
+    plank_shift = rng.uniform(-0.04, 0.04, size=(planks,)).astype(np.float32)[p_idx % planks]
+
+    plank_seam = np.minimum(fpy, 1.0 - fpy) < 0.035
+    lift_seam = np.minimum((xx * 2.0) % 1.0, 1.0 - ((xx * 2.0) % 1.0)) < 0.008
+
+    # Formwork snap-tie recessed cone holes (2x3 grid per 1.5m pour panel)
+    tx = ((xx * 4.0) % 1.0) - 0.5
+    ty = ((yy * 3.0) % 1.0) - 0.5
+    tie_dist = np.sqrt(tx * tx + ty * ty * (4.0 / 3.0) ** 2)
+    is_tie = tie_dist < 0.032
+
+    val = np.clip(0.58 + plank_shift + 0.11 * (n_grain - 0.5), 0.38, 0.78)
+    rgb = np.stack([val * 212.0, val * 209.0, val * 202.0], axis=-1)
+    rgb[plank_seam | lift_seam] *= 0.84
+    rgb[is_tie] = np.array([76.0, 75.0, 72.0], dtype=np.float32)
+
+    h_map = np.where(is_tie, 0.08, np.where(plank_seam | lift_seam, 0.32, 0.72 + 0.18 * n_grain + plank_shift))
+    rough = np.clip(0.74 + 0.16 * n_grain, 0.58, 0.92)
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "board_concrete_albedo.png")
+    Image.fromarray(np.clip(_height_to_normal(h_map, strength=3.2), 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "board_concrete_normal.png")
+    Image.fromarray(np.clip(rough * 255.0, 0, 255).astype(np.uint8), mode="L").save(out_dir / "board_concrete_rough.png")
+
+
+def generate_cedar_planks_pbr(out_dir: Path) -> None:
+    """Warm oiled Western Red Cedar tongue-and-groove architectural planks (2.0m x 2.0m tile)."""
+    s = 512
+    yy = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[None, :]
+
+    planks = 14
+    py = yy * planks
+    p_idx = np.floor(py).astype(np.int32)
+    fpy = py - p_idx
+    butt_seam = np.minimum(((xx * 2.0 + (p_idx % 3) * 0.37) % 1.0), 1.0 - ((xx * 2.0 + (p_idx % 3) * 0.37) % 1.0)) < 0.008
+    v_groove = (np.minimum(fpy, 1.0 - fpy) < 0.04) | butt_seam
+
+    n_wood = _fbm_tileable(s, s, [(64, 4, 0.9), (128, 8, 0.55), (24, 24, 0.25)], seed=321)
+    rng = np.random.default_rng(322)
+    p_var = rng.uniform(-0.075, 0.075, size=(planks,)).astype(np.float32)[p_idx % planks]
+
+    tone = np.clip(0.72 + p_var + 0.14 * (n_wood - 0.5), 0.42, 0.95)
+    rgb = np.stack([tone * 194.0, tone * 122.0, tone * 68.0], axis=-1)
+    rgb[v_groove] = np.array([48.0, 28.0, 16.0], dtype=np.float32)
+
+    h_map = np.where(v_groove, 0.10, 0.76 + 0.16 * n_wood)
+    rough = np.where(v_groove, 0.85, np.clip(0.42 + 0.18 * n_wood, 0.28, 0.68))
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "cedar_planks_albedo.png")
+    Image.fromarray(np.clip(_height_to_normal(h_map, strength=3.0), 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "cedar_planks_normal.png")
+    Image.fromarray(np.clip(rough * 255.0, 0, 255).astype(np.uint8), mode="L").save(out_dir / "cedar_planks_rough.png")
+
+
+def generate_greenroof_sedum_pbr(out_dir: Path) -> None:
+    """Multi-species sedum & moss intensive green-roof mat (olive, sage, emerald & autumn russet clusters)."""
+    s = 512
+    n_cluster = _fbm_tileable(s, s, [(6, 6, 1.0), (14, 14, 0.6)], seed=331)
+    n_tuft = _fbm_tileable(s, s, [(36, 36, 0.8), (96, 96, 0.6), (180, 180, 0.4)], seed=332)
+
+    # Blend sage/emerald sedum with warm russet-bronze sedum accents
+    russet_mask = np.clip((n_cluster - 0.62) / 0.18, 0.0, 1.0)
+    sage_mask = np.clip((0.40 - n_cluster) / 0.18, 0.0, 1.0)
+
+    c_green = np.array([72.0, 112.0, 52.0], dtype=np.float32)
+    c_sage = np.array([96.0, 128.0, 82.0], dtype=np.float32)
+    c_russet = np.array([128.0, 78.0, 48.0], dtype=np.float32)
+
+    base = (
+        c_green[None, None, :] * (1.0 - russet_mask - sage_mask)[:, :, None]
+        + c_sage[None, None, :] * sage_mask[:, :, None]
+        + c_russet[None, None, :] * russet_mask[:, :, None]
+    )
+    rgb = base * (0.72 + 0.52 * n_tuft[:, :, None])
+    h_map = 0.35 + 0.60 * n_tuft
+    rough = np.clip(0.76 + 0.18 * (1.0 - n_tuft), 0.62, 0.95)
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "greenroof_sedum_albedo.png")
+    Image.fromarray(np.clip(_height_to_normal(h_map, strength=4.2), 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "greenroof_sedum_normal.png")
+    Image.fromarray(np.clip(rough * 255.0, 0, 255).astype(np.uint8), mode="L").save(out_dir / "greenroof_sedum_rough.png")
+
+
+def generate_linden_signage(out_dir: Path) -> None:
+    """Architectural plaques & garage clearance bar for Building 03: The Linden Courtyard Flats."""
+    # 1. Courtyard Monument & Canopy Plaque
+    w, h = 1024, 256
+    img = Image.new("RGB", (w, h), (28, 31, 34))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([8, 8, w - 9, h - 9], outline=(198, 134, 92), width=4)
+    dr.line([(56, 150), (w - 56, 150)], fill=(164, 112, 78), width=2)
+    f_big = _load_sans_font(48, bold=True)
+    f_sub = _load_sans_font(24, bold=False)
+    dr.text((w // 2, 92), "THE LINDEN COURTYARD FLATS", fill=(242, 236, 226), font=f_big, anchor="mm")
+    dr.text((w // 2, 194), "310 LINDEN ROW   ·   COURTYARD RESIDENCES & GARDEN LOFTS", fill=(214, 154, 112), font=f_sub, anchor="mm")
+    img.save(out_dir / "sign_linden_flats.png")
+
+    # 2. Ground-Floor Corner Roastery & Resident Co-Work Cafe
+    img2 = Image.new("RGB", (w, h), (34, 26, 22))
+    dr2 = ImageDraw.Draw(img2)
+    dr2.rectangle([8, 8, w - 9, h - 9], outline=(208, 166, 112), width=4)
+    dr2.text((w // 2, 92), "LINDEN COFFEE & CO-WORK", fill=(244, 234, 214), font=f_big, anchor="mm")
+    dr2.text((w // 2, 190), "SMALL-BATCH ESPRESSO   ·   BAKERY   ·   RESIDENT LOUNGE", fill=(210, 178, 132), font=f_sub, anchor="mm")
+    img2.save(out_dir / "sign_linden_cafe.png")
+
+    # 3. Underground Garage Height Clearance Bar (Yellow/Black Chevron + Text)
+    gw, gh = 1024, 160
+    img3 = Image.new("RGB", (gw, gh), (228, 184, 28))
+    dr3 = ImageDraw.Draw(img3)
+    # Hazard diagonal black stripes on left and right ends
+    for sx in range(-gh, 180, 36):
+        dr3.polygon([(sx, gh), (sx + 20, gh), (sx + gh + 20, 0), (sx + gh, 0)], fill=(24, 24, 26))
+    for sx in range(gw - 220, gw + gh, 36):
+        dr3.polygon([(sx, gh), (sx + 20, gh), (sx + gh + 20, 0), (sx + gh, 0)], fill=(24, 24, 26))
+    dr3.rectangle([185, 14, gw - 185, gh - 14], fill=(232, 188, 30), outline=(24, 24, 26), width=4)
+    f_clr = _load_sans_font(42, bold=True)
+    dr3.text((gw // 2, gh // 2), "MAX CLEARANCE 2.10 M", fill=(20, 20, 22), font=f_clr, anchor="mm")
+    img3.save(out_dir / "sign_garage_clearance.png")
+
+
 def ensure_all_textures(tex_dir: str | Path) -> Path:
     """Generate all PBR architectural textures if missing and return resolved directory."""
     out = Path(tex_dir).resolve()
@@ -585,6 +754,22 @@ def ensure_all_textures(tex_dir: str | Path) -> Path:
         generate_tpo_coolroof_pbr(out)
         generate_mech_louver_pbr(out)
         generate_meridian_signage(out)
+
+    required_b3 = [
+        "terracotta_rainscreen_albedo.png",
+        "board_concrete_albedo.png",
+        "cedar_planks_albedo.png",
+        "greenroof_sedum_albedo.png",
+        "sign_linden_flats.png",
+        "sign_linden_cafe.png",
+        "sign_garage_clearance.png",
+    ]
+    if not all((out / r).exists() for r in required_b3):
+        generate_terracotta_rainscreen_pbr(out)
+        generate_board_concrete_pbr(out)
+        generate_cedar_planks_pbr(out)
+        generate_greenroof_sedum_pbr(out)
+        generate_linden_signage(out)
 
     return out
 

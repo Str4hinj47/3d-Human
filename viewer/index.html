@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>200 Meridian Plaza — The Meridian Financial Center | 3D Architectural Digital Twin</title>
+    <title>310 Linden Row — The Linden Courtyard Flats | 3D Architectural Digital Twin</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -13,9 +13,9 @@
       <!-- Loading Overlay -->
       <div id="loader" class="loader-overlay">
         <div class="loader-card">
-          <div id="loader-kicker" class="loader-kicker">URBAN ARCHITECTURAL DIGITAL TWIN · BLDG 02 / 06</div>
-          <h1 id="loader-title">The Meridian Financial Center</h1>
-          <p id="loader-sub" class="loader-sub">200 Meridian Plaza · 12-Story + Illuminated Mechanical Crown Office Tower</p>
+          <div id="loader-kicker" class="loader-kicker">URBAN ARCHITECTURAL DIGITAL TWIN · BLDG 03 / 06</div>
+          <h1 id="loader-title">The Linden Courtyard Flats</h1>
+          <p id="loader-sub" class="loader-sub">310 Linden Row · 6-Story + Penthouse U-Courtyard Residential &amp; Green Roof</p>
           <div class="progress-track">
             <div id="progress-bar" class="progress-fill"></div>
           </div>
@@ -26,14 +26,14 @@
       <!-- Top Architectural Header Bar -->
       <header class="top-bar">
         <div class="brand-block">
-          <span id="bldg-badge" class="badge-pill">BLDG 02 · BUILT</span>
+          <span id="bldg-badge" class="badge-pill">BLDG 03 · BUILT</span>
           <div>
             <div class="title-row">
-              <strong id="bldg-title">The Meridian Financial Center</strong>
-              <span id="bldg-addr" class="addr-tag">200 Meridian Plaza</span>
+              <strong id="bldg-title">The Linden Courtyard Flats</strong>
+              <span id="bldg-addr" class="addr-tag">310 Linden Row</span>
             </div>
             <div class="metrics-row" id="scene-metrics">
-              29.0m × 25.0m × 54.85m · 12 Subsystems · 39,924 Tris · Cycles PBR
+              26.0m × 22.0m × 23.90m · 12 Subsystems · 50,382 Tris · Cycles PBR
             </div>
           </div>
         </div>
@@ -41,9 +41,10 @@
         <div class="top-controls">
           <!-- Building Switcher -->
           <div class="seg-group bldg-switcher" id="bldg-group" role="group" aria-label="Building Selector">
-            <button class="seg-btn active" data-bldg="bldg02" title="Building 02: 12-Story Class-A Curtain-Wall Tower">02 · Meridian Financial</button>
+            <button class="seg-btn active" data-bldg="bldg03" title="Building 03: 6-Story U-Courtyard Terracotta &amp; Cedar Flats">03 · Linden Courtyard</button>
+            <button class="seg-btn" data-bldg="bldg02" title="Building 02: 12-Story Class-A Curtain-Wall Tower">02 · Meridian Financial</button>
             <button class="seg-btn" data-bldg="bldg01" title="Building 01: 5-Story Heritage Corner Mixed-Use">01 · Mercer Exchange</button>
-            <button class="seg-btn" data-bldg="pair" title="Compare Buildings 01 &amp; 02 Side-by-Side at 1:1 Urban Scale">City Block (01+02)</button>
+            <button class="seg-btn" data-bldg="avenue" title="Compare All 3 Built Buildings Side-by-Side at 1:1 Urban Scale">City Avenue (01+02+03)</button>
           </div>
 
           <div class="seg-group" id="lighting-group" role="group" aria-label="Lighting Mode">
@@ -91,11 +92,11 @@
       <!-- Bottom-Left Selected Element Readout -->
       <div id="pick-card" class="pick-card hidden">
         <div class="pick-header">
-          <span id="pick-code" class="pick-code">02</span>
-          <strong id="pick-title">Travertine Colonnade Podium</strong>
+          <span id="pick-code" class="pick-code">05</span>
+          <strong id="pick-title">Terracotta &amp; Cedar Rainscreen</strong>
           <button id="pick-close" class="pick-close" aria-label="Close">×</button>
         </div>
-        <div id="pick-mat" class="pick-mat">Material: Mat_Roman_Travertine</div>
+        <div id="pick-mat" class="pick-mat">Material: Mat_Terracotta_Rainscreen</div>
         <p id="pick-desc" class="pick-desc"></p>
       </div>
 
@@ -109,7 +110,7 @@
         <div class="modal-dialog">
           <div class="modal-header">
             <div>
-              <div class="panel-kicker">CITY ARCHITECTURAL PORTFOLIO · 2 / 6 BUILT</div>
+              <div class="panel-kicker">CITY ARCHITECTURAL PORTFOLIO · 3 / 6 BUILT</div>
               <h2>6-Building Urban Typology Masterplan</h2>
             </div>
             <button id="modal-close" class="pick-close" aria-label="Close">×</button>
@@ -127,29 +128,29 @@
               <p class="mp-type">Class-A Curtain-Wall Office &amp; Private Bank Tower · 12F + Crown (54.85m · 39,924 Tris)</p>
               <p>Double-height honed Roman travertine colonnade, twin 4-wing revolving doors, lobby concierge &amp; turnstiles, unitized curtain wall with shadow-box spandrels &amp; bronze solar fins, 8th-floor sky terrace, illuminated louver crown, twin cooling towers, BMU crane &amp; loading dock.</p>
             </div>
-            <div class="mp-card">
-              <div class="mp-status">03 · MASTERPLANNED</div>
+            <div class="mp-card active-bldg clickable-card" data-jump-bldg="bldg03">
+              <div class="mp-status">03 · BUILT &amp; LIVE (CLICK TO VIEW)</div>
               <h3>The Linden Courtyard Flats</h3>
-              <p class="mp-type">Contemporary Timber/Terracotta U-Courtyard Mid-Rise · 6F + Green Roof (~21.5m)</p>
-              <p>Board-formed concrete podium, warm terracotta rainscreen &amp; charred timber accents, staggered cantilevered glass balconies, perforated bronze sun-louvers, and landscaped communal roof pergola.</p>
+              <p class="mp-type">Contemporary Terracotta/Cedar U-Courtyard Mid-Rise · 6F + Green Roof (23.90m · 50,382 Tris)</p>
+              <p>Board-formed concrete podium, landscaped garden U-courtyard &amp; commuter bike shelter, underground parking garage ramp with 2.10m clearance bar &amp; traffic signals, fluted terracotta &amp; cedar rainscreen, staggered balconies &amp; bronze sun-louvers, sedum green roof, pergola &amp; 6 VRF heat pumps.</p>
             </div>
             <div class="mp-card">
               <div class="mp-status">04 · MASTERPLANNED</div>
               <h3>Central Civic Athenaeum &amp; Metro Hub</h3>
-              <p class="mp-type">Monumental Stone &amp; Vaulted Glass Concourse + Transit Headhouse · 3F (~19.0m)</p>
-              <p>Grand limestone portico &amp; civic steps, barrel-vaulted structural steel &amp; glass reading/concourse hall, illuminated metro escalator canopy, civic clock tower, and bike-share plaza.</p>
+              <p class="mp-type">Monumental Stone &amp; Vaulted Glass Concourse + Transit Headhouse · 3F (~18.5m)</p>
+              <p>Grand limestone portico &amp; civic steps with ADA switchback ramp, vertical bronze brise-soleil fins, cantilevered metro entrance canopy, civic clock totem, and north-light sawtooth skylight roof.</p>
             </div>
             <div class="mp-card">
               <div class="mp-status">05 · MASTERPLANNED</div>
               <h3>Foundry Works No. 4</h3>
-              <p class="mp-type">Adaptive-Reuse Sawtooth Industrial Warehouse, Roastery &amp; Tech Lofts · 4F (~18.5m)</p>
-              <p>Multi-wythe industrial brick piers, segmental-arched steel factory sash windows, raised freight loading dock with roll-up shutter &amp; jib hoist, north-light sawtooth clerestory monitors, and cedar water tower.</p>
+              <p class="mp-type">Adaptive-Reuse Sawtooth Industrial Warehouse, Roastery &amp; Tech Lofts · 4F (~20.4m)</p>
+              <p>Multi-wythe industrial brick piers, segmental-arched steel factory sash windows, raised freight loading dock with roll-up shutter &amp; Pratt-truss hoist, rooftop cedar water tank, and cyclone dust collector.</p>
             </div>
             <div class="mp-card">
               <div class="mp-status">06 · MASTERPLANNED</div>
               <h3>Precinct 7 Urgent Care &amp; Fire-EMS</h3>
-              <p class="mp-type">Municipal Emergency Services &amp; Outpatient Clinic · 3F Essential Facility (~14.5m)</p>
-              <p>Three drive-through red glazed bi-fold apparatus bays with concrete aprons &amp; trench drains, cantilevered ambulance drop-off canopy, acoustic-screened diesel generator yard, and hose/comms tower.</p>
+              <p class="mp-type">Municipal Emergency Services &amp; Outpatient Clinic · 3F Essential Facility (~16.8m)</p>
+              <p>Drive-through red glazed bi-fold apparatus bays with concrete aprons &amp; trench drains, cantilevered ambulance drop-off canopy, acoustic-screened diesel generator yard, and lattice radio mast.</p>
             </div>
           </div>
         </div>

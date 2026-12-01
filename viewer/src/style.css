@@ -44,7 +44,7 @@ body,
   justify-content: center;
   background:
     linear-gradient(180deg, rgba(11, 15, 21, 0.82), rgba(11, 15, 21, 0.94)),
-    url('/models/poster_bldg_02.png') center / cover no-repeat;
+    url('/models/poster_bldg_03.png') center / cover no-repeat;
   backdrop-filter: blur(10px);
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }

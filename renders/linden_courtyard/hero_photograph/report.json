@@ -1,0 +1,822 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "linden_courtyard_hero",
+      "label": "LINDEN_COURTYARD_HERO",
+      "style": "scene",
+      "az": 25.0,
+      "el": 18.0,
+      "path": "/home/user/3d-Human/renders/linden_courtyard/hero_photograph/views/00_linden_courtyard_hero.png",
+      "render_sec": 75.663,
+      "camera": {
+        "location": [
+          27.9355,
+          -59.9079,
+          32.5694
+        ],
+        "target": [
+          0.1064,
+          -0.2281,
+          11.1736
+        ],
+        "distance": 69.2382,
+        "ortho": false,
+        "lens_mm": 40.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.9063,
+            "sy": -0.1306,
+            "depth": -0.4019
+          },
+          "y": {
+            "sx": 0.4226,
+            "sy": 0.2801,
+            "depth": 0.8619
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9511,
+            "depth": -0.309
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/buildings/bldg_03_linden_courtyard.py",
+    "source_type": "py",
+    "script_exec_sec": 0.387,
+    "hid_untouched_default_cube": false
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 28394,
+    "total_edges": 49345,
+    "total_faces": 24256,
+    "total_triangles": 50382,
+    "bbox_min": [
+      -13.0,
+      -11.0,
+      0.0
+    ],
+    "bbox_max": [
+      13.0,
+      11.0,
+      23.8963
+    ],
+    "dimensions": [
+      26.0,
+      22.0,
+      23.8963
+    ],
+    "center": [
+      0.0,
+      0.0,
+      11.9481
+    ],
+    "bounding_radius": 20.8028,
+    "user_lights": [
+      "Sun_Main",
+      "Area_Courtyard_Fill"
+    ],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Streetscape_Courtyard_And_Bikes",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -13.0,
+          -11.0,
+          0.0
+        ],
+        "bbox_max": [
+          13.0,
+          11.0,
+          5.4525
+        ],
+        "dimensions": [
+          26.0,
+          22.0,
+          5.4525
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.7263
+        ],
+        "vertices": 3594,
+        "edges": 5898,
+        "faces": 2677,
+        "triangles": 6472,
+        "materials": [
+          "Mat_Street_Asphalt",
+          "Mat_Concrete_Sidewalk",
+          "Mat_Flamed_Dark_Granite",
+          "Mat_ADA_Tactile_Plate",
+          "Mat_Courtyard_Slate_Pavers",
+          "Mat_BoardFormed_Concrete",
+          "Mat_Planter_Soil_Bark",
+          "Mat_Western_Red_Cedar",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Tree_Bark",
+          "Mat_Linden_Tree_Canopy",
+          "Mat_Ornamental_Grass_Shrub",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_Brushed_Stainless",
+          "Mat_EPDM_Rubber_Pad",
+          "Mat_Bike_Frame_Teal",
+          "Mat_Bike_Frame_Rust",
+          "Mat_Weathered_Corten_Steel",
+          "Mat_Sign_Linden_Flats",
+          "Mat_Emit_Architectural_LED"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 24,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_BoardFormed_Concrete_Podium",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.26,
+          -7.66,
+          0.16
+        ],
+        "bbox_max": [
+          10.26,
+          7.66,
+          4.26
+        ],
+        "dimensions": [
+          20.52,
+          15.32,
+          4.1
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.21
+        ],
+        "vertices": 984,
+        "edges": 2046,
+        "faces": 1091,
+        "triangles": 1990,
+        "materials": [
+          "Mat_Flamed_Dark_Granite",
+          "Mat_BoardFormed_Concrete",
+          "Mat_Interior_Warm_Plaster",
+          "Mat_Anodized_Dark_Bronze"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 62,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "03_Lobby_PackageRoom_And_Cafe",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.1,
+          -8.15,
+          0.16
+        ],
+        "bbox_max": [
+          10.1,
+          6.235,
+          4.14
+        ],
+        "dimensions": [
+          20.2,
+          14.385,
+          3.98
+        ],
+        "center": [
+          0.0,
+          -0.9575,
+          2.15
+        ],
+        "vertices": 726,
+        "edges": 1151,
+        "faces": 562,
+        "triangles": 1180,
+        "materials": [
+          "Mat_Clear_Storefront_Glass",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Brushed_Stainless",
+          "Mat_Western_Red_Cedar",
+          "Mat_Emit_Lobby_Warm",
+          "Mat_Sign_Linden_Flats",
+          "Mat_Weathered_Corten_Steel",
+          "Mat_Polished_Brass",
+          "Mat_Sign_Linden_Cafe",
+          "Mat_Roller_Shade_Linen"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_Underground_Garage_Portal_And_Ramp",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          5.05,
+          2.0875,
+          0.01
+        ],
+        "bbox_max": [
+          11.85,
+          7.0,
+          3.28
+        ],
+        "dimensions": [
+          6.8,
+          4.9125,
+          3.27
+        ],
+        "center": [
+          8.45,
+          4.5438,
+          1.645
+        ],
+        "vertices": 504,
+        "edges": 816,
+        "faces": 378,
+        "triangles": 876,
+        "materials": [
+          "Mat_Concrete_Sidewalk",
+          "Mat_Flamed_Dark_Granite",
+          "Mat_Acoustic_Louver",
+          "Mat_Street_Asphalt",
+          "Mat_Safety_Yellow",
+          "Mat_BoardFormed_Concrete",
+          "Mat_Charcoal_FiberCement",
+          "Mat_Emit_Lobby_Warm",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Brushed_Stainless",
+          "Mat_Sign_Garage_Clearance",
+          "Mat_Emit_Garage_Red",
+          "Mat_Emit_Garage_Green"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 11.981883
+      },
+      {
+        "name": "05_Terracotta_And_Charcoal_Rainscreen",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.23,
+          -7.63,
+          4.26
+        ],
+        "bbox_max": [
+          10.23,
+          7.63,
+          20.45
+        ],
+        "dimensions": [
+          20.46,
+          15.26,
+          16.19
+        ],
+        "center": [
+          0.0,
+          0.0,
+          12.355
+        ],
+        "vertices": 2374,
+        "edges": 5196,
+        "faces": 2636,
+        "triangles": 5144,
+        "materials": [
+          "Mat_Terracotta_Rainscreen",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Interior_Warm_Plaster",
+          "Mat_Western_Red_Cedar",
+          "Mat_Charcoal_FiberCement"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 12,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_FloorToCeiling_Windows_And_Louvers",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.34,
+          -7.74,
+          4.406
+        ],
+        "bbox_max": [
+          10.34,
+          7.74,
+          20.2
+        ],
+        "dimensions": [
+          20.68,
+          15.48,
+          15.794
+        ],
+        "center": [
+          0.0,
+          0.0,
+          12.303
+        ],
+        "vertices": 7064,
+        "edges": 12228,
+        "faces": 6386,
+        "triangles": 11684,
+        "materials": [
+          "Mat_Residential_LowE_Glass",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Perforated_Warm_Bronze",
+          "Mat_Brushed_Stainless",
+          "Mat_Roller_Shade_Linen",
+          "Mat_Clear_Storefront_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 25.325207
+      },
+      {
+        "name": "07_Cantilevered_Balconies_And_Cedar_Soffits",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.55,
+          -9.05,
+          4.07
+        ],
+        "bbox_max": [
+          11.55,
+          3.675,
+          15.0728
+        ],
+        "dimensions": [
+          23.1,
+          12.725,
+          11.0028
+        ],
+        "center": [
+          0.0,
+          -2.6875,
+          9.5714
+        ],
+        "vertices": 7416,
+        "edges": 12384,
+        "faces": 5826,
+        "triangles": 13116,
+        "materials": [
+          "Mat_BoardFormed_Concrete",
+          "Mat_Western_Red_Cedar",
+          "Mat_Emit_Apartment_Warm",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_Perforated_Warm_Bronze",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Brushed_Stainless",
+          "Mat_Weathered_Corten_Steel",
+          "Mat_Ornamental_Grass_Shrub",
+          "Mat_Outdoor_Lounge_Fabric"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 25.925022
+      },
+      {
+        "name": "08_Interior_Apartments_And_StairCores",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.84,
+          -7.24,
+          0.08
+        ],
+        "bbox_max": [
+          9.84,
+          7.24,
+          20.48
+        ],
+        "dimensions": [
+          19.68,
+          14.48,
+          20.4
+        ],
+        "center": [
+          0.0,
+          0.0,
+          10.28
+        ],
+        "vertices": 786,
+        "edges": 1225,
+        "faces": 622,
+        "triangles": 1228,
+        "materials": [
+          "Mat_Interior_White_Oak",
+          "Mat_Courtyard_Slate_Pavers",
+          "Mat_Western_Red_Cedar",
+          "Mat_BoardFormed_Concrete",
+          "Mat_Emit_Lobby_Warm",
+          "Mat_Emit_Apartment_Warm",
+          "Mat_Interior_Warm_Plaster",
+          "Mat_Emit_Apartment_Soft"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 11,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "09_Penthouse_Setback_And_Parapet_Coping",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.24,
+          -7.6,
+          17.18
+        ],
+        "bbox_max": [
+          10.24,
+          7.64,
+          21.13
+        ],
+        "dimensions": [
+          20.48,
+          15.24,
+          3.95
+        ],
+        "center": [
+          0.0,
+          0.02,
+          19.155
+        ],
+        "vertices": 876,
+        "edges": 1610,
+        "faces": 826,
+        "triangles": 1588,
+        "materials": [
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Courtyard_Slate_Pavers",
+          "Mat_Laminated_Balustrade_Glass",
+          "Mat_Brushed_Stainless",
+          "Mat_Weathered_Corten_Steel",
+          "Mat_Ornamental_Grass_Shrub",
+          "Mat_Outdoor_Lounge_Fabric",
+          "Mat_Western_Red_Cedar",
+          "Mat_TPO_Roof_Membrane",
+          "Mat_Charcoal_FiberCement"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 10,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "10_Intensive_GreenRoof_And_Pergola",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.55,
+          -4.8,
+          20.48
+        ],
+        "bbox_max": [
+          9.55,
+          6.95,
+          23.85
+        ],
+        "dimensions": [
+          19.1,
+          11.75,
+          3.37
+        ],
+        "center": [
+          0.0,
+          1.075,
+          22.165
+        ],
+        "vertices": 1072,
+        "edges": 2052,
+        "faces": 1100,
+        "triangles": 1928,
+        "materials": [
+          "Mat_Courtyard_Slate_Pavers",
+          "Mat_Weathered_Corten_Steel",
+          "Mat_GreenRoof_Sedum",
+          "Mat_Ornamental_Grass_Shrub",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Western_Red_Cedar",
+          "Mat_Emit_Architectural_LED",
+          "Mat_BoardFormed_Concrete",
+          "Mat_Brushed_Stainless",
+          "Mat_Charcoal_FiberCement",
+          "Mat_Galvanized_Steel",
+          "Mat_Flamed_Dark_Granite",
+          "Mat_Emit_Lobby_Warm",
+          "Mat_Copper_Arrestor"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 12,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Rooftop_VRF_HeatPumps_And_Solar",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -4.95,
+          -1.6,
+          20.48
+        ],
+        "bbox_max": [
+          9.45,
+          7.0339,
+          23.8963
+        ],
+        "dimensions": [
+          14.4,
+          8.6339,
+          3.4163
+        ],
+        "center": [
+          2.25,
+          2.7169,
+          22.1881
+        ],
+        "vertices": 1758,
+        "edges": 2759,
+        "faces": 1256,
+        "triangles": 3008,
+        "materials": [
+          "Mat_EPDM_Rubber_Pad",
+          "Mat_Acoustic_Louver",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Galvanized_Steel",
+          "Mat_VRF_PowderCoat_Gray",
+          "Mat_Brushed_Stainless",
+          "Mat_Monocrystalline_Solar_PV",
+          "Mat_Charcoal_FiberCement"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "12_Rear_Service_Meters_Refuse_And_FDC",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.51,
+          -7.16,
+          0.16
+        ],
+        "bbox_max": [
+          10.5521,
+          9.526,
+          20.38
+        ],
+        "dimensions": [
+          20.0621,
+          16.686,
+          20.22
+        ],
+        "center": [
+          0.5211,
+          1.183,
+          10.27
+        ],
+        "vertices": 1240,
+        "edges": 1980,
+        "faces": 896,
+        "triangles": 2168,
+        "materials": [
+          "Mat_Acoustic_Louver",
+          "Mat_Anodized_Dark_Bronze",
+          "Mat_Galvanized_Steel",
+          "Mat_Emit_Lobby_Warm",
+          "Mat_Clear_Storefront_Glass",
+          "Mat_Western_Red_Cedar",
+          "Mat_Brushed_Stainless",
+          "Mat_Polished_Brass",
+          "Mat_Fire_Safety_Red",
+          "Mat_Sign_FDC_AutoSpkr",
+          "Mat_Charcoal_FiberCement"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 29.438856
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "scene_native",
+  "timings": {
+    "total_sec": 76.119,
+    "render_sec": 75.677
+  },
+  "peak_rss_mb": 711.4,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/linden_courtyard/hero_photograph/contact_sheet.png"
+}

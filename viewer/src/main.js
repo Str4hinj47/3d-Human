@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 
 // ============================================================================
-// BUILDING CATALOG — BLDG 02 (Meridian Financial) & BLDG 01 (Mercer Exchange)
+// BUILDING CATALOG — BLDGS 01, 02 & 03 + FULL 3-BUILDING CITY AVENUE MODE
 // Note on glTF Y-up coordinate mapping from Blender Z-up:
 //   Blender (x, y, z) -> Three.js (x, z, -y)
 //   Front (-Y in Blender)     -> +Z in Three.js
@@ -13,6 +13,108 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg03: {
+    id: 'bldg03',
+    badge: 'BLDG 03 · BUILT',
+    title: 'The Linden Courtyard Flats',
+    address: '310 Linden Row',
+    dims: '26.0m × 22.0m × 23.90m',
+    url: './models/bldg_03_linden_courtyard.glb',
+    poster: '/models/poster_bldg_03.png',
+    cutawayHide: ['05_Terracotta_And_Charcoal_Rainscreen', '06_FloorToCeiling_Windows_And_Louvers'],
+    warmLights: [
+      { pos: [0.0, 3.3, -0.2], intensity: 18, distance: 15 },    // Courtyard lobby & parcel room
+      { pos: [-7.2, 3.2, 5.8], intensity: 16, distance: 14 },    // Linden Coffee & Co-Work corner
+      { pos: [7.1, 3.2, 4.5], intensity: 14, distance: 13 },     // East fitness/resident studio
+      { pos: [8.5, 2.8, -4.6], intensity: 12, distance: 11 },    // Underground garage ramp portal
+      { pos: [-7.2, 22.4, -0.3], intensity: 15, distance: 14 },  // Rooftop cedar pergola lounge
+      { pos: [0.0, 12.0, -2.0], intensity: 14, distance: 16 },   // Glazed central stairwell spine
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Courtyard', pos: [24.5, 16.5, 28.5], target: [0.0, 10.5, 0.5] },
+      { key: 'courtyard', label: 'Garden & Bike Shelter', pos: [5.2, 4.2, 21.5], target: [0.0, 3.6, 2.0] },
+      { key: 'garage', label: 'Underground Garage Ramp', pos: [24.5, 5.6, -7.5], target: [8.5, 2.5, -4.5] },
+      { key: 'penthouse', label: '6th-Floor Terraces', pos: [-19.5, 21.5, 21.0], target: [-4.5, 17.5, 4.5] },
+      { key: 'greenroof', label: 'Sedum Roof & Pergola', pos: [-18.5, 31.5, 16.5], target: [-1.5, 20.8, -1.0] },
+      { key: 'rear', label: 'Rear Service & VRF', pos: [-18.5, 13.5, -24.5], target: [0.5, 9.5, -5.5] },
+      { key: 'interior', label: 'Apartment & Stair Cutaway', pos: [22.0, 14.8, 24.0], target: [0.0, 10.2, 0.0] },
+    ],
+    subsystems: {
+      '01_Streetscape_Courtyard_And_Bikes': {
+        code: '01',
+        label: 'Courtyard, Trees & Bike Shelter',
+        desc: 'Landscaped slate U-courtyard, board-formed concrete raised planters with Linden trees & cedar communal benches, glass/steel commuter bike shelter with 5 U-racks & 4 parked bikes, cafe bistro tables, ADA ramp & monument sign.',
+        explode: [0, -2.2, 0],
+      },
+      '02_BoardFormed_Concrete_Podium': {
+        code: '02',
+        label: 'Board-Formed Concrete Podium',
+        desc: 'Ground-story architectural board-formed concrete envelope (timber plank grain & snap-tie cone holes) over a flamed dark-granite splash plinth, capped by a continuous dark-bronze datum flashing band at Z=4.20m.',
+        explode: [0, 0, 0],
+      },
+      '03_Lobby_PackageRoom_And_Cafe': {
+        code: '03',
+        label: 'Courtyard Lobby, Parcel & Cafe',
+        desc: 'Central courtyard residential lobby beneath a cantilevered cedar canopy, video intercom pedestal, smart parcel locker wall & brass mailboxes, plus flush-threshold Linden Coffee & Co-Work corner storefront.',
+        explode: [2.2, 0.3, 3.2],
+      },
+      '04_Underground_Garage_Portal_And_Ramp': {
+        code: '04',
+        label: 'Underground Garage & Ramp',
+        desc: 'Driveway curb-cut apron, slotted trench drain, sloped asphalt ramp tunnel, partially raised perforated aluminum security grille, suspended 2.10m clearance bar, Red/Green signal light, RFID pedestal & convex safety mirror.',
+        explode: [4.8, 0.2, -1.8],
+      },
+      '05_Terracotta_And_Charcoal_Rainscreen': {
+        code: '05',
+        label: 'Terracotta & Cedar Rainscreen',
+        desc: 'Ventilated fluted kiln-fired terracotta rainscreen panels (Floors 2–5), oiled Western Red Cedar inner courtyard walls, charcoal slab-edge bands, and stepped-back 6th-floor charcoal fiber-cement penthouse envelope.',
+        explode: [0, 2.6, 0],
+      },
+      '06_FloorToCeiling_Windows_And_Louvers': {
+        code: '06',
+        label: 'Window Pods & Bronze Sun-Louvers',
+        desc: 'Deep-set dark-bronze floor-to-ceiling casement window pods, operable vent transoms, organic interior linen shades, staggered sliding perforated-bronze sun-louver shutters on stainless tracks, and glazed central stair curtain wall.',
+        explode: [3.8, 2.8, 3.8],
+      },
+      '07_Cantilevered_Balconies_And_Cedar_Soffits': {
+        code: '07',
+        label: 'Cantilevered Balconies & Soffits',
+        desc: 'Staggered cantilevered concrete balcony slabs with warm Western Red Cedar plank soffits & recessed LED puck lights, laminated glass + perforated bronze privacy guardrails, Corten trough planters, and outdoor lounge chairs.',
+        explode: [5.6, 3.0, 5.6],
+      },
+      '08_Interior_Apartments_And_StairCores': {
+        code: '08',
+        label: 'Apartments & Scissor Stairwell',
+        desc: 'Multi-story white-oak apartment floor plates, demising plaster partitions, ground-floor oak espresso bar, warm/soft glowing ceiling luminaires, and concrete scissor stair flights & landings inside the central glazed spine.',
+        explode: [0, 1.4, 0],
+      },
+      '09_Penthouse_Setback_And_Parapet_Coping': {
+        code: '09',
+        label: '6th-Floor Terraces & Coping',
+        desc: 'Sunlit 6th-floor South setback terraces with pedestal slate pavers, frameless glass balustrades, Corten planters & outdoor sofas, plus main TPO cool-roof deck and dark-bronze parapet coping caps.',
+        explode: [0, 5.4, 0],
+      },
+      '10_Intensive_GreenRoof_And_Pergola': {
+        code: '10',
+        label: 'Sedum Green Roof & Pergola',
+        desc: 'Three Corten-edged intensive sedum & ornamental grass green-roof gardens, dark-bronze & cedar louvered communal shade pergola with festoon LED bars, dining table, outdoor BBQ counter, and stair/elevator penthouse.',
+        explode: [0, 7.8, 0],
+      },
+      '11_Rooftop_VRF_HeatPumps_And_Solar': {
+        code: '11',
+        label: 'VRF Heat Pumps, ERV & Solar PV',
+        desc: 'Acoustic-screened all-electric mechanical yard with 6 centralized air-source VRF heat-pump condensers on steel rails, insulated refrigerant manifold & pipe portal, ERV fresh-air unit, EPDM walkways, and 8 tilted solar PV modules.',
+        explode: [0, 10.4, 0],
+      },
+      '12_Rear_Service_Meters_Refuse_And_FDC': {
+        code: '12',
+        label: 'Refuse Pavilion, Meters & FDC',
+        desc: 'Cedar-slat & dark-steel enclosed refuse/compost/recycling pavilion, 8-gang smart electric meter bank & conduit mast, louvered MEP room doors, brass Siamese FDC + alarm gong, and 4 full-height stormwater downspouts.',
+        explode: [-3.5, 1.5, -4.5],
+      },
+    },
+  },
+
   bldg02: {
     id: 'bldg02',
     badge: 'BLDG 02 · BUILT',
@@ -23,12 +125,12 @@ const BUILDINGS = {
     poster: '/models/poster_bldg_02.png',
     cutawayHide: ['05_Unitized_Curtain_Wall_Spandrels', '06_Curtain_Wall_Mullions_And_Glazing'],
     warmLights: [
-      { pos: [0.0, 4.2, 6.2], intensity: 22, distance: 18 },    // Double-height lobby & concierge
-      { pos: [0.0, 4.5, 10.6], intensity: 16, distance: 14 },   // Revolving door canopy uplight
-      { pos: [8.6, 4.2, 1.5], intensity: 18, distance: 15 },    // Meridian Private Bank hall
-      { pos: [-7.2, 31.8, 6.5], intensity: 14, distance: 14 },  // 8th-floor sky terrace lounge
-      { pos: [0.0, 52.0, 9.2], intensity: 20, distance: 22 },   // Illuminated crown front strip
-      { pos: [0.0, 52.0, -9.2], intensity: 16, distance: 20 },  // Illuminated crown rear strip
+      { pos: [0.0, 4.2, 6.2], intensity: 22, distance: 18 },
+      { pos: [0.0, 4.5, 10.6], intensity: 16, distance: 14 },
+      { pos: [8.6, 4.2, 1.5], intensity: 18, distance: 15 },
+      { pos: [-7.2, 31.8, 6.5], intensity: 14, distance: 14 },
+      { pos: [0.0, 52.0, 9.2], intensity: 20, distance: 22 },
+      { pos: [0.0, 52.0, -9.2], intensity: 16, distance: 20 },
     ],
     cameras: [
       { key: 'hero', label: 'Hero Tower', pos: [37.5, 29.5, 44.5], target: [0.0, 24.5, 0.0] },
@@ -217,11 +319,12 @@ const BUILDINGS = {
   },
 };
 
-const PAIR_CAMERAS = [
-  { key: 'avenue', label: 'Avenue Skyline (01 + 02)', pos: [26.0, 24.0, 58.0], target: [1.0, 18.0, 2.0] },
-  { key: 'eyelevel', label: 'Pedestrian Streetfront', pos: [-6.0, 2.6, 31.0], target: [2.0, 8.0, 6.0] },
-  { key: 'roofs', label: 'Rooftop MEP Comparison', pos: [18.0, 58.0, 42.0], target: [2.0, 24.0, 0.0] },
-  { key: 'service', label: 'Rear Service & Loading', pos: [-22.0, 18.0, -44.0], target: [1.0, 12.0, -4.0] },
+const AVENUE_CAMERAS = [
+  { key: 'skyline', label: 'Avenue Skyline (01+02+03)', pos: [38.0, 27.0, 74.0], target: [2.0, 17.0, 2.0] },
+  { key: 'street', label: 'Pedestrian Streetfront', pos: [-22.0, 2.8, 34.0], target: [8.0, 8.5, 6.0] },
+  { key: 'courtyard_link', label: 'Tower & Linden Courtyard', pos: [36.0, 14.0, 38.0], target: [18.0, 11.0, 2.0] },
+  { key: 'rooftops', label: 'Rooftop MEP & Green-Roof', pos: [26.0, 60.0, 52.0], target: [2.0, 22.0, 0.0] },
+  { key: 'service_lane', label: 'Rear Alley, Dock & Garage', pos: [-28.0, 22.0, -54.0], target: [2.0, 12.0, -4.0] },
 ];
 
 // ============================================================================
@@ -244,18 +347,18 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x131922);
-scene.fog = new THREE.FogExp2(0x131922, 0.0028);
+scene.fog = new THREE.FogExp2(0x131922, 0.0024);
 
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.2, 400);
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.2, 450);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.065;
-controls.maxDistance = 165;
+controls.maxDistance = 195;
 controls.minDistance = 2.5;
 controls.maxPolarAngle = Math.PI * 0.495;
 
-// Subtle urban ground receiver disc beneath the site aprons
-const groundGeo = new THREE.CircleGeometry(115, 72);
+// Urban ground receiver disc beneath the site aprons
+const groundGeo = new THREE.CircleGeometry(140, 72);
 groundGeo.rotateX(-Math.PI / 2);
 const groundMat = new THREE.MeshStandardMaterial({
   color: 0x151b24,
@@ -278,8 +381,8 @@ const sunLight = new THREE.DirectionalLight(0xffe6c2, 3.1);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 2;
-sunLight.shadow.camera.far = 170;
-const sc = 48;
+sunLight.shadow.camera.far = 210;
+const sc = 62;
 sunLight.shadow.camera.left = -sc;
 sunLight.shadow.camera.right = sc;
 sunLight.shadow.camera.top = sc + 18;
@@ -288,7 +391,7 @@ sunLight.shadow.bias = -0.00035;
 sunLight.shadow.normalBias = 0.025;
 scene.add(sunLight);
 scene.add(sunLight.target);
-sunLight.target.position.set(0, 18, 0);
+sunLight.target.position.set(0, 14, 0);
 
 const dynamicWarmGroup = new THREE.Group();
 scene.add(dynamicWarmGroup);
@@ -308,7 +411,7 @@ function rebuildWarmLights(configs) {
 
 function updateSkyEnvironment(elevationDeg, azimuthDeg, turbidity = 4.5, rayleigh = 1.6) {
   const sky = new Sky();
-  sky.scale.setScalar(500);
+  sky.scale.setScalar(520);
   const uniforms = sky.material.uniforms;
   uniforms['turbidity'].value = turbidity;
   uniforms['rayleigh'].value = rayleigh;
@@ -320,7 +423,7 @@ function updateSkyEnvironment(elevationDeg, azimuthDeg, turbidity = 4.5, rayleig
   const sunVec = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
   uniforms['sunPosition'].value.copy(sunVec);
 
-  sunLight.position.copy(sunVec).multiplyScalar(78);
+  sunLight.position.copy(sunVec).multiplyScalar(92);
   sunLight.position.y = Math.max(sunLight.position.y, 9);
 
   const skyScene = new THREE.Scene();
@@ -341,16 +444,15 @@ const clayMaterial = new THREE.MeshStandardMaterial({
 // ============================================================================
 
 const loader = new GLTFLoader();
-const loadedModels = new Map(); // id -> { root, tris, subsystems: Map(name->obj), origMats: Map(mesh->mat) }
+const loadedModels = new Map();
 
-let activeMode = 'bldg02'; // 'bldg02' | 'bldg01' | 'pair'
+let activeMode = 'bldg03'; // 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
 let currentLightMode = 'golden';
 let wireframeEnabled = false;
 let soloKey = null;
 let activePresets = [];
 let camAnim = null;
 
-// Active subsystem registry for inspector: key -> { obj, meta, bldgId }
 const activeSubsystems = new Map();
 
 function loadBuildingGLB(bldgId) {
@@ -442,7 +544,6 @@ function loadBuildingGLB(bldgId) {
 function applyLightingMode(mode) {
   currentLightMode = mode;
 
-  // Restore materials on all loaded models first
   loadedModels.forEach((rec) => {
     rec.origMats.forEach((mat, mesh) => {
       mesh.material = mat;
@@ -525,70 +626,58 @@ async function switchBuildingMode(mode, instantCam = false) {
     btn.classList.toggle('active', btn.dataset.bldg === mode);
   });
 
-  // Hide all currently loaded roots before positioning active ones
   loadedModels.forEach((rec) => {
     rec.root.visible = false;
   });
 
   activeSubsystems.clear();
 
-  if (mode === 'pair') {
-    const [rec01, rec02] = await Promise.all([
+  if (mode === 'avenue') {
+    const [rec01, rec02, rec03] = await Promise.all([
       loadBuildingGLB('bldg01'),
       loadBuildingGLB('bldg02'),
+      loadBuildingGLB('bldg03'),
     ]);
     resetSubsystemTransformsAndVisibility();
 
-    // Align front avenue curbs along Z = +12.5m with a 4.0m cross-street gap between aprons
-    rec01.root.position.set(-16.5, 0, 3.35);
-    rec02.root.position.set(12.5, 0, 0.0);
-    rec01.root.visible = true;
-    rec02.root.visible = true;
-
-    sunLight.target.position.set(0, 18, 0);
-
-    const shiftedLights = [
-      ...BUILDINGS.bldg01.warmLights.map((l) => ({
-        ...l,
-        pos: [l.pos[0] - 16.5, l.pos[1], l.pos[2] + 3.35],
-      })),
-      ...BUILDINGS.bldg02.warmLights.map((l) => ({
-        ...l,
-        pos: [l.pos[0] + 12.5, l.pos[1], l.pos[2]],
-      })),
+    // Align all 3 buildings along a continuous 83m city avenue streetfront (Z = +12.5m front edge)
+    const placements = [
+      { id: 'bldg01', rec: rec01, x: -28.5, z: 3.35, prefix: '01' },
+      { id: 'bldg02', rec: rec02, x: 0.0, z: 0.0, prefix: '02' },
+      { id: 'bldg03', rec: rec03, x: 31.0, z: 1.5, prefix: '03' },
     ];
+
+    const shiftedLights = [];
+    placements.forEach(({ id, rec, x, z, prefix }) => {
+      rec.root.position.set(x, 0, z);
+      rec.root.visible = true;
+      BUILDINGS[id].warmLights.forEach((l) => {
+        shiftedLights.push({ ...l, pos: [l.pos[0] + x, l.pos[1], l.pos[2] + z] });
+      });
+      Object.entries(BUILDINGS[id].subsystems).forEach(([name, meta]) => {
+        const obj = rec.subsystems.get(name);
+        if (obj) {
+          activeSubsystems.set(`${id}:${name}`, {
+            obj,
+            meta: { ...meta, code: `${prefix}·${meta.code}`, label: meta.label },
+            bldgId: id,
+          });
+        }
+      });
+    });
+
+    sunLight.target.position.set(2, 16, 0);
     rebuildWarmLights(shiftedLights);
 
-    // Register all 24 subsystems across both buildings
-    Object.entries(BUILDINGS.bldg02.subsystems).forEach(([name, meta]) => {
-      const obj = rec02.subsystems.get(name);
-      if (obj) {
-        activeSubsystems.set(`bldg02:${name}`, {
-          obj,
-          meta: { ...meta, code: `02·${meta.code}`, label: meta.label },
-          bldgId: 'bldg02',
-        });
-      }
-    });
-    Object.entries(BUILDINGS.bldg01.subsystems).forEach(([name, meta]) => {
-      const obj = rec01.subsystems.get(name);
-      if (obj) {
-        activeSubsystems.set(`bldg01:${name}`, {
-          obj,
-          meta: { ...meta, code: `01·${meta.code}`, label: meta.label },
-          bldgId: 'bldg01',
-        });
-      }
-    });
-
-    document.getElementById('bldg-badge').textContent = 'CITY BLOCK · 01 + 02';
-    document.getElementById('bldg-title').textContent = 'Mercer Exchange + Meridian Financial';
-    document.getElementById('bldg-addr').textContent = '1:1 Urban Streetfront Scale';
+    const totalTris = rec01.tris + rec02.tris + rec03.tris;
+    document.getElementById('bldg-badge').textContent = 'CITY AVENUE · 01 + 02 + 03';
+    document.getElementById('bldg-title').textContent = 'Mercer · Meridian · Linden Courtyard';
+    document.getElementById('bldg-addr').textContent = '83.0m Continuous 1:1 Urban Streetfront';
     document.getElementById('scene-metrics').textContent =
-      `53.9m Streetfront × 54.85m Peak · 24 Subsystems · ${(rec01.tris + rec02.tris).toLocaleString()} Tris · Real-Time PBR`;
-    document.getElementById('panel-subtitle').textContent = '24 Combined Subsystems';
+      `83.0m Avenue × 54.85m Peak · 36 Subsystems · ${totalTris.toLocaleString()} Tris · Real-Time PBR`;
+    document.getElementById('panel-subtitle').textContent = '36 Combined Subsystems';
 
-    activePresets = PAIR_CAMERAS;
+    activePresets = AVENUE_CAMERAS;
   } else {
     const spec = BUILDINGS[mode];
     const rec = await loadBuildingGLB(mode);
@@ -596,7 +685,7 @@ async function switchBuildingMode(mode, instantCam = false) {
 
     rec.root.position.set(0, 0, 0);
     rec.root.visible = true;
-    sunLight.target.position.set(0, mode === 'bldg02' ? 22 : 9, 0);
+    sunLight.target.position.set(0, mode === 'bldg02' ? 22 : 11, 0);
 
     rebuildWarmLights(spec.warmLights);
 
@@ -667,7 +756,7 @@ function flyToPreset(key, instant = false) {
     };
   }
 
-  if (key === 'interior' && activeMode !== 'pair') {
+  if (key === 'interior' && activeMode !== 'avenue') {
     const spec = BUILDINGS[activeMode];
     const rec = loadedModels.get(activeMode);
     if (spec && rec) {
@@ -844,7 +933,7 @@ canvas.addEventListener('pointerup', (e) => {
   while (topObj.parent && !topObj.userData.bldgId) {
     topObj = topObj.parent;
   }
-  const bldgId = topObj.userData.bldgId || 'bldg02';
+  const bldgId = topObj.userData.bldgId || 'bldg03';
   const entry = activeSubsystems.get(`${bldgId}:${topObj.name}`);
   const meta = entry?.meta || {
     code: '•',
@@ -875,8 +964,8 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 02: The Meridian Financial Center!
-switchBuildingMode('bldg02', true);
+// Boot directly into Building 03: The Linden Courtyard Flats!
+switchBuildingMode('bldg03', true);
 
 const clock = new THREE.Clock();
 function animate() {
