@@ -13,6 +13,172 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg04b: {
+    id: 'bldg04b',
+    badge: 'BLDG 04B · VARIANT',
+    title: 'Central Civic Athenaeum (Marble & Zinc)',
+    address: '410 Civic Square',
+    dims: '32.0m × 22.0m × 18.60m',
+    url: './models/bldg_04b_civic_marble.glb',
+    poster: '/models/poster_bldg_04b.png',
+    cutawayHide: ['02_Granite_Stylobate_And_Colonnade', '04_Curtain_Glazing_And_Bronze_BriseSoleil'],
+    warmLights: [
+      { pos: [0.0, 9.8, -0.5], intensity: 22, distance: 18 },
+      { pos: [14.0, 3.8, 1.2], intensity: 16, distance: 12 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Marble & Zinc', pos: [28.0, 16.0, 29.0], target: [0.0, 8.2, 0.0] },
+      { key: 'metro', label: 'Civic Center Metro Hub', pos: [26.0, 5.8, 13.5], target: [13.8, 3.2, 1.5] },
+      { key: 'sawtooth', label: 'Charcoal Zinc Sawtooth Roof', pos: [21.0, 26.5, 19.5], target: [0.0, 15.2, -0.5] },
+    ],
+    subsystems: {
+      '01_Civic_Plaza_Stairs_And_ADA_Ramp': { code: '01', label: 'Civic Plaza, Stairs & ADA Ramp', desc: 'Granite-curbed slate plaza, grand 12m stair cascade, ADA switchback ramp & marble clock totem.', explode: [0, -2.2, 0] },
+      '02_Granite_Stylobate_And_Colonnade': { code: '02', label: 'White Marble Fluted Colonnade', desc: 'Bush-hammered granite stylobate supporting a bright white Carrara marble peristyle colonnade.', explode: [0, 0, 2.2] },
+      '03_Metro_Canopy_And_Transit_Portal': { code: '03', label: 'Civic Center Metro Hub', desc: 'Cantilevered steel-and-glass metro canopy, illuminated departure board & escalator well.', explode: [5.2, 0.4, 0] },
+      '04_Curtain_Glazing_And_Bronze_BriseSoleil': { code: '04', label: 'Glazing & Polished Brass Fins', desc: 'Full-height structural glazing shaded by warm polished-brass vertical brise-soleil fins.', explode: [0, 0.5, 3.8] },
+      '05_Interior_Reading_Hall_And_Mezzanine': { code: '05', label: 'Terrazzo Reading Hall', desc: 'Terrazzo concourse, U-shaped study mezzanines, oak bookstacks & green banker lamps.', explode: [0, 1.2, 0] },
+      '06_Side_Wings_And_Clerestory_Walls': { code: '06', label: 'Marble Pylons & Clerestory', desc: 'Carrara marble corner pylons and rear archive walls with tall bronze-framed clerestory windows.', explode: [0, 0.8, -2.4] },
+      '07_Copper_Parapet_And_Cornice_Crown': { code: '07', label: 'Charcoal Zinc Parapet & Acroteria', desc: 'Marble parapet capped with charcoal standing-seam zinc coping & brass acroteria finials.', explode: [0, 3.2, 0] },
+      '08_Sawtooth_Skylights_And_Copper_Roof': { code: '08', label: 'Charcoal Zinc Sawtooth Skylights', desc: '4-bay north-facing sawtooth clerestory skylight roof clad in charcoal standing-seam zinc.', explode: [0, 5.4, 0] },
+      '09_Rooftop_HVAC_Chiller_And_PV': { code: '09', label: 'Chiller, DOAS & 10 Solar PV', desc: 'Acoustic-screened rooftop chiller, DOAS AHU, 10 solar PV panels & lightning rods.', explode: [0, 7.2, -1.8] },
+      '10_Civic_Flagpoles_And_Exterior_Lighting': { code: '10', label: 'Crimson Banners & Uplights', desc: 'Twin civic flagpoles with crimson-and-gold banners, column uplights & portal sconces.', explode: [0, 0, 5.2] },
+      '11_Rear_Service_BookDrop_And_Loading': { code: '11', label: 'Archive Loading Dock', desc: 'Rear freight loading bay with ribbed roll-up door, concrete dock & rubber bumpers.', explode: [0, 0.2, -4.6] },
+      '12_Stormwater_FDC_And_Utility_Yard': { code: '12', label: 'Downspouts, FDC & Yard', desc: 'Downspouts with zinc collector heads, brass Siamese FDC & fenced utility transformer.', explode: [2.4, 0.2, -4.8] },
+    },
+  },
+  bldg03b: {
+    id: 'bldg03b',
+    badge: 'BLDG 03B · VARIANT',
+    title: 'The Linden Courtyard (Nordic Slate & Birch)',
+    address: '320 Linden Row',
+    dims: '26.0m × 22.0m × 23.90m',
+    url: './models/bldg_03b_linden_nordic.glb',
+    poster: '/models/poster_bldg_03b.png',
+    cutawayHide: ['05_Terracotta_And_Charcoal_Rainscreen', '06_FloorToCeiling_Windows_And_Louvers'],
+    warmLights: [
+      { pos: [0.0, 3.3, -0.2], intensity: 18, distance: 15 },
+      { pos: [-7.2, 22.4, -0.3], intensity: 15, distance: 14 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Nordic Courtyard', pos: [24.5, 16.5, 28.5], target: [0.0, 10.5, 0.5] },
+      { key: 'courtyard', label: 'Birch Courtyard & Bikes', pos: [5.2, 4.2, 21.5], target: [0.0, 3.6, 2.0] },
+      { key: 'greenroof', label: 'Sedum Roof & Birch Pergola', pos: [-18.5, 31.5, 16.5], target: [-1.5, 20.8, -1.0] },
+    ],
+    subsystems: {
+      '01_Streetscape_Courtyard_And_Bikes': { code: '01', label: 'Courtyard, Trees & Bike Shelter', desc: 'Landscaped slate U-courtyard, birch benches, Linden trees & glass/steel commuter bike shelter.', explode: [0, -2.2, 0] },
+      '02_BoardFormed_Concrete_Podium': { code: '02', label: 'Board-Formed Concrete Podium', desc: 'Ground-story architectural board-formed concrete podium over flamed dark granite.', explode: [0, 0, 0] },
+      '03_Lobby_PackageRoom_And_Cafe': { code: '03', label: 'Lobby, Parcel Room & Cafe', desc: 'Courtyard residential lobby under blonde birch canopy, parcel lockers & corner cafe.', explode: [2.2, 0.3, 3.2] },
+      '04_Underground_Garage_Portal_And_Ramp': { code: '04', label: 'Underground Garage Ramp', desc: 'Sloped garage ramp, security grille, 2.10m clearance bar & Red/Green signal.', explode: [4.8, 0.2, -1.8] },
+      '05_Terracotta_And_Charcoal_Rainscreen': { code: '05', label: 'Nordic Slate & Birch Rainscreen', desc: 'Cool Nordic slate-blue fluted rainscreen paired with pale blonde Scandinavian birch courtyard walls.', explode: [0, 0.8, 0] },
+      '06_FloorToCeiling_Windows_And_Louvers': { code: '06', label: 'Windows & Matte Black Louvers', desc: 'Deep-set casement windows & sliding perforated matte-black sun-louver shutters.', explode: [0, 0.8, 3.0] },
+      '07_Cantilevered_Balconies_And_Cedar_Soffits': { code: '07', label: 'Balconies & Birch Soffits', desc: 'Staggered cantilevered balconies with pale blonde birch plank soffits & glass guardrails.', explode: [0, 0.6, 4.4] },
+      '08_Interior_Apartments_And_StairCores': { code: '08', label: 'Apartments & Scissor Stairs', desc: 'White-oak floor plates, partitions & glazed central scissor stair spine.', explode: [0, 0.8, 0] },
+      '09_Penthouse_Setback_And_Parapet_Coping': { code: '09', label: 'Penthouse Terraces & Coping', desc: '6th-floor wrap-around penthouse terraces & TPO cool-roof deck.', explode: [0, 3.0, 0] },
+      '10_Intensive_GreenRoof_And_Pergola': { code: '10', label: 'Sedum Green Roof & Birch Pergola', desc: 'Intensive sedum green-roof beds, blonde birch communal shade pergola & BBQ island.', explode: [0, 5.2, 0] },
+      '11_Rooftop_VRF_HeatPumps_And_Solar': { code: '11', label: '6 VRF Heat Pumps & 8 Solar PV', desc: 'Acoustic-screened all-electric VRF heat-pump yard & 8 tilted solar PV panels.', explode: [0, 6.8, -1.5] },
+      '12_Rear_Service_Meters_Refuse_And_FDC': { code: '12', label: 'Meters, Refuse Pavilion & FDC', desc: 'Birch-slat refuse pavilion, 8-gang smart electric meters, brass FDC & downspouts.', explode: [0, 0.2, -4.6] },
+    },
+  },
+  bldg02b: {
+    id: 'bldg02b',
+    badge: 'BLDG 02B · VARIANT',
+    title: 'The Meridian Financial (Emerald & Titanium)',
+    address: '210 Meridian Plaza',
+    dims: '29.0m × 25.0m × 54.85m',
+    url: './models/bldg_02b_meridian_obsidian.glb',
+    poster: '/models/poster_bldg_02b.png',
+    cutawayHide: ['05_Unitized_Curtain_Wall_Spandrels', '06_Curtain_Wall_Mullions_And_Glazing'],
+    warmLights: [
+      { pos: [0.0, 4.2, 6.2], intensity: 22, distance: 18 },
+      { pos: [0.0, 49.0, 0.0], intensity: 18, distance: 18 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Emerald Tower', pos: [36.0, 28.0, 42.0], target: [0.0, 24.0, 0.0] },
+      { key: 'plaza', label: 'Colonnade & Revolving Doors', pos: [14.0, 5.2, 22.0], target: [0.0, 4.2, 4.0] },
+      { key: 'crown', label: 'Ice-Blue Crown & BMU', pos: [26.0, 58.0, 24.0], target: [0.0, 48.0, 0.0] },
+    ],
+    subsystems: {
+      '01_Plaza_Curbs_And_Monument': { code: '01', label: 'Civic Plaza & Monument', desc: 'Charcoal granite plaza, curbs, ADA ramps, planters & backlit monument sign.', explode: [0, -2.5, 0] },
+      '02_Travertine_Colonnade_Podium': { code: '02', label: 'Dark Basalt Colonnade', desc: 'Double-height dark basalt/travertine colonnade piers with stainless capitals.', explode: [0, 0, 0] },
+      '03_Revolving_Doors_And_Bank_Portal': { code: '03', label: 'Revolving Doors & Bank Portal', desc: 'Twin 4-wing revolving glass doors, entrance marquee & Private Bank portal.', explode: [0, 0.4, 4.2] },
+      '04_Tower_Core_Slabs_And_Lobby_Interior': { code: '04', label: 'Core, Slabs & Lobby', desc: '12-story concrete core, floor plates, concierge desk & elevator bank.', explode: [0, 0.8, 0] },
+      '05_Unitized_Curtain_Wall_Spandrels': { code: '05', label: 'Emerald Shadow-Box Spandrels', desc: 'Deep emerald-teal shadow-box spandrel cassettes & Floor 8 X-chevrons.', explode: [0, 1.4, 3.0] },
+      '06_Curtain_Wall_Mullions_And_Glazing': { code: '06', label: 'Emerald Glazing & Titanium Fins', desc: 'Unitized emerald-teal low-E glazing with brushed silver-titanium solar fins.', explode: [0, 1.4, 4.8] },
+      '07_Setback_Sky_Terrace_Floor08': { code: '07', label: '8th-Floor Sky Terrace', desc: 'Landscaped 8th-floor executive terrace with glass wind-screen & pergola.', explode: [0, 2.8, 4.2] },
+      '08_Illuminated_Crown_And_Louver_Screen': { code: '08', label: 'Ice-Blue Illuminated Crown', desc: 'Acoustic louver mechanical crown with cool ice-blue LED frieze illumination.', explode: [0, 4.8, 0] },
+      '09_CoolRoof_Core_Penthouse_And_BMU': { code: '09', label: 'Cool-Roof, BMU & FAA Beacons', desc: 'TPO cool-roof, telescoping BMU window-washing crane & twin red FAA beacons.', explode: [0, 6.8, 0] },
+      '10_Cooling_Towers_And_Chilled_Water_Plant': { code: '10', label: 'Twin Cooling Towers & Plant', desc: 'Induced-draft cooling towers, chilled-water headers & DOAS unit.', explode: [0, 8.2, -1.5] },
+      '11_Rear_Loading_Dock_And_Generator': { code: '11', label: 'Loading Dock & Generator', desc: 'Rear freight truck dock, roll-up shutter & emergency generator louvers.', explode: [0, 0.2, -4.6] },
+      '12_Fire_LifeSafety_And_Utility_Vaults': { code: '12', label: 'Twin FDCs & Utility Vault', desc: 'Twin brass high-rise Siamese FDCs & fenced 3-phase utility transformer.', explode: [-2.4, 0.2, -4.6] },
+    },
+  },
+  bldg07: {
+    id: 'bldg07',
+    badge: 'BLDG 07 · BUILT',
+    title: 'The Grand Astoria Hotel',
+    address: '750 Grand Boulevard',
+    dims: '24.0m × 20.0m × 32.40m',
+    url: './models/bldg_07_grand_astoria_hotel.glb',
+    poster: '/models/poster_bldg_07.png',
+    cutawayHide: ['04_ArtDeco_Limestone_Tower_Shaft', '05_Bronze_Spandrels_And_Windows'],
+    warmLights: [
+      { pos: [0.0, 3.8, 7.2], intensity: 22, distance: 16 },
+      { pos: [0.0, 29.0, 0.0], intensity: 20, distance: 16 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Art-Deco Hotel', pos: [26.0, 20.0, 28.0], target: [0.0, 14.5, 0.0] },
+      { key: 'marquee', label: 'Brass Marquee & Red Carpet', pos: [8.5, 4.2, 16.5], target: [0.0, 3.2, 6.2] },
+      { key: 'conservatory', label: 'Rooftop Glass Conservatory', pos: [15.0, 32.0, 16.0], target: [0.0, 28.0, 0.0] },
+      { key: 'rear', label: 'Rear Valet Dock & FDC', pos: [-18.0, 14.0, -24.0], target: [0.0, 12.0, -4.0] },
+    ],
+    subsystems: {
+      '01_Valet_Plaza_And_RedCarpet': { code: '01', label: 'Valet Plaza & Red Carpet', desc: 'Slate arrival plaza, red carpet runner with brass stanchions & Art-Deco streetlamps.', explode: [0, -2.0, 0] },
+      '02_BlackGranite_Grand_Podium': { code: '02', label: 'Black Granite Grand Podium', desc: 'Flamed black-granite arrival podium crowned by a polished brass Art-Deco frieze.', explode: [0, 0, 0] },
+      '03_ArtDeco_Marquee_And_BladeSign': { code: '03', label: 'Brass Marquee & Revolving Door', desc: 'Cantilevered brass-and-bronze hotel marquee with THE GRAND ASTORIA signage & revolving lobby drum.', explode: [0, 0.4, 4.4] },
+      '04_ArtDeco_Limestone_Tower_Shaft': { code: '04', label: 'Fluted Limestone Tower Shaft', desc: 'Floors 2-6 fluted limestone Art-Deco shaft with projecting pilasters & brass Deco finials.', explode: [0, 1.0, 0] },
+      '05_Bronze_Spandrels_And_Windows': { code: '05', label: 'Bronze Spandrels & Suite Windows', desc: 'Dark-bronze recessed spandrel panels & multi-story hotel suite casement glazing.', explode: [0, 1.0, 3.0] },
+      '06_Floor07_Setback_And_Terrace': { code: '06', label: '7th-Floor Setback Terrace', desc: 'Executive 7th-floor setback suite level with wrap-around glass & brass balustrade terrace.', explode: [0, 3.4, 0] },
+      '07_Rooftop_Glass_Conservatory': { code: '07', label: 'Rooftop Glass Conservatory', desc: '8th-floor bronze-ribbed glass conservatory & sky bar crowned by an Art-Deco brass spire.', explode: [0, 6.2, 0] },
+      '08_Interior_Lobby_And_SkyBar': { code: '08', label: 'Lobby Terrazzo & Chandeliers', desc: 'Grand terrazzo lobby floor & glowing warm rooftop sky-bar chandeliers.', explode: [0, 0.8, 0] },
+      '09_Side_Glazing_And_Brass_Fins': { code: '09', label: 'Side Suite Glazing', desc: 'Side elevation hotel suite windows.', explode: [2.4, 1.0, 0] },
+      '10_Rooftop_HVAC_Plant': { code: '10', label: 'Rooftop Cooling Plant', desc: 'Screened rooftop HVAC equipment.', explode: [0, 5.2, -2.0] },
+      '11_Rear_Service_Linen_Dock': { code: '11', label: 'Rear Valet & Linen Dock', desc: 'Rear hotel service & linen delivery bay.', explode: [0, 0.2, -4.0] },
+      '12_Downspouts_And_FDC': { code: '12', label: 'Downspouts & Brass FDC', desc: 'Bronze stormwater downspouts & polished brass Siamese FDC with alarm gong.', explode: [0, 0.2, -4.4] },
+    },
+  },
+  bldg01b: {
+    id: 'bldg01b',
+    badge: 'BLDG 01B · VARIANT',
+    title: 'The Mercer Exchange (Verdigris Copper)',
+    address: '148 Mercer Ave',
+    dims: '20.9m × 18.3m × 23.43m',
+    url: './models/bldg_01b_mercer_brownstone.glb',
+    poster: '/models/poster_bldg_01b.png',
+    cutawayHide: ['04_Upper_Brick_Shaft_And_Quoins', '05_Deep_Window_Assemblies'],
+    warmLights: [
+      { pos: [1.5, 3.0, 5.2], intensity: 16, distance: 12 },
+      { pos: [5.4, 3.0, -1.0], intensity: 14, distance: 12 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Copper & Sandstone', pos: [21.5, 14.5, 22.0], target: [0.5, 9.5, 0.0] },
+      { key: 'roof', label: 'Verdigris Copper Penthouse', pos: [16.0, 26.5, 16.0], target: [0.0, 20.0, 0.0] },
+      { key: 'rear', label: 'Rear Alley & Utilities', pos: [-16.0, 12.0, -20.0], target: [0.0, 9.0, -4.0] },
+    ],
+    subsystems: {
+      '01_Site_Streetscape_Plinth': { code: '01', label: 'Streetscape & Bistro Patio', desc: 'Granite curbs, ADA tactile plate, tree grate, streetlamp & cafe patio.', explode: [0, -2.0, 0] },
+      '02_Ground_Limestone_Plinth': { code: '02', label: 'Warm Sandstone Ground Plinth', desc: 'Rusticated honey-sandstone ground piers, granite splash base & dentil belt course.', explode: [0, 0, 0] },
+      '03_Storefront_And_Entries': { code: '03', label: 'Storefronts & Chamfer Canopy', desc: '45-degree chamfered corner canopy, awnings, signage & residential lobby.', explode: [2.4, 0.2, 2.4] },
+      '04_Upper_Brick_Shaft_And_Quoins': { code: '04', label: 'Weathered Masonry & Quoins', desc: '360mm thick upper masonry walls with interlocking corner quoins.', explode: [0, 0.6, 0] },
+      '05_Deep_Window_Assemblies': { code: '05', label: 'Deep Window Assemblies', desc: 'Recessed double-hung windows with sloped sills, keystone lintels & blinds.', explode: [0, 0.6, 2.8] },
+      '06_Interior_Rooms_And_Lighting': { code: '06', label: 'Interior Slabs & Bistro', desc: 'Multi-story hardwood floor slabs, partitions, espresso bar & bookshop stacks.', explode: [0, 0.8, 0] },
+      '07_Balconies_And_Planters': { code: '07', label: 'Wrought-Iron Balconies', desc: 'Cantilevered stone balconies on carved corbels with wrought-iron railings.', explode: [0, 0.4, 4.2] },
+      '08_Exterior_Steel_Fire_Escape': { code: '08', label: 'Steel Fire Escape', desc: 'Multi-story open-grating fire escape with counterbalanced drop ladder.', explode: [4.2, 0.4, 0] },
+      '09_Main_Cornice_And_Parapet_Crown': { code: '09', label: 'Verdigris Copper Coping & Cornice', desc: 'Classical modillion cornice & parapet capped in patinated verdigris standing-seam copper.', explode: [0, 3.0, 0] },
+      '10_Roof_Deck_And_Penthouse': { code: '10', label: 'Copper Penthouse & Roof Deck', desc: 'Recessed SBS roof deck & patinated verdigris standing-seam copper elevator penthouse.', explode: [0, 5.2, 0] },
+      '11_Rooftop_MEP_HVAC_And_Solar': { code: '11', label: 'RTU HVAC, Ducts & Solar PV', desc: 'Dual packaged RTU HVAC units, flanged ductwork, exhaust hood & 6 solar PV panels.', explode: [0, 6.8, 0] },
+      '12_Rear_Alley_Utilities_And_Drainage': { code: '12', label: 'Rear Alley Utilities & FDC', desc: 'Downspouts, brass Siamese FDC, smart meters, gas regulator, mini-splits & dumpsters.', explode: [-2.4, 0.2, -3.6] },
+    },
+  },
   bldg06: {
     id: 'bldg06',
     badge: 'BLDG 06 · BUILT',
@@ -556,7 +722,7 @@ const clayMaterial = new THREE.MeshStandardMaterial({
 const loader = new GLTFLoader();
 const loadedModels = new Map();
 
-let activeMode = 'bldg06'; // 'bldg06' | 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
+let activeMode = 'bldg04b'; // 'bldg04b' | 'bldg03b' | 'bldg02b' | 'bldg07' | 'bldg01b' | 'bldg06' | 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
 let currentLightMode = 'golden';
 let wireframeEnabled = false;
 let soloKey = null;
@@ -1074,8 +1240,8 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 06: Precinct 7 Urgent Care & Fire-EMS!
-switchBuildingMode('bldg06', true);
+// Boot directly into Building 04B: Civic Athenaeum White Marble & Charcoal Zinc Variant!
+switchBuildingMode('bldg04b', true);
 
 const clock = new THREE.Clock();
 function animate() {

@@ -491,12 +491,12 @@ def build_03_metro_canopy_and_portal(m: dict[str, bpy.types.Material]) -> bpy.ty
         (12.72, -5.73, 4.56),
         m["sign_metro"],
     )
-    # Side Metro fascia sign facing +X
+    # Side Metro fascia sign facing +X (1024x224 -> 4.57:1)
     s.quad_uv(
-        (15.43, -5.40, 3.95),
-        (15.43, 0.60, 3.95),
-        (15.43, 0.60, 4.54),
-        (15.43, -5.40, 4.54),
+        (15.43, -4.40, 3.95),
+        (15.43, -1.70, 3.95),
+        (15.43, -1.70, 4.54),
+        (15.43, -4.40, 4.54),
         m["sign_metro"],
     )
 

@@ -254,8 +254,8 @@ def build_03_apparatus_doors_and_beacons(m: dict[str, bpy.types.Material]) -> bp
         s.cylinder((cx - 0.12, -5.64, 4.88), (cx - 0.12, -5.60, 4.88), 0.08, m["light_red_beacon"], segments=10)
         s.cylinder((cx + 0.12, -5.64, 4.88), (cx + 0.12, -5.60, 4.88), 0.08, m["light_green_beacon"], segments=10)
 
-    # Apparatus Bay Header Signage ("ENGINE 7 | MEDIC 7 · KEEP CLEAR")
-    s.quad_uv((-6.80, -5.44, 5.06), (1.80, -5.44, 5.06), (1.80, -5.44, 5.86), (-6.80, -5.44, 5.86), m["sign_bays"])
+    # Apparatus Bay Header Signage ("ENGINE 7 | MEDIC 7 · KEEP CLEAR", 768x128 -> 6:1)
+    s.quad_uv((-4.90, -5.44, 5.06), (-0.10, -5.44, 5.06), (-0.10, -5.44, 5.86), (-4.90, -5.44, 5.86), m["sign_bays"])
 
     return s.finalize()
 
@@ -277,9 +277,9 @@ def build_04_urgent_care_canopy(m: dict[str, bpy.types.Material]) -> bpy.types.O
     for ly in (-2.4, -0.9, 0.6):
         s.box((7.50, ly - 0.45, 3.94), (8.90, ly + 0.45, 4.00), m["light_cool"])
 
-    # Illuminated "URGENT CARE 24/7" Fascia Signs on +X and -Y of Canopy
-    s.quad_uv((9.82, -3.90, 4.08), (9.82, 2.10, 4.08), (9.82, 2.10, 4.54), (9.82, -3.90, 4.54), m["sign_urgent"])
-    s.quad_uv((6.70, -4.25, 4.08), (9.70, -4.25, 4.08), (9.70, -4.25, 4.54), (6.70, -4.25, 4.54), m["sign_urgent"])
+    # Illuminated "URGENT CARE 24/7" Fascia Signs on +X and -Y of Canopy (768x192 -> 4:1)
+    s.quad_uv((9.82, -2.00, 4.04), (9.82, 0.20, 4.04), (9.82, 0.20, 4.59), (9.82, -2.00, 4.59), m["sign_urgent"])
+    s.quad_uv((7.10, -4.25, 4.04), (9.30, -4.25, 4.04), (9.30, -4.25, 4.59), (7.10, -4.25, 4.59), m["sign_urgent"])
 
     # Automatic Sliding Glass Emergency Entry Doors on +X wall
     s.box((6.52, -2.40, 0.16), (6.68, 0.60, 3.10), m["alum_dark"])
@@ -309,9 +309,9 @@ def build_05_ceramic_rainscreen(m: dict[str, bpy.types.Material]) -> bpy.types.O
         s.box((-8.60, 4.90, z0), (-6.80, 5.40, z1), m["ceramic"])
         s.box((4.80, 4.90, z0), (6.60, 5.40, z1), m["ceramic"])
 
-    # High-Visibility Red Horizontal Accent Band & Main "PRECINCT 7 · FIRE-EMS" Sign
+    # High-Visibility Red Horizontal Accent Band & Main "PRECINCT 7 · FIRE-EMS" Sign (1024x192 -> 5.33:1)
     s.box((-8.66, -5.46, 12.10), (6.66, 5.46, 12.42), m["fire_red"])
-    s.quad_uv((-6.40, -5.48, 11.55), (4.40, -5.48, 11.55), (4.40, -5.48, 12.38), (-6.40, -5.48, 12.38), m["sign_precinct"])
+    s.quad_uv((-3.40, -5.48, 11.50), (1.40, -5.48, 11.50), (1.40, -5.48, 12.40), (-3.40, -5.48, 12.40), m["sign_precinct"])
 
     return s.finalize()
 

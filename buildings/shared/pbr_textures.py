@@ -811,6 +811,9 @@ def ensure_all_textures(tex_dir: str | Path) -> Path:
         generate_precast_panel_pbr(out)
         generate_precinct7_signage(out)
 
+    if not (out / "sign_grand_astoria.png").exists():
+        generate_astoria_signage(out)
+
     return out
 
 
@@ -1205,6 +1208,20 @@ def generate_precinct7_signage(out_dir: Path) -> None:
     fb = _load_best_font(40, bold=True)
     bdr.text((bw // 2, bh // 2), "ENGINE 7   |   MEDIC 7   ·   KEEP CLEAR", fill=(248, 204, 54), anchor="mm", font=fb)
     bimg.save(out_dir / "sign_bay_numbers.png")
+
+
+def generate_astoria_signage(out_dir: Path) -> None:
+    """Art-Deco Grand Astoria Hotel marquee & vertical blade sign."""
+    w, h = 1024, 224
+    img = Image.new("RGB", (w, h), (18, 22, 30))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([10, 10, w - 11, h - 11], outline=(218, 178, 84), width=6)
+    dr.rectangle([22, 22, w - 23, h - 23], outline=(168, 134, 58), width=2)
+    f1 = _load_best_font(58, bold=True)
+    f2 = _load_best_font(26, bold=False)
+    dr.text((w // 2, 82), "THE GRAND ASTORIA", fill=(246, 222, 148), anchor="mm", font=f1)
+    dr.text((w // 2, 154), "HOTEL  ·  ROOFTOP CONSERVATORY  ·  EST. 1929", fill=(208, 186, 128), anchor="mm", font=f2)
+    img.save(out_dir / "sign_grand_astoria.png")
 
 
 if __name__ == "__main__":

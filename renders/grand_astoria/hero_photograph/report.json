@@ -1,0 +1,736 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "iso_front",
+      "label": "ISO 3/4 FRONT",
+      "style": "studio",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/grand_astoria/hero_photograph/views/00_iso_front.png",
+      "render_sec": 46.486,
+      "camera": {
+        "location": [
+          57.3825,
+          -73.4463,
+          57.5598
+        ],
+        "target": [
+          0.4957,
+          -0.6345,
+          14.4732
+        ],
+        "distance": 101.9515,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/exports/bldg_07_grand_astoria_hotel.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 5116,
+    "total_edges": 7047,
+    "total_faces": 2990,
+    "total_triangles": 2990,
+    "bbox_min": [
+      -12.0,
+      -10.0,
+      0.0
+    ],
+    "bbox_max": [
+      12.0,
+      10.0,
+      32.4
+    ],
+    "dimensions": [
+      24.0,
+      20.0,
+      32.4
+    ],
+    "center": [
+      0.0,
+      0.0,
+      16.2
+    ],
+    "bounding_radius": 22.5042,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Valet_Plaza_And_RedCarpet",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -12.0,
+          -10.0,
+          0.0
+        ],
+        "bbox_max": [
+          12.0,
+          10.0,
+          4.6
+        ],
+        "dimensions": [
+          24.0,
+          20.0,
+          4.6
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.3
+        ],
+        "vertices": 832,
+        "edges": 1302,
+        "faces": 588,
+        "triangles": 588,
+        "materials": [
+          "Mat_Asphalt_Road",
+          "Mat_Astoria_Plaza_Slate",
+          "Mat_Granite_Curb",
+          "Mat_Arrival_Red_Carpet",
+          "Mat_ArtDeco_Polished_Brass",
+          "Mat_ArtDeco_Dark_Bronze",
+          "Mat_ArtDeco_Warm_Glow"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 840,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_BlackGranite_Grand_Podium",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.6,
+          -6.6,
+          0.16
+        ],
+        "bbox_max": [
+          9.6,
+          6.6,
+          5.48
+        ],
+        "dimensions": [
+          19.2,
+          13.2,
+          5.32
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.82
+        ],
+        "vertices": 48,
+        "edges": 60,
+        "faces": 24,
+        "triangles": 24,
+        "materials": [
+          "Mat_Astoria_Black_Granite",
+          "Mat_ArtDeco_Polished_Brass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 48,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "03_ArtDeco_Marquee_And_BladeSign",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -4.5,
+          -9.29,
+          0.18
+        ],
+        "bbox_max": [
+          4.5,
+          -5.03,
+          5.1
+        ],
+        "dimensions": [
+          9.0,
+          4.26,
+          4.92
+        ],
+        "center": [
+          0.0,
+          -7.16,
+          2.64
+        ],
+        "vertices": 340,
+        "edges": 497,
+        "faces": 218,
+        "triangles": 218,
+        "materials": [
+          "Mat_ArtDeco_Dark_Bronze",
+          "Mat_ArtDeco_Polished_Brass",
+          "Mat_Sign_Grand_Astoria",
+          "Mat_ArtDeco_Warm_Glow",
+          "Mat_Hotel_Clear_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 340,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_ArtDeco_Limestone_Tower_Shaft",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.16,
+          -6.28,
+          5.48
+        ],
+        "bbox_max": [
+          9.16,
+          6.26,
+          23.85
+        ],
+        "dimensions": [
+          18.32,
+          12.54,
+          18.37
+        ],
+        "center": [
+          0.0,
+          -0.01,
+          14.665
+        ],
+        "vertices": 456,
+        "edges": 570,
+        "faces": 228,
+        "triangles": 228,
+        "materials": [
+          "Mat_Astoria_Limestone",
+          "Mat_ArtDeco_Polished_Brass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 456,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "05_Bronze_Spandrels_And_Windows",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.25,
+          -6.08,
+          5.75
+        ],
+        "bbox_max": [
+          8.25,
+          -5.96,
+          22.35
+        ],
+        "dimensions": [
+          16.5,
+          0.12,
+          16.6
+        ],
+        "center": [
+          0.0,
+          -6.02,
+          14.05
+        ],
+        "vertices": 1540,
+        "edges": 2045,
+        "faces": 850,
+        "triangles": 850,
+        "materials": [
+          "Mat_ArtDeco_Dark_Bronze",
+          "Mat_Hotel_Clear_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1540,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_Floor07_Setback_And_Terrace",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.1,
+          -6.1,
+          22.8
+        ],
+        "bbox_max": [
+          9.1,
+          6.1,
+          26.3
+        ],
+        "dimensions": [
+          18.2,
+          12.2,
+          3.5
+        ],
+        "center": [
+          0.0,
+          0.0,
+          24.55
+        ],
+        "vertices": 120,
+        "edges": 150,
+        "faces": 60,
+        "triangles": 60,
+        "materials": [
+          "Mat_Astoria_Plaza_Slate",
+          "Mat_Hotel_Clear_Glass",
+          "Mat_ArtDeco_Polished_Brass",
+          "Mat_Astoria_Limestone"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 120,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Rooftop_Glass_Conservatory",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -5.7,
+          -3.48,
+          26.3
+        ],
+        "bbox_max": [
+          5.7,
+          3.48,
+          32.4
+        ],
+        "dimensions": [
+          11.4,
+          6.96,
+          6.1
+        ],
+        "center": [
+          0.0,
+          0.0,
+          29.35
+        ],
+        "vertices": 560,
+        "edges": 742,
+        "faces": 308,
+        "triangles": 308,
+        "materials": [
+          "Mat_Hotel_Clear_Glass",
+          "Mat_ArtDeco_Dark_Bronze",
+          "Mat_ArtDeco_Polished_Brass",
+          "Mat_FAA_Red"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 560,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "08_Interior_Lobby_And_SkyBar",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.8,
+          -5.8,
+          0.18
+        ],
+        "bbox_max": [
+          8.8,
+          5.8,
+          29.5
+        ],
+        "dimensions": [
+          17.6,
+          11.6,
+          29.32
+        ],
+        "center": [
+          0.0,
+          0.0,
+          14.84
+        ],
+        "vertices": 192,
+        "edges": 312,
+        "faces": 144,
+        "triangles": 144,
+        "materials": [
+          "Mat_Astoria_Lobby_Terrazzo",
+          "Mat_ArtDeco_Warm_Glow"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 192,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "09_Side_Glazing_And_Brass_Fins",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.09,
+          -4.2,
+          6.4
+        ],
+        "bbox_max": [
+          9.09,
+          4.2,
+          22.3
+        ],
+        "dimensions": [
+          18.18,
+          8.4,
+          15.9
+        ],
+        "center": [
+          0.0,
+          0.0,
+          14.35
+        ],
+        "vertices": 720,
+        "edges": 900,
+        "faces": 360,
+        "triangles": 360,
+        "materials": [
+          "Mat_Hotel_Clear_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 720,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "10_Rooftop_HVAC_Plant",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -6.6,
+          3.6,
+          26.3
+        ],
+        "bbox_max": [
+          6.6,
+          4.3,
+          28.0
+        ],
+        "dimensions": [
+          13.2,
+          0.7,
+          1.7
+        ],
+        "center": [
+          0.0,
+          3.95,
+          27.15
+        ],
+        "vertices": 48,
+        "edges": 60,
+        "faces": 24,
+        "triangles": 24,
+        "materials": [
+          "Mat_Galv_Steel"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 48,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Rear_Service_Linen_Dock",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -3.2,
+          6.35,
+          0.16
+        ],
+        "bbox_max": [
+          3.2,
+          6.58,
+          3.8
+        ],
+        "dimensions": [
+          6.4,
+          0.23,
+          3.64
+        ],
+        "center": [
+          0.0,
+          6.465,
+          1.98
+        ],
+        "vertices": 48,
+        "edges": 60,
+        "faces": 24,
+        "triangles": 24,
+        "materials": [
+          "Mat_ArtDeco_Dark_Bronze",
+          "Mat_Galv_Steel"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 48,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "12_Downspouts_And_FDC",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.6618,
+          6.415,
+          0.2
+        ],
+        "bbox_max": [
+          8.6618,
+          6.56,
+          22.8
+        ],
+        "dimensions": [
+          17.3236,
+          0.145,
+          22.6
+        ],
+        "center": [
+          0.0,
+          6.4875,
+          11.5
+        ],
+        "vertices": 212,
+        "edges": 349,
+        "faces": 162,
+        "triangles": 162,
+        "materials": [
+          "Mat_ArtDeco_Dark_Bronze",
+          "Mat_ArtDeco_Polished_Brass",
+          "Mat_Sign_FDC",
+          "Mat_Fire_Alarm_Red"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 212,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "studio_auto",
+  "grid_step": 10.0,
+  "grid_z": 0.0,
+  "timings": {
+    "total_sec": 46.625,
+    "render_sec": 46.492
+  },
+  "peak_rss_mb": 654.1,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/grand_astoria/hero_photograph/contact_sheet.png"
+}

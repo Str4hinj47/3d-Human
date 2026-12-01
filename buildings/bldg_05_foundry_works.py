@@ -272,12 +272,12 @@ def build_03_brick_walls_and_corbels(m: dict[str, bpy.types.Material]) -> bpy.ty
             s.box((sx - 0.16, -5.88, fz - 0.16), (sx + 0.16, -5.78, fz + 0.16), m["cast_iron"])
             s.box((sx - 0.16, 6.58, fz - 0.16), (sx + 0.16, 6.68, fz + 0.16), m["cast_iron"])
 
-    # Vintage Painted Brick Ghost Sign on Front Upper Frieze
+    # Vintage Painted Brick Ghost Sign on Front Upper Frieze (1024x224 -> 4.57:1)
     s.quad_uv(
-        (-6.20, -5.82, 15.85),
-        (4.60, -5.82, 15.85),
-        (4.60, -5.82, 17.05),
-        (-6.20, -5.82, 17.05),
+        (-3.55, -5.82, 15.85),
+        (1.95, -5.82, 15.85),
+        (1.95, -5.82, 17.05),
+        (-3.55, -5.82, 17.05),
         m["sign_foundry"],
     )
 
@@ -391,12 +391,12 @@ def build_06_loading_dock(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
         s.box((9.50, -5.80 + i * 0.22, 0.16 + i * 0.20), (10.80, -5.58 + i * 0.22, 0.24 + i * 0.20), m["cast_iron"])
     s.cylinder((10.75, -5.80, 1.05), (10.75, -4.60, 2.25), 0.028, m["safety_yellow"], segments=8)
 
-    # High-Visibility "LOADING DOCK BAYS 1-2" Stencil Sign above Bay 1-2
+    # High-Visibility "LOADING DOCK BAYS 1-2" Stencil Sign above Bay 1-2 (768x160 -> 4.8:1)
     s.quad_uv(
-        (9.34, -2.60, 5.45),
-        (9.34, 3.20, 5.45),
-        (9.34, 3.20, 6.45),
-        (9.34, -2.60, 6.45),
+        (9.34, -2.10, 5.45),
+        (9.34, 2.70, 5.45),
+        (9.34, 2.70, 6.45),
+        (9.34, -2.10, 6.45),
         m["sign_dock"],
     )
 
