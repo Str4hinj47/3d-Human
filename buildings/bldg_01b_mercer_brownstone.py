@@ -45,8 +45,9 @@ class BeauxArtsMuseumMesh(SubsystemMesh):
     def cyl(self, cx, cy, z0, z1, radius: float, mat, segments: int = 20):
         return self.add_cylinder((cx, cy, z0), (cx, cy, z1), radius, mat=mat, segments=segments)
 
-    def cone(self, cx, cy, z0, z1, r0: float, r1: float, mat, segments: int = 24):
+    def cone(self, cx, cy, z0, z1, r0: float, r1: float, mat, segments: int = 32, uv_scale: float = 1.6):
         m_idx = self.mat_slot(mat)
+        uv_layer = self.bm.loops.layers.uv.verify()
         res = bmesh.ops.create_cone(
             self.bm, cap_ends=True, cap_tris=False, segments=segments,
             radius1=r0, radius2=r1, depth=z1 - z0,
@@ -55,9 +56,16 @@ class BeauxArtsMuseumMesh(SubsystemMesh):
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation((cx, cy, 0.5 * (z0 + z1))), verts=verts)
         for f in {f for v in verts for f in v.link_faces}:
             f.material_index = m_idx
+            for loop in f.loops:
+                co = loop.vert.co
+                ang = math.atan2(co.y - cy, co.x - cx)
+                u = (ang * max(r0, 0.5)) / uv_scale
+                v = (co.z - z0) / uv_scale
+                loop[uv_layer].uv = (u, v)
 
-    def rot_box(self, center, dims, angle_z: float, mat):
+    def rot_box(self, center, dims, angle_z: float, mat, uv_scale: float = 1.6):
         m_idx = self.mat_slot(mat)
+        uv_layer = self.bm.loops.layers.uv.verify()
         res = bmesh.ops.create_cube(self.bm, size=1.0)
         verts = res["verts"]
         m_s = Matrix.Diagonal((dims[0], dims[1], dims[2], 1.0))
@@ -66,6 +74,16 @@ class BeauxArtsMuseumMesh(SubsystemMesh):
         bmesh.ops.transform(self.bm, matrix=m_t @ m_r @ m_s, verts=verts)
         for f in {f for v in verts for f in v.link_faces}:
             f.material_index = m_idx
+            n = f.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            for loop in f.loops:
+                co = loop.vert.co
+                if az >= ax and az >= ay:
+                    loop[uv_layer].uv = (co.x / uv_scale, co.y / uv_scale)
+                elif ax >= ay:
+                    loop[uv_layer].uv = (co.y / uv_scale, co.z / uv_scale)
+                else:
+                    loop[uv_layer].uv = (co.x / uv_scale, co.z / uv_scale)
 
     def finalize(self) -> bpy.types.Object:
         return self.build_object()
@@ -361,24 +379,29 @@ def build_mercer_beauxarts_museum() -> None:
             s05.rot_box((mx, my, flz + 1.18), (0.06, 0.06, 2.30), ang, m_bronze)
             s05.rot_box((mx, my, flz + 1.18), (0.06, 1.22, 0.06), ang, m_bronze)
 
-    # Steeply curved verdigris-copper dome with 8 raised standing-seam ribs
-    s05.cone(tx, ty, 16.85, 18.60, 2.58, 2.28, m_copper, 24)
-    s05.cone(tx, ty, 18.60, 20.20, 2.28, 1.66, m_copper, 24)
-    s05.cone(tx, ty, 20.20, 21.50, 1.66, 0.88, m_copper, 24)
-    s05.cone(tx, ty, 21.50, 22.15, 0.88, 0.56, m_copper, 24)
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        for z_r, rad in [(17.7, 2.44), (19.4, 1.99), (20.85, 1.29)]:
-            s05.cyl(tx + rad * math.cos(ang), ty + rad * math.sin(ang), z_r - 0.85, z_r + 0.85, 0.08, m_copper_seam, 6)
+    # Smooth 32-segment curved verdigris-copper Beaux-Arts dome (NO protruding vertical spikes!)
+    dome_profile = [
+        (16.85, 2.58, 17.65, 2.46),
+        (17.65, 2.46, 18.55, 2.24),
+        (18.55, 2.24, 19.45, 1.92),
+        (19.45, 1.92, 20.30, 1.50),
+        (20.30, 1.50, 21.10, 1.02),
+        (21.10, 1.02, 21.85, 0.62),
+    ]
+    for z0, r0, z1, r1 in dome_profile:
+        s05.cone(tx, ty, z0, z1, r0, r1, m_copper, 32)
+    # Clean molded copper eave collar at base of dome & neck collar at top
+    s05.cyl(tx, ty, 16.78, 16.95, 2.64, m_copper_seam, 32)
+    s05.cyl(tx, ty, 21.80, 22.05, 0.72, m_copper_seam, 24)
 
-    # Glowing lantern cupola with 6 brass colonnettes & ornate finial spire
-    s05.cyl(tx, ty, 22.15, 23.25, 0.56, m_lantern, 16)
+    # Glowing lantern cupola with 6 brass colonnettes & slender finial spire
+    s05.cyl(tx, ty, 22.05, 23.10, 0.54, m_lantern, 20)
     for k in range(6):
         ang = k * (math.pi / 3.0)
-        s05.cyl(tx + 0.62 * math.cos(ang), ty + 0.62 * math.sin(ang), 22.15, 23.25, 0.05, m_brass, 8)
-    s05.cone(tx, ty, 23.25, 24.05, 0.72, 0.14, m_copper, 16)
-    s05.cyl(tx, ty, 24.05, 25.55, 0.07, m_brass, 8)
-    s05.cyl(tx, ty, 24.75, 24.98, 0.18, m_brass, 10)
+        s05.cyl(tx + 0.60 * math.cos(ang), ty + 0.60 * math.sin(ang), 22.05, 23.10, 0.045, m_brass, 8)
+    s05.cone(tx, ty, 23.10, 23.85, 0.70, 0.12, m_copper, 24)
+    s05.cyl(tx, ty, 23.85, 25.10, 0.055, m_brass, 10)
+    s05.cyl(tx, ty, 24.45, 24.65, 0.14, m_brass, 12)
     s05.finalize()
 
     # =========================================================================
