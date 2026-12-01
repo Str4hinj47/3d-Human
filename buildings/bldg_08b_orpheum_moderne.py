@@ -165,15 +165,8 @@ def build_rialto_moderne() -> None:
     s01.box(-11.4, 11.4, -10.4, -10.15, 0.04, 0.18, m["curb"])
     s01.box(-11.4, -11.15, -10.4, 10.4, 0.04, 0.18, m["curb"])
     s01.box(11.15, 11.4, -10.4, 10.4, 0.04, 0.18, m["curb"])
+    # Clean architectural terrazzo arrival plaza & granite curbs (no toy streetlamps/bollards)
     s01.box(-9.6, 8.8, -10.1, -5.2, 0.15, 0.18, m["terrazzo"], uv_scale=2.0)
-
-    for bx in (-9.8, -5.0, 0.0, 5.0, 9.8):
-        s01.cyl(bx, -9.8, 0.16, 1.08, 0.11, m["dark_steel"], 12)
-        s01.cyl(bx, -9.8, 1.08, 1.20, 0.10, m["warm_glow"], 12)
-
-    for lx in (-10.4, 10.4):
-        s01.cyl(lx, -9.7, 0.16, 4.55, 0.07, m["dark_steel"], 10)
-        s01.cyl(lx, -9.7, 4.55, 4.90, 0.22, m["warm_glow"], 14)
     s01.finalize()
 
     # =========================================================================

@@ -8,19 +8,19 @@
       "az": 38.0,
       "el": 25.0,
       "path": "/home/user/3d-Human/renders/mercer_brownstone/hero_photograph/views/00_iso_front.png",
-      "render_sec": 13.377,
+      "render_sec": 37.173,
       "camera": {
         "location": [
-          44.2182,
-          -56.5967,
-          42.9674
+          45.9535,
+          -58.8177,
+          45.049
         ],
         "target": [
-          0.7249,
-          -0.9278,
-          10.0251
+          0.597,
+          -0.7641,
+          10.6956
         ],
-        "distance": 77.948,
+        "distance": 81.2871,
         "ortho": false,
         "lens_mm": 52.0,
         "axes_2d": {
@@ -50,10 +50,10 @@
   "scene": {
     "blender_version": "4.3.0",
     "object_count": 12,
-    "total_vertices": 4954,
-    "total_edges": 6895,
-    "total_faces": 2944,
-    "total_triangles": 2944,
+    "total_vertices": 30644,
+    "total_edges": 40767,
+    "total_faces": 16954,
+    "total_triangles": 16954,
     "bbox_min": [
       -10.45,
       -9.15,
@@ -62,19 +62,19 @@
     "bbox_max": [
       10.45,
       9.15,
-      25.1
+      25.55
     ],
     "dimensions": [
       20.9,
       18.3,
-      25.1
+      25.55
     ],
     "center": [
       0.0,
       0.0,
-      12.55
+      12.775
     ],
-    "bounding_radius": 18.7197,
+    "bounding_radius": 18.8713,
     "user_lights": [],
     "user_cameras": [],
     "objects": [
@@ -104,31 +104,30 @@
         "bbox_max": [
           10.45,
           9.15,
-          4.55
+          0.22
         ],
         "dimensions": [
           20.9,
           18.3,
-          4.55
+          0.22
         ],
         "center": [
           0.0,
           0.0,
-          2.275
+          0.11
         ],
-        "vertices": 402,
-        "edges": 634,
-        "faces": 288,
-        "triangles": 288,
+        "vertices": 166,
+        "edges": 209,
+        "faces": 84,
+        "triangles": 84,
         "materials": [
           "Mat_Asphalt_Road",
           "Mat_Concrete_Sidewalk",
           "Mat_Granite_Curb",
-          "Mat_Wrought_Iron",
-          "Mat_Warm_Lantern"
+          "Mat_Wrought_Iron"
         ],
         "modifiers": [],
-        "non_manifold_edges": 404,
+        "non_manifold_edges": 166,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -152,37 +151,41 @@
           1.0
         ],
         "bbox_min": [
-          -8.25,
-          -6.85,
+          -8.36,
+          -6.96,
           0.16
         ],
         "bbox_max": [
-          7.85,
-          7.05,
-          5.05
+          7.96,
+          7.16,
+          5.12
         ],
         "dimensions": [
-          16.1,
-          13.9,
-          4.89
+          16.32,
+          14.12,
+          4.96
         ],
         "center": [
           -0.2,
           0.1,
-          2.605
+          2.64
         ],
-        "vertices": 312,
-        "edges": 390,
-        "faces": 156,
-        "triangles": 156,
+        "vertices": 2672,
+        "edges": 3436,
+        "faces": 1400,
+        "triangles": 1400,
         "materials": [
           "Mat_Rusticated_Plinth",
+          "Mat_Granite_Curb",
+          "Mat_Carved_Limestone_Trim",
           "Mat_BeauxArts_Sandstone",
-          "Mat_Arched_Glass",
+          "Mat_Deep_Interior_Shadow",
+          "Mat_French_Glass",
+          "Mat_Dark_Bronze_Mullion",
           "Mat_BeauxArts_Brass"
         ],
         "modifiers": [],
-        "non_manifold_edges": 312,
+        "non_manifold_edges": 2672,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -206,36 +209,36 @@
           1.0
         ],
         "bbox_min": [
-          -8.3,
-          -6.9,
-          5.05
+          -8.44,
+          -7.08,
+          5.12
         ],
         "bbox_max": [
-          7.9,
-          7.1,
-          17.0
+          8.04,
+          7.28,
+          17.92
         ],
         "dimensions": [
-          16.2,
-          14.0,
-          11.95
+          16.48,
+          14.36,
+          12.8
         ],
         "center": [
           -0.2,
           0.1,
-          11.025
+          11.52
         ],
-        "vertices": 288,
-        "edges": 360,
-        "faces": 144,
-        "triangles": 144,
+        "vertices": 3808,
+        "edges": 5420,
+        "faces": 2344,
+        "triangles": 2344,
         "materials": [
           "Mat_BeauxArts_Sandstone",
-          "Mat_Verdigris_Copper",
-          "Mat_Rusticated_Plinth"
+          "Mat_Carved_Limestone_Trim",
+          "Mat_Verdigris_Copper"
         ],
         "modifiers": [],
-        "non_manifold_edges": 288,
+        "non_manifold_edges": 3808,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -259,36 +262,40 @@
           1.0
         ],
         "bbox_min": [
-          -6.55,
-          -6.78,
-          5.52
+          -6.72,
+          -7.08,
+          5.12
         ],
         "bbox_max": [
-          7.76,
-          3.95,
-          15.35
+          8.08,
+          4.12,
+          15.58
         ],
         "dimensions": [
-          14.31,
-          10.73,
-          9.83
+          14.8,
+          11.2,
+          10.46
         ],
         "center": [
-          0.605,
-          -1.415,
-          10.435
+          0.68,
+          -1.48,
+          10.35
         ],
-        "vertices": 1584,
-        "edges": 1980,
-        "faces": 792,
-        "triangles": 792,
+        "vertices": 16896,
+        "edges": 21726,
+        "faces": 8844,
+        "triangles": 8844,
         "materials": [
-          "Mat_Arched_Glass",
-          "Mat_BeauxArts_Sandstone",
-          "Mat_Wrought_Iron"
+          "Mat_Deep_Interior_Shadow",
+          "Mat_Interior_Linen_Shade",
+          "Mat_French_Glass",
+          "Mat_Dark_Bronze_Mullion",
+          "Mat_Carved_Limestone_Trim",
+          "Mat_Wrought_Iron",
+          "Mat_BeauxArts_Brass"
         ],
         "modifiers": [],
-        "non_manifold_edges": 1584,
+        "non_manifold_edges": 16920,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -312,38 +319,43 @@
           1.0
         ],
         "bbox_min": [
-          4.55,
-          -8.65,
+          4.52,
+          -8.68,
           0.16
         ],
         "bbox_max": [
-          9.65,
-          -3.55,
-          25.1
+          9.68,
+          -3.52,
+          25.55
         ],
         "dimensions": [
-          5.1,
-          5.1,
-          24.94
+          5.16,
+          5.16,
+          25.39
         ],
         "center": [
           7.1,
           -6.1,
-          12.63
+          12.855
         ],
-        "vertices": 1124,
-        "edges": 1846,
-        "faces": 856,
-        "triangles": 856,
+        "vertices": 5096,
+        "edges": 7225,
+        "faces": 3118,
+        "triangles": 3118,
         "materials": [
+          "Mat_Rusticated_Plinth",
           "Mat_BeauxArts_Sandstone",
-          "Mat_Arched_Glass",
-          "Mat_BeauxArts_Brass",
+          "Mat_Carved_Limestone_Trim",
+          "Mat_Deep_Interior_Shadow",
+          "Mat_French_Glass",
+          "Mat_Dark_Bronze_Mullion",
           "Mat_Verdigris_Copper",
-          "Mat_Warm_Lantern"
+          "Mat_Aged_Copper_Seam",
+          "Mat_Warm_Lantern",
+          "Mat_BeauxArts_Brass"
         ],
         "modifiers": [],
-        "non_manifold_edges": 1124,
+        "non_manifold_edges": 5096,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -368,36 +380,38 @@
         ],
         "bbox_min": [
           -7.8,
-          -6.62,
-          17.0
+          -6.74,
+          17.04
         ],
         "bbox_max": [
-          7.6,
+          7.74,
           6.6,
-          20.65
+          21.05
         ],
         "dimensions": [
-          15.4,
-          13.22,
-          3.65
+          15.54,
+          13.34,
+          4.01
         ],
         "center": [
-          -0.1,
-          -0.01,
-          18.825
+          -0.03,
+          -0.07,
+          19.045
         ],
-        "vertices": 552,
-        "edges": 690,
-        "faces": 276,
-        "triangles": 276,
+        "vertices": 890,
+        "edges": 1142,
+        "faces": 464,
+        "triangles": 464,
         "materials": [
           "Mat_Verdigris_Copper",
+          "Mat_BeauxArts_Brass",
           "Mat_TPO_Roof",
-          "Mat_Arched_Glass",
-          "Mat_BeauxArts_Brass"
+          "Mat_Aged_Copper_Seam",
+          "Mat_French_Glass",
+          "Mat_Dark_Bronze_Mullion"
         ],
         "modifiers": [],
-        "non_manifold_edges": 552,
+        "non_manifold_edges": 892,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -473,36 +487,37 @@
           1.0
         ],
         "bbox_min": [
-          -3.3,
-          -7.88,
+          -3.0,
+          -8.08,
           0.16
         ],
         "bbox_max": [
-          1.7,
-          -5.38,
-          4.74
+          1.4,
+          -5.34,
+          4.78
         ],
         "dimensions": [
-          5.0,
-          2.5,
-          4.58
+          4.4,
+          2.74,
+          4.62
         ],
         "center": [
           -0.8,
-          -6.63,
-          2.45
+          -6.71,
+          2.47
         ],
-        "vertices": 192,
-        "edges": 312,
-        "faces": 144,
-        "triangles": 144,
+        "vertices": 232,
+        "edges": 374,
+        "faces": 172,
+        "triangles": 172,
         "materials": [
-          "Mat_Verdigris_Copper",
+          "Mat_Aged_Copper_Seam",
           "Mat_BeauxArts_Brass",
-          "Mat_Arched_Glass"
+          "Mat_Warm_Lantern",
+          "Mat_French_Glass"
         ],
         "modifiers": [],
-        "non_manifold_edges": 192,
+        "non_manifold_edges": 232,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -526,35 +541,40 @@
           1.0
         ],
         "bbox_min": [
-          -4.2,
-          -2.5,
-          20.6
+          -5.86,
+          -2.6,
+          20.5
         ],
         "bbox_max": [
-          4.2,
-          3.6,
-          22.1
+          5.06,
+          4.4,
+          23.55
         ],
         "dimensions": [
-          8.4,
-          6.1,
-          1.5
+          10.92,
+          7.0,
+          3.05
         ],
         "center": [
-          0.0,
-          0.55,
-          21.35
+          -0.4,
+          0.9,
+          22.025
         ],
-        "vertices": 48,
-        "edges": 60,
-        "faces": 24,
-        "triangles": 24,
+        "vertices": 432,
+        "edges": 612,
+        "faces": 264,
+        "triangles": 264,
         "materials": [
-          "Mat_Galvanized_Steel",
-          "Mat_Arched_Glass"
+          "Mat_HVAC_Louver",
+          "Mat_Galvanized_Duct",
+          "Mat_French_Glass",
+          "Mat_Dark_Bronze_Mullion",
+          "Mat_Chimney_Brick",
+          "Mat_Carved_Limestone_Trim",
+          "Mat_Clay_Chimney_Pot"
         ],
         "modifiers": [],
-        "non_manifold_edges": 48,
+        "non_manifold_edges": 432,
         "degenerate_faces": 0,
         "loose_verts": 0,
         "signed_volume": null
@@ -654,7 +674,7 @@
         "triangles": 24,
         "materials": [
           "Mat_Wrought_Iron",
-          "Mat_Galvanized_Steel"
+          "Mat_Aged_Copper_Seam"
         ],
         "modifiers": [],
         "non_manifold_edges": 48,
@@ -705,7 +725,7 @@
         "faces": 108,
         "triangles": 108,
         "materials": [
-          "Mat_Verdigris_Copper",
+          "Mat_Aged_Copper_Seam",
           "Mat_BeauxArts_Brass"
         ],
         "modifiers": [],
@@ -721,10 +741,10 @@
   "grid_step": 5.0,
   "grid_z": 0.0,
   "timings": {
-    "total_sec": 13.495,
-    "render_sec": 13.383
+    "total_sec": 37.424,
+    "render_sec": 37.189
   },
-  "peak_rss_mb": 662.0,
+  "peak_rss_mb": 682.7,
   "diagnostics": {
     "status": "ok",
     "error_count": 0,
