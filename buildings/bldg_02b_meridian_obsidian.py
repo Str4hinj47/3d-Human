@@ -195,14 +195,27 @@ def build_meridian_spire_v2() -> bpy.types.Collection:
     s02.box((-8.8, 7.75, 0.30), (8.8, 7.8, 10.2), m["glass_clear"])
     s02.box((-8.8, -7.8, 0.30), (-8.75, 7.8, 10.2), m["glass_clear"])
     s02.box((8.75, -7.8, 0.30), (8.8, 7.8, 10.2), m["glass_clear"])
-    # Lobby vertical steel mullions & structural V-columns
+    # Lobby vertical steel mullions, horizontal wind-girts & structural V-columns on ALL 4 SIDES!
     for mx in (-8.8, -6.6, -4.4, -2.2, 2.2, 4.4, 6.6, 8.8):
         s02.box((mx - 0.08, -7.92, 0.30), (mx + 0.08, -7.70, 10.2), m["titanium"])
         s02.box((mx - 0.08, 7.70, 0.30), (mx + 0.08, 7.92, 10.2), m["titanium"])
-    # Bold exterior structural V-columns supporting the tower overhang
+    for my in (-7.8, -5.2, -2.6, 0.0, 2.6, 5.2, 7.8):
+        s02.box((-8.92, my - 0.08, 0.30), (-8.70, my + 0.08, 10.2), m["titanium"])
+        s02.box((8.70, my - 0.08, 0.30), (8.92, my + 0.08, 10.2), m["titanium"])
+    for z_girt in (3.6, 7.0):
+        s02.box((-8.92, -7.92, z_girt - 0.06), (8.92, -7.70, z_girt + 0.06), m["titanium"])
+        s02.box((-8.92, 7.70, z_girt - 0.06), (8.92, 7.92, z_girt + 0.06), m["titanium"])
+        s02.box((-8.92, -7.92, z_girt - 0.06), (-8.70, 7.92, z_girt + 0.06), m["titanium"])
+        s02.box((8.70, -7.92, z_girt - 0.06), (8.92, 7.92, z_girt + 0.06), m["titanium"])
+    # Bold exterior structural V-columns supporting the tower overhang on front & sides
     for vx in (-6.6, 6.6):
         s02.brace((vx, -8.8, 0.30), (vx - 2.2, -8.8, 10.2), 0.42, m["titanium"])
         s02.brace((vx, -8.8, 0.30), (vx + 2.2, -8.8, 10.2), 0.42, m["titanium"])
+    for vy in (-4.4, 4.4):
+        s02.brace((9.4, vy, 0.30), (9.4, vy - 2.2, 10.2), 0.38, m["titanium"])
+        s02.brace((9.4, vy, 0.30), (9.4, vy + 2.2, 10.2), 0.38, m["titanium"])
+        s02.brace((-9.4, vy, 0.30), (-9.4, vy - 2.2, 10.2), 0.38, m["titanium"])
+        s02.brace((-9.4, vy, 0.30), (-9.4, vy + 2.2, 10.2), 0.38, m["titanium"])
     # Revolving glass entrance drum + cantilevered titanium-and-glass canopy
     s02.cyl(0.0, -7.8, 0.30, 3.60, 1.85, m["glass_clear"], 24)
     s02.cyl(0.0, -7.8, 3.55, 3.82, 1.98, m["titanium"], 24)
@@ -262,20 +275,30 @@ def build_meridian_spire_v2() -> bpy.types.Collection:
     s06.finalize()
 
     # =========================================================================
-    # 07: Sculptural Crystalline Glass-Fin Crown & Twin Tapered Titanium Spires
+    # 07: Full 4-Sided Sculptural Crystalline Crown & Twin Tapered Titanium Spires
     # =========================================================================
     s07 = mk("07_Crystalline_Crown_And_Spires")
-    # Sloped crystalline crown fins wrapping the mechanical penthouse (z = 52.0..57.5)
+    # Sloped crystalline crown fins wrapping ALL 4 SIDES of the rooftop mechanical penthouse
     for ix in range(9):
         fx = -6.4 + ix * (12.8 / 8.0)
-        h_fin = 57.5 - abs(fx) * 0.42
+        h_fin = 57.5 - abs(fx) * 0.38
         s07.box((fx - 0.08, -6.15, 52.0), (fx + 0.08, -5.75, h_fin), m["titanium"])
         s07.box((fx - 0.08, 5.75, 52.0), (fx + 0.08, 6.15, h_fin), m["titanium"])
-    # Illuminated glass crown veil
-    s07.box((-6.3, -5.95, 52.0), (6.3, -5.88, 55.4), m["glass"])
-    s07.box((-6.3, 5.88, 52.0), (6.3, 5.95, 55.4), m["glass"])
-    s07.box((-6.2, -5.85, 55.2), (6.2, -5.75, 55.5), m["crown_glow"])
-    # Twin Tapered Brushed-Titanium Architectural Spires (62.0m & 59.5m)
+    for iy in range(9):
+        fy = -5.9 + iy * (11.8 / 8.0)
+        h_fin = 57.5 - abs(fy) * 0.38
+        s07.box((-6.65, fy - 0.08, 52.0), (-6.25, fy + 0.08, h_fin), m["titanium"])
+        s07.box((6.25, fy - 0.08, 52.0), (6.65, fy + 0.08, h_fin), m["titanium"])
+    # 4-sided illuminated glass crown veil & top perimeter titanium ring
+    s07.box((-6.4, -5.95, 52.0), (6.4, -5.88, 55.6), m["glass"])
+    s07.box((-6.4, 5.88, 52.0), (6.4, 5.95, 55.6), m["glass"])
+    s07.box((-6.45, -5.95, 52.0), (-6.38, 5.95, 55.6), m["glass"])
+    s07.box((6.38, -5.95, 52.0), (6.45, 5.95, 55.6), m["glass"])
+    s07.box((-6.5, -6.0, 55.5), (6.5, -5.82, 55.75), m["crown_glow"])
+    s07.box((-6.5, 5.82, 55.5), (6.5, 6.0, 55.75), m["crown_glow"])
+    s07.box((-6.5, -6.0, 55.5), (-6.32, 6.0, 55.75), m["crown_glow"])
+    s07.box((6.32, -6.0, 55.5), (6.5, 6.0, 55.75), m["crown_glow"])
+    # Twin Tapered Brushed-Titanium Architectural Spires (62.0m & 59.5m) with base collar
     s07.cone(-2.4, 0.0, 52.0, 62.0, 0.48, 0.05, m["titanium"], 16)
     s07.cyl(-2.4, 0.0, 61.9, 62.25, 0.09, m["beacon"], 12)
     s07.cone(2.4, 0.0, 52.0, 59.5, 0.40, 0.045, m["titanium"], 16)
