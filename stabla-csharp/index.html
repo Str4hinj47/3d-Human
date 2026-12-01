@@ -4,126 +4,183 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#f6f1e6" />
-<title>Stabla u C# — interaktivna mapa znanja i kvizovi | III razred</title>
-<meta name="description" content="Binarna stabla u C# za učenike III razreda: interaktivna mapa znanja sa vezama preduslova, lekcije sa dijagramima primera (5 → 9,2 → 4,7), rekurzivni zadaci (BrojCvorova, Zbir, BrojListova) i kvizovi sa objašnjenjima." />
-<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<title>Učenje — interaktivne mape znanja | Stabla u C# i Algoritmi i strukture podataka</title>
+<meta name="description" content="Početna za izbor oblasti: Binarna stabla u C# (III razred) i Analiza algoritama i strukture podataka — interaktivne mape znanja, lekcije sa primerima, kvizovi sa objašnjenjima i završni ispiti." />
+<link rel="icon" type="image/svg+xml" href="hub-favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
-<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Preskoči na sadržaj</a>
 
 <header class="site-header">
-  <a class="brand" href="#/mapa" aria-label="Stabla u C# — početna">
+  <a class="brand" href="index.html" aria-label="Učenje — početna za izbor oblasti">
     <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <rect width="48" height="48" rx="12" fill="#17322f"/>
-      <line x1="24" y1="14" x2="13" y2="32" stroke="#e2a63d" stroke-width="2.6"/>
-      <line x1="24" y1="14" x2="35" y2="32" stroke="#e2a63d" stroke-width="2.6"/>
-      <circle cx="24" cy="13" r="5.2" fill="#f6f1e6"/>
-      <circle cx="13" cy="34" r="4.6" fill="#0e6f62" stroke="#f6f1e6" stroke-width="2"/>
-      <circle cx="35" cy="34" r="4.6" fill="#0e6f62" stroke="#f6f1e6" stroke-width="2"/>
+      <circle cx="24" cy="24" r="13.5" fill="#f6f1e6"/>
+      <path d="M31.5 16.5 L27.2 27.2 L16.5 31.5 L20.8 20.8 Z" fill="#e2a63d" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="2.1" fill="#0e6f62"/>
     </svg>
-    <span class="brand-text"><strong>Stabla u C#</strong><small>Mapa znanja · Kvizovi</small></span>
+    <span class="brand-text"><strong>Učenje</strong><small>Interaktivne mape znanja</small></span>
   </a>
-  <nav class="main-nav" aria-label="Glavna navigacija">
-    <a class="nav-link" data-view="mapa" href="#/mapa">🗺 Mapa znanja</a>
-    <a class="nav-link" data-view="lekcije" href="#/lekcije">📖 Lekcije</a>
-    <a class="nav-link" data-view="kvizovi" href="#/kvizovi">✎ Kvizovi</a>
-    <a class="nav-link" data-view="napredak" href="#/napredak">◔ Napredak</a>
-    <a class="nav-link nav-ext" href="asd.html" title="Algoritmi i strukture podataka — novi odeljak">Σ ASD · Algoritmi</a>
+  <nav class="main-nav" aria-label="Brzi izbor oblasti">
+    <a class="nav-link" href="stabla.html">🌳 Stabla u C#</a>
+    <a class="nav-link" href="asd.html">Σ Algoritmi i strukture</a>
   </nav>
-  <div class="header-progress" id="headerProgress" aria-hidden="true"></div>
 </header>
 
 <main id="main">
 
-  <!-- MAPA ZNANJA -->
-  <section class="view" id="view-mapa" aria-labelledby="mapaTitle">
-    <div class="hero">
-      <div>
-        <h1 id="mapaTitle">Binarna stabla — <em>mapa znanja</em></h1>
-        <p>Gradivo III razreda (Strukture podataka). Svaki čvor je tema; strelice pokazuju preduslove. Klikni temu, pročitaj lekciju, prođi kviz — mapa se boji kako napreduješ.</p>
-      </div>
-      <div class="legend" aria-label="Legenda statusa">
-        <span><i class="l-todo"></i> Nije početo</span>
-        <span><i class="l-learning"></i> U učenju</span>
-        <span><i class="l-done"></i> Savladano</span>
-      </div>
-    </div>
-    <div class="map-shell">
-      <div class="map-toolbar" aria-label="Zoom">
-        <button id="zoomIn" title="Uvećaj" aria-label="Uvećaj mapu">＋</button>
-        <button id="zoomOut" title="Umanji" aria-label="Umanji mapu">－</button>
-        <button id="zoomReset" title="Centriraj" aria-label="Vrati pogled">⌂</button>
-      </div>
-      <div class="map-scroll">
-        <svg id="mapSvg" viewBox="0 0 1411 742" role="application" aria-label="Interaktivna mapa znanja o stablima"></svg>
-      </div>
-      <aside class="node-panel" id="nodePanel" aria-live="polite"></aside>
-    </div>
-  </section>
+  <div class="hub-hero">
+    <p class="hub-kicker">Interaktivne mape znanja</p>
+    <h1>Izaberi oblast i <em>kreni da učiš.</em></h1>
+    <p class="hub-sub">Sve lekcije, kvizovi i završni ispiti na jednom mestu — kartice vode na mapu znanja, pretraga te vodi pravo do lekcije. Napredak se čuva samo u tvom pregledaču.</p>
+  </div>
 
-  <!-- LEKCIJE -->
-  <section class="view" id="view-lekcije" aria-labelledby="lekcijeTitle">
-    <div class="section-head">
-      <div><h1 id="lekcijeTitle">Lekcije</h1><p>Redosled prati preporučenu putanju kroz mapu — od formalne definicije do rekurzivnih zadataka.</p></div>
+  <div class="hub-searchwrap" role="search">
+    <svg class="hub-mag" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="hubSearch" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Pretraži 30 lekcija… (npr. Master teorem, list, stek)" aria-label="Pretraži lekcije" />
+    <button id="hubClear" class="hub-clear" type="button" aria-label="Obriši pretragu" hidden>×</button>
+    <kbd class="hub-kbd" aria-hidden="true">/</kbd>
+  </div>
+  <p class="hub-count" id="hubCount" role="status" aria-live="polite">30 lekcija ukupno</p>
+
+  <div class="area-cards">
+    <a class="area-card stabla" href="stabla.html" aria-describedby="areaStablaDesc">
+      <div class="area-top"><span class="area-emoji">🌳</span><span class="area-tag">III razred · C#</span></div>
+      <h2>Stabla u C#</h2>
+      <p id="areaStablaDesc">Binarna stabla od formalne definicije do rekurzivnih zadataka: BrojCvorova, Zbir vrednosti, BrojListova, stabla pretrage i primene.</p>
+      <div class="area-meta"><span>18 tema</span><span>19 kvizova</span><span>1 završni ispit</span></div>
+      <div class="area-progress" aria-hidden="true"><span class="ap-track"><span class="ap-fill" id="stablaBar"></span></span><span class="ap-text"><strong id="stablaDone">0</strong>/18 savladano</span></div>
+      <span class="area-cta">Otvori mapu i lekcije <span class="cta-arrow">→</span></span>
+    </a>
+
+    <a class="area-card asd" href="asd.html" aria-describedby="areaAsdDesc">
+      <div class="area-top"><span class="area-emoji">Σ</span><span class="area-tag">Analiza algoritama</span></div>
+      <h2>Algoritmi i strukture podataka</h2>
+      <p id="areaAsdDesc">Analiza petlji i rast funkcija, Master teorem sa primerima i stablom poziva, stek / red / deque, uravnotežene zagrade, grafovi i usmereni grafovi.</p>
+      <div class="area-meta"><span>12 tema</span><span>12 kvizova</span><span>1 završni ispit</span></div>
+      <div class="area-progress" aria-hidden="true"><span class="ap-track"><span class="ap-fill" id="asdBar"></span></span><span class="ap-text"><strong id="asdDone">0</strong>/12 savladano</span></div>
+      <span class="area-cta">Otvori mapu i lekcije <span class="cta-arrow">→</span></span>
+    </a>
+  </div>
+
+  <section class="hub-lessons" aria-labelledby="hubLessonsTitle">
+    <div class="hub-lessons-head">
+      <h2 id="hubLessonsTitle">Sve lekcije, pravo na klik</h2>
+      <p>Bez posrednih koraka — klikni bilo koju lekciju i otvori je direktno.</p>
     </div>
-    <div class="lesson-grid" id="lessonGrid"></div>
-  </section>
 
-  <!-- POJEDINAČNA LEKCIJA -->
-  <section class="view" id="view-lekcija" aria-label="Lekcija">
-    <div id="lessonView"></div>
-  </section>
-
-  <!-- KVIZOVI -->
-  <section class="view" id="view-kvizovi" aria-labelledby="kvizoviTitle">
-    <div class="section-head">
-      <div><h1 id="kvizoviTitle">Kvizovi</h1><p>Svaka tema ima kviz sa objašnjenjima. Za „savladano“ treba ≥ 70%. Na kraju te čeka završni ispit.</p></div>
+    <div class="lesson-group" data-group="stabla">
+      <div class="group-head"><h3>🌳 Stabla u C#</h3><span class="group-count"><strong class="groupDone" data-area="stabla">0</strong>/18 savladano</span></div>
+      <div class="hub-lesson-list" id="stablaList"></div>
     </div>
-    <div class="quiz-grid" id="quizGrid"></div>
-  </section>
 
-  <!-- KVIZ RUNNER -->
-  <section class="view" id="view-kviz" aria-label="Kviz">
-    <div class="quiz-panel" id="quizRunner"></div>
-  </section>
-
-  <!-- NAPREDAK -->
-  <section class="view" id="view-napredak" aria-labelledby="napredakTitle">
-    <div class="section-head">
-      <div><h1 id="napredakTitle">Napredak</h1><p>Čuva se lokalno u tvom pregledaču. Klikni temu za kviz, obriši napredak dugmetom desno.</p></div>
-      <button class="btn danger" id="resetProgress">Obriši napredak</button>
+    <div class="lesson-group" data-group="asd">
+      <div class="group-head"><h3>Σ Algoritmi i strukture podataka</h3><span class="group-count"><strong class="groupDone" data-area="asd">0</strong>/12 savladano</span></div>
+      <div class="hub-lesson-list" id="asdList"></div>
     </div>
-    <div class="progress-wrap">
-      <div class="progress-card">
-        <div id="overallRing"></div>
-        <h2>Savladano gradivo</h2>
-        <div class="overall-stats" id="overallStats"></div>
-      </div>
-      <div class="progress-list">
-        <h2>Po temama</h2>
-        <div id="progressRows"></div>
-      </div>
+
+    <div class="hub-empty" id="hubEmpty" hidden>
+      <p><strong>Nema rezultata.</strong> Pokušaj sa drugim izrazom, npr. „master“, „stek“, „list“, „graf“…</p>
+      <button class="btn ghost" id="hubEmptyReset" type="button">Obriši pretragu</button>
     </div>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <span><strong>Stabla u C#</strong> · III razred · Strukture podataka</span>
-  <span>Gradivo: „Stabla — Prvi čas: binarna stabla u C#“ (teorija i beleške). Ispunjeno lokalno — bez računa i bez slanja podataka.</span>
-  <span><a href="asd.html" style="color:inherit">Σ Algoritmi i strukture podataka →</a></span>
+  <span><strong>Učenje</strong> · interaktivne mape znanja — gradivo: „Stabla — Prvi čas“ i rukom pisane beleške sa kursa analiza algoritama.</span>
+  <span>Napredak se čuva lokalno u tvom pregledaču (localStorage) — bez računa i bez slanja podataka.</span>
+  <span><a href="stabla.html" style="color:inherit">🌳 Stabla u C#</a> · <a href="asd.html" style="color:inherit">Σ Algoritmi i strukture →</a></span>
 </footer>
 
-<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Učenje — početna: napredak iz localStorage-a + pretraga lekcija (bez zavisnosti) */
+'use strict';
+const STABLA_LESSONS = [
+  ['hijerarhija', 1, 'Redosled i hijerarhija'], ['formalna-definicija', 2, 'Formalna definicija stabla'],
+  ['cvor-grana-koren', 3, 'Čvor, grana, koren'], ['veze-roditelj-deca', 4, 'Roditelj, deca, brat, predak'],
+  ['list-podstablo', 5, 'List, podstablo, unutrašnji čvor'], ['dubina-visina', 6, 'Dubina i visina'],
+  ['binarno-stablo', 7, 'Binarno stablo'], ['null-mesto', 8, 'null znači „nema deteta“'],
+  ['cvor-klasa', 9, 'Klasa Cvor u C#'], ['new-referenca', 10, 'new i reference'],
+  ['sastavljanje', 11, 'Sastavljanje stabla'], ['putanja', 12, 'Čitanje putanje kroz objekat'],
+  ['rekurzija', 13, 'Rekurzija na podstablu'], ['broj-cvorova', 14, 'Zadatak: BrojCvorova'],
+  ['zbir', 15, 'Zadatak: Zbir vrednosti'], ['broj-listova', 16, 'Zadatak: BrojListova'],
+  ['stablo-pretrage', 17, 'Uvod u stablo pretrage'], ['primena', 18, 'Primene i algoritamski značaj'],
+];
+const ASD_LESSONS = [
+  ['analiza-petlji', 1, 'Analiza petlji'], ['rast-funkcija', 2, 'Poređenje rasta funkcija'],
+  ['master-teorem', 3, 'Master teorem (teorija)'], ['master-primeri', 4, 'Master teorem (primeri)'],
+  ['stablo-poziva', 5, 'Dokaz: stablo poziva'], ['stek', 6, 'Stek (LIFO)'],
+  ['red', 7, 'Red (FIFO)'], ['deque', 8, 'Deque — dvostruki red'],
+  ['max-stack', 9, 'Zadatak: MaxStack i niz'], ['zagrade', 10, 'Zadatak: uravnotežene zagrade'],
+  ['grafovi', 11, 'Grafovi — reprezentacije'], ['usmereni-graf', 12, 'Zadatak: usmereni graf'],
+];
+const normalize = (s) => s.toLowerCase().replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-<script src="data-graph.js"></script>
-<script src="data-lessons.js"></script>
-<script src="data-quizzes.js"></script>
-<script src="app.js"></script>
+function readDone(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key));
+    const nodes = (raw && raw.nodes) || {};
+    return new Set(Object.keys(nodes).filter(id => nodes[id] && nodes[id].done));
+  } catch { return new Set(); }
+}
+
+function renderGroup(listId, lessons, hrefBase, area, doneSet) {
+  const wrap = document.getElementById(listId);
+  wrap.innerHTML = lessons.map(([id, num, title]) => {
+    const done = doneSet.has(id);
+    return `<a class="h-lesson${done ? ' done' : ''}" href="${hrefBase}#/lekcija/${id}" data-area="${area}" data-search="${esc(normalize(num + ' ' + title))}">
+      <span class="hl-num">${num}</span>
+      <span class="hl-title">${esc(title)}</span>
+      <span class="hl-done" aria-hidden="true">✓</span>
+      <span class="hl-arrow" aria-hidden="true">→</span>
+    </a>`;
+  }).join('');
+}
+
+const stablaDone = readDone('stabla-csharp-progress-v1');
+const asdDone = readDone('asd-progress-v1');
+renderGroup('stablaList', STABLA_LESSONS, 'stabla.html', 'stabla', stablaDone);
+renderGroup('asdList', ASD_LESSONS, 'asd.html', 'asd', asdDone);
+
+document.getElementById('stablaDone').textContent = stablaDone.size;
+document.getElementById('asdDone').textContent = asdDone.size;
+document.getElementById('stablaBar').style.width = (Math.min(stablaDone.size, 18) / 18 * 100) + '%';
+document.getElementById('asdBar').style.width = (Math.min(asdDone.size, 12) / 12 * 100) + '%';
+document.querySelectorAll('.groupDone').forEach(el => { el.textContent = el.dataset.area === 'stabla' ? stablaDone.size : asdDone.size; });
+
+const input = document.getElementById('hubSearch');
+const clearBtn = document.getElementById('hubClear');
+const countEl = document.getElementById('hubCount');
+const emptyEl = document.getElementById('hubEmpty');
+const rows = Array.from(document.querySelectorAll('.h-lesson'));
+const groups = Array.from(document.querySelectorAll('.lesson-group'));
+
+function applyFilter() {
+  const q = normalize(input.value.trim());
+  let shown = 0;
+  rows.forEach(row => {
+    const match = !q || row.dataset.search.includes(q);
+    row.classList.toggle('hide', !match);
+    if (match) shown++;
+  });
+  groups.forEach(g => { g.classList.toggle('hide', !g.querySelector('.h-lesson:not(.hide)')); });
+  countEl.textContent = q ? `${shown} od 30 lekcija` : '30 lekcija ukupno';
+  clearBtn.hidden = !q;
+  emptyEl.hidden = shown !== 0;
+}
+input.addEventListener('input', applyFilter);
+clearBtn.addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
+document.getElementById('hubEmptyReset').addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !/^(input|textarea|select)$/i.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+  else if (e.key === 'Escape' && document.activeElement === input && input.value) { input.value = ''; applyFilter(); }
+});
+</script>
 </body>
 </html>

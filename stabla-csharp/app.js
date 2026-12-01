@@ -88,8 +88,11 @@ function buildMap() {
   const svg = document.getElementById('mapSvg');
   const W = 1411, H = 742;
   const defs = `<defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"/></marker>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" class="dot"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"/></marker>
+    <radialGradient id="gTodo" cx="35%" cy="30%" r="85%"><stop offset="0%" stop-color="#fffef8"/><stop offset="100%" stop-color="#ece5d2"/></radialGradient>
+    <radialGradient id="gLearn" cx="35%" cy="30%" r="85%"><stop offset="0%" stop-color="#fff3d6"/><stop offset="100%" stop-color="#f3d287"/></radialGradient>
+    <radialGradient id="gDone" cx="35%" cy="30%" r="85%"><stop offset="0%" stop-color="#eef7ef"/><stop offset="100%" stop-color="#b9dcc9"/></radialGradient>
+    <pattern id="dots" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="2.2" cy="2.2" r="1.9" class="dot"/></pattern>
   </defs>`;
   const edges = GRAPH_EDGES.map(([a, b]) => {
     const A = NODE_INDEX[a], B = NODE_INDEX[b];
@@ -115,7 +118,8 @@ function buildMap() {
       <rect x="-105" y="-31" width="210" height="62" rx="14"></rect>
       <circle class="num-badge" cx="-105" cy="-31" r="15"><text y="4.5" text-anchor="middle">${n.num}</text></circle>
       <text class="node-title" y="${offY}" text-anchor="middle">${text}</text>
-      <circle class="status-dot" cx="92" cy="-18" r="5.5"/>
+      <circle class="status-dot" cx="92" cy="-18" r="6.2"/>
+      <path class="status-check" d="M 89.5 -17.9 L 91.3 -16.2 L 95 -21.2"/>
     </g>`;
   }).join('');
   svg.innerHTML = `${defs}<rect class="map-bg" width="${W}" height="${H}" fill="url(#dots)"/><g id="mapWorld">${edges}${nodes}</g>`;
