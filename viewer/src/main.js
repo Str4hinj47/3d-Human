@@ -13,6 +13,42 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg06: {
+    id: 'bldg06',
+    badge: 'BLDG 06 · BUILT',
+    title: 'Precinct 7 Urgent Care & Fire-EMS',
+    address: '700 Civic Parkway',
+    dims: '22.0m × 18.0m × 19.60m',
+    url: './models/bldg_06_precinct7_ems.glb',
+    poster: '/models/poster_bldg_06.png',
+    cutawayHide: ['05_Glazed_Ceramic_Rainscreen_Upper', '06_Clinical_Ribbon_Windows_And_Sunshades'],
+    warmLights: [
+      { pos: [-2.0, 4.2, 1.5], intensity: 22, distance: 16 },
+      { pos: [8.2, 3.6, 1.0], intensity: 16, distance: 12 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Fire-EMS & Clinic', pos: [22.0, 14.5, 22.5], target: [-0.8, 7.2, 0.0] },
+      { key: 'bays', label: 'Drive-Thru Apparatus Bays', pos: [-6.5, 4.2, 16.5], target: [-2.2, 3.2, 4.5] },
+      { key: 'urgent', label: '24/7 Urgent Care Canopy', pos: [19.5, 4.5, 9.5], target: [8.0, 2.8, 0.8] },
+      { key: 'comms', label: 'Comms Tower & Solar Roof', pos: [-16.0, 22.0, 15.0], target: [-2.5, 14.5, -1.0] },
+      { key: 'rear', label: 'Diesel Generator & Med-Gas', pos: [15.5, 9.5, -18.5], target: [2.0, 4.2, -5.5] },
+      { key: 'interior', label: 'Apparatus & Clinic Cutaway', pos: [17.0, 10.5, 18.0], target: [-1.0, 6.2, 0.0] },
+    ],
+    subsystems: {
+      '01_Apron_TrenchDrain_And_Streetscape': { code: '01', label: 'Apron, Trench Drain & Bollards', desc: 'Reinforced concrete apparatus driveway apron, slotted cast-iron trench drain, safety bollards, ADA tactile pad & LED streetlamps.', explode: [0, -2.0, 0] },
+      '02_Precast_Concrete_Base_And_Portals': { code: '02', label: 'Precast Base & Red Bay Portals', desc: 'Architectural precast concrete ground-story structural piers with high-visibility red powder-coated aluminum apparatus bay portals.', explode: [0, 0, 1.8] },
+      '03_Apparatus_Bay_BiFold_Doors_And_Beacons': { code: '03', label: 'Glazed Bi-Fold Doors & Beacons', desc: 'Two 4.2m x 4.4m red glazed sectional apparatus doors, overhead Red/Green traffic beacons & ENGINE 7 | MEDIC 7 header sign.', explode: [0, 0.3, 3.8] },
+      '04_Urgent_Care_Canopy_And_Ambulance_Dropoff': { code: '04', label: '24/7 Urgent Care Canopy', desc: 'Cantilevered white-and-red ambulance drop-off weather canopy, illuminated red medical cross & automatic sliding glass doors.', explode: [4.6, 0.2, 0] },
+      '05_Glazed_Ceramic_Rainscreen_Upper': { code: '05', label: 'Glazed Ceramic Rainscreen', desc: 'Upper 2 clinical stories clad in crisp glazed ivory-white ceramic rainscreen tiles & PRECINCT 7 · FIRE-EMS fascia.', explode: [0, 1.2, 0] },
+      '06_Clinical_Ribbon_Windows_And_Sunshades': { code: '06', label: 'Clinical Ribbon Windows & Fins', desc: 'Continuous horizontal low-E clinical ribbon windows with extruded aluminum brise-soleil sunshades.', explode: [0, 1.0, 3.2] },
+      '07_Interior_Apparatus_Bay_And_Clinic': { code: '07', label: 'Apparatus Bay, Rig & Brass Pole', desc: 'Epoxy apparatus bay floor, parked Fire Engine silhouette, polished brass fireman pole & bright cool-white LED ceiling bays.', explode: [0, 0.8, 0] },
+      '08_Parapet_TPO_Roof_And_Bulkhead': { code: '08', label: 'TPO Cool-Roof & Hose Bulkhead', desc: 'White TPO cool-roof deck, perimeter ceramic parapet & stairwell/hose-drying tower bulkhead.', explode: [0, 3.2, 0] },
+      '09_Rooftop_Lattice_Comms_Tower': { code: '09', label: '7.2m Lattice Dispatch Tower', desc: 'Galvanized steel lattice radio/dispatch communications tower with microwave drum & glowing red FAA obstruction beacon.', explode: [-2.0, 6.0, -1.0] },
+      '10_Rooftop_Medical_HVAC_And_Solar': { code: '10', label: 'Medical HEPA/DOAS & 6 Solar PV', desc: 'Medical-grade HEPA/DOAS air-handling unit with flanged ductwork & 6 south-tilted resilient microgrid solar PV panels.', explode: [1.2, 5.2, 0] },
+      '11_Emergency_Diesel_Generator_And_MedGas': { code: '11', label: 'Backup Generator & O2 Manifold', desc: 'Fenced rear resilience power yard with acoustic backup diesel generator, stainless exhaust stack & green medical O2 cylinders.', explode: [2.2, 0.2, -4.6] },
+      '12_Stormwater_FDC_And_Rear_Bay_Doors': { code: '12', label: 'Rear Drive-Thru Bays & FDC', desc: 'Rear drive-thru exit bay doors, galvanized downspouts & polished brass Siamese FDC with red alarm gong.', explode: [-1.2, 0.2, -4.6] },
+    },
+  },
   bldg05: {
     id: 'bldg05',
     badge: 'BLDG 05 · BUILT',
@@ -520,7 +556,7 @@ const clayMaterial = new THREE.MeshStandardMaterial({
 const loader = new GLTFLoader();
 const loadedModels = new Map();
 
-let activeMode = 'bldg05'; // 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
+let activeMode = 'bldg06'; // 'bldg06' | 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
 let currentLightMode = 'golden';
 let wireframeEnabled = false;
 let soloKey = null;
@@ -1038,8 +1074,8 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 05: Foundry Works No. 4!
-switchBuildingMode('bldg05', true);
+// Boot directly into Building 06: Precinct 7 Urgent Care & Fire-EMS!
+switchBuildingMode('bldg06', true);
 
 const clock = new THREE.Clock();
 function animate() {

@@ -799,6 +799,18 @@ def ensure_all_textures(tex_dir: str | Path) -> Path:
         generate_cedar_stave_pbr(out)
         generate_foundry_signage(out)
 
+    required_b6 = [
+        "ceramic_tile_albedo.png",
+        "precast_panel_albedo.png",
+        "sign_precinct_ems.png",
+        "sign_urgent_care.png",
+        "sign_bay_numbers.png",
+    ]
+    if not all((out / r).exists() for r in required_b6):
+        generate_ceramic_tile_pbr(out)
+        generate_precast_panel_pbr(out)
+        generate_precinct7_signage(out)
+
     return out
 
 
@@ -1107,6 +1119,92 @@ def generate_foundry_signage(out_dir: Path) -> None:
     ddr.text((dw // 2, 60), "LOADING DOCK BAYS 1–2", fill=(20, 20, 20), anchor="mm", font=f_d1)
     ddr.text((dw // 2, 114), "FREIGHT & DELIVERIES ONLY  ·  CLEARANCE 4.2M", fill=(32, 32, 32), anchor="mm", font=f_d2)
     dimg.save(out_dir / "sign_loading_dock.png")
+
+
+# ---------------------------------------------------------------------------
+# Building 06: Precinct 7 Urgent Care & Fire-EMS Station PBR Maps
+# ---------------------------------------------------------------------------
+
+
+def generate_ceramic_tile_pbr(out_dir: Path, size: int = 512) -> None:
+    """Architectural glazed ivory-white ceramic rainscreen tile with dark reveals."""
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    v = y_idx / size
+    u_in = (u * 4.0) % 1.0
+    v_in = (v * 6.0) % 1.0
+    reveal = ((u_in < 0.025) | (u_in > 0.975) | (v_in < 0.030) | (v_in > 0.970)).astype(np.float32)
+    subtle = _fbm_tileable(size, size, [(12, 12, 0.6), (32, 32, 0.4)], seed=601)
+
+    r = (0.91 + 0.03 * (subtle - 0.5)) * (1.0 - reveal) + 0.22 * reveal
+    g = (0.91 + 0.03 * (subtle - 0.5)) * (1.0 - reveal) + 0.23 * reveal
+    b = (0.89 + 0.03 * (subtle - 0.5)) * (1.0 - reveal) + 0.25 * reveal
+    albedo = np.stack([np.clip(r, 0, 1), np.clip(g, 0, 1), np.clip(b, 0, 1)], axis=-1) * 255.0
+
+    height = np.clip(0.85 - 0.65 * reveal + 0.04 * subtle, 0.0, 1.0)
+    rough = np.clip(0.22 + 0.45 * reveal + 0.06 * subtle, 0.14, 0.78)
+
+    _save_rgb(albedo, out_dir / "ceramic_tile_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=2.4), out_dir / "ceramic_tile_normal.png")
+    _save_gray(rough, out_dir / "ceramic_tile_rough.png")
+
+
+def generate_precast_panel_pbr(out_dir: Path, size: int = 512) -> None:
+    """Smooth architectural precast concrete panels with subtle joint seams."""
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    v = y_idx / size
+    u_in = (u * 2.0) % 1.0
+    v_in = (v * 2.0) % 1.0
+    seam = ((u_in < 0.015) | (u_in > 0.985) | (v_in < 0.015) | (v_in > 0.985)).astype(np.float32)
+    grain = _fbm_tileable(size, size, [(16, 16, 0.55), (48, 48, 0.45)], seed=602)
+
+    base = (0.68 + 0.06 * (grain - 0.5)) * (1.0 - seam) + 0.35 * seam
+    albedo = np.stack([np.clip(base, 0, 1), np.clip(base * 0.99, 0, 1), np.clip(base * 0.96, 0, 1)], axis=-1) * 255.0
+    height = np.clip(0.75 - 0.45 * seam + 0.08 * grain, 0.0, 1.0)
+    rough = np.clip(0.64 + 0.14 * seam + 0.08 * (grain - 0.5), 0.45, 0.88)
+
+    _save_rgb(albedo, out_dir / "precast_panel_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=1.8), out_dir / "precast_panel_normal.png")
+    _save_gray(rough, out_dir / "precast_panel_rough.png")
+
+
+def generate_precinct7_signage(out_dir: Path) -> None:
+    """High-visibility Fire-EMS & Urgent Care civic signage plates."""
+    # 1. Main Precinct 7 Fascia
+    w, h = 1024, 192
+    img = Image.new("RGB", (w, h), (186, 26, 26))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([0, 0, w, 12], fill=(242, 244, 248))
+    dr.rectangle([0, h - 12, w, h], fill=(242, 244, 248))
+    f1 = _load_best_font(54, bold=True)
+    f2 = _load_best_font(26, bold=True)
+    dr.text((w // 2, 74), "PRECINCT 7  ·  FIRE-EMS", fill=(252, 252, 254), anchor="mm", font=f1)
+    dr.text((w // 2, 138), "MUNICIPAL EMERGENCY RESPONSE & URGENT CARE", fill=(248, 224, 198), anchor="mm", font=f2)
+    img.save(out_dir / "sign_precinct_ems.png")
+
+    # 2. Urgent Care 24/7 Canopy Sign
+    uw, uh = 768, 192
+    uimg = Image.new("RGB", (uw, uh), (244, 246, 250))
+    udr = ImageDraw.Draw(uimg)
+    udr.rectangle([0, 0, uw, 10], fill=(196, 24, 28))
+    udr.rectangle([0, uh - 10, uw, uh], fill=(196, 24, 28))
+    # Red Medical Cross
+    udr.rectangle([54, 42, 94, 150], fill=(196, 24, 28))
+    udr.rectangle([20, 76, 128, 116], fill=(196, 24, 28))
+    fu1 = _load_best_font(52, bold=True)
+    fu2 = _load_best_font(26, bold=True)
+    udr.text((160, 74), "URGENT CARE  24/7", fill=(24, 34, 52), anchor="lm", font=fu1)
+    udr.text((160, 134), "AMBULANCE & WALK-IN EMERGENCY", fill=(196, 24, 28), anchor="lm", font=fu2)
+    uimg.save(out_dir / "sign_urgent_care.png")
+
+    # 3. Apparatus Bay Header Sign
+    bw, bh = 768, 128
+    bimg = Image.new("RGB", (bw, bh), (26, 30, 36))
+    bdr = ImageDraw.Draw(bimg)
+    fb = _load_best_font(40, bold=True)
+    bdr.text((bw // 2, bh // 2), "ENGINE 7   |   MEDIC 7   ·   KEEP CLEAR", fill=(248, 204, 54), anchor="mm", font=fb)
+    bimg.save(out_dir / "sign_bay_numbers.png")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,752 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "iso_front",
+      "label": "ISO 3/4 FRONT",
+      "style": "studio",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/precinct7_ems/hero_photograph/views/00_iso_front.png",
+      "render_sec": 69.531,
+      "camera": {
+        "location": [
+          41.77,
+          -53.4631,
+          39.8677
+        ],
+        "target": [
+          0.37,
+          -0.4736,
+          8.511
+        ],
+        "distance": 74.1962,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/exports/bldg_06_precinct7_ems.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 5328,
+    "total_edges": 7382,
+    "total_faces": 3122,
+    "total_triangles": 3122,
+    "bbox_min": [
+      -11.0,
+      -9.0,
+      0.0
+    ],
+    "bbox_max": [
+      11.0,
+      9.0,
+      19.6
+    ],
+    "dimensions": [
+      22.0,
+      18.0,
+      19.6
+    ],
+    "center": [
+      0.0,
+      0.0,
+      9.8
+    ],
+    "bounding_radius": 17.2638,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Apron_TrenchDrain_And_Streetscape",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.0,
+          -9.0,
+          0.0
+        ],
+        "bbox_max": [
+          11.0,
+          9.0,
+          4.54
+        ],
+        "dimensions": [
+          22.0,
+          18.0,
+          4.54
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.27
+        ],
+        "vertices": 640,
+        "edges": 918,
+        "faces": 396,
+        "triangles": 396,
+        "materials": [
+          "Mat_Asphalt_Road",
+          "Mat_Concrete_Apron",
+          "Mat_Granite_Curb",
+          "Mat_Anodized_Dark_Aluminum",
+          "Mat_Safety_Yellow",
+          "Mat_Clinical_Cool_LED"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 648,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_Precast_Concrete_Base_And_Portals",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.6,
+          -5.56,
+          0.16
+        ],
+        "bbox_max": [
+          6.6,
+          5.4,
+          5.0
+        ],
+        "dimensions": [
+          15.2,
+          10.96,
+          4.84
+        ],
+        "center": [
+          -1.0,
+          -0.08,
+          2.58
+        ],
+        "vertices": 348,
+        "edges": 469,
+        "faces": 192,
+        "triangles": 192,
+        "materials": [
+          "Mat_Architectural_Precast_Concrete",
+          "Mat_FireEngine_Red"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 362,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "03_Apparatus_Bay_BiFold_Doors_And_Beacons",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.12,
+          -5.64,
+          0.18
+        ],
+        "bbox_max": [
+          2.12,
+          -5.22,
+          5.86
+        ],
+        "dimensions": [
+          9.24,
+          0.42,
+          5.68
+        ],
+        "center": [
+          -2.5,
+          -5.43,
+          3.02
+        ],
+        "vertices": 676,
+        "edges": 917,
+        "faces": 386,
+        "triangles": 386,
+        "materials": [
+          "Mat_FireEngine_Red",
+          "Mat_Clinical_LowE_Glass",
+          "Mat_Anodized_Dark_Aluminum",
+          "Mat_Red_Emergency_Beacon",
+          "Mat_Green_Bay_Signal",
+          "Mat_Sign_Apparatus_Bays"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 676,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_Urgent_Care_Canopy_And_Ambulance_Dropoff",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          6.52,
+          -4.25,
+          0.16
+        ],
+        "bbox_max": [
+          9.84,
+          2.44,
+          4.55
+        ],
+        "dimensions": [
+          3.32,
+          6.69,
+          4.39
+        ],
+        "center": [
+          8.18,
+          -0.905,
+          2.355
+        ],
+        "vertices": 288,
+        "edges": 408,
+        "faces": 176,
+        "triangles": 176,
+        "materials": [
+          "Mat_Clinical_White_Aluminum",
+          "Mat_FireEngine_Red",
+          "Mat_Brushed_Stainless",
+          "Mat_Clinical_Cool_LED",
+          "Mat_Sign_Urgent_Care",
+          "Mat_Anodized_Dark_Aluminum",
+          "Mat_Clinical_LowE_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 288,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "05_Glazed_Ceramic_Rainscreen_Upper",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.66,
+          -5.48,
+          5.0
+        ],
+        "bbox_max": [
+          6.66,
+          5.46,
+          12.42
+        ],
+        "dimensions": [
+          15.32,
+          10.94,
+          7.42
+        ],
+        "center": [
+          -1.0,
+          -0.01,
+          8.71
+        ],
+        "vertices": 412,
+        "edges": 607,
+        "faces": 254,
+        "triangles": 254,
+        "materials": [
+          "Mat_Glazed_Ceramic_Rainscreen",
+          "Mat_FireEngine_Red",
+          "Mat_Sign_Precinct_EMS"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 452,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_Clinical_Ribbon_Windows_And_Sunshades",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.36,
+          -5.9,
+          6.2
+        ],
+        "bbox_max": [
+          6.36,
+          5.26,
+          11.64
+        ],
+        "dimensions": [
+          14.72,
+          11.16,
+          5.44
+        ],
+        "center": [
+          -1.0,
+          -0.32,
+          8.92
+        ],
+        "vertices": 1104,
+        "edges": 1380,
+        "faces": 552,
+        "triangles": 552,
+        "materials": [
+          "Mat_Clinical_LowE_Glass",
+          "Mat_Anodized_Dark_Aluminum",
+          "Mat_Galvanized_Steel"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1104,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Interior_Apparatus_Bay_And_Clinic",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.05,
+          -4.85,
+          0.16
+        ],
+        "bbox_max": [
+          6.05,
+          4.85,
+          11.98
+        ],
+        "dimensions": [
+          14.1,
+          9.7,
+          11.82
+        ],
+        "center": [
+          -1.0,
+          0.0,
+          6.07
+        ],
+        "vertices": 416,
+        "edges": 544,
+        "faces": 224,
+        "triangles": 224,
+        "materials": [
+          "Mat_Apparatus_Epoxy_Floor",
+          "Mat_Architectural_Precast_Concrete",
+          "Mat_FireEngine_Red",
+          "Mat_Clinical_LowE_Glass",
+          "Mat_Red_Emergency_Beacon",
+          "Mat_Polished_Brass",
+          "Mat_Clinical_Cool_LED"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 416,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "08_Parapet_TPO_Roof_And_Bulkhead",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.6,
+          -5.4,
+          12.15
+        ],
+        "bbox_max": [
+          6.6,
+          5.4,
+          15.76
+        ],
+        "dimensions": [
+          15.2,
+          10.8,
+          3.61
+        ],
+        "center": [
+          -1.0,
+          0.0,
+          13.955
+        ],
+        "vertices": 152,
+        "edges": 206,
+        "faces": 84,
+        "triangles": 84,
+        "materials": [
+          "Mat_TPO_CoolRoof",
+          "Mat_Glazed_Ceramic_Rainscreen",
+          "Mat_Architectural_Precast_Concrete",
+          "Mat_FireEngine_Red"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 160,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "09_Rooftop_Lattice_Comms_Tower",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -6.9349,
+          2.4651,
+          15.7555
+        ],
+        "bbox_max": [
+          -5.7,
+          3.6349,
+          19.6
+        ],
+        "dimensions": [
+          1.2349,
+          1.1697,
+          3.8445
+        ],
+        "center": [
+          -6.3174,
+          3.05,
+          17.6777
+        ],
+        "vertices": 384,
+        "edges": 588,
+        "faces": 264,
+        "triangles": 264,
+        "materials": [
+          "Mat_Galvanized_Steel",
+          "Mat_Clinical_White_Aluminum",
+          "Mat_Red_Emergency_Beacon"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 384,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "10_Rooftop_Medical_HVAC_And_Solar",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -3.25,
+          -4.05,
+          12.4
+        ],
+        "bbox_max": [
+          3.85,
+          3.6,
+          14.3
+        ],
+        "dimensions": [
+          7.1,
+          7.65,
+          1.9
+        ],
+        "center": [
+          0.3,
+          -0.225,
+          13.35
+        ],
+        "vertices": 216,
+        "edges": 270,
+        "faces": 108,
+        "triangles": 108,
+        "materials": [
+          "Mat_Galvanized_Steel",
+          "Mat_Monocrystalline_Solar_PV"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 216,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Emergency_Diesel_Generator_And_MedGas",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          2.4,
+          5.6,
+          0.16
+        ],
+        "bbox_max": [
+          6.6,
+          8.1,
+          3.6
+        ],
+        "dimensions": [
+          4.2,
+          2.5,
+          3.44
+        ],
+        "center": [
+          4.5,
+          6.85,
+          1.88
+        ],
+        "vertices": 432,
+        "edges": 666,
+        "faces": 300,
+        "triangles": 300,
+        "materials": [
+          "Mat_Architectural_Precast_Concrete",
+          "Mat_Generator_Enclosure",
+          "Mat_Brushed_Stainless",
+          "Mat_Medical_Oxygen_Green",
+          "Mat_Anodized_Dark_Aluminum"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 432,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "12_Stormwater_FDC_And_Rear_Bay_Doors",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -8.54,
+          -5.575,
+          0.18
+        ],
+        "bbox_max": [
+          6.3618,
+          5.545,
+          12.4
+        ],
+        "dimensions": [
+          14.9018,
+          11.12,
+          12.22
+        ],
+        "center": [
+          -1.0891,
+          -0.015,
+          6.29
+        ],
+        "vertices": 260,
+        "edges": 409,
+        "faces": 186,
+        "triangles": 186,
+        "materials": [
+          "Mat_FireEngine_Red",
+          "Mat_Galvanized_Steel",
+          "Mat_Polished_Brass",
+          "Mat_Sign_FDC"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 260,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "studio_auto",
+  "grid_step": 5.0,
+  "grid_z": 0.0,
+  "timings": {
+    "total_sec": 69.727,
+    "render_sec": 69.538
+  },
+  "peak_rss_mb": 667.0,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/precinct7_ems/hero_photograph/contact_sheet.png"
+}
