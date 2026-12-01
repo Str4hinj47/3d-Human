@@ -204,20 +204,8 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
 .code { display: block; background: #17322f; color: #e8efec; border-radius: 12px; padding: .8rem 1rem; font: .8rem/1.7 var(--font-mono); overflow-x: auto; margin: 1rem 0; }
 .code .ln { display: inline-block; width: 1.8em; color: #5f7a76; user-select: none; }
 .code .cm { color: #8fb8a9; }
-.tree-fig { margin: 1.2rem auto; text-align: center; }
-.tree-svg { width: min(320px, 90%); height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: .8rem; }
+.tree-fig { margin: 1.2rem auto; text-align: center; max-width: 640px; }
 .tree-fig figcaption { font-size: .75rem; color: var(--muted); margin-top: .35rem; }
-.tedge { stroke: var(--ink-soft); stroke-width: 2.4; }
-.tedge.hot { stroke: var(--amber-deep); stroke-width: 3.4; }
-.tedge.dim { stroke: #cfc7b6; stroke-dasharray: 3 4; }
-.tnode circle { fill: var(--card); stroke: var(--teal-deep); stroke-width: 2.2; }
-.tnode.hot circle { fill: var(--amber-soft); stroke: var(--amber-deep); stroke-width: 3; }
-.tnode.dim circle { fill: var(--paper-2); stroke: var(--line-strong); }
-.tnode.dim .tval { fill: var(--muted); }
-.tval { font: 700 15px var(--font-mono); fill: var(--ink); text-anchor: middle; }
-.count { font: 600 11px var(--font-mono); fill: var(--amber-deep); }
-.level { stroke: var(--line-strong); stroke-dasharray: 5 5; stroke-width: 1.2; }
-.level-tag { font: 600 9px var(--font-mono); fill: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .lesson-foot { display: flex; gap: .6rem; flex-wrap: wrap; border-top: 1px dashed var(--line); padding-top: 1rem; margin-top: 1.2rem; }
 
 /* ---------- kvizovi ---------- */
@@ -356,7 +344,6 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
   .lesson-card { padding: .75rem; }
   .lesson-card h3 { font-size: .95rem; }
   .cases { grid-template-columns: repeat(2, 1fr); }
-  .tree-svg { width: 100%; }
   #mapSvg { height: 48vh; min-height: 300px; }
   .map-toolbar button { width: 34px; height: 34px; font-size: .95rem; }
   .q-text { font-size: 1.05rem; }
@@ -465,3 +452,7 @@ code, .inline { font-family: var(--font-mono); font-size: .85em; background: var
   .hub-clear { right: .6rem; }
   .group-head h3 { font-size: .95rem; }
 }
+
+/* ---------- lekcijske figure (slike sa slajdova) ---------- */
+.tree-fig img { display: block; width: 100%; max-width: 620px; margin: 0 auto; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #f7f7fa; box-shadow: var(--shadow-sm); }
+.tree-fig figcaption em { font-style: normal; color: var(--muted); }

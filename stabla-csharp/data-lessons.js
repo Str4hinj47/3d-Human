@@ -1,5 +1,5 @@
 /* Lekcije — binarna stabla u C# (na srpskom)
-   %TREE:<režim>% pravila se zamenjuju SVG dijagramom primera stabla (5 → 9,2 → 4,7). */
+   %TREE:<režim>% pravila se zamenjuju isečcima dijagrama sa slajdova deck-a "Stabla — Prvi čas" (slike u fig/). */
 'use strict';
 
 const LESSONS = [
@@ -188,7 +188,7 @@ ISPIŠI koren.levo.desno.vrednost</pre>
 
   { id: 'broj-cvorova', title: 'Zadatak: BrojCvorova', minutes: 8, html: `
 <p class="lead">Zadatak 2 (5 minuta samostalno): napiši <code>static int BrojCvorova(Cvor? cvor)</code> koja vraća broj svih čvorova u podstablu. Pozovi je za koren celog stabla.</p>
-%TREE:rekurzija%
+%TREE:rekurzija-broj%
 <p>Za dato stablo rezultat je <strong>5</strong>. Za prazno stablo <strong>0</strong>. Za samo jedan čvor <strong>1</strong>.</p>
 <h3>Algoritam</h3>
 <ol>

@@ -40,35 +40,19 @@ function toast(msg) {
   t._timer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-/* ---------- SVG: dijagram primera stabla ---------- */
-const TREE_POS = { '5': [150, 34], '9': [84, 108], '2': [216, 108], '4': [44, 184], '7': [124, 184] };
-const TREE_EDGES = [['5', '9'], ['5', '2'], ['9', '4'], ['9', '7']];
-
-function treeSVG(mode) {
-  mode = mode || 'full';
-  const dim = { full: [], subtree9: ['5', '2'], leaves: ['5', '9'], levels: [], path: ['2', '4'], rekurzija: [] }[mode] || [];
-  const hot = { full: [], subtree9: ['9', '4', '7'], leaves: ['4', '7', '2'], levels: [], path: ['5', '9', '7'], rekurzija: ['5', '9', '2', '4', '7'] }[mode] || [];
-  const counted = { '5': '1 + 3 + 1 = 5', '9': '1 + 1 + 1 = 3', '2': '1', '4': '1', '7': '1' };
-  const node = (key) => {
-    const [x, y] = TREE_POS[key];
-    const isDim = dim.includes(key);
-    const isHot = hot.includes(key);
-    const cls = 'tnode' + (isDim ? ' dim' : '') + (isHot ? ' hot' : '');
-    let badge = '';
-    if (mode === 'rekurzija') badge = `<text class="count" x="${x + 24}" y="${y - 14}">${counted[key]}</text>`;
-    return `<g class="${cls}"><circle cx="${x}" cy="${y}" r="19"/><text class="tval" x="${x}" y="${y + 6}">${key}</text>${badge}</g>`;
-  };
-  const edge = ([a, b]) => {
-    const [x1, y1] = TREE_POS[a], [x2, y2] = TREE_POS[b];
-    const hotEdge = hot.includes(a) && hot.includes(b) && mode === 'path';
-    return `<line class="tedge${hotEdge ? ' hot' : ''}${(dim.includes(a) || dim.includes(b)) ? ' dim' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  };
-  let levelLines = '';
-  if (mode === 'levels') {
-    levelLines = [['Nivo 0', 34], ['Nivo 1', 108], ['Nivo 2', 184]]
-      .map(([t, y]) => `<line class="level" x1="6" y1="${y + 30}" x2="294" y2="${y + 30}"/><text class="level-tag" x="292" y="${y + 25}" text-anchor="end">${t}</text>`).join('');
-  }
-  return `<svg class="tree-svg" viewBox="0 0 300 240" role="img" aria-label="Primer stabla: koren 5, deca 9 i 2; čvor 9 ima decu 4 i 7">${levelLines}${TREE_EDGES.map(edge).join('')}${Object.keys(TREE_POS).map(node).join('')}</svg>`;
+/* ---------- Slike iz "Stabla — Prvi čas" deck-a (isečke dijagrama, slajdovi 03/05/06/14/15/17) ---------- */
+const TREE_FIGS = {
+  full: { src: 'fig/tree-full.png', alt: 'Primer stabla: koren 5, deca 9 i 2; čvor 9 ima decu 4 i 7', caption: 'Primer stabla sa časa: koren 5, deca 9 i 2; čvor 9 ima decu 4 i 7. (slajd 03)' },
+  leaves: { src: 'fig/tree-full.png', alt: 'Stablo 5, 9, 2, 4, 7 — listovi su 4, 7 i 2', caption: 'Listovi su 4, 7 i 2 — list nema dece. (slajd 05)' },
+  subtree9: { src: 'fig/tree-subtree9.png', alt: 'Podstablo čvora 9: čvorovi 9, 4 i 7 su naglašeni', caption: 'Podstablo čvora 9: čvor i svi njegovi potomci — 9, 4 i 7. (slajd 05)' },
+  levels: { src: 'fig/tree-levels.png', alt: 'Stablo po nivoima: Nivo 0 — 5, Nivo 1 — 9 i 2, Nivo 2 — 4 i 7', caption: 'Nivoi: dubina čvora = broj grana od korena; visina ovog stabla = 2 (brojimo grane). (slajd 06)' },
+  path: { src: 'fig/tree-path.png', alt: 'Putanja 5 → 9 → 7 istaknuta u stablu', caption: 'koren.Levo.Desno.Vrednost = 7 — putanja 5 → 9 → 7. (slajd 14)' },
+  rekurzija: { src: 'fig/tree-rekurzija.png', alt: 'Celo stablo i Levo podstablo (9, 4, 7) — isti oblik, manja struktura', caption: 'Celo stablo i Levo podstablo — isti oblik, manja struktura. (slajd 15)' },
+  'rekurzija-broj': { src: 'fig/tree-broj.png', alt: 'Stablo sa brojevima čvorova: koren 5, podstablo čvora 9 ima 3, listovi po 1', caption: 'Pozivi se vraćaju nagore: svaki čvor zna broj čvorova svog podstabla — koren dobija 1 + 3 + 1 = 5. (slajd 17)' },
+};
+function treeFig(mode) {
+  const f = TREE_FIGS[mode] || TREE_FIGS.full;
+  return `<figure class="tree-fig"><img src="${f.src}" alt="${escapeHtml(f.alt)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='fig/tree-full.png'"><figcaption>${escapeHtml(f.caption)}</figcaption></figure>`;
 }
 
 /* ---------- render: header progress ---------- */
@@ -207,7 +191,7 @@ function renderLessonsList() {
 function renderLesson(id) {
   const l = LESSON_INDEX[id]; if (!l) { location.hash = '#/lekcije'; return; }
   const n = NODE_INDEX[id];
-  const html = l.html.replace(/%TREE:(\w+)%/g, (_, m) => `<figure class="tree-fig">${treeSVG(m)}<figcaption>Primer stabla iz časa: koren 5, deca 9 i 2; čvor 9 ima decu 4 i 7.</figcaption></figure>`);
+  const html = l.html.replace(/%TREE:([\w-]+)%/g, (_, m) => treeFig(m));
   const st = nodeStatus(id);
   document.getElementById('lessonView').innerHTML = `
     <div class="lesson-crumbs"><a href="#/lekcije">Lekcije</a><span>›</span><span>Korak ${n.num}/${TOTAL_NODES}: ${escapeHtml(n.title)}</span></div>
