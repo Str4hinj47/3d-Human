@@ -771,7 +771,342 @@ def ensure_all_textures(tex_dir: str | Path) -> Path:
         generate_greenroof_sedum_pbr(out)
         generate_linden_signage(out)
 
+    required_b4 = [
+        "copper_patina_albedo.png",
+        "limestone_fluted_albedo.png",
+        "terrazzo_civic_albedo.png",
+        "sign_athenaeum_frieze.png",
+        "sign_metro_portal.png",
+        "sign_clock_face.png",
+        "sign_departure_board.png",
+    ]
+    if not all((out / r).exists() for r in required_b4):
+        generate_copper_patina_pbr(out)
+        generate_limestone_fluted_pbr(out)
+        generate_terrazzo_civic_pbr(out)
+        generate_athenaeum_signage(out)
+
+    required_b5 = [
+        "foundry_brick_albedo.png",
+        "corrugated_steel_albedo.png",
+        "cedar_stave_albedo.png",
+        "sign_foundry_painted.png",
+        "sign_loading_dock.png",
+    ]
+    if not all((out / r).exists() for r in required_b5):
+        generate_foundry_brick_pbr(out)
+        generate_corrugated_steel_pbr(out)
+        generate_cedar_stave_pbr(out)
+        generate_foundry_signage(out)
+
     return out
+
+
+# ---------------------------------------------------------------------------
+# Building 04: Central Civic Athenaeum & Metro Hub PBR Maps
+# ---------------------------------------------------------------------------
+
+
+def generate_copper_patina_pbr(out_dir: Path, size: int = 512) -> None:
+    """Verdigris patinated standing-seam architectural copper roof/coping."""
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+
+    # Vertical standing seams every 1/8 of tile
+    seam_phase = (u * 8.0) % 1.0
+    seam_rib = np.exp(-((seam_phase - 0.5) ** 2) / (0.022 ** 2))
+    seam_groove = np.exp(-((seam_phase - 0.45) ** 2) / (0.012 ** 2)) + np.exp(
+        -((seam_phase - 0.55) ** 2) / (0.012 ** 2)
+    )
+
+    noise_low = _fbm_tileable(size, size, [(4, 4, 0.6), (8, 8, 0.4)], seed=401)
+    noise_med = _fbm_tileable(size, size, [(16, 16, 0.6), (36, 36, 0.4)], seed=402)
+    streak = _fbm_tileable(size, size, [(3, 14, 0.65), (6, 28, 0.35)], seed=403)
+    patina = np.clip(0.50 * noise_low + 0.35 * streak + 0.15 * noise_med, 0.0, 1.0)
+
+    r = 0.24 + 0.14 * patina - 0.08 * seam_groove + 0.06 * seam_rib
+    g = 0.46 + 0.18 * patina - 0.09 * seam_groove + 0.05 * seam_rib
+    b = 0.41 + 0.15 * patina - 0.08 * seam_groove + 0.04 * seam_rib
+    albedo = np.stack([np.clip(r, 0, 1), np.clip(g, 0, 1), np.clip(b, 0, 1)], axis=-1) * 255.0
+
+    height = np.clip(0.35 + 0.52 * seam_rib - 0.18 * seam_groove + 0.08 * noise_med, 0.0, 1.0)
+    rough = np.clip(0.48 + 0.22 * patina - 0.14 * seam_rib + 0.06 * noise_med, 0.22, 0.85)
+
+    _save_rgb(albedo, out_dir / "copper_patina_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=3.4), out_dir / "copper_patina_normal.png")
+    _save_gray(rough, out_dir / "copper_patina_rough.png")
+
+
+def generate_limestone_fluted_pbr(out_dir: Path, size: int = 512) -> None:
+    """Warm honey-cream monumental civic limestone ashlar with subtle coursing."""
+    rng = np.random.default_rng(404)
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    v = y_idx / size
+
+    course = np.floor(v * 4.0)
+    v_in = (v * 4.0) % 1.0
+    u_shift = (u * 2.0 + 0.5 * (course % 2)) % 1.0
+
+    h_joint = (v_in < 0.022) | (v_in > 0.978)
+    v_joint = (u_shift < 0.014) | (u_shift > 0.986)
+    joint = (h_joint | v_joint).astype(np.float32)
+
+    block_id = (course * 7 + np.floor((u * 2.0 + 0.5 * (course % 2)) % 2.0)).astype(int)
+    block_lut = rng.uniform(-0.035, 0.035, size=32)
+    block_var = block_lut[block_id % 32]
+
+    grain = _fbm_tileable(size, size, [(28, 28, 0.6), (64, 64, 0.4)], seed=405)
+    vein = _fbm_tileable(size, size, [(6, 6, 0.6), (14, 14, 0.4)], seed=406)
+
+    base_r = 0.82 + block_var + 0.05 * (vein - 0.5) + 0.03 * (grain - 0.5) - 0.14 * joint
+    base_g = 0.77 + block_var + 0.04 * (vein - 0.5) + 0.03 * (grain - 0.5) - 0.14 * joint
+    base_b = 0.67 + block_var + 0.04 * (vein - 0.5) + 0.02 * (grain - 0.5) - 0.13 * joint
+    albedo = np.stack([np.clip(base_r, 0, 1), np.clip(base_g, 0, 1), np.clip(base_b, 0, 1)], axis=-1) * 255.0
+
+    height = np.clip(0.75 - 0.55 * joint + 0.08 * grain + 0.05 * vein, 0.0, 1.0)
+    rough = np.clip(0.62 + 0.14 * joint + 0.10 * (grain - 0.5), 0.42, 0.90)
+
+    _save_rgb(albedo, out_dir / "limestone_fluted_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=2.2), out_dir / "limestone_fluted_normal.png")
+    _save_gray(rough, out_dir / "limestone_fluted_rough.png")
+
+
+def generate_terrazzo_civic_pbr(out_dir: Path, size: int = 512) -> None:
+    """Polished civic terrazzo floor with brass divider grid & marble aggregate."""
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    v = y_idx / size
+
+    brass_u = np.abs(((u * 2.0) % 1.0) - 0.5) > 0.492
+    brass_v = np.abs(((v * 2.0) % 1.0) - 0.5) > 0.492
+    brass = (brass_u | brass_v).astype(np.float32)
+
+    speck1 = _fbm_tileable(size, size, [(48, 48, 0.6), (96, 96, 0.4)], seed=407)
+    speck2 = _fbm_tileable(size, size, [(64, 64, 0.6), (128, 128, 0.4)], seed=408)
+    chip_dark = (speck1 > 0.78).astype(np.float32)
+    chip_warm = (speck2 > 0.80).astype(np.float32)
+
+    r = 0.84 - 0.24 * chip_dark + 0.06 * chip_warm
+    g = 0.81 - 0.24 * chip_dark + 0.02 * chip_warm
+    b = 0.75 - 0.22 * chip_dark - 0.04 * chip_warm
+
+    r = r * (1.0 - brass) + 0.76 * brass
+    g = g * (1.0 - brass) + 0.60 * brass
+    b = b * (1.0 - brass) + 0.28 * brass
+
+    albedo = np.stack([np.clip(r, 0, 1), np.clip(g, 0, 1), np.clip(b, 0, 1)], axis=-1) * 255.0
+    height = np.clip(0.55 + 0.04 * chip_dark + 0.08 * brass, 0.0, 1.0)
+    rough = np.clip(0.18 + 0.08 * speck1 - 0.06 * brass, 0.10, 0.35)
+
+    _save_rgb(albedo, out_dir / "terrazzo_civic_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=0.8), out_dir / "terrazzo_civic_normal.png")
+    _save_gray(rough, out_dir / "terrazzo_civic_rough.png")
+
+
+def generate_athenaeum_signage(out_dir: Path) -> None:
+    """High-DPI civic frieze inscription, Metro portal sign, clock face & departure board."""
+    # 1. Carved Civic Frieze Sign
+    w, h = 1024, 192
+    img = Image.new("RGB", (w, h), (206, 194, 168))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([10, 10, w - 11, h - 11], outline=(115, 95, 62), width=4)
+    dr.rectangle([18, 18, w - 19, h - 19], outline=(156, 134, 92), width=2)
+    font_big = _load_best_font(52, bold=True)
+    font_sub = _load_best_font(22, bold=False)
+    dr.text((w // 2, 74), "CENTRAL CIVIC ATHENAEUM", fill=(68, 52, 32), anchor="mm", font=font_big)
+    dr.text((w // 2, 136), "PUBLIC LIBRARY  ·  ARCHIVE  ·  EST. MCMXXVIII", fill=(104, 82, 48), anchor="mm", font=font_sub)
+    img.save(out_dir / "sign_athenaeum_frieze.png")
+
+    # 2. Metro Portal Fascia Sign
+    mw, mh = 1024, 224
+    mimg = Image.new("RGB", (mw, mh), (20, 26, 36))
+    mdr = ImageDraw.Draw(mimg)
+    mdr.rectangle([0, 0, mw, 10], fill=(214, 162, 54))
+    mdr.rectangle([0, mh - 10, mw, mh], fill=(214, 162, 54))
+    # Metro M roundel
+    mdr.ellipse([40, 36, 192, 188], fill=(32, 92, 178), outline=(238, 242, 248), width=6)
+    font_m = _load_best_font(96, bold=True)
+    mdr.text((116, 114), "M", fill=(250, 250, 252), anchor="mm", font=font_m)
+    font_title = _load_best_font(54, bold=True)
+    font_lines = _load_best_font(28, bold=True)
+    mdr.text((232, 86), "CIVIC CENTER METRO", fill=(246, 244, 238), anchor="lm", font=font_title)
+    # Line badges A, B, C
+    badges = [("A", (212, 56, 48)), ("B", (38, 146, 86)), ("C", (224, 148, 32))]
+    bx = 236
+    for code, col in badges:
+        mdr.ellipse([bx, 132, bx + 44, 176], fill=col)
+        mdr.text((bx + 22, 155), code, fill=(255, 255, 255), anchor="mm", font=font_lines)
+        bx += 58
+    mdr.text((bx + 14, 155), "DOWNTOWN  ·  HARBOR  ·  AIRPORT", fill=(182, 196, 214), anchor="lm", font=font_lines)
+    mimg.save(out_dir / "sign_metro_portal.png")
+
+    # 3. Monumental Civic Clock Face
+    cw = 512
+    cimg = Image.new("RGB", (cw, cw), (242, 236, 222))
+    cdr = ImageDraw.Draw(cimg)
+    cx, cy = cw // 2, cw // 2
+    cdr.ellipse([12, 12, cw - 12, cw - 12], outline=(58, 46, 30), width=14)
+    cdr.ellipse([30, 30, cw - 30, cw - 30], outline=(168, 134, 66), width=4)
+    for i in range(60):
+        ang = math.radians(i * 6.0 - 90.0)
+        r_out = 212
+        r_in = 192 if i % 5 == 0 else 202
+        w_tick = 6 if i % 5 == 0 else 2
+        cdr.line(
+            [
+                (cx + r_in * math.cos(ang), cy + r_in * math.sin(ang)),
+                (cx + r_out * math.cos(ang), cy + r_out * math.sin(ang)),
+            ],
+            fill=(44, 36, 26),
+            width=w_tick,
+        )
+    romans = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
+    font_rom = _load_best_font(34, bold=True)
+    for i, rom in enumerate(romans):
+        ang = math.radians(i * 30.0 - 90.0)
+        rx = cx + 158 * math.cos(ang)
+        ry = cy + 158 * math.sin(ang)
+        cdr.text((rx, ry), rom, fill=(42, 34, 24), anchor="mm", font=font_rom)
+    # Clock hands set to 10:10
+    ang_hr = math.radians((10 + 10 / 60.0) * 30.0 - 90.0)
+    ang_mn = math.radians(10 * 6.0 - 90.0)
+    cdr.line([(cx, cy), (cx + 108 * math.cos(ang_hr), cy + 108 * math.sin(ang_hr))], fill=(32, 26, 20), width=12)
+    cdr.line([(cx, cy), (cx + 154 * math.cos(ang_mn), cy + 154 * math.sin(ang_mn))], fill=(32, 26, 20), width=8)
+    cdr.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=(168, 134, 66))
+    cimg.save(out_dir / "sign_clock_face.png")
+
+    # 4. Illuminated Digital Metro Departure Board
+    dw, dh = 768, 320
+    dimg = Image.new("RGB", (dw, dh), (14, 18, 24))
+    ddr = ImageDraw.Draw(dimg)
+    ddr.rectangle([0, 0, dw, 54], fill=(26, 48, 86))
+    font_dh = _load_best_font(28, bold=True)
+    font_row = _load_best_font(30, bold=True)
+    ddr.text((24, 28), "NEXT DEPARTURES  ·  CIVIC CENTER", fill=(240, 244, 250), anchor="lm", font=font_dh)
+    rows = [
+        ("A", (212, 56, 48), "CENTRAL EXPRESS", "2 MIN"),
+        ("B", (38, 146, 86), "HARBOR WATERFRONT", "5 MIN"),
+        ("C", (224, 148, 32), "INTL AIRPORT", "8 MIN"),
+        ("A", (212, 56, 48), "NORTHGATE LOOP", "11 MIN"),
+    ]
+    ry = 86
+    for code, col, dest, eta in rows:
+        ddr.ellipse([24, ry - 18, 60, ry + 18], fill=col)
+        ddr.text((42, ry), code, fill=(255, 255, 255), anchor="mm", font=font_dh)
+        ddr.text((84, ry), dest, fill=(246, 204, 88), anchor="lm", font=font_row)
+        ddr.text((dw - 28, ry), eta, fill=(134, 242, 168), anchor="rm", font=font_row)
+        ry += 60
+    dimg.save(out_dir / "sign_departure_board.png")
+
+
+# ---------------------------------------------------------------------------
+# Building 05: Foundry Works No. 4 (Industrial Loft) PBR Maps
+# ---------------------------------------------------------------------------
+
+
+def generate_foundry_brick_pbr(out_dir: Path, size: int = 512) -> None:
+    """Soot-weathered dark industrial kiln-fired red/umber brick."""
+    rng = np.random.default_rng(501)
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    v = y_idx / size
+
+    courses = 16.0
+    cols = 6.0
+    row = np.floor(v * courses)
+    v_in = (v * courses) % 1.0
+    u_shift = (u * cols + 0.5 * (row % 2)) % 1.0
+    col = np.floor((u * cols + 0.5 * (row % 2)) % cols)
+
+    mortar = ((v_in < 0.11) | (v_in > 0.94) | (u_shift < 0.045) | (u_shift > 0.965)).astype(np.float32)
+    brick_id = (row * 13 + col).astype(int)
+    lut = rng.uniform(-0.06, 0.06, size=64)
+    bvar = lut[brick_id % 64]
+
+    soot = _fbm_tileable(size, size, [(4, 4, 0.55), (10, 10, 0.45)], seed=502)
+    grain = _fbm_tileable(size, size, [(36, 36, 0.6), (80, 80, 0.4)], seed=503)
+
+    # Dark umber-red kiln brick with coal-soot darkening
+    r = (0.38 + bvar - 0.12 * soot + 0.04 * (grain - 0.5)) * (1.0 - mortar) + 0.34 * mortar
+    g = (0.17 + bvar * 0.5 - 0.08 * soot + 0.03 * (grain - 0.5)) * (1.0 - mortar) + 0.32 * mortar
+    b = (0.13 + bvar * 0.4 - 0.06 * soot + 0.02 * (grain - 0.5)) * (1.0 - mortar) + 0.29 * mortar
+    albedo = np.stack([np.clip(r, 0, 1), np.clip(g, 0, 1), np.clip(b, 0, 1)], axis=-1) * 255.0
+
+    height = np.clip(0.78 - 0.58 * mortar + 0.10 * grain, 0.0, 1.0)
+    rough = np.clip(0.72 + 0.16 * mortar + 0.08 * soot, 0.45, 0.95)
+
+    _save_rgb(albedo, out_dir / "foundry_brick_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=3.2), out_dir / "foundry_brick_normal.png")
+    _save_gray(rough, out_dir / "foundry_brick_rough.png")
+
+
+def generate_corrugated_steel_pbr(out_dir: Path, size: int = 512) -> None:
+    """Galvanized corrugated industrial steel sheeting."""
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    wave = 0.5 + 0.5 * np.sin(u * 2.0 * math.pi * 16.0)
+    wear = _fbm_tileable(size, size, [(8, 8, 0.55), (24, 24, 0.45)], seed=504)
+
+    base = 0.48 + 0.14 * wave - 0.10 * wear
+    albedo = np.stack([np.clip(base, 0, 1), np.clip(base * 1.01, 0, 1), np.clip(base * 1.03, 0, 1)], axis=-1) * 255.0
+    height = np.clip(0.2 + 0.72 * wave + 0.06 * wear, 0.0, 1.0)
+    rough = np.clip(0.36 + 0.24 * wear - 0.08 * wave, 0.20, 0.75)
+
+    _save_rgb(albedo, out_dir / "corrugated_steel_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=3.8), out_dir / "corrugated_steel_normal.png")
+    _save_gray(rough, out_dir / "corrugated_steel_rough.png")
+
+
+def generate_cedar_stave_pbr(out_dir: Path, size: int = 512) -> None:
+    """Weathered vertical cedar barrel staves for rooftop industrial water tank."""
+    rng = np.random.default_rng(505)
+    y_idx, x_idx = np.mgrid[0:size, 0:size].astype(np.float32)
+    u = x_idx / size
+    staves = 14.0
+    stave_id = np.floor(u * staves).astype(int)
+    u_in = (u * staves) % 1.0
+    seam = ((u_in < 0.06) | (u_in > 0.94)).astype(np.float32)
+    lut = rng.uniform(-0.05, 0.05, size=32)
+    svar = lut[stave_id % 32]
+    grain = _fbm_tileable(size, size, [(6, 48, 0.65), (14, 96, 0.35)], seed=506)
+
+    r = 0.44 + svar + 0.08 * (grain - 0.5) - 0.18 * seam
+    g = 0.31 + svar * 0.7 + 0.06 * (grain - 0.5) - 0.14 * seam
+    b = 0.22 + svar * 0.5 + 0.04 * (grain - 0.5) - 0.10 * seam
+    albedo = np.stack([np.clip(r, 0, 1), np.clip(g, 0, 1), np.clip(b, 0, 1)], axis=-1) * 255.0
+
+    height = np.clip(0.75 - 0.55 * seam + 0.12 * grain, 0.0, 1.0)
+    rough = np.clip(0.74 + 0.14 * seam + 0.08 * (grain - 0.5), 0.52, 0.94)
+
+    _save_rgb(albedo, out_dir / "cedar_stave_albedo.png")
+    _save_rgb(_height_to_normal(height, strength=2.6), out_dir / "cedar_stave_normal.png")
+    _save_gray(rough, out_dir / "cedar_stave_rough.png")
+
+
+def generate_foundry_signage(out_dir: Path) -> None:
+    """Weathered brick ghost-sign & industrial loading dock stencil."""
+    # 1. Vintage Painted Brick Ghost Sign
+    w, h = 1024, 224
+    img = Image.new("RGB", (w, h), (78, 38, 30))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([12, 12, w - 13, h - 13], outline=(218, 198, 152), width=5)
+    f_big = _load_best_font(58, bold=True)
+    f_sub = _load_best_font(26, bold=True)
+    dr.text((w // 2, 82), "FOUNDRY WORKS NO. 4", fill=(236, 220, 178), anchor="mm", font=f_big)
+    dr.text((w // 2, 156), "IRON & TIMBER LOFTS  ·  TAPROOM  ·  EST. 1898", fill=(208, 184, 134), anchor="mm", font=f_sub)
+    img.save(out_dir / "sign_foundry_painted.png")
+
+    # 2. Industrial Loading Dock Sign
+    dw, dh = 768, 160
+    dimg = Image.new("RGB", (dw, dh), (226, 176, 24))
+    ddr = ImageDraw.Draw(dimg)
+    ddr.rectangle([8, 8, dw - 9, dh - 9], outline=(24, 24, 24), width=8)
+    f_d1 = _load_best_font(44, bold=True)
+    f_d2 = _load_best_font(24, bold=True)
+    ddr.text((dw // 2, 60), "LOADING DOCK BAYS 1–2", fill=(20, 20, 20), anchor="mm", font=f_d1)
+    ddr.text((dw // 2, 114), "FREIGHT & DELIVERIES ONLY  ·  CLEARANCE 4.2M", fill=(32, 32, 32), anchor="mm", font=f_d2)
+    dimg.save(out_dir / "sign_loading_dock.png")
 
 
 if __name__ == "__main__":

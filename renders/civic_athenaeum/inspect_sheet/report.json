@@ -1,0 +1,987 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "iso_front",
+      "label": "ISO 3/4 FRONT",
+      "style": "studio",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/views/00_iso_front.png",
+      "render_sec": 7.631,
+      "camera": {
+        "location": [
+          48.7779,
+          -62.4329,
+          44.837
+        ],
+        "target": [
+          0.332,
+          -0.4249,
+          8.1436
+        ],
+        "distance": 86.824,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "iso_back",
+      "label": "ISO 3/4 BACK",
+      "style": "studio",
+      "az": -142.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/views/01_iso_back.png",
+      "render_sec": 6.662,
+      "camera": {
+        "location": [
+          -47.6134,
+          60.9424,
+          43.4401
+        ],
+        "target": [
+          -0.4534,
+          0.5803,
+          7.7206
+        ],
+        "distance": 84.5194,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": -0.788,
+            "sy": 0.2602,
+            "depth": 0.558
+          },
+          "y": {
+            "sx": -0.6157,
+            "sy": -0.333,
+            "depth": -0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "front",
+      "label": "FRONT (-Y -> +Y)",
+      "style": "studio",
+      "az": 0.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/views/02_front.png",
+      "render_sec": 4.742,
+      "camera": {
+        "location": [
+          0.0,
+          -64.0,
+          9.3
+        ],
+        "target": [
+          0.0,
+          0.0,
+          9.3
+        ],
+        "distance": 64.0,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": 1.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "right",
+      "label": "RIGHT (+X -> -X)",
+      "style": "studio",
+      "az": 90.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/views/03_right.png",
+      "render_sec": 4.407,
+      "camera": {
+        "location": [
+          64.0,
+          -0.0,
+          9.3
+        ],
+        "target": [
+          0.0,
+          0.0,
+          9.3
+        ],
+        "distance": 64.0,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          },
+          "y": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "top",
+      "label": "TOP (+Z -> -Z)",
+      "style": "studio",
+      "az": 0.0,
+      "el": 90.0,
+      "path": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/views/04_top.png",
+      "render_sec": 8.581,
+      "camera": {
+        "location": [
+          0.0,
+          0.0,
+          73.3
+        ],
+        "target": [
+          0.0,
+          0.0,
+          9.3
+        ],
+        "distance": 64.0,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wireframe",
+      "label": "WIREFRAME ISO",
+      "style": "wireframe",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/views/05_wireframe.png",
+      "render_sec": 2.295,
+      "camera": {
+        "location": [
+          48.7779,
+          -62.4329,
+          44.837
+        ],
+        "target": [
+          0.332,
+          -0.4249,
+          8.1436
+        ],
+        "distance": 86.824,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/exports/bldg_04_civic_athenaeum.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 26528,
+    "total_edges": 38969,
+    "total_faces": 17322,
+    "total_triangles": 17322,
+    "bbox_min": [
+      -16.0,
+      -11.0,
+      0.0
+    ],
+    "bbox_max": [
+      16.0,
+      11.0,
+      18.6
+    ],
+    "dimensions": [
+      32.0,
+      22.0,
+      18.6
+    ],
+    "center": [
+      0.0,
+      0.0,
+      9.3
+    ],
+    "bounding_radius": 21.5288,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Civic_Plaza_Stairs_And_ADA_Ramp",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -16.0,
+          -11.0,
+          0.0
+        ],
+        "bbox_max": [
+          16.0,
+          11.0,
+          5.42
+        ],
+        "dimensions": [
+          32.0,
+          22.0,
+          5.42
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.71
+        ],
+        "vertices": 4886,
+        "edges": 7798,
+        "faces": 3732,
+        "triangles": 3732,
+        "materials": [
+          "Mat_Asphalt_Road",
+          "Mat_Civic_Plaza_Slate",
+          "Mat_Granite_Curb",
+          "Mat_Safety_Yellow",
+          "Mat_BushHammered_Granite",
+          "Mat_Architectural_Dark_Bronze",
+          "Mat_Civic_Limestone_Ashlar",
+          "Mat_Brushed_Stainless",
+          "Mat_Sign_Civic_Clock",
+          "Mat_Patinated_StandingSeam_Copper",
+          "Mat_Polished_Brass",
+          "Mat_Planter_Soil",
+          "Mat_Tree_Bark",
+          "Mat_Civic_Tree_Foliage",
+          "Mat_Library_Oak_Wood",
+          "Mat_Warm_Civic_Light"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 4412,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_Granite_Stylobate_And_Colonnade",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -12.75,
+          -7.25,
+          0.16
+        ],
+        "bbox_max": [
+          12.75,
+          8.85,
+          14.22
+        ],
+        "dimensions": [
+          25.5,
+          16.1,
+          14.06
+        ],
+        "center": [
+          0.0,
+          0.8,
+          7.19
+        ],
+        "vertices": 8980,
+        "edges": 14465,
+        "faces": 6650,
+        "triangles": 6650,
+        "materials": [
+          "Mat_BushHammered_Granite",
+          "Mat_Civic_Limestone_Ashlar",
+          "Mat_Patinated_Bronze_Fins",
+          "Mat_Architectural_Dark_Bronze",
+          "Mat_Sign_Athenaeum_Frieze"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 8980,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "03_Metro_Canopy_And_Transit_Portal",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          12.6,
+          -6.23,
+          0.04
+        ],
+        "bbox_max": [
+          15.43,
+          4.15,
+          4.62
+        ],
+        "dimensions": [
+          2.83,
+          10.38,
+          4.58
+        ],
+        "center": [
+          14.015,
+          -1.04,
+          2.33
+        ],
+        "vertices": 1091,
+        "edges": 1437,
+        "faces": 594,
+        "triangles": 594,
+        "materials": [
+          "Mat_BushHammered_Granite",
+          "Mat_Metro_Canopy_Glass",
+          "Mat_Brushed_Stainless",
+          "Mat_Concrete_Apron",
+          "Mat_Rubber_Bumper",
+          "Mat_Structural_Steel_Dark",
+          "Mat_Metro_Cool_LED",
+          "Mat_Sign_Metro_Portal",
+          "Mat_Sign_Departure_Board"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1092,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_Curtain_Glazing_And_Bronze_BriseSoleil",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.07,
+          -5.06,
+          1.33
+        ],
+        "bbox_max": [
+          10.07,
+          4.26,
+          12.43
+        ],
+        "dimensions": [
+          20.14,
+          9.32,
+          11.1
+        ],
+        "center": [
+          0.0,
+          -0.4,
+          6.88
+        ],
+        "vertices": 1912,
+        "edges": 2438,
+        "faces": 988,
+        "triangles": 988,
+        "materials": [
+          "Mat_Civic_Curtain_Glass",
+          "Mat_Architectural_Dark_Bronze",
+          "Mat_Patinated_Bronze_Fins",
+          "Mat_Polished_Brass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1912,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "05_Interior_Reading_Hall_And_Mezzanine",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.8,
+          -4.5,
+          1.36
+        ],
+        "bbox_max": [
+          9.8,
+          7.6,
+          12.4
+        ],
+        "dimensions": [
+          19.6,
+          12.1,
+          11.04
+        ],
+        "center": [
+          0.0,
+          1.55,
+          6.88
+        ],
+        "vertices": 3160,
+        "edges": 4062,
+        "faces": 1652,
+        "triangles": 1652,
+        "materials": [
+          "Mat_Civic_Terrazzo_Floor",
+          "Mat_Interior_Coffered_Plaster",
+          "Mat_Civic_Curtain_Glass",
+          "Mat_Polished_Brass",
+          "Mat_Library_Oak_Wood",
+          "Mat_Books_Burgundy",
+          "Mat_Books_Navy",
+          "Mat_Books_Parchment",
+          "Mat_Banker_Lamp_Green",
+          "Mat_Warm_Civic_Light"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 3168,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_Side_Wings_And_Clerestory_Walls",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.8,
+          -5.2,
+          1.38
+        ],
+        "bbox_max": [
+          11.8,
+          8.34,
+          12.4
+        ],
+        "dimensions": [
+          23.6,
+          13.54,
+          11.02
+        ],
+        "center": [
+          0.0,
+          1.57,
+          6.89
+        ],
+        "vertices": 644,
+        "edges": 808,
+        "faces": 324,
+        "triangles": 324,
+        "materials": [
+          "Mat_Civic_Limestone_Ashlar",
+          "Mat_Architectural_Dark_Bronze",
+          "Mat_Civic_Curtain_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 644,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Copper_Parapet_And_Cornice_Crown",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -12.43,
+          -6.93,
+          14.22
+        ],
+        "bbox_max": [
+          12.43,
+          8.53,
+          16.58
+        ],
+        "dimensions": [
+          24.86,
+          15.46,
+          2.36
+        ],
+        "center": [
+          0.0,
+          0.8,
+          15.4
+        ],
+        "vertices": 568,
+        "edges": 788,
+        "faces": 336,
+        "triangles": 336,
+        "materials": [
+          "Mat_Civic_Limestone_Ashlar",
+          "Mat_Patinated_StandingSeam_Copper",
+          "Mat_Polished_Brass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 568,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "08_Sawtooth_Skylights_And_Copper_Roof",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.75,
+          -6.25,
+          14.22
+        ],
+        "bbox_max": [
+          11.75,
+          7.85,
+          17.72
+        ],
+        "dimensions": [
+          23.5,
+          14.1,
+          3.5
+        ],
+        "center": [
+          0.0,
+          0.8,
+          15.97
+        ],
+        "vertices": 1685,
+        "edges": 2140,
+        "faces": 864,
+        "triangles": 864,
+        "materials": [
+          "Mat_TPO_Roof_Membrane",
+          "Mat_Patinated_StandingSeam_Copper",
+          "Mat_Sawtooth_Skylight_Glass",
+          "Mat_Architectural_Dark_Bronze"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1688,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "09_Rooftop_HVAC_Chiller_And_PV",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.8,
+          2.68,
+          14.52
+        ],
+        "bbox_max": [
+          9.72,
+          7.4,
+          18.6
+        ],
+        "dimensions": [
+          20.52,
+          4.72,
+          4.08
+        ],
+        "center": [
+          -0.54,
+          5.04,
+          16.56
+        ],
+        "vertices": 1274,
+        "edges": 1730,
+        "faces": 728,
+        "triangles": 728,
+        "materials": [
+          "Mat_Acoustic_Louver",
+          "Mat_Structural_Steel_Dark",
+          "Mat_Galvanized_Steel",
+          "Mat_Monocrystalline_Solar_PV",
+          "Mat_Copper_Downspout"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1276,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "10_Civic_Flagpoles_And_Exterior_Lighting",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.58,
+          -8.85,
+          0.16
+        ],
+        "bbox_max": [
+          11.58,
+          -4.6,
+          12.05
+        ],
+        "dimensions": [
+          23.16,
+          4.25,
+          11.89
+        ],
+        "center": [
+          0.0,
+          -6.725,
+          6.105
+        ],
+        "vertices": 676,
+        "edges": 1028,
+        "faces": 488,
+        "triangles": 488,
+        "materials": [
+          "Mat_BushHammered_Granite",
+          "Mat_Brushed_Stainless",
+          "Mat_Polished_Brass",
+          "Mat_Civic_Banner_Navy",
+          "Mat_Civic_Banner_Gold",
+          "Mat_Warm_Civic_Light",
+          "Mat_Architectural_Dark_Bronze"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 592,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Rear_Service_BookDrop_And_Loading",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.65,
+          7.6,
+          0.16
+        ],
+        "bbox_max": [
+          3.9356,
+          9.44,
+          5.2
+        ],
+        "dimensions": [
+          11.5856,
+          1.84,
+          5.04
+        ],
+        "center": [
+          -1.8572,
+          8.52,
+          2.68
+        ],
+        "vertices": 624,
+        "edges": 816,
+        "faces": 336,
+        "triangles": 336,
+        "materials": [
+          "Mat_Structural_Steel_Dark",
+          "Mat_Galvanized_Steel",
+          "Mat_Concrete_Apron",
+          "Mat_Rubber_Bumper",
+          "Mat_Safety_Yellow",
+          "Mat_Architectural_Dark_Bronze",
+          "Mat_Warm_Civic_Light"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 624,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "12_Stormwater_FDC_And_Utility_Yard",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.42,
+          8.18,
+          0.16
+        ],
+        "bbox_max": [
+          11.42,
+          10.1,
+          14.0
+        ],
+        "dimensions": [
+          22.84,
+          1.92,
+          13.84
+        ],
+        "center": [
+          0.0,
+          9.14,
+          7.08
+        ],
+        "vertices": 1028,
+        "edges": 1459,
+        "faces": 630,
+        "triangles": 630,
+        "materials": [
+          "Mat_Patinated_StandingSeam_Copper",
+          "Mat_Copper_Downspout",
+          "Mat_Architectural_Dark_Bronze",
+          "Mat_Polished_Brass",
+          "Mat_Sign_FDC",
+          "Mat_Fire_Alarm_Red",
+          "Mat_Concrete_Apron",
+          "Mat_Utility_Green",
+          "Mat_Structural_Steel_Dark"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1028,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "studio_auto",
+  "grid_step": 10.0,
+  "grid_z": 0.0,
+  "timings": {
+    "total_sec": 34.725,
+    "render_sec": 34.452
+  },
+  "peak_rss_mb": 683.8,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/civic_athenaeum/inspect_sheet/contact_sheet.png"
+}

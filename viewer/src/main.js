@@ -13,6 +13,80 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg05: {
+    id: 'bldg05',
+    badge: 'BLDG 05 · BUILT',
+    title: 'Foundry Works No. 4',
+    address: '512 Foundry Row',
+    dims: '26.0m × 18.0m × 24.30m',
+    url: './models/bldg_05_foundry_works.glb',
+    poster: '/models/poster_bldg_05.png',
+    cutawayHide: ['03_Soot_Brick_Walls_And_Corbel_Cornice', '04_Factory_Sash_Windows_And_Arches'],
+    warmLights: [
+      { pos: [-6.8, 3.8, 3.5], intensity: 20, distance: 15 },
+      { pos: [-1.0, 11.5, 2.0], intensity: 16, distance: 16 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Loft & Water Tower', pos: [24.0, 17.5, 25.0], target: [-0.8, 10.5, 0.0] },
+      { key: 'taproom', label: 'Taproom & Tie-Rod Canopy', pos: [-15.0, 4.8, 16.5], target: [-6.5, 3.2, 5.5] },
+      { key: 'dock', label: 'Raised Truck Loading Dock', pos: [23.0, 5.2, 7.5], target: [10.0, 3.2, 0.0] },
+      { key: 'watertower', label: 'Water Tower & Cyclone', pos: [-18.0, 28.0, 14.0], target: [-3.5, 20.5, -1.5] },
+      { key: 'rear', label: 'Fire Escape & Boiler Stack', pos: [-16.0, 14.0, -23.0], target: [-1.0, 10.0, -5.0] },
+      { key: 'interior', label: 'Heavy-Timber Cutaway', pos: [19.0, 12.0, 21.0], target: [-1.0, 8.5, 0.0] },
+    ],
+    subsystems: {
+      '01_Cobblestone_Apron_And_Streetscape': { code: '01', label: 'Streetscape & Taproom Patio', desc: 'Granite curbs, concrete sidewalk, industrial streetlamps, ADA tactile pad & outdoor timber/iron taproom tables.', explode: [0, -2.0, 0] },
+      '02_Granite_Plinth_And_CastIron_Pilasters': { code: '02', label: 'Granite Plinth & Cast-Iron Pilasters', desc: 'Heavy rusticated dark-granite foundation plinth and projecting black cast-iron structural pilasters.', explode: [0, 0, 1.8] },
+      '03_Soot_Brick_Walls_And_Corbel_Cornice': { code: '03', label: 'Soot Brick Walls & Corbels', desc: '4-story soot-weathered brick walls, stepped brick corbel cornice, seismic star tie-rod plates & ghost-sign mural.', explode: [0, 0.5, 0] },
+      '04_Factory_Sash_Windows_And_Arches': { code: '04', label: '4x5 Steel Factory Sash Windows', desc: 'Multi-pane black steel factory casement windows with weathered limestone sills & cast-iron headers.', explode: [0, 0.4, 3.4] },
+      '05_Brewpub_Entry_And_Steel_Canopy': { code: '05', label: 'Taproom Portal & Tie-Rod Canopy', desc: 'Industrial glazed storefront, double doors with brass pulls, corrugated canopy on diagonal tie-rods & gooseneck barn lamps.', explode: [-2.8, 0.2, 3.6] },
+      '06_Raised_Loading_Dock_And_RollUp_Doors': { code: '06', label: 'Raised 1.2m Truck Loading Dock', desc: 'Concrete truck dock with steel edge angle, rubber bumpers, 2 corrugated roll-up bay doors, yellow bollards & steel stair.', explode: [4.8, 0.2, 0] },
+      '07_Cantilevered_Pratt_Hoist_Beam': { code: '07', label: 'Pratt-Truss Monorail Hoist', desc: '4th-floor double timber freight hatch with cantilevered steel I-beam monorail hoist & pulley block.', explode: [2.4, 1.8, 3.4] },
+      '08_Heavy_Timber_Interior_And_Lofts': { code: '08', label: 'Heavy-Timber Lofts & Copper Tanks', desc: '4 heavy-timber floor slabs, post-and-beam columns, ground-floor copper brewpub fermentation tanks & Edison pendants.', explode: [0, 1.0, 0] },
+      '09_Stepped_Parapet_And_Roof_Deck': { code: '09', label: 'Parapet, Terracotta Coping & Roof', desc: 'Recessed built-up roof deck, brick parapet with terracotta coping tiles & corrugated stair bulkhead.', explode: [0, 3.0, 0] },
+      '10_Rooftop_Cedar_Water_Tower': { code: '10', label: 'Cedar-Stave Rooftop Water Tower', desc: 'Weathered cedar barrel-stave water tank with 5 black steel tension hoops, conical cap & X-braced steel dunnage tower.', explode: [-2.0, 5.8, 0] },
+      '11_Brick_Boiler_Chimney_And_Cyclone': { code: '11', label: 'Boiler Chimney & Cyclone Separator', desc: 'Tall iron-banded soot-brick boiler chimney stack & galvanized industrial cyclone dust separator with spiral duct.', explode: [1.5, 6.2, -1.8] },
+      '12_Exterior_Fire_Escape_FDC_And_Utilities': { code: '12', label: 'Fire Escape, FDC & Dumpsters', desc: 'Rear steel industrial fire escape, galvanized downspouts, brass Siamese FDC + alarm gong & refuse dumpsters.', explode: [0, 0.2, -4.6] },
+    },
+  },
+  bldg04: {
+    id: 'bldg04',
+    badge: 'BLDG 04 · BUILT',
+    title: 'Central Civic Athenaeum & Metro Hub',
+    address: '400 Civic Square',
+    dims: '32.0m × 22.0m × 18.60m',
+    url: './models/bldg_04_civic_athenaeum.glb',
+    poster: '/models/poster_bldg_04.png',
+    cutawayHide: ['02_Granite_Stylobate_And_Colonnade', '04_Curtain_Glazing_And_Bronze_BriseSoleil'],
+    warmLights: [
+      { pos: [0.0, 9.8, -0.5], intensity: 22, distance: 18 },
+      { pos: [-5.5, 8.8, -0.5], intensity: 16, distance: 14 },
+      { pos: [5.5, 8.8, -0.5], intensity: 16, distance: 14 },
+      { pos: [14.0, 3.8, 1.2], intensity: 16, distance: 12 },
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Portico & Metro', pos: [28.0, 16.0, 29.0], target: [0.0, 8.2, 0.0] },
+      { key: 'stairs', label: 'Grand Stairs & ADA Ramp', pos: [-12.0, 5.2, 23.5], target: [-2.0, 4.8, 4.5] },
+      { key: 'metro', label: 'Civic Center Metro Hub', pos: [26.0, 5.8, 13.5], target: [13.8, 3.2, 1.5] },
+      { key: 'sawtooth', label: 'Copper Sawtooth Roof', pos: [21.0, 26.5, 19.5], target: [0.0, 15.2, -0.5] },
+      { key: 'rear', label: 'Archive Dock & Chiller', pos: [-21.0, 13.0, -25.0], target: [0.0, 8.5, -5.0] },
+      { key: 'interior', label: 'Reading Hall Cutaway', pos: [19.0, 11.5, 22.0], target: [0.0, 6.8, -1.0] },
+    ],
+    subsystems: {
+      '01_Civic_Plaza_Stairs_And_ADA_Ramp': { code: '01', label: 'Civic Plaza, Stairs & ADA Ramp', desc: 'Granite-curbed slate plaza, grand 12m granite stair cascade, 1:12 ADA switchback ramp with stainless handrails, 4-sided civic clock totem, planters & lamps.', explode: [0, -2.2, 0] },
+      '02_Granite_Stylobate_And_Colonnade': { code: '02', label: 'Stylobate & Fluted Colonnade', desc: 'Bush-hammered granite stylobate (+1.36m), peristyle fluted Indiana limestone colonnade, carved CENTRAL CIVIC ATHENAEUM frieze, dentils & cornice.', explode: [0, 0, 2.2] },
+      '03_Metro_Canopy_And_Transit_Portal': { code: '03', label: 'Civic Center Metro Hub', desc: 'Cantilevered steel-and-glass metro canopy, illuminated departure board, descending escalator/stairwell, glass wind-screens & ticket kiosks.', explode: [5.2, 0.4, 0] },
+      '04_Curtain_Glazing_And_Bronze_BriseSoleil': { code: '04', label: 'Curtain Glazing & Brise-Soleil', desc: 'Full-height structural glazing behind the colonnade shaded by angled patinated bronze brise-soleil sunshade fins and twin bronze entry doors.', explode: [0, 0.5, 3.8] },
+      '05_Interior_Reading_Hall_And_Mezzanine': { code: '05', label: 'Terrazzo Reading Hall & Mezzanines', desc: 'Polished terrazzo concourse floor, U-shaped 2nd & 3rd floor study mezzanines, 3-tier oak bookstacks, oak reading tables & green banker lamps.', explode: [0, 1.2, 0] },
+      '06_Side_Wings_And_Clerestory_Walls': { code: '06', label: 'Limestone Pylons & Clerestory', desc: 'Monumental limestone corner pylons and rear archive walls with tall recessed bronze-framed clerestory windows.', explode: [0, 0.8, -2.4] },
+      '07_Copper_Parapet_And_Cornice_Crown': { code: '07', label: 'Copper Parapet & Acroteria', desc: 'Perimeter limestone parapet capped with patinated standing-seam verdigris copper coping and classical corner acroteria finials.', explode: [0, 3.2, 0] },
+      '08_Sawtooth_Skylights_And_Copper_Roof': { code: '08', label: '4-Bay Copper Sawtooth Skylights', desc: 'North-facing sawtooth clerestory skylight monitors clad in patinated standing-seam copper flooding the Reading Hall with diffuse daylight.', explode: [0, 5.4, 0] },
+      '09_Rooftop_HVAC_Chiller_And_PV': { code: '09', label: 'Chiller, DOAS & 10 Solar PV', desc: 'Acoustic-louvered rear mechanical yard with 4-fan air-cooled chiller, DOAS AHU, 10 tilted solar PV panels & copper lightning rods.', explode: [0, 7.2, -1.8] },
+      '10_Civic_Flagpoles_And_Exterior_Lighting': { code: '10', label: 'Flagpoles & Architectural Lighting', desc: 'Twin granite-plinth civic flagpoles with navy/gold banners, column-base uplights & bronze portal sconces.', explode: [0, 0, 5.2] },
+      '11_Rear_Service_BookDrop_And_Loading': { code: '11', label: 'Archive Loading Dock & Exit', desc: 'Rear freight loading bay with ribbed coiling roll-up door, concrete dock, rubber bumpers, safety bollards & staff exit.', explode: [0, 0.2, -4.6] },
+      '12_Stormwater_FDC_And_Utility_Yard': { code: '12', label: 'Copper Downspouts, FDC & Yard', desc: '4 copper downspouts with collector leader heads, polished brass Siamese FDC + alarm gong & fenced utility transformer.', explode: [2.4, 0.2, -4.8] },
+    },
+  },
   bldg03: {
     id: 'bldg03',
     badge: 'BLDG 03 · BUILT',
@@ -446,7 +520,7 @@ const clayMaterial = new THREE.MeshStandardMaterial({
 const loader = new GLTFLoader();
 const loadedModels = new Map();
 
-let activeMode = 'bldg03'; // 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
+let activeMode = 'bldg05'; // 'bldg05' | 'bldg04' | 'bldg03' | 'bldg02' | 'bldg01' | 'avenue'
 let currentLightMode = 'golden';
 let wireframeEnabled = false;
 let soloKey = null;
@@ -964,8 +1038,8 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 03: The Linden Courtyard Flats!
-switchBuildingMode('bldg03', true);
+// Boot directly into Building 05: Foundry Works No. 4!
+switchBuildingMode('bldg05', true);
 
 const clock = new THREE.Clock();
 function animate() {

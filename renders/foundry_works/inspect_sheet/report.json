@@ -1,0 +1,959 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "iso_front",
+      "label": "ISO 3/4 FRONT",
+      "style": "studio",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/views/00_iso_front.png",
+      "render_sec": 6.581,
+      "camera": {
+        "location": [
+          49.9715,
+          -63.9606,
+          48.7969
+        ],
+        "target": [
+          0.2834,
+          -0.3628,
+          11.1627
+        ],
+        "distance": 89.0501,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "iso_back",
+      "label": "ISO 3/4 BACK",
+      "style": "studio",
+      "az": -142.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/views/01_iso_back.png",
+      "render_sec": 5.582,
+      "camera": {
+        "location": [
+          -46.1378,
+          59.0537,
+          44.198
+        ],
+        "target": [
+          -0.6832,
+          0.8745,
+          9.7702
+        ],
+        "distance": 81.463,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": -0.788,
+            "sy": 0.2602,
+            "depth": 0.558
+          },
+          "y": {
+            "sx": -0.6157,
+            "sy": -0.333,
+            "depth": -0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "front",
+      "label": "FRONT (-Y -> +Y)",
+      "style": "studio",
+      "az": 0.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/views/02_front.png",
+      "render_sec": 3.428,
+      "camera": {
+        "location": [
+          0.0,
+          -52.0,
+          12.15
+        ],
+        "target": [
+          0.0,
+          0.0,
+          12.15
+        ],
+        "distance": 52.0,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": 1.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "right",
+      "label": "RIGHT (+X -> -X)",
+      "style": "studio",
+      "az": 90.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/views/03_right.png",
+      "render_sec": 2.254,
+      "camera": {
+        "location": [
+          52.0,
+          -0.0,
+          12.15
+        ],
+        "target": [
+          0.0,
+          0.0,
+          12.15
+        ],
+        "distance": 52.0,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          },
+          "y": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "top",
+      "label": "TOP (+Z -> -Z)",
+      "style": "studio",
+      "az": 0.0,
+      "el": 90.0,
+      "path": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/views/04_top.png",
+      "render_sec": 8.331,
+      "camera": {
+        "location": [
+          0.0,
+          0.0,
+          64.15
+        ],
+        "target": [
+          0.0,
+          0.0,
+          12.15
+        ],
+        "distance": 52.0,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wireframe",
+      "label": "WIREFRAME ISO",
+      "style": "wireframe",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/views/05_wireframe.png",
+      "render_sec": 2.118,
+      "camera": {
+        "location": [
+          49.9715,
+          -63.9606,
+          48.7969
+        ],
+        "target": [
+          0.2834,
+          -0.3628,
+          11.1627
+        ],
+        "distance": 89.0501,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/exports/bldg_05_foundry_works.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 12,
+    "total_vertices": 14272,
+    "total_edges": 19135,
+    "total_faces": 7994,
+    "total_triangles": 7994,
+    "bbox_min": [
+      -13.0,
+      -9.0,
+      0.0
+    ],
+    "bbox_max": [
+      13.0,
+      9.0,
+      24.3
+    ],
+    "dimensions": [
+      26.0,
+      18.0,
+      24.3
+    ],
+    "center": [
+      0.0,
+      0.0,
+      12.15
+    ],
+    "bounding_radius": 19.9405,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "01_Cobblestone_Apron_And_Streetscape",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -13.0,
+          -9.0,
+          0.0
+        ],
+        "bbox_max": [
+          13.0,
+          9.0,
+          4.79
+        ],
+        "dimensions": [
+          26.0,
+          18.0,
+          4.79
+        ],
+        "center": [
+          0.0,
+          0.0,
+          2.395
+        ],
+        "vertices": 1892,
+        "edges": 2658,
+        "faces": 1140,
+        "triangles": 1140,
+        "materials": [
+          "Mat_Asphalt_Road",
+          "Mat_Concrete_Sidewalk",
+          "Mat_Granite_Curb",
+          "Mat_Safety_Yellow",
+          "Mat_Black_Cast_Iron",
+          "Mat_Warm_Edison_Glow",
+          "Mat_Heavy_Timber_Beam"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1896,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "02_Granite_Plinth_And_CastIron_Pilasters",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.14,
+          -6.08,
+          0.16
+        ],
+        "bbox_max": [
+          9.54,
+          6.8,
+          17.62
+        ],
+        "dimensions": [
+          20.68,
+          12.88,
+          17.46
+        ],
+        "center": [
+          -0.8,
+          0.36,
+          8.89
+        ],
+        "vertices": 696,
+        "edges": 870,
+        "faces": 348,
+        "triangles": 348,
+        "materials": [
+          "Mat_Foundry_Granite_Plinth",
+          "Mat_Black_Cast_Iron"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 696,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "03_Soot_Brick_Walls_And_Corbel_Cornice",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -11.18,
+          -6.18,
+          1.32
+        ],
+        "bbox_max": [
+          9.58,
+          6.98,
+          17.8
+        ],
+        "dimensions": [
+          20.76,
+          13.16,
+          16.48
+        ],
+        "center": [
+          -0.8,
+          0.4,
+          9.56
+        ],
+        "vertices": 856,
+        "edges": 1081,
+        "faces": 434,
+        "triangles": 434,
+        "materials": [
+          "Mat_Foundry_Soot_Brick",
+          "Mat_Black_Cast_Iron",
+          "Mat_Sign_Foundry_Ghost"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 860,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "04_Factory_Sash_Windows_And_Arches",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.96,
+          -5.96,
+          1.71
+        ],
+        "bbox_max": [
+          8.631,
+          6.76,
+          16.72
+        ],
+        "dimensions": [
+          19.591,
+          12.72,
+          15.01
+        ],
+        "center": [
+          -1.1645,
+          0.4,
+          9.215
+        ],
+        "vertices": 6096,
+        "edges": 7620,
+        "faces": 3048,
+        "triangles": 3048,
+        "materials": [
+          "Mat_Weathered_Limestone_Sill",
+          "Mat_Black_Cast_Iron",
+          "Mat_Factory_Sash_Glass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 6096,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "05_Brewpub_Entry_And_Steel_Canopy",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.35,
+          -7.3,
+          0.16
+        ],
+        "bbox_max": [
+          -3.05,
+          -5.76,
+          6.2169
+        ],
+        "dimensions": [
+          7.3,
+          1.54,
+          6.0569
+        ],
+        "center": [
+          -6.7,
+          -6.53,
+          3.1884
+        ],
+        "vertices": 644,
+        "edges": 928,
+        "faces": 404,
+        "triangles": 404,
+        "materials": [
+          "Mat_Black_Cast_Iron",
+          "Mat_Factory_Sash_Glass",
+          "Mat_Polished_Brass",
+          "Mat_Corrugated_Galv_Steel",
+          "Mat_Warm_Edison_Glow"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 644,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "06_Raised_Loading_Dock_And_RollUp_Doors",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          9.12,
+          -5.8198,
+          0.16
+        ],
+        "bbox_max": [
+          11.7451,
+          6.05,
+          6.45
+        ],
+        "dimensions": [
+          2.6251,
+          11.8698,
+          6.29
+        ],
+        "center": [
+          10.4326,
+          0.1151,
+          3.305
+        ],
+        "vertices": 572,
+        "edges": 781,
+        "faces": 330,
+        "triangles": 330,
+        "materials": [
+          "Mat_Concrete_Loading_Dock",
+          "Mat_Black_Cast_Iron",
+          "Mat_Corrugated_Galv_Steel",
+          "Mat_Rubber_Dock_Bumper",
+          "Mat_Safety_Yellow",
+          "Mat_Sign_Loading_Dock"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 572,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "07_Cantilevered_Pratt_Hoist_Beam",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          5.85,
+          -8.2,
+          13.6
+        ],
+        "bbox_max": [
+          8.55,
+          -5.75,
+          17.7921
+        ],
+        "dimensions": [
+          2.7,
+          2.45,
+          4.1921
+        ],
+        "center": [
+          7.2,
+          -6.975,
+          15.696
+        ],
+        "vertices": 200,
+        "edges": 274,
+        "faces": 116,
+        "triangles": 116,
+        "materials": [
+          "Mat_Black_Cast_Iron",
+          "Mat_Heavy_Timber_Beam",
+          "Mat_Weathered_Structural_Steel",
+          "Mat_Safety_Yellow"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 200,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "08_Heavy_Timber_Interior_And_Lofts",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.35,
+          -5.35,
+          0.18
+        ],
+        "bbox_max": [
+          8.75,
+          6.15,
+          17.4
+        ],
+        "dimensions": [
+          19.1,
+          11.5,
+          17.22
+        ],
+        "center": [
+          -0.8,
+          0.4,
+          8.79
+        ],
+        "vertices": 1032,
+        "edges": 1425,
+        "faces": 606,
+        "triangles": 606,
+        "materials": [
+          "Mat_Heavy_Timber_Beam",
+          "Mat_Brewpub_Copper_Tank",
+          "Mat_Warm_Edison_Glow"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1032,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "09_Stepped_Parapet_And_Roof_Deck",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.88,
+          -5.88,
+          17.5
+        ],
+        "bbox_max": [
+          9.28,
+          6.68,
+          20.72
+        ],
+        "dimensions": [
+          20.16,
+          12.56,
+          3.22
+        ],
+        "center": [
+          -0.8,
+          0.4,
+          19.11
+        ],
+        "vertices": 240,
+        "edges": 322,
+        "faces": 132,
+        "triangles": 132,
+        "materials": [
+          "Mat_BuiltUp_Roof_Membrane",
+          "Mat_Foundry_Soot_Brick",
+          "Mat_Terracotta_Parapet_Coping",
+          "Mat_Corrugated_Galv_Steel",
+          "Mat_Black_Cast_Iron"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 248,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "10_Rooftop_Cedar_Water_Tower",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -7.45,
+          -0.65,
+          17.8
+        ],
+        "bbox_max": [
+          -3.75,
+          3.05,
+          24.3
+        ],
+        "dimensions": [
+          3.7,
+          3.7,
+          6.5
+        ],
+        "center": [
+          -5.6,
+          1.2,
+          21.05
+        ],
+        "vertices": 1024,
+        "edges": 1676,
+        "faces": 776,
+        "triangles": 776,
+        "materials": [
+          "Mat_Weathered_Structural_Steel",
+          "Mat_Black_Cast_Iron",
+          "Mat_Galvanized_Duct_Steel",
+          "Mat_WaterTower_Cedar_Staves",
+          "Mat_Polished_Brass"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 1024,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "11_Brick_Boiler_Chimney_And_Cyclone",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -9.48,
+          2.65,
+          17.8
+        ],
+        "bbox_max": [
+          3.6,
+          5.48,
+          24.2
+        ],
+        "dimensions": [
+          13.08,
+          2.83,
+          6.4
+        ],
+        "center": [
+          -2.94,
+          4.065,
+          21.0
+        ],
+        "vertices": 488,
+        "edges": 727,
+        "faces": 322,
+        "triangles": 322,
+        "materials": [
+          "Mat_Foundry_Soot_Brick",
+          "Mat_Terracotta_Parapet_Coping",
+          "Mat_Black_Cast_Iron",
+          "Mat_Galvanized_Duct_Steel"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 488,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "12_Exterior_Fire_Escape_FDC_And_Utilities",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -10.2618,
+          6.6,
+          0.16
+        ],
+        "bbox_max": [
+          8.2618,
+          8.18,
+          17.8
+        ],
+        "dimensions": [
+          18.5236,
+          1.58,
+          17.64
+        ],
+        "center": [
+          -1.0,
+          7.39,
+          8.98
+        ],
+        "vertices": 532,
+        "edges": 773,
+        "faces": 338,
+        "triangles": 338,
+        "materials": [
+          "Mat_Black_Cast_Iron",
+          "Mat_Galvanized_Duct_Steel",
+          "Mat_Polished_Brass",
+          "Mat_Sign_FDC",
+          "Mat_Fire_Alarm_Red",
+          "Mat_Industrial_Dumpster",
+          "Mat_Rubber_Dock_Bumper"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 532,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "studio_auto",
+  "grid_step": 5.0,
+  "grid_z": 0.0,
+  "timings": {
+    "total_sec": 28.579,
+    "render_sec": 28.396
+  },
+  "peak_rss_mb": 676.9,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "issues": []
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/foundry_works/inspect_sheet/contact_sheet.png"
+}
