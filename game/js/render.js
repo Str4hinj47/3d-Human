@@ -332,81 +332,265 @@
       }
     },
 
-    // ------------------------------------------------------------ hero (data-driven skins)
-    // Draws any hero from its `look` spec: body style, head, eyes, hat, item, cape, wings, aura.
-    // ctx is expected at the hero's FEET (0,0); +y is down; the hero is ~60 units tall.
+    // ------------------------------------------------------------ hero (articulated, data-driven skins)
+    // Skeleton (hero-local units; feet at y=0, +y down, facing +x before mirroring; ~62 tall):
+    //   hips (±3.5,-22) · shoulders (near +5 / far -3, -31) · neck -33 · head (1,-38) r 9.5 · upper arm 8.5 · forearm 8.5 · thigh/shin 10.5
+    // A pose is a set of hand/foot targets; 2-bone IK (this.ik) places elbows/knees. Each hand runs its own motion clock
+    // (Game.hands.main/off: seconds since that hand's weapon fired, seconds until it can fire again), so every attack reads as
+    // anticipation → release/strike → follow-through → (throwers) reach into the belt pouch for the next one → ready → anticipation …
     drawHero(ctx, L, t, o) {
       o = o || {};
-      const bob = o.moving ? -Math.abs(Math.sin(o.walk || 0)) * 3 : Math.sin(t * 2.2 + (o.seed || 0)) * 1.2;
-      const S = L.scale || 1, as = this.atkS(o), sw = this.isBlade(L) ? this.swordSwing(1 - (o.attack || 0), o.alt) : null, st = sw ? sw.strike : 0;
-      ctx.save();
-      ctx.translate((o.face || 1) * (2.5 * as + 3.5 * st), bob - 1.5 * as - 1.5 * st); ctx.scale((o.face || 1) * S, S); // lunge + hop on attack, deeper on the sword's strike
-      if (sw) ctx.rotate(0.10 * st); // lean into the cut (mirrored space → toward facing)
+      const P = this.heroPose(L, t, o), S = P.S * (o.face || 1);
+      ctx.save(); ctx.translate(S * P.lunge, P.bob); ctx.scale(S, P.S);
+      if (P.lean) ctx.rotate(P.lean); // lean into the cut (mirrored space → toward facing)
       ctx.lineJoin = "round"; ctx.lineCap = "round";
       const OUT = "rgba(8,10,20,0.85)";
       if (L.style === "slime") { this.heroSlime(ctx, L, t, o, OUT); ctx.restore(); return; }
       if (L.wings) this.heroWings(ctx, L.wings, t);
       if (L.cape) this.heroCape(ctx, L.cape, t, o);
-      this.heroBody(ctx, L, OUT);
-      this.heroHead(ctx, L, t, o, OUT);
-      if (L.hat && L.hat !== "hood") this.heroHat(ctx, L, t, OUT);
-      if (L.item && L.item !== "none") this.heroItem(ctx, L, t, o, OUT);
+      const drawHand = (arm) => { this.heroArm(ctx, L, arm, OUT); if (arm.item === "whip") this.heroWhip(ctx, L, arm, t, OUT); else this.heldItem(ctx, L, arm, t, OUT); if (arm.trail > 0.05) this.heroTrail(ctx, arm, L.accent); };
+      const farFront = P.off.hx > 2.5; // the far arm crosses in front of the torso when it reaches forward
+      this.heroLeg(ctx, L, P.farLeg, OUT, false); this.heroLeg(ctx, L, P.nearLeg, OUT, true);
+      if (!farFront) drawHand(P.off);
+      this.heroTorso(ctx, L, OUT);
+      drawHand(P.main);
+      if (farFront) drawHand(P.off);
+      this.heroHead(ctx, L, t, o, OUT, P.headX, P.headY, P);
+      if (L.hat && L.hat !== "hood") this.heroHat(ctx, L, t, OUT, P.headX, P.headY);
+      if (L.rim !== false) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= 0.35; ctx.strokeStyle = L.eyesColor || L.accent || "#ffffff"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(P.headX, P.headY, 9.6, -Math.PI * 0.45, Math.PI * 0.25); ctx.stroke(); ctx.restore(); } // rim light on the facing edge
       ctx.restore();
     },
     // Colour set for a weapon: the hero's starting weapon uses its own colour; anything picked up uses the hero's palette.
-    weaponPal(G, w) { const main = w.id === G.startWeaponId || (G.startWeaponEvo && w.id === G.startWeaponEvo), hs = G.heroStyle ? G.heroStyle() : null; return { main, c1: hs ? hs.pal[0] : w.stats.color, c2: hs.pal[1], motif: hs.motif, style: hs.style }; },
+    weaponPal(G, w) { const main = w.id === G.startWeaponId || (G.startWeaponEvo && w.id === G.startWeaponEvo), hs = G.heroStyle ? G.heroStyle() : null; return { main, c1: hs ? hs.pal[0] : w.stats.color, c2: hs ? hs.pal[1] : w.stats.color, motif: hs.motif, style: hs.style }; },
     // 0 → 1 → 0 over the life of an attack (o.attack: 1 = just fired, decays to 0)
     atkS(o) { return o && o.attack > 0 ? Math.sin((1 - o.attack) * Math.PI) : 0; },
     fs(ctx, fill, stroke, fn) { ctx.beginPath(); fn(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } },
     circ(ctx, x, y, r, fill, stroke) { this.fs(ctx, fill, stroke, () => ctx.arc(x, y, r, 0, TAU)); },
-
-    heroBody(ctx, L, OUT) {
-      const B = L.body, B2 = L.body2, A = L.accent;
-      switch (L.style) {
-        case "robe":
-          this.fs(ctx, B, OUT, () => { ctx.moveTo(-7, -27); ctx.lineTo(8, -27); ctx.lineTo(15, 0); ctx.lineTo(-15, 0); ctx.closePath(); });
-          this.fs(ctx, this.hexA(B2, 0.75), null, () => { ctx.moveTo(-2, -27); ctx.lineTo(4, -27); ctx.lineTo(7, 0); ctx.lineTo(-5, 0); ctx.closePath(); });
-          this.fs(ctx, A, null, () => { ctx.moveTo(-7, -27); ctx.lineTo(8, -27); ctx.lineTo(4, -22); ctx.lineTo(-3, -22); ctx.closePath(); });
-          break;
-        case "armor":
-          this.circ(ctx, -11, -23, 6.5, B2, OUT); this.circ(ctx, 11, -23, 6.5, B2, OUT);
-          this.fs(ctx, B, OUT, () => this.rrect(ctx, -12, -27, 24, 25, 7));
-          ctx.fillStyle = B2; ctx.fillRect(-12, -9, 24, 4);
-          this.fs(ctx, A, null, () => { ctx.moveTo(0, -21); ctx.lineTo(3.5, -16.5); ctx.lineTo(0, -12); ctx.lineTo(-3.5, -16.5); ctx.closePath(); });
-          break;
-        case "coat":
-          this.fs(ctx, B, OUT, () => this.rrect(ctx, -10, -28, 21, 26, 5));
-          this.fs(ctx, B2, null, () => { ctx.moveTo(-4, -28); ctx.lineTo(6, -28); ctx.lineTo(1, -14); ctx.closePath(); });
-          ctx.fillStyle = A; ctx.beginPath(); ctx.arc(1, -11, 1.4, 0, TAU); ctx.arc(1, -5, 1.4, 0, TAU); ctx.fill();
-          ctx.fillStyle = "#1a1b2a"; ctx.fillRect(-8, -3, 7, 3); ctx.fillRect(2, -3, 7, 3);
-          break;
-        default: // tunic
-          ctx.fillStyle = B2; ctx.fillRect(-7, -8, 6, 8); ctx.fillRect(1, -8, 6, 8);
-          this.fs(ctx, B, OUT, () => this.rrect(ctx, -10, -26, 20, 20, 6));
-          ctx.fillStyle = B2; ctx.fillRect(-10, -11, 20, 4);
-          this.fs(ctx, A, null, () => ctx.ellipse(0, -26, 7, 3.5, 0, 0, TAU));
-      }
+    mix(c1, c2, k) { const h = (c) => { c = c.replace("#", ""); if (c.length === 3) c = c.split("").map((x) => x + x).join(""); const n = parseInt(c, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }; try { const a = h(c1), b = h(c2); return `rgb(${Math.round(a[0] + (b[0] - a[0]) * k)},${Math.round(a[1] + (b[1] - a[1]) * k)},${Math.round(a[2] + (b[2] - a[2]) * k)})`; } catch (e) { return c1; } },
+    clamp01(x) { return Math.max(0, Math.min(1, x)); },
+    // two-bone IK: joint position for a limb of lengths l1,l2 reaching from (sx,sy) to (tx,ty). bend = which side the joint folds to.
+    ik(sx, sy, tx, ty, l1, l2, bend) {
+      let dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 0.001; const m = l1 + l2 - 0.05, n = Math.abs(l1 - l2) + 0.05;
+      if (d > m) { dx *= m / d; dy *= m / d; d = m; } else if (d < n) { dx *= n / d; dy *= n / d; d = n; }
+      tx = sx + dx; ty = sy + dy;
+      const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)), ux = dx / d, uy = dy / d;
+      return { x: sx + ux * a - uy * h * bend, y: sy + uy * a + ux * h * bend, tx, ty };
     },
 
-    heroHead(ctx, L, t, o, OUT) {
-      const hx = 1, hy = -35;
-      ctx.fillStyle = L.skin; ctx.fillRect(-2, -28, 5, 4);
-      if (L.hat === "hood") {
-        this.circ(ctx, hx - 1, hy - 1, 12.5, L.body, OUT);
-        this.fs(ctx, L.skin, OUT, () => ctx.ellipse(hx + 3, hy + 2, 6.5, 7.2, 0, 0, TAU));
-        this.heroEyes(ctx, L, t, o, hx + 1, hy + 1);
+    // ---- pose -------------------------------------------------------------------------------------------
+    heroPose(L, t, o) {
+      const S = L.scale || 1, mv = !!o.moving, walk = o.walk || 0, seed = o.seed || 0, H = o.hands || {};
+      const bob = mv ? -Math.abs(Math.sin(walk)) * 2.6 : Math.sin(t * 2.2 + seed) * 1.0;
+      const main = this.armPose("main", H.main, o.mainItem || L.item || "none", o.mainAnim || "idle", o, t, mv, walk);
+      const off = this.armPose("off", H.off, o.offItem || "none", o.offAnim || "idle", o, t, mv, walk);
+      main.flame = off.flame = o.motif === "flame";
+      const strike = Math.max(main.strike, off.strike * 0.7);
+      const lean = 0.10 * main.strike + 0.06 * off.strike, lunge = 3.5 * strike + (o.attack > 0 ? 2.5 * this.atkS(o) : 0);
+      return { S, bob, lean, lunge, main, off, nearLeg: this.legPose(1, mv, walk), farLeg: this.legPose(-1, mv, walk + Math.PI), headX: 1 + 1.6 * strike, headY: -38, mouth: strike > 0.3 || main.open || off.open };
+    },
+    legPose(side, mv, walk) {
+      const hx = side * 3.5, hy = -22, fx = side * 3.2 + (mv ? Math.sin(walk) * 5.2 : 0), fy = mv ? -Math.max(0, Math.cos(walk)) * 3.6 : 0;
+      const r = this.ik(hx, hy, fx, fy - 2.5, 10.5, 10.5, -1); // knee folds forward
+      return { hx, hy, kx: r.x, ky: r.y, fx: r.tx, fy: r.ty };
+    },
+    // Where a projectile leaves the hero: the hand position at the release frame of the item's motion (hero-local units, facing +x).
+    // Staff/book/bow keep their classic focal points via OMR.ATTACK_ORIGIN (tests assert the staff bowl).
+    releasePoint(item, anim, near) {
+      if (item === "staff") return [OMR.STAFF_BOWL.x, OMR.STAFF_BOWL.y]; // the bolt leaves the bowl, not the fist
+      if (item === "book") return [14, -30];
+      if (item === "bow") return [14, -22];
+      if (item === "whip") return null; // the whip strike is drawn from the hand, its hit circle from the hero (OMR.ATTACK_ORIGIN.sword)
+      const hand = this.armPose(near ? "main" : "off", { since: anim === "throw" ? 0.03 : anim === "fling" || anim === "toss" ? 0.05 : anim === "whip" ? 0.1 : 0.08, cd: 0, cdT: 1, alt: 0, w: null }, item || "none", anim, {}, 0, false, 0);
+      const hx = hand.hx + Math.cos(hand.rot) * 6, hy = hand.hy + Math.sin(hand.rot) * 6 - (anim === "skyward" ? 4 : 0);
+      return [hx, hy];
+    },
+    // Which way a held item points at rest: main-hand items point up-forward (classic guard), off-hand blades hang down-back.
+    restRot(item, near) { return near || !item ? 0 : (["sword", "daggers", "scythe", "wrench", "wand", "javelin", "ember"].includes(item) ? Math.PI : 0); },
+    // Hand motion for one weapon. h = { since, cd, cdT, alt } (see Game.hands). Returns joints + item state for drawing.
+    armPose(hand, h, item, anim, o, t, mv, walk) {
+      const near = hand === "main", sx = near ? 5 : -3, sy = -31, rest = near ? (item === "staff" ? [15, -16] : [11, -16]) : [-7, -17];
+      const c01 = this.clamp01, eo = (x) => 1 - (1 - x) * (1 - x), ei = (x) => x * x * x, ss = (x) => x * x * (3 - 2 * x), Lp = (a, b, k) => a + (b - a) * k;
+      let tx = rest[0], ty = rest[1], rot = this.restRot(item, near), show = 1, strike = 0, open = false, bend = 1, trail = 0, pull = 0, whip = null, flash = 0;
+      if (mv) { tx += Math.sin(walk + (near ? 0 : Math.PI)) * 2.4; ty += Math.abs(Math.cos(walk)) * 0.4; }
+      tx += Math.sin(t * 3 + (near ? 0 : 1.3)) * 0.5; // idle sway
+      const since = h ? h.since : 9, cd = h ? h.cd : 0, cdT = h && h.cdT > 0 ? h.cdT : 1, alt = h ? h.alt : 0;
+      // anticipation: ramps up over the last `w` seconds before the weapon is ready — only while a weapon is actually reloading, never during the previous follow-through
+      const A = (w) => (h && h.w && cd > 0 ? c01(1 - cd / Math.max(0.05, Math.min(w, cdT * 0.6))) * c01((since - 0.12) / 0.15) : 0); // only while the weapon is actually reloading
+      switch (anim) {
+        case "throw": { // release → follow-through → hand dips to the belt pouch → the next one appears → raise → cock back behind the head → fire
+          const D = Math.max(0.3, Math.min(0.8, cdT * 0.55)), r = since / D;
+          if (since < 0.07) { const k = eo(since / 0.07); tx = Lp(-2, 15, k); ty = Lp(-45, -40, k); rot = Lp(-0.9, 0.5, k); show = 0; bend = k < 0.5 ? -1 : 1; strike = 1 - 0.5 * k; open = true; }
+          else if (r < 0.45) { const k = ss(c01((since - 0.07) / (D * 0.45 - 0.07))); tx = Lp(15, -4, k); ty = Lp(-40, -18, k); rot = Lp(0.5, 0.2, k); show = 0; }
+          else if (r < 0.62) { const k = ss((r - 0.45) / 0.17); tx = -4; ty = -18 - Math.sin(k * Math.PI) * 1.5; rot = 0.2; show = c01((r - 0.52) / 0.1); } // rummaging in the pouch
+          else if (r < 1) { const k = ss((r - 0.62) / 0.38); tx = Lp(-4, 10, k); ty = Lp(-18, -27, k); rot = Lp(0.2, -0.15, k); }
+          else { tx = 10; ty = -27; rot = -0.15; }
+          const a = A(0.35); if (a > 0 && r > 0.9) { const k = eo(a); tx = Lp(tx, -2, k); ty = Lp(ty, -45, k); rot = Lp(rot, -0.9, k); bend = Lp(1, -1, a); }
+          break;
+        }
+        case "swing": { // blades: cocked back over the shoulder (anticipation) → whip forward-down through ~150° (strike) → settle to guard
+          const s = c01(since / 0.45);
+          if (s < 0.3) { const k = ei(s / 0.3); tx = Lp(-2, 14, k); ty = Lp(-43, -30, k) + (alt ? 6 : 0); rot = (-1.1 + 2.65 * k) * (alt ? 0.85 : 1); strike = Math.sin(k * Math.PI); bend = k < 0.5 ? -1 : 1; open = k > 0.2 && k < 0.9; }
+          else if (s < 1) { const k = ss((s - 0.3) / 0.7); tx = Lp(14, rest[0], k); ty = Lp(-30 + (alt ? 6 : 0), rest[1], k); rot = (alt ? 1.3 : 1.55) * (1 - k); strike = 0.3 * (1 - k); }
+          else { const a = A(0.35); if (a > 0) { const k = eo(a); tx = Lp(rest[0], -2, k); ty = Lp(rest[1], -43 + (alt ? 7 : 0), k); rot = Lp(this.restRot(item, near), alt ? -0.9 : -1.1, k); bend = Lp(1, -1, a); } }
+          trail = ["sword", "scythe", "wrench", "bow", "javelin"].includes(item) ? strike : 0;
+          break;
+        }
+        case "whip": { // lash: the arm whips forward, the crack travels down the whip (see heroWhip)
+          const q = c01(since / 0.12), f = c01((since - 0.12) / 0.45), a = since > 0.4 ? A(0.35) : 0;
+          if (since < 0.12) { const k = ei(q); tx = Lp(-10, 16, k); ty = Lp(-38, -31, k); strike = Math.sin(k * Math.PI * 0.8); bend = -1; open = true; }
+          else if (f < 1) { const k = ss(f); tx = Lp(16, rest[0], k); ty = Lp(-31, rest[1], k); strike = 0.3 * (1 - k); }
+          if (a > 0) { const k = eo(a); tx = Lp(tx, -10, k); ty = Lp(ty, -38, k); bend = -1; }
+          whip = { a, q, f };
+          break;
+        }
+        case "draw": { // bow: held out toward the target; the string is drawn during anticipation and snaps on release
+          const a = A(0.4); tx = 14 + (mv ? Math.sin(walk) * 1.5 : 0); ty = -24 - 2 * a; rot = 0; pull = a;
+          if (since < 0.14) { const k = since / 0.14; tx += 2 * (1 - k); pull = 0; strike = 1 - k; open = true; }
+          break;
+        }
+        case "cast": { // staff / book / wand / raised blade: drawn back and up as the cooldown runs down, thrusts forward on release with a flash at the focus
+          const a = A(0.35); tx -= 2.5 * a; ty -= 4 * a; rot -= 0.4 * a;
+          if (since < 0.28) { const k = Math.sin(c01(since / 0.28) * Math.PI); tx += 5 * k; ty -= 4 * k; rot -= 0.35 * k; flash = k; strike = k; open = k > 0.5; }
+          break;
+        }
+        case "bash": { // shield / orb: held up in guard, pushed forward on the pulse
+          if (item === "shield") { tx = 9; ty = -25; rot = -0.15; }
+          if (since < 0.3) { const k = Math.sin(c01(since / 0.3) * Math.PI); tx += 6 * k; ty -= 2 * k; strike = k; }
+          const a = A(0.3); tx -= 3.5 * a; ty -= 1 * a; break;
+        }
+        case "fling": case "toss": { // cards / daggers / dice: cocked by the ear, flicked forward, another one is ready right after
+          const a = A(0.3); if (a > 0 && since > 0.25) { const k = eo(a); tx = Lp(tx, -1, k); ty = Lp(ty, -37, k); rot = Lp(this.restRot(item, near), -0.8, k); bend = Lp(1, -1, a); }
+          if (since < 0.1) { const k = eo(since / 0.1); tx = Lp(-1, 14, k); ty = Lp(-37, -30, k); rot = Lp(-0.8, 0.5, k); show = 0; bend = 1; strike = 1 - k; }
+          else if (since < 0.35) { const k = ss((since - 0.1) / 0.25); tx = Lp(14, rest[0], k); ty = Lp(-30, rest[1], k); rot = Lp(0.5, this.restRot(item, near), k); show = c01((since - 0.22) / 0.12); }
+          break;
+        }
+        case "skyward": { // lightning: the free hand rises to the sky, a spark jumps from the palm, the arm drops
+          const a = A(0.45); if (a > 0 && since > 0.4) { const k = eo(a); tx = Lp(rest[0], 7, k); ty = Lp(rest[1], -50, k); rot = -0.3 * k; bend = -1; }
+          if (since < 0.12) { flash = 1 - since / 0.12; tx = 7; ty = -50; rot = -0.3; bend = -1; }
+          else if (since < 0.5) { const k = ss((since - 0.12) / 0.38); tx = Lp(7, rest[0], k); ty = Lp(-50, rest[1], k); rot = -0.3 * (1 - k); bend = -1; }
+          break;
+        }
+      }
+      const r = this.ik(sx, sy, tx, ty, 8.5, 8.5, bend);
+      return { hand, item, anim, sx, sy, ex: r.x, ey: r.y, hx: r.tx, hy: r.ty, rot, show, strike, open, trail, pull, whip, flash, since, cd, cdT };
+    },
+
+    // ---- body parts -------------------------------------------------------------------------------------------
+    // capsule limb with outline and a soft highlight on the lit side
+    limb(ctx, x1, y1, x2, y2, w, color, OUT) {
+      ctx.strokeStyle = OUT; ctx.lineWidth = w * 2 + 1.6; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = color; ctx.lineWidth = w * 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, s = Math.abs(ny) > 0.3 ? (ny > 0 ? -1 : 1) : (nx > 0 ? -1 : 1);
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1 + nx * s * (w - 0.9), y1 + ny * s * (w - 0.9)); ctx.lineTo(x2 + nx * s * (w - 0.9), y2 + ny * s * (w - 0.9)); ctx.stroke();
+    },
+    heroLeg(ctx, L, lg, OUT, near) {
+      const pants = L.pants || this.mix(L.body2, "#000000", 0.3), boot = L.boots || "#2a1c12", armor = L.style === "armor", w = near ? 4.6 : 4.2;
+      this.limb(ctx, lg.hx, lg.hy, lg.kx, lg.ky, w, pants, OUT);
+      this.limb(ctx, lg.kx, lg.ky, lg.fx, lg.fy, w * 0.84, armor ? this.mix(L.body2, "#ffffff", 0.1) : pants, OUT);
+      if (armor) { ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lg.kx - 1, lg.ky + 2); ctx.lineTo(lg.kx - 1, lg.fy - 3); ctx.stroke(); }
+      this.fs(ctx, boot, OUT, () => this.rrect(ctx, lg.fx - 3.4, lg.fy - 2.6, 7.6, 3.8, 1.7));
+    },
+    heroArm(ctx, L, arm, OUT) {
+      const armor = L.style === "armor", sleeved = L.style !== "tunic", near = arm.hand === "main", w = near ? 4.2 : 3.8;
+      const upper = armor ? L.body2 : L.body, fore = armor ? this.mix(L.body2, "#ffffff", 0.08) : sleeved ? L.body : L.skin;
+      if (armor) { this.circ(ctx, arm.sx, arm.sy - 0.5, 4.6, L.body2, OUT); ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(arm.sx, arm.sy - 0.5, 3.2, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke(); } // pauldron
+      this.limb(ctx, arm.sx, arm.sy, arm.ex, arm.ey, w, upper, OUT);
+      this.limb(ctx, arm.ex, arm.ey, arm.hx, arm.hy, w * 0.8, fore, OUT);
+      if (sleeved && !armor) { const k = 0.78; this.circ(ctx, arm.ex + (arm.hx - arm.ex) * k, arm.ey + (arm.hy - arm.ey) * k, w * 0.78, L.accent, null); } // cuff
+      this.circ(ctx, arm.hx, arm.hy, 2.6, armor ? L.body2 : L.skin, OUT); // hand / gauntlet
+      if (armor) { ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.arc(arm.hx - 0.7, arm.hy - 0.8, 0.8, 0, TAU); ctx.fill(); }
+    },
+    pouch(ctx, L, OUT) { const c = L.pouch || "#5a3a22"; this.fs(ctx, c, OUT, () => this.rrect(ctx, -8.5, -14, 6.2, 6.4, 2)); ctx.strokeStyle = L.accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-8, -12.4); ctx.lineTo(-2.8, -12.4); ctx.stroke(); },
+    heroTorso(ctx, L, OUT) {
+      const B = L.body, B2 = L.body2, A = L.accent, dk = "rgba(0,0,0,0.18)", lt = this.mix(B, "#ffffff", 0.2);
+      switch (L.style) {
+        case "robe": { // long robe: front panel + trim, sash, folds, shaded side, hem
+          this.fs(ctx, B, OUT, () => { ctx.moveTo(-10.5, -31); ctx.quadraticCurveTo(0, -34.5, 10.5, -31); ctx.quadraticCurveTo(13, -18, 14, 0); ctx.lineTo(-14, 0); ctx.quadraticCurveTo(-13, -18, -10.5, -31); ctx.closePath(); });
+          this.fs(ctx, dk, null, () => { ctx.moveTo(-10.5, -31); ctx.quadraticCurveTo(-13, -18, -14, 0); ctx.lineTo(-9, 0); ctx.quadraticCurveTo(-8, -18, -5, -31); ctx.closePath(); });
+          this.fs(ctx, B2, null, () => { ctx.moveTo(-3.5, -30); ctx.lineTo(4.5, -30); ctx.lineTo(7, 0); ctx.lineTo(-6, 0); ctx.closePath(); });
+          ctx.strokeStyle = A; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-3.5, -30); ctx.moveTo(7, 0); ctx.lineTo(4.5, -30); ctx.stroke();
+          ctx.strokeStyle = dk; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(10, -14); ctx.lineTo(11.5, -1); ctx.moveTo(-11, -11); ctx.lineTo(-12.5, -1); ctx.stroke();
+          ctx.fillStyle = A; ctx.fillRect(-12, -17, 24, 3); ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(-12, -14.3, 24, 0.8);
+          this.fs(ctx, this.mix(B, "#ffffff", 0.15), OUT, () => { ctx.moveTo(-7, -30); ctx.quadraticCurveTo(0, -26, 7, -30); ctx.quadraticCurveTo(0, -33, -7, -30); ctx.closePath(); }); // collar
+          // shoulder mantle (capelet): scalloped layers in the secondary colour with a trim edge and a shaded underside
+          this.fs(ctx, B2, OUT, () => { ctx.moveTo(-12, -30); ctx.quadraticCurveTo(-13, -24, -11, -21); ctx.quadraticCurveTo(-8, -19, -5.5, -22); ctx.quadraticCurveTo(-3, -18.5, 0, -22); ctx.quadraticCurveTo(3, -18.5, 5.5, -22); ctx.quadraticCurveTo(8, -19, 11, -21); ctx.quadraticCurveTo(13, -24, 12, -30); ctx.quadraticCurveTo(0, -34.5, -12, -30); ctx.closePath(); });
+          this.fs(ctx, "rgba(0,0,0,0.22)", null, () => { ctx.moveTo(-12, -30); ctx.quadraticCurveTo(-13, -24, -11, -21); ctx.lineTo(-7, -22.5); ctx.quadraticCurveTo(-9, -26, -8, -31); ctx.closePath(); });
+          ctx.strokeStyle = A; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-11, -21.2); ctx.quadraticCurveTo(-8, -19.2, -5.5, -22); ctx.quadraticCurveTo(-3, -18.7, 0, -22); ctx.quadraticCurveTo(3, -18.7, 5.5, -22); ctx.quadraticCurveTo(8, -19.2, 11, -21.2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-8, -24); ctx.quadraticCurveTo(-6, -12, -7, -2); ctx.moveTo(2, -22); ctx.quadraticCurveTo(3, -12, 2, -2); ctx.stroke(); // folds
+          this.fs(ctx, "rgba(0,0,0,0.22)", null, () => { ctx.moveTo(-15, 0); ctx.lineTo(15, 0); ctx.lineTo(14.4, -3); ctx.lineTo(-14.4, -3); ctx.closePath(); });
+          this.pouch(ctx, L, OUT);
+          break;
+        }
+        case "armor": { // faulds, cuirass with bevel + shadow, tabard with emblem, rivets, gorget, belt
+          for (let i = 0; i < 3; i++) this.fs(ctx, i % 2 ? this.mix(B2, "#ffffff", 0.08) : B2, OUT, () => this.rrect(ctx, -11 + i * 0.7, -14 + i * 3.3, 22 - i * 1.4, 3.8, 1.6));
+          this.fs(ctx, B, OUT, () => { ctx.moveTo(-12, -30); ctx.quadraticCurveTo(0, -34.5, 12, -30); ctx.lineTo(10, -16); ctx.quadraticCurveTo(0, -12, -10, -16); ctx.closePath(); });
+          this.fs(ctx, dk, null, () => { ctx.moveTo(-12, -30); ctx.lineTo(-6, -32); ctx.quadraticCurveTo(-8, -22, -7, -13); ctx.lineTo(-10, -16); ctx.closePath(); });
+          ctx.strokeStyle = this.mix(B, "#ffffff", 0.4); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-10, -29); ctx.quadraticCurveTo(0, -33.5, 10, -29); ctx.stroke();
+          ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-1, -30); ctx.lineTo(-1.5, -14); ctx.stroke(); // cuirass seam
+          this.fs(ctx, A, null, () => { ctx.moveTo(-3, -22); ctx.lineTo(4, -22); ctx.lineTo(3, -9); ctx.lineTo(0.5, -6.5); ctx.lineTo(-2, -9); ctx.closePath(); });
+          ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.arc(0.5, -16, 1.6, 0, TAU); ctx.fill();
+          ctx.fillStyle = this.mix(B, "#ffffff", 0.55); for (const [x, y] of [[-8, -27], [8, -27], [-7, -19], [7, -19]]) { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, TAU); ctx.fill(); }
+          this.fs(ctx, B2, OUT, () => this.rrect(ctx, -5, -33.5, 11, 4, 2));
+          ctx.fillStyle = "#2a1c12"; ctx.fillRect(-10, -14.5, 20, 2.4);
+          break;
+        }
+        case "coat": { // inner shirt, lapels, buttons, belt with buckle, pocket flaps, shaded side
+          const shirt = L.shirt || this.mix(B2, "#ffffff", 0.3);
+          this.fs(ctx, B, OUT, () => { ctx.moveTo(-11, -30); ctx.quadraticCurveTo(0, -34.5, 11, -30); ctx.lineTo(11.5, -6); ctx.lineTo(12.5, 0); ctx.lineTo(-12.5, 0); ctx.lineTo(-11.5, -6); ctx.closePath(); });
+          this.fs(ctx, shirt, null, () => { ctx.moveTo(-4.5, -31); ctx.lineTo(6.5, -31); ctx.lineTo(3, -12); ctx.lineTo(-1.5, -12); ctx.closePath(); });
+          this.fs(ctx, lt, OUT, () => { ctx.moveTo(-4.5, -31); ctx.lineTo(-9, -24); ctx.lineTo(-3.5, -19); ctx.lineTo(-1.5, -28); ctx.closePath(); });
+          this.fs(ctx, lt, OUT, () => { ctx.moveTo(6.5, -31); ctx.lineTo(9, -23); ctx.lineTo(3.5, -18.5); ctx.lineTo(3, -28); ctx.closePath(); });
+          ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-9, -5); ctx.quadraticCurveTo(-10, -2, -9.5, 0); ctx.moveTo(9, -5); ctx.quadraticCurveTo(10, -2, 9.5, 0); ctx.stroke();
+          ctx.fillStyle = A; for (const y of [-18, -15]) { ctx.beginPath(); ctx.arc(0.8, y, 0.9, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = "#2a1c12"; ctx.fillRect(-11, -12, 22, 2.6); ctx.fillStyle = A; ctx.fillRect(-1.6, -12.3, 3.2, 3.2);
+          ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-9.5, -8); ctx.lineTo(-5.5, -8); ctx.moveTo(6.5, -8); ctx.lineTo(10.5, -8); ctx.stroke();
+          this.fs(ctx, dk, null, () => { ctx.moveTo(-10, -30); ctx.lineTo(-6, -31.5); ctx.lineTo(-7, -6); ctx.lineTo(-11, -6); ctx.lineTo(-12, 0); ctx.lineTo(-10.5, 0); ctx.closePath(); });
+          this.pouch(ctx, L, OUT);
+          break;
+        }
+        default: { // tunic: shirt with a V collar, belt + buckle, shaded side
+          this.fs(ctx, B, OUT, () => { ctx.moveTo(-10, -30); ctx.quadraticCurveTo(-12, -22, -10, -14); ctx.lineTo(-11, -9); ctx.lineTo(11, -9); ctx.lineTo(10, -14); ctx.quadraticCurveTo(12, -22, 10, -30); ctx.quadraticCurveTo(0, -33.5, -10, -30); ctx.closePath(); });
+          this.fs(ctx, dk, null, () => { ctx.moveTo(-10, -30); ctx.quadraticCurveTo(-12, -22, -10, -14); ctx.lineTo(-11, -9); ctx.lineTo(-5, -9); ctx.quadraticCurveTo(-7, -20, -5, -31); ctx.closePath(); });
+          ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-7, -27); ctx.quadraticCurveTo(-8, -18, -7, -10); ctx.moveTo(3, -26); ctx.quadraticCurveTo(4, -18, 3, -10); ctx.stroke(); // folds
+          this.fs(ctx, L.skin, OUT, () => { ctx.moveTo(-3, -31); ctx.lineTo(4, -31); ctx.lineTo(1, -25); ctx.closePath(); });
+          ctx.fillStyle = "#3a2a1a"; ctx.fillRect(-10, -13, 20, 3.2); ctx.fillStyle = A; ctx.fillRect(-1.5, -13.2, 3.5, 3.6);
+          this.pouch(ctx, L, OUT);
+        }
+      }
+    },
+    heroHead(ctx, L, t, o, OUT, hx, hy, P) {
+      ctx.fillStyle = this.mix(L.skin, "#000000", 0.12); ctx.fillRect(hx - 2.5, hy + 7, 5, 5); // neck
+      if (L.hat === "hood") { // pointed cowl: outer shell, darker inner rim, face opening with a shaded left edge
+        const g = ctx.createLinearGradient(hx - 12, hy - 12, hx + 12, hy + 8); g.addColorStop(0, this.mix(L.body, "#ffffff", 0.12)); g.addColorStop(1, this.mix(L.body, "#000000", 0.2));
+        this.fs(ctx, g, OUT, () => { ctx.moveTo(hx - 12, hy + 9); ctx.quadraticCurveTo(hx - 15, hy - 6, hx - 7, hy - 13); ctx.quadraticCurveTo(hx - 1, hy - 19, hx - 9, hy - 25); ctx.quadraticCurveTo(hx + 6, hy - 19, hx + 12, hy - 9); ctx.quadraticCurveTo(hx + 14, hy - 1, hx + 12, hy + 9); ctx.closePath(); });
+        this.fs(ctx, this.mix(L.body, "#000000", 0.35), null, () => ctx.ellipse(hx + 2, hy + 1, 9.2, 9.8, 0, 0, TAU)); // inner rim
+        this.fs(ctx, this.mix(L.skin, "#000000", 0.1), OUT, () => ctx.ellipse(hx + 2.5, hy + 1.5, 7.2, 8.2, 0, 0, TAU));
+        const g2 = ctx.createLinearGradient(hx - 5, hy, hx + 6, hy); g2.addColorStop(0, "rgba(0,0,0,0.55)"); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(hx + 2.5, hy + 1.5, 7.2, 8.2, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = this.mix(L.skin, "#ffffff", 0.15); ctx.beginPath(); ctx.ellipse(hx + 8.5, hy + 2.5, 1.6, 1.1, 0, 0, TAU); ctx.fill(); // nose tip
+        this.heroEyes(ctx, L, t, o, hx - 0.5, hy + 0.5);
+        if (P && P.mouth) { ctx.fillStyle = "#2a1414"; ctx.beginPath(); ctx.ellipse(hx + 6, hy + 6, 1.6, 1.1, 0, 0, TAU); ctx.fill(); }
+        else { ctx.strokeStyle = "rgba(60,30,20,0.7)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(hx + 5.4, hy + 4.6, 2.2, 0.25, Math.PI - 0.5); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(hx - 8, hy - 14); ctx.quadraticCurveTo(hx - 1, hy - 18, hx - 7, hy - 23); ctx.stroke(); // fold highlight
+        ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 10, hy - 4); ctx.lineTo(hx - 11, hy + 7); ctx.stroke();
         return;
       }
-      this.circ(ctx, hx, hy, 9.5, L.skin, OUT);
-      this.circ(ctx, hx - 9.5, hy + 1, 2.2, L.skin, OUT);
+      const g = ctx.createLinearGradient(hx - 9, hy - 9, hx + 9, hy + 9); g.addColorStop(0, this.mix(L.skin, "#ffffff", 0.2)); g.addColorStop(1, this.mix(L.skin, "#000000", 0.12));
+      this.circ(ctx, hx, hy, 9.5, g, OUT);
+      ctx.fillStyle = "rgba(0,0,0,0.08)"; ctx.beginPath(); ctx.ellipse(hx - 5, hy + 3.5, 3.5, 4.5, 0.3, 0, TAU); ctx.fill(); // cheek shade
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.ellipse(hx + 4, hy + 6.5, 2.2, 1.4, 0, 0, TAU); ctx.fill(); // chin light
+      this.circ(ctx, hx - 9.3, hy + 1.2, 2.3, this.mix(L.skin, "#000000", 0.08), OUT); // ear
+      this.fs(ctx, this.mix(L.skin, "#ffffff", 0.12), OUT, () => { ctx.moveTo(hx + 9, hy - 1.2); ctx.quadraticCurveTo(hx + 12.2, hy + 1.4, hx + 9, hy + 3.2); ctx.closePath(); }); // nose
       if (L.hair && !["helmet", "horns", "wizard", "tophat", "crown", "halo", "antenna", "goggles"].includes(L.hat)) {
-        this.fs(ctx, L.hair, OUT, () => ctx.arc(hx, hy - 1, 9.8, Math.PI * 1.02, Math.PI * 1.98));
-        this.fs(ctx, L.hair, null, () => { ctx.moveTo(hx - 9.5, hy - 2); ctx.lineTo(hx - 3, hy - 5); ctx.lineTo(hx - 8, hy + 2); ctx.closePath(); });
+        this.fs(ctx, L.hair, OUT, () => ctx.arc(hx, hy - 1, 9.9, Math.PI * 1.0, Math.PI * 1.99));
+        this.fs(ctx, L.hair, null, () => { ctx.moveTo(hx - 9.6, hy - 1); ctx.lineTo(hx - 3, hy - 5); ctx.lineTo(hx - 8, hy + 3); ctx.closePath(); });
+        ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx, hy - 1.5, 7.5, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
       }
+      if (L.beard) { this.fs(ctx, L.beard, OUT, () => { ctx.moveTo(hx - 6, hy + 4); ctx.quadraticCurveTo(hx + 2, hy + 14, hx + 9, hy + 3); ctx.quadraticCurveTo(hx + 4, hy + 6, hx - 6, hy + 4); ctx.closePath(); }); }
       this.heroEyes(ctx, L, t, o, hx, hy);
-      ctx.strokeStyle = "rgba(60,30,20,0.7)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx + 5, hy + 4, 2.2, 0.2, Math.PI - 0.4); ctx.stroke();
+      ctx.strokeStyle = this.mix(L.hair || "#3a2a1a", "#000000", 0.25); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(hx + 0.8, hy - 3.6); ctx.lineTo(hx + 4.2, hy - 4.2); ctx.moveTo(hx + 5.4, hy - 4.2); ctx.lineTo(hx + 8.6, hy - 3.6); ctx.stroke(); // brows
+      if (P && P.mouth) { ctx.fillStyle = "#2a1414"; ctx.beginPath(); ctx.ellipse(hx + 6, hy + 4.6, 1.7, 1.3, 0, 0, TAU); ctx.fill(); }
+      else { ctx.strokeStyle = "rgba(60,30,20,0.7)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(hx + 5.6, hy + 3.8, 2.2, 0.25, Math.PI - 0.5); ctx.stroke(); }
     },
-
     heroEyes(ctx, L, t, o, hx, hy) {
       const blink = Math.sin(t * 1.7 + (o.seed || 0) * 2.1) > 0.97;
       const ex = [hx + 2.5, hx + 7], ey = hy - 0.5;
@@ -417,14 +601,14 @@
         } else if (blink) {
           ctx.strokeStyle = "#1a1a2a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 1.8, ey); ctx.lineTo(x + 1.8, ey); ctx.stroke();
         } else {
-          ctx.fillStyle = "#1a1a2a"; ctx.beginPath(); ctx.ellipse(x, ey, 1.7, 2.3, 0, 0, TAU); ctx.fill();
-          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + 0.5, ey - 0.8, 0.6, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(x, ey, 1.9, 2.1, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = L.eyesColor || "#1a1a2a"; ctx.beginPath(); ctx.ellipse(x + 0.5, ey, 1.35, 1.9, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + 0.9, ey - 0.9, 0.55, 0, TAU); ctx.fill();
         }
       }
     },
-
-    heroHat(ctx, L, t, OUT) {
-      const H = L.hatColor || L.body2, A = L.accent, hx = 1, hy = -35;
+    heroHat(ctx, L, t, OUT, hx, hy) {
+      const H = L.hatColor || L.body2, A = L.accent;
       switch (L.hat) {
         case "bandana":
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 10, hy - 4); ctx.lineTo(hx + 10, hy - 4); ctx.lineTo(hx + 10, hy - 1); ctx.lineTo(hx - 10, hy - 1); ctx.closePath(); });
@@ -434,6 +618,7 @@
           this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 1, 10.5, Math.PI, 0));
           ctx.fillStyle = L.body2; ctx.fillRect(hx - 11, hy - 3, 22, 3); ctx.fillRect(hx + 5, hy - 3, 3, 7);
           this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 3, hy - 11); ctx.lineTo(hx + 2, hy - 11); ctx.lineTo(hx - 5, hy - 22); ctx.lineTo(hx - 11, hy - 17); ctx.closePath(); });
+          ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx, hy - 1, 8.5, Math.PI * 1.15, Math.PI * 1.6); ctx.stroke();
           break;
         case "horns":
           this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 1, 10.5, Math.PI, 0));
@@ -444,6 +629,7 @@
         case "wizard":
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 9, hy - 6); ctx.lineTo(hx + 11, hy - 6); ctx.lineTo(hx + 5, hy - 28); ctx.closePath(); });
           this.fs(ctx, H, OUT, () => ctx.ellipse(hx + 1, hy - 6, 15, 3.6, 0, 0, TAU));
+          ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 2, hy - 8); ctx.lineTo(hx + 4, hy - 24); ctx.stroke();
           this.circ(ctx, hx + 3, hy - 13, 2, A, null);
           break;
         case "crown": this.heroCrown(ctx, hx, hy - 8, OUT, "#e63946"); break;
@@ -469,116 +655,180 @@
     },
     heroCrown(ctx, x, y, OUT, gem) {
       this.fs(ctx, "#ffc93c", OUT, () => { ctx.moveTo(x - 9, y); ctx.lineTo(x - 9, y - 9); ctx.lineTo(x - 4.5, y - 4); ctx.lineTo(x, y - 11); ctx.lineTo(x + 4.5, y - 4); ctx.lineTo(x + 9, y - 9); ctx.lineTo(x + 9, y); ctx.closePath(); });
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 8, y - 1); ctx.lineTo(x + 8, y - 1); ctx.stroke();
       this.circ(ctx, x, y - 3, 1.6, gem || "#e63946", null);
     },
 
-    // Realistic sword swing over the life of an attack (u: 0 just fired → 1 finished):
-    //   anticipation  (u 0.00–0.22) blade winds back over the shoulder, hand rises        — ease-out, slow
-    //   strike        (u 0.22–0.45) whip forward and down through a ~170° arc, hand drives  — ease-in, fast (the "snap")
-    //   follow-through(u 0.45–1.00) settle back to guard                                  — smooth-step
-    // `alt` = second cut of the combo: lower, flatter sweep. Returns blade rotation, hand offset and strike intensity.
-    swordSwing(u, alt) {
-      const eo = (x) => 1 - (1 - x) * (1 - x), ei = (x) => x * x * x, ss = (x) => x * x * (3 - 2 * x);
-      let rot, dx, dy, strike = 0;
-      if (u < 0.22) { const k = eo(u / 0.22); rot = -0.95 * k; dx = -2 * k; dy = -4 * k; }
-      else if (u < 0.45) { const k = ei((u - 0.22) / 0.23); rot = -0.95 + 2.5 * k; dx = -2 + 7 * k; dy = -4 + 6 * k; strike = Math.sin(k * Math.PI); }
-      else { const k = ss((u - 0.45) / 0.55); rot = 1.55 * (1 - k); dx = 5 * (1 - k); dy = 2 * (1 - k); strike = 0.3 * (1 - k); } // ends forward-down, then settles to guard
-      if (alt) { rot *= 0.8; dy += 4 * Math.max(0.15, strike); dx *= 0.8; } // flatter, hip-level cut
-      return { rot, dx, dy, strike };
-    },
-    isBlade(L) { return L.item === "sword" || L.item === "scythe" || L.item === "wrench"; },
-    // Tapered blade trail (thin at the ends, thick mid-sweep, bright leading edge). Used for every blade-style slash.
-    bladeTrail(ctx, x, y, angle, R, span, a, color, accent, thick) {
+    // shared helpers (also used by the projectile renderer)
+    // White sweep of a blade: an arc from (x,y) sweeping `sweep` radians, fading with k (0..1). Returns nothing.
+    bladeTrail(ctx, x, y, angle, radius, sweep, k, c1, c2, width) {
+      if (!(k > 0.02) || !(radius > 1)) return; const a = Math.max(0, Math.min(1, k));
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.globalAlpha *= a;
-      const N = 14; ctx.fillStyle = color; ctx.shadowColor = accent || color; ctx.shadowBlur = 14; ctx.beginPath();
-      for (let i = 0; i <= N; i++) { const q = -span + (2 * span * i) / N, w = thick * Math.sin((i / N) * Math.PI) * (0.35 + 0.65 * a); const px = Math.cos(q) * (R + w), py = Math.sin(q) * (R + w); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
-      for (let i = N; i >= 0; i--) { const q = -span + (2 * span * i) / N, w = thick * Math.sin((i / N) * Math.PI) * (0.35 + 0.65 * a); ctx.lineTo(Math.cos(q) * (R - w * 0.4), Math.sin(q) * (R - w * 0.4)); }
-      ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.strokeStyle = accent || "#ffffff"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(0, 0, R + thick * 0.85, span * 0.25, span); ctx.stroke();
+      const g = ctx.createRadialGradient(0, 0, radius * 0.55, 0, 0, radius); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.75, c2 || "#ffffff"); g.addColorStop(1, c1 || "#ffffff");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, radius, -sweep, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(1, (width || 6) * 0.18); ctx.beginPath(); ctx.arc(0, 0, radius * 0.97, -sweep, 0); ctx.stroke();
       ctx.restore();
     },
-    heroItem(ctx, L, t, o, OUT) {
-      const A = L.accent, sway = Math.sin(t * 3) * 0.06 + (o.moving ? Math.sin(o.walk) * 0.08 : 0);
-      const s = this.atkS(o), sw = this.isBlade(L) ? this.swordSwing(1 - (o.attack || 0), o.alt) : null;
-      // Attack motion per held item: blades use the full swordSwing curve; casters raise, throwers toss, shield bashes.
-      let dx = 0, dy = 0, rot = sway;
-      switch (L.item) {
-        case "sword": case "scythe": case "wrench": rot += sw.rot; dx += sw.dx; dy += sw.dy; break;
-        case "staff": case "book": rot += -0.35 * s; dy = -4 * s; break;
-        case "bow": rot += 0.18 * s; dx = 3 * s; break;
-        case "bomb": case "dice": rot += 2.2 * s; dy = -7 * s; dx = 3 * s; break;
-        case "shield": dx = 5 * s; break;
-      }
-      const staff = L.item === "staff";
-      ctx.save(); ctx.translate((staff ? 15 : 11) + dx, -16 + dy); ctx.rotate(rot + (staff ? 0.16 : 0)); // staff leans outward: bowl clear of the hat
-      if (sw && sw.strike > 0.12 && L.item === "sword") {
-        // motion blur: ghost blades at the angles the blade just passed (behind the swing direction)
-        for (let i = 1; i <= 3; i++) { ctx.save(); ctx.rotate(-i * 0.42 * Math.min(1, sw.strike * 1.6)); ctx.globalAlpha *= [0.28, 0.17, 0.09][i - 1] * Math.min(1, sw.strike * 1.4);
-          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4.5 - i * 0.6; ctx.beginPath(); ctx.moveTo(2, -4); ctx.lineTo(13, -22); ctx.stroke(); ctx.restore(); }
-      }
-      switch (L.item) {
+    // ---- items in hand -------------------------------------------------------------------------------------------
+    // Draws the hero's item at a hand: arm = { item, hx, hy, rot, show (0..1 after a throw), pull (bow draw), flash (cast) }.
+    heldItem(ctx, L, arm, t, OUT) {
+      const item = arm.item; if (!item || item === "none" || arm.show <= 0.01) return;
+      const A = L.accent, B2 = L.body2, s = arm.flash || 0, pull = arm.pull || 0;
+      ctx.save(); ctx.translate(arm.hx, arm.hy); ctx.rotate(arm.rot); if (arm.show < 1) ctx.scale(arm.show, arm.show);
+      const glow = (x, y, r, k) => { if (k <= 0.02) return; ctx.save(); ctx.globalAlpha *= Math.min(1, k * 1.4); ctx.shadowColor = A; ctx.shadowBlur = 16; this.circ(ctx, x, y, r + 4 * k, A, null); ctx.restore(); };
+      switch (item) {
         case "sword":
           ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(1, -2); ctx.lineTo(13, -22); ctx.stroke();
           ctx.strokeStyle = "#e8ecff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1, -2); ctx.lineTo(13, -22); ctx.stroke();
+          ctx.strokeStyle = "rgba(120,140,190,0.9)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(3, -5); ctx.lineTo(12.5, -21.5); ctx.stroke();
           ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(5, 1); ctx.stroke();
+          ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0.2, -0.2); ctx.lineTo(3.4, -3.4); ctx.stroke();
+          this.circ(ctx, -2.6, -6.6, 1.4, A, null);
+          glow(13, -22, 3, s);
           break;
         case "bow":
           ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(2, 0, 13, -Math.PI / 2.1, Math.PI / 2.1); ctx.stroke();
           ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(2, 0, 13, -Math.PI / 2.1, Math.PI / 2.1); ctx.stroke();
-          ctx.strokeStyle = "#e8ecff"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -12.5); ctx.lineTo(5, 12.5); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,220,160,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(2, 0, 14.2, -Math.PI / 2.4, Math.PI / 2.4); ctx.stroke();
+          { const px = 5 - 9 * pull; ctx.strokeStyle = "#e8ecff"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -12.5); ctx.lineTo(px, 0); ctx.lineTo(5, 12.5); ctx.stroke(); // string bends toward the body while drawn
+            if (pull > 0.05) { ctx.strokeStyle = "#c9a063"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(16, 0); ctx.stroke(); ctx.fillStyle = "#dfe6f5"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(12.5, -1.8); ctx.lineTo(12.5, 1.8); ctx.closePath(); ctx.fill(); } } // nocked arrow
           break;
         case "staff":
           // taller shaft so the bowl clears the wizard hat; the hero's bolt spawns from the bowl (see OMR.ATTACK_ORIGIN.staff)
           ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(2, 16); ctx.lineTo(2, -30); ctx.stroke();
           ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(2, 16); ctx.lineTo(2, -30); ctx.stroke();
-          // bowl: a golden cup holding the orb
+          ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(1, 14); ctx.lineTo(1, -28); ctx.stroke();
           this.fs(ctx, "#d9a441", OUT, () => { ctx.moveTo(-6, -34); ctx.lineTo(10, -34); ctx.quadraticCurveTo(9, -26, 2, -25); ctx.quadraticCurveTo(-5, -26, -6, -34); ctx.closePath(); });
           ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-6, -34); ctx.lineTo(-9, -36); ctx.moveTo(10, -34); ctx.lineTo(13, -36); ctx.stroke();
           ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 14 + 18 * s; this.circ(ctx, 2, -39, 4.5 + 2.5 * s, A, OUT); ctx.restore();
           ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.beginPath(); ctx.arc(1, -40.5, 1.6, 0, TAU); ctx.fill();
           break;
         case "shield":
-          this.fs(ctx, "#a1887f", OUT, () => this.rrect(ctx, 0, -9, 13, 24, 4));
-          this.circ(ctx, 6.5, 3, 3, A, null);
+          this.fs(ctx, "#a1887f", OUT, () => { ctx.moveTo(0, -10); ctx.lineTo(13, -10); ctx.lineTo(13, 6); ctx.quadraticCurveTo(13, 14, 6.5, 16); ctx.quadraticCurveTo(0, 14, 0, 6); ctx.closePath(); });
+          ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(2, -8); ctx.lineTo(11, -8); ctx.stroke();
+          this.circ(ctx, 6.5, 1, 3, A, null); ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.arc(6.5, 1, 1.3, 0, TAU); ctx.fill();
           break;
         case "bomb":
           this.circ(ctx, 3, 2, 6.5, "#2b2b33", OUT);
-          ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(6, -4); ctx.lineTo(9, -9); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.beginPath(); ctx.arc(1, -0.5, 3, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(6, -4); ctx.quadraticCurveTo(9, -7, 9, -9); ctx.stroke();
           this.circ(ctx, 9.5, -10, 2 + Math.sin(t * 20) * 0.6, "#ffc93c", null);
+          ctx.save(); ctx.shadowColor = "#ff7a2f"; ctx.shadowBlur = 8; this.circ(ctx, 9.5, -10, 1, "#fff1b8", null); ctx.restore();
           break;
         case "scythe":
           ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(2, 16); ctx.lineTo(2, -30); ctx.stroke();
           ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(2, 16); ctx.lineTo(2, -30); ctx.stroke();
-          ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 8; ctx.strokeStyle = "#c9d3e6"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(2, -30); ctx.quadraticCurveTo(22, -34, 18, -18); ctx.stroke(); ctx.restore();
+          ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 8; ctx.strokeStyle = "#c9d3e6"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(2, -30); ctx.quadraticCurveTo(22, -34, 18, -18); ctx.stroke(); ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, -31); ctx.quadraticCurveTo(20, -33, 17.5, -20); ctx.stroke(); ctx.restore();
+          glow(18, -18, 3, s);
           break;
         case "book":
-          this.fs(ctx, L.body2, OUT, () => this.rrect(ctx, -1, -7, 13, 15, 2));
-          ctx.fillStyle = A; ctx.fillRect(1, -5, 9, 11);
-          ctx.save(); ctx.shadowColor = "#fff"; ctx.shadowBlur = 6; ctx.fillStyle = "#fff"; ctx.fillRect(3, -3, 5, 7); ctx.restore();
+          this.fs(ctx, B2, OUT, () => this.rrect(ctx, -1, -7, 13, 15, 2));
+          ctx.fillStyle = "#f3e9d2"; ctx.fillRect(1, -5, 9, 11); ctx.strokeStyle = "rgba(0,0,0,0.2)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(2, -2); ctx.lineTo(9, -2); ctx.moveTo(2, 1); ctx.lineTo(9, 1); ctx.moveTo(2, 4); ctx.lineTo(9, 4); ctx.stroke();
+          ctx.fillStyle = A; ctx.fillRect(5.5, -5, 0.9, 11);
+          glow(6.5, 0, 3, s);
           break;
         case "dice":
           this.fs(ctx, "#f2f4ff", OUT, () => this.rrect(ctx, -1, -8, 8, 8, 2)); this.fs(ctx, "#f2f4ff", OUT, () => this.rrect(ctx, 4, -1, 8, 8, 2));
           ctx.fillStyle = "#1a1b2a"; ctx.beginPath(); ctx.arc(3, -4, 1.1, 0, TAU); ctx.arc(8, 3, 1.1, 0, TAU); ctx.arc(5.5, 0.5, 1.1, 0, TAU); ctx.arc(10.5, 5.5, 1.1, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#e63946"; ctx.beginPath(); ctx.arc(1, -6, 1.1, 0, TAU); ctx.fill();
           break;
         case "wrench":
           ctx.strokeStyle = OUT; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(10, -12); ctx.stroke();
           ctx.strokeStyle = "#9aa3b5"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(10, -12); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(7, -16); ctx.lineTo(11, -11); ctx.lineTo(15, -15); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(1, 2); ctx.lineTo(9, -10); ctx.stroke();
+          ctx.strokeStyle = "#9aa3b5"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(7, -16); ctx.lineTo(11, -11); ctx.lineTo(15, -15); ctx.stroke();
+          glow(11, -13, 3, s);
           break;
+        case "daggers": { // a pair of throwing blades held fanned in the fist
+          for (const [dx, dy, r] of [[0, 0, -0.18], [2.5, 1.5, 0.18]]) { ctx.save(); ctx.translate(dx, dy); ctx.rotate(r);
+            ctx.strokeStyle = OUT; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(9, -7); ctx.stroke();
+            ctx.strokeStyle = "#dfe6f5"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(9, -7); ctx.stroke();
+            ctx.strokeStyle = "#5a3a22"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-2.5, 4.5); ctx.lineTo(0, 2); ctx.stroke(); ctx.restore(); }
+          if (arm.flame) { ctx.save(); ctx.globalAlpha *= 0.8; ctx.shadowColor = "#ff7a2f"; ctx.shadowBlur = 10; ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, -1); ctx.lineTo(11, -9); ctx.stroke(); ctx.restore(); }
+          break;
+        }
+        case "cards": { // a fan of cards
+          for (let i = 0; i < 3; i++) { ctx.save(); ctx.rotate(-0.35 + i * 0.35); this.fs(ctx, "#f7f3e8", OUT, () => this.rrect(ctx, 0, -2.6, 7.5, 5.2, 0.8)); ctx.fillStyle = i === 1 ? "#e63946" : B2; ctx.fillRect(1, -1.6, 5.5, 3.2); ctx.restore(); }
+          break;
+        }
+        case "wand":
+          ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-1, 4); ctx.lineTo(9, -9); ctx.stroke();
+          ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-1, 4); ctx.lineTo(9, -9); ctx.stroke();
+          ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 8 + 10 * s; this.circ(ctx, 9.8, -9.8, 2 + 1.5 * s, A, OUT); ctx.restore();
+          glow(9.8, -9.8, 2, s);
+          break;
+        case "flask":
+          this.fs(ctx, "rgba(190,230,255,0.75)", OUT, () => { ctx.moveTo(0, -8); ctx.lineTo(4, -8); ctx.lineTo(4, -4); ctx.quadraticCurveTo(9, -1, 7, 5); ctx.quadraticCurveTo(5, 8, 2, 8); ctx.quadraticCurveTo(-1, 8, -3, 5); ctx.quadraticCurveTo(-5, -1, 0, -4); ctx.closePath(); });
+          this.fs(ctx, A, null, () => { ctx.moveTo(-3.4, 1); ctx.lineTo(7.4, 1); ctx.quadraticCurveTo(8, 6, 2, 7.4); ctx.quadraticCurveTo(-4, 6, -3.4, 1); ctx.closePath(); });
+          ctx.fillStyle = "#8b5a2b"; ctx.fillRect(-0.5, -11, 5, 3.5);
+          ctx.save(); ctx.globalAlpha *= 0.6; ctx.shadowColor = A; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(2, 4, 3, 0, TAU); ctx.fill(); ctx.restore();
+          break;
+        case "rock":
+          this.fs(ctx, "#6b6b70", OUT, () => { ctx.moveTo(-5, 3); ctx.lineTo(-4, -3); ctx.lineTo(0, -6); ctx.lineTo(5, -4); ctx.lineTo(6, 2); ctx.lineTo(3, 6); ctx.lineTo(-2, 6); ctx.closePath(); });
+          ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(1, -4.5); ctx.moveTo(1, 1); ctx.lineTo(4, 3); ctx.stroke();
+          break;
+        case "javelin":
+          ctx.strokeStyle = OUT; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(16, -24); ctx.stroke();
+          ctx.strokeStyle = "#a0743c"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(16, -24); ctx.stroke();
+          this.fs(ctx, "#dfe6f5", OUT, () => { ctx.moveTo(16, -24); ctx.lineTo(14, -31); ctx.lineTo(20, -26); ctx.closePath(); });
+          ctx.strokeStyle = A; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(11, -17); ctx.lineTo(14, -13); ctx.stroke();
+          break;
+        case "orb": { // a ward stone floating over the palm
+          const fy = -6 + Math.sin(t * 3) * 1.2; ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 12 + 10 * s; this.circ(ctx, 2, fy, 4.2, A, OUT); ctx.restore();
+          ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(0.8, fy - 1.4, 1.3, 0, TAU); ctx.fill();
+          ctx.strokeStyle = this.hexA("#ffffff", 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(2, fy, 7, 2.2, 0, 0, TAU); ctx.stroke();
+          break;
+        }
+        case "ember": { // a fireball cupped in the palm (pyromancer's Fireball)
+          const fl = 1 + Math.sin(t * 22) * 0.12; ctx.save(); ctx.shadowColor = "#ff7a2f"; ctx.shadowBlur = 14 + 10 * s; this.circ(ctx, 2, -1, 4 * fl, "#ff7a2f", null); this.circ(ctx, 2, -1.5, 2.4 * fl, "#ffc93c", null); this.circ(ctx, 2, -2, 1.2, "#fff1b8", null); ctx.restore();
+          break;
+        }
       }
       ctx.restore();
-      if (s > 0.08 && (L.item === "sword" || L.item === "scythe" || L.item === "wrench")) {
-        // quick white slash arc in front of the hero, follows the swing and fades
-        ctx.save(); ctx.globalAlpha *= 0.75 * s; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.arc(4, -16, 25, -1.3 + (1 - s) * 0.5, 0.4 + (1 - s) * 0.2); ctx.stroke(); ctx.restore();
-      }
-      if (s > 0.45 && (L.item === "staff" || L.item === "book" || L.item === "bow")) {
-        // cast flash: at the staff bowl for casters, at the bow hand for archers
-        const fx = L.item === "staff" ? 13 : 14, fy = L.item === "staff" ? -55 : -31;
-        ctx.save(); ctx.globalAlpha *= Math.min(1, (s - 0.45) * 1.8); ctx.shadowColor = A; ctx.shadowBlur = 16; this.circ(ctx, fx, fy, (L.item === "staff" ? 5 : 3) + 3 * s, A, null); ctx.restore();
-      }
     },
-
+    // white slash arc that follows a blade/strike and fades
+    heroTrail(ctx, arm, accent) {
+      const a = Math.min(1, arm.trail * 1.3); ctx.save(); ctx.globalAlpha *= 0.9 * a;
+      this.bladeTrail(ctx, arm.hx, arm.hy, arm.rot - 0.7, 24, 1.05, a, "#ffffff", accent || "#ffffff", 7);
+      ctx.restore();
+    },
+    // Flaming whip (held in the off hand). 13 braided segments hang from the fist; during the lash a wave travels down the
+    // leash and the tip cracks with a flash. ph = { a: anticipation, q: crack progress, f: settle progress }.
+    heroWhip(ctx, L, arm, t, OUT) {
+      const ph = arm.whip || { a: 0, q: 0, f: 1 }, N = 13, seg = 3.4, pts = [[arm.hx, arm.hy]];
+      let x = arm.hx, y = arm.hy;
+      const lash = ph.q > 0 && ph.q < 1 ? ph.q : 0, settle = ph.q >= 1 ? ph.f : 1;
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1), sw = Math.sin(t * 2.6 + u * 5) * 0.08 * u;
+        // rest: hangs down from the fist and curls forward along the ground (tip ahead of the hero)
+        const rest = Math.PI * 0.62 + sw + (u > 0.55 ? (u - 0.55) * 1.6 : 0);
+        // raised behind the shoulder while cocking, trailing back
+        const ant = Math.PI * 0.95 + Math.sin(t * 6) * 0.05 * u;
+        // lash: a wave travelling outward — segments snap toward the target ahead, the un-reached tail still trails back
+        const fwd = -0.25 + u * 0.5 + Math.sin(u * Math.PI * 2 - lash * 7) * 0.18 * (1 - lash);
+        let ang;
+        if (lash > 0) ang = u < lash * 1.1 ? fwd : ant;
+        else if (settle < 1) { const k = settle * settle * (3 - 2 * settle); ang = fwd + (rest - fwd) * k + Math.sin(settle * Math.PI * 3) * (1 - settle) * 0.4 * Math.sin(u * Math.PI); }
+        else ang = rest + (ant - rest) * ph.a;
+        if (y + Math.sin(ang) * seg > 0) ang = Math.sin(ang) > 0 ? 0 : ang; // touched the ground: slide forward along it
+        x += Math.cos(ang) * seg; y += Math.sin(ang) * seg; if (y > 0) y = 0; pts.push([x, y]);
+      }
+      const A = L.accent;
+      for (let i = 0; i < N; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], u = i / N, w = 2.8 - 1.5 * u; // braided leash
+        ctx.strokeStyle = OUT; ctx.lineWidth = w + 1.4; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.strokeStyle = i % 2 ? "#5a3a22" : "#2e1d12"; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+      ctx.strokeStyle = "#6b4423"; ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.stroke(); // handle
+      this.circ(ctx, pts[0][0], pts[0][1], 2.3, "#d9a441", OUT);
+      ctx.save(); ctx.shadowColor = "#ff7a2f"; ctx.shadowBlur = 10; // flames lick off the last two thirds of the leash
+      for (let i = 4; i <= N; i++) { const [px, py] = pts[i], [qx, qy] = pts[i - 1], dx = px - qx, dy = py - qy, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, sgn = ny < 0 ? 1 : -1, ux = dx / len, uy = dy / len;
+        const fl = (0.65 + 0.35 * Math.sin(t * 17 + i * 2.1)) * (i / N) * 7.5 + 2.2, fx = nx * sgn, fy = ny * sgn;
+        ctx.fillStyle = "#ff7a2f"; ctx.beginPath(); ctx.moveTo(px - ux * 1.6, py - uy * 1.6); ctx.quadraticCurveTo(px + fx * fl * 0.55 + ux * fl * 0.25, py + fy * fl * 0.55 + uy * fl * 0.25, px + fx * fl + ux * fl * 0.45, py + fy * fl + uy * fl * 0.45); ctx.quadraticCurveTo(px + fx * fl * 0.35 + ux * fl * 0.5, py + fy * fl * 0.35 + uy * fl * 0.5, px + ux * 1.6, py + uy * 1.6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffc93c"; ctx.beginPath(); ctx.moveTo(px - ux * 1.1, py - uy * 1.1); ctx.quadraticCurveTo(px + fx * fl * 0.4 + ux * fl * 0.2, py + fy * fl * 0.4 + uy * fl * 0.2, px + fx * fl * 0.62 + ux * fl * 0.3, py + fy * fl * 0.62 + uy * fl * 0.3); ctx.quadraticCurveTo(px + fx * fl * 0.25 + ux * fl * 0.35, py + fy * fl * 0.25 + uy * fl * 0.35, px + ux * 1.1, py + uy * 1.1); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      const tip = pts[N]; ctx.save(); ctx.shadowColor = "#fff1b8"; ctx.shadowBlur = 10; this.circ(ctx, tip[0], tip[1], 1.6, "#fff1b8", null); ctx.restore();
+      if (lash > 0.7) { const k = (lash - 0.7) / 0.3; ctx.save(); ctx.globalAlpha *= k; ctx.shadowColor = "#ffc93c"; ctx.shadowBlur = 18; this.circ(ctx, tip[0], tip[1], 3 + 6 * k, "#ffc93c", null); this.circ(ctx, tip[0], tip[1], 1.5 + 2.5 * k, "#ffffff", null); ctx.restore(); } // the crack
+      void OUT;
+    },
     heroCape(ctx, color, t, o) {
       const sway = Math.sin(t * 4) * 2.5 + (o.moving ? -7 : 0);
       this.fs(ctx, color, "rgba(8,10,20,0.6)", () => { ctx.moveTo(-6, -27); ctx.lineTo(6, -27); ctx.lineTo(2 + sway * 0.4, -4); ctx.quadraticCurveTo(-6 + sway, 2, -12 + sway, -6); ctx.closePath(); });
@@ -616,7 +866,13 @@
         ctx.strokeStyle = this.hexA(L.aura, 0.4); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 14, 19, 6.5, 0, 0, TAU); ctx.stroke();
       }
       if (p.invuln > 0 && Math.floor(t * 18) % 2 === 0) ctx.globalAlpha = 0.45;
-      this.drawHero(ctx, L, t, { face: p.face, moving: p.moving, walk: p.walk, seed: 1, attack: G.attackT || 0, aim: G.attackAim || 0, alt: G.attackFlip ? 1 : 0 });
+      // which motion each hand runs: the main hand follows the hero's starting weapon (or the first owned weapon assigned to it), the free hand follows the weapon it carries
+      const kitOf = (w) => (w ? OMR.kitFor(G.heroId, w) : null), mainK = kitOf(G.mainWeapon ? G.mainWeapon() : null);
+      let mainAnim = mainK && mainK.hand === "main" ? mainK.anim : "idle";
+      if (mainAnim === "idle") for (const q of G.weapons || []) { const k = kitOf(q); if (k && k.hand === "main") { mainAnim = k.anim; break; } }
+      const offW = G.offWeapon ? G.offWeapon() : null, offK = kitOf(offW);
+      this.drawHero(ctx, L, t, { face: p.face, moving: p.moving, walk: p.walk, seed: 1, attack: G.attackT || 0, aim: G.attackAim || 0, alt: G.attackFlip ? 1 : 0,
+        hands: G.hands, mainAnim, offAnim: offK ? offK.anim : "idle", offItem: offK ? offK.item : "none", motif: OMR.HERO_MOTIF[G.heroId] });
       // casters: the staff bowl glows brighter as the main weapon's cooldown nears zero (anticipation), then flashes on fire
       if (L.item === "staff" && G.attackSkin && G.attackSkin.origin === "staff") {
         const w = G.weapons.find((q) => q.id === G.startWeaponId || q.id === G.startWeaponEvo), st = w && w.stats;
@@ -630,6 +886,7 @@
     },
 
     // Portrait for DOM cards: draws the hero into a square canvas (CSS-sized), idle animation.
+    heroIdFor(L) { for (const id in OMR.CHARACTERS) if (OMR.CHARACTERS[id].look === L) return id; return "rookie"; },
     drawPortrait(canvas, L, t) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = canvas.clientWidth || parseInt(canvas.getAttribute("width"), 10) || 72;
@@ -641,7 +898,9 @@
       ctx.save(); ctx.translate(w / 2, w * 0.9); ctx.scale(k, k);
       ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(0, 2, 17, 5.5, 0, 0, TAU); ctx.fill();
       if (L.aura) { const r = 34 + Math.sin(t * 3) * 2, g = ctx.createRadialGradient(0, -18, 4, 0, -18, r); g.addColorStop(0, this.hexA(L.aura, 0.4)); g.addColorStop(1, this.hexA(L.aura, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -18, r, 0, TAU); ctx.fill(); }
-      this.drawHero(ctx, L, t, { face: 1, moving: false, walk: 0, seed: 0.3 });
+      // at rest the main hand holds the hero's signature item (look.item); the starting weapon's own motion only if it lives in that hand
+      const id = this.heroIdFor(L), own = OMR.CHARACTERS[id] ? OMR.CHARACTERS[id].weapon : null, k0 = own ? (OMR.KIT[id] || {})[own] : null, inMain = k0 && k0.hand === "main";
+      this.drawHero(ctx, L, t, { face: 1, moving: false, walk: 0, seed: 0.3, motif: OMR.HERO_MOTIF[id], mainAnim: inMain ? k0.anim : "idle", mainItem: L.item, offAnim: k0 && !inMain ? k0.anim : "idle", offItem: k0 && !inMain ? k0.item : "none" });
       ctx.restore();
     },
     rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); },

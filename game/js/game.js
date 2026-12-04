@@ -23,6 +23,17 @@
     // ------------------------------------------------------------------ helpers
     defOf(id) { return OMR.WEAPONS[id] || OMR.EVOLUTIONS[id]; },
     hasWeapon(id) { return this.weapons.some((w) => w.id === id); },
+    hand0() { return { since: 9, cd: 0, cdT: 1, alt: 0, w: null }; },
+    // a weapon fired → its hand restarts its motion (which hand / which motion comes from the hero's kit, see OMR.KIT)
+    pulseHand(hand, w, st) { const h = this.hands && this.hands[hand]; if (!h) return; h.since = 0; h.alt ^= 1; h.w = w; h.cdT = (st && st.cd) || 1; },
+    mainWeapon() { return this.weapons.find((w) => w.id === this.startWeaponId || (this.startWeaponEvo && w.id === this.startWeaponEvo)) || null; },
+    // the weapon currently carried in the free hand: the hero's starting weapon if its kit says hand:"off" (it keeps its hand),
+    // otherwise the first owned weapon (by OMR.OFF_PRIORITY) whose kit entry is hand:"off"
+    offWeapon() {
+      const own = this.mainWeapon(); if (own) { const k = OMR.kitFor(this.heroId, own); if (k && k.hand === "off") return own; }
+      for (const id of OMR.OFF_PRIORITY) { const w = this.weapons.find((q) => q.stats && (OMR.KIND_ID[q.stats.kind] || q.id) === id); if (!w) continue; const k = OMR.kitFor(this.heroId, w); if (k && k.hand === "off") return w; }
+      return null;
+    },
     makeWeapon(id) { return { id, level: 1, cd: 0.4, angle: this.rng() * TAU, stats: null, hitCds: new Map() }; },
     spawnDistance() { return Math.hypot(this.view.w, this.view.h) / 2 + 80; },
     minionFor(t) { return t > 300 ? "skeleton" : t > 120 ? "bat" : "slime"; },
@@ -57,6 +68,7 @@
       this.prevBest = S.best.time || 0;
       const ch = OMR.CHARACTERS[charId];
       this.look = ch.look; this.attackT = 0; this.attackAim = 0; this.attackSkin = OMR.ATTACK[charId] || OMR.ATTACK.rookie; this.heroId = charId;
+      this.hands = { main: this.hand0(), off: this.hand0() }; // per-hand motion clocks (see Render.armPose): since = s since that hand's weapon fired, cd = s until it can fire again
       this.player = { x: 0, y: 0, r: C.PLAYER.radius, hp: 100, maxHp: 100, dirX: 1, dirY: 0, face: 1, walk: 0, moving: false, hurtT: 0, invuln: 0, iframes: 0 };
       this.weapons.push(this.makeWeapon(ch.weapon));
       this.startWeaponId = ch.weapon; this.startWeaponEvo = (OMR.WEAPONS[ch.weapon].evo || {}).id || null; // evolved main weapon keeps the hero's attack skin
@@ -156,6 +168,7 @@
         p.walk += dt * 11;
       } else p.moving = false;
       if (this.attackT > 0) this.attackT = Math.max(0, this.attackT - dt * 3.4); // ~0.3s swing
+      if (this.hands) for (const k of ["main", "off"]) { const h = this.hands[k]; h.since = Math.min(9, h.since + dt); h.cd = h.w ? Math.max(0, h.w.cd) : 0; if (h.w && h.w.stats) h.cdT = h.w.stats.cd || 1; }
       const sp = C.PLAYER.speed * this.stats.speedMul;
       p.x += dx * sp * dt; p.y += dy * sp * dt;
       // Legendary trails leave glowing footprints while moving
@@ -416,6 +429,7 @@
     auraTick(w) {
       const p = this.player, st = w.stats;
       if ((this.attackT || 0) < 0.4) this.attackT = 0.75; // gentle pulse for aura heroes
+      const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, st);
       this.queryGrid(p.x, p.y, st.area + 60, (e) => {
         if (e.dead) return;
         const dx = e.x - p.x, dy = e.y - p.y, rr = st.area + e.r; if (dx * dx + dy * dy > rr * rr) return;
@@ -427,11 +441,19 @@
     mkProj(o) { o.hit = null; o.dead = false; o.retarget = 0; o.target = null; o.chained = null; this.projs.push(o); return o; },
 
     // Where a projectile leaves the hero: skin origin (hero-local px) → world, mirrored by facing, scaled by look.scale.
-    attackOrigin(kind) {
+    attackOrigin(kind, w) {
       const p = this.player, sk = this.attackSkin || OMR.ATTACK.rookie;
       const o = (kind && OMR.ATTACK_ORIGIN[kind]) || (sk.origin && OMR.ATTACK_ORIGIN[sk.origin]) || [0, -20];
       const S = (this.look && this.look.scale) || 1, f = p.face || 1;
-      return { x: p.x + o[0] * S * f, y: p.y + o[1] * S };
+      let x = o[0], y = o[1];
+      // thrown / flung / cast items leave from the hand that performs the motion (see Render.armPose), so the projectile
+      // visibly departs the fist at release; blades/bows/staves keep their bespoke focal points.
+      const kit = w ? OMR.kitFor(this.heroId, w) : null;
+      if (kit && ["throw", "fling", "toss", "skyward", "cast", "bash", "whip"].includes(kit.anim) && OMR.Render && OMR.Render.releasePoint) {
+        const hp = OMR.Render.releasePoint(kit.item, kit.anim, kit.hand === "main");
+        if (hp) { x = hp[0]; y = hp[1]; }
+      }
+      return { x: p.x + x * S * f, y: p.y + y * S };
     },
     // Per-hero signature tweak of a base stat (see OMR.ATTACK_SIG). `k` is the signature key.
     sig(k, base) { const sk = this.attackSkin; return sk && sk.sig && sk.sig[k] !== undefined ? OMR.ATTACK_SIG[k](base, sk.sig[k]) : base; },
@@ -450,7 +472,7 @@
         knock: this.sig("knock", st0.knock), homing: this.sig("homing", st0.homing), chain: this.sig("chain", st0.chain),
         count: this.sig("count", st0.count), burn: this.sig("burn", st0.burn), critBonus: this.sig("crit", st0.critBonus || 0)
       });
-      const o0 = this.attackOrigin(isMain && sk.origin ? sk.origin : HS.origin);
+      const o0 = this.attackOrigin(isMain && sk.origin ? sk.origin : HS.origin, w);
       const skin = sk ? sk.skin : "g_" + st.kind; // "g_<kind>" → Render.drawGenericProj (style-shaped)
       const pal = HS.pal, motif = HS.motif, wcol = st0.color;
       // Auto-aim: directional weapons target the nearest enemy; fall back to movement direction.
@@ -458,6 +480,7 @@
       const base = aim ? Math.atan2(aim.y - o0.y, aim.x - o0.x) : Math.atan2(p.dirY, p.dirX);
       // Attack animation: let the current swing finish before re-triggering, so many weapons don't strobe.
       if ((this.attackT || 0) < 0.55) { this.attackT = 1; this.attackAim = base; this.attackFlip = !this.attackFlip; } // alternate cuts for the sword combo
+      const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, st); // the hand holding this weapon starts its motion
       switch (st.kind) {
         case "slash": {
           for (let i = 0; i < st.count; i++) {

@@ -355,6 +355,41 @@
   OMR.STYLE_ORIGIN = { staff: "staff", bow: "bow", blade: "sword", hand: "hand", body: "center" };
   // small ornament used on trails / accents so same-style heroes still read differently
   OMR.HERO_MOTIF = { rookie: "sparkle", scout: "sparkle", acolyte: "halo", knight: "sparkle", pyromancer: "flame", warden: "leaf", gambler: "die", tempest: "arc", reaper: "wisp", tinkerer: "gear", sunpriest: "rays", dawnbringer: "rays", voidwalker: "star", slimeking: "drop" };
+  // ----------------------------- HELD ITEMS & ATTACK MOTIONS -----------------------------
+  // What a hero physically holds for each weapon and how the arm moves when it fires. hand:"main" = the hand holding the
+  // starting weapon (look.item); hand:"off" = the free hand, which only carries something once that weapon is picked up
+  // (e.g. the Pyromancer's Flame Whip appears in the off-hand when Sword is taken). Keys are the weapon's base kind id;
+  // evolutions inherit their base weapon's entry. `item` → Render.heldItem(), `anim` → Render.armPose().
+  OMR.KIT_DEFAULT = {
+    sword: { item: "sword", anim: "swing", hand: "off" }, knives: { item: "daggers", anim: "fling", hand: "off" },
+    arrows: { item: "bow", anim: "draw", hand: "off" }, bolt: { item: "wand", anim: "cast", hand: "off" },
+    bomb: { item: "bomb", anim: "throw", hand: "off" }, aura: { item: "orb", anim: "bash", hand: "off" },
+    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null
+  };
+  const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
+  OMR.KIT = {
+    rookie:     { sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("bow", "draw"), bolt: O("wand", "cast"), bomb: O("bomb", "throw"), aura: O("shield", "bash"), lightning: O("none", "skyward") },
+    scout:      { arrows: M("bow", "draw"), sword: M("bow", "swing"), knives: O("daggers", "fling"), bolt: O("wand", "cast"), bomb: O("bomb", "throw"), aura: O("orb", "bash"), lightning: O("none", "skyward") },
+    acolyte:    { bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: M("staff", "cast"), lightning: M("staff", "cast"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    knight:     { sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
+    pyromancer: { bomb: M("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("bow", "draw"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") },
+    warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
+    gambler:    { lightning: M("dice", "toss"), bolt: M("dice", "toss"), sword: O("cards", "fling"), knives: O("cards", "fling"), arrows: O("cards", "fling"), bomb: O("bomb", "throw"), aura: O("orb", "bash") },
+    tempest:    { orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("bomb", "throw"), aura: O("orb", "bash") },
+    tinkerer:   { sword: M("wrench", "swing"), lightning: M("wrench", "cast"), bomb: O("bomb", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bolt: O("wand", "cast"), aura: O("none", "bash") },
+    sunpriest:  { bolt: M("book", "cast"), sword: M("book", "cast"), lightning: M("book", "cast"), arrows: M("book", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    dawnbringer:{ sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
+    voidwalker: { lightning: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    slimeking:  { sword: M("none", "idle"), knives: M("none", "idle"), arrows: M("none", "idle"), bolt: M("none", "idle"), bomb: M("none", "idle"), aura: M("none", "idle"), lightning: M("none", "idle"), orbit: M("none", "idle") }
+  };
+  for (const kid in OMR.KIT) if (!OMR.KIT[kid].orbit) OMR.KIT[kid].orbit = { item: "none", anim: "idle", hand: "off" }; // orbit: nothing in hand, the orbs circle the hero
+  // order in which the free hand picks up something to hold (first owned weapon whose kit says hand:"off")
+  OMR.OFF_PRIORITY = ["sword", "knives", "bomb", "arrows", "bolt", "aura", "lightning"];
+  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning" };
+  /** kit entry for a weapon object (by its base kind) and a hero */
+  OMR.kitFor = (heroId, w) => { const kid = w && w.stats ? OMR.KIND_ID[w.stats.kind] : null; return kid ? ((OMR.KIT[heroId] || {})[kid] || OMR.KIT_DEFAULT[kid] || null) : null; };
+
   // hero-flavoured weapon names (codex keeps the generic names). Keyed by weapon id.
   OMR.WEAPON_NOUNS = {
     rookie:      { sword: "Training Sword", bolt: "Steel Dart",    arrows: "Thrown Daggers",  aura: "Grit",           bomb: "Rock",          knives: "Throwing Knives", orbit: "Spinning Blades", lightning: "Sky Bolt" },
@@ -387,7 +422,7 @@
     const e = OMR.EVOLUTIONS[id]; if (e) return ((OMR.HERO_ADJ[heroId] || "") + " " + e.name).trim();
     return id;
   };
-  // exact staff-bowl position (acolyte/voidwalker): derived from Render.heroItem() pivot (15,-16), tilt 0.16, orb (2,-39)
+  // exact staff-bowl position (acolyte/voidwalker): derived from the staff item's pivot at the main hand (15,-16), orb (2,-39) — see Render.heldItem
   OMR.STAFF_BOWL = { x: 23.2, y: -54.2 };
   // per-skin mechanical signatures (multipliers) — applied in fire(); defaults keep base weapon stats
   OMR.ATTACK_SIG = {

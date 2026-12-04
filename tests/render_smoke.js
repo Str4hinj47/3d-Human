@@ -98,7 +98,8 @@ for (const id of OMR.CHAR_ORDER) {
     G.weapons.length = 0; G.weapons.push(G.makeWeapon(wid)); G.computeStats(); // only the picked-up weapon
     const ownSkin = wid === OMR.CHARACTERS[id].weapon ? OMR.ATTACK[id].skin : null; // same kind as the hero's main → bespoke skin
     const e = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: -0.2, dist: 120, force: true }); e.hp = e.maxHp = 1e9; e.vx = e.vy = 0;
-    const kind = G.weapons[0].stats.kind, o = G.attackOrigin(originKey);
+    const kind = G.weapons[0].stats.kind, kit = OMR.kitFor(id, G.weapons[0]), o = G.attackOrigin(originKey, G.weapons[0]); // hand for thrown/flung items, focal point otherwise
+    if (!kit) { tf++; console.log(`STYLE ${id}: ${wid} has no kit entry`); }
     if (kind === "aura" || kind === "orbit") { G.weapons[0].cd = 0; G.step(1 / 60); continue; } // drawn from weapon state, checked by palette below
     fireOnce();
     if (kind === "lightning") { if (!G.parts.some((q) => q.type === "bolt" && (q.skin === "g_lightning" || q.skin === ownSkin) && q.color === pal0)) { tf++; console.log(`STYLE ${id}: ${wid} strike not in hero palette`); } continue; }
@@ -107,10 +108,46 @@ for (const id of OMR.CHAR_ORDER) {
     if ((pr.skin !== "g_" + kind && pr.skin !== ownSkin) || pr.style !== style) { tf++; console.log(`STYLE ${id}: ${wid} skin=${pr.skin} style=${pr.style}`); }
     if (pr.color !== pal0 || !Array.isArray(pr.pal) || pr.pal[0] !== pal0) { tf++; console.log(`STYLE ${id}: ${wid} not in hero palette (${pr.color} vs ${pal0})`); }
     if (Math.abs(pr.x - o.x) > 40 || Math.abs(pr.y - o.y) > 40) { tf++; console.log(`STYLE ${id}: ${wid} left from (${pr.x.toFixed(0)},${pr.y.toFixed(0)}) not the ${originKey} (${o.x.toFixed(0)},${o.y.toFixed(0)})`); }
-    if (style === "staff" && OMR.ATTACK[id].origin === "staff" && Math.abs(pr.y - OMR.STAFF_BOWL.y) > (kind === "slash" ? 12 : 6)) { tf++; console.log(`STYLE ${id}: ${wid} did not leave from the staff bowl (y=${pr.y.toFixed(0)})`); } // sun priest casts from his book
+    if (style === "staff" && OMR.ATTACK[id].origin === "staff" && kit && kit.item === "staff" && Math.abs(pr.y - OMR.STAFF_BOWL.y) > (kind === "slash" ? 12 : 6)) { tf++; console.log(`STYLE ${id}: ${wid} did not leave from the staff bowl (y=${pr.y.toFixed(0)})`); } // weapons cast through the staff leave from its bowl; an off-hand throw leaves from that hand
   }
 }
 console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_ORDER.length} heroes × ${KINDS.length} weapons — every picked-up weapon takes the hero's origin, palette and name`);
+
+// 4b) articulated heroes: every hero × weapon has a kit entry (what is held, which hand, which motion); both hands resolve;
+//    thrown/flung items leave from the hand at release; the off-hand weapon only appears once picked up (pyromancer + sword → whip)
+{
+  let kf = 0; global.__kf = 0; const ANIMS = ["throw", "swing", "whip", "draw", "cast", "bash", "fling", "toss", "skyward", "idle"], ITEMS = ["none", "sword", "bow", "staff", "shield", "bomb", "scythe", "book", "dice", "wrench", "daggers", "cards", "wand", "flask", "rock", "javelin", "orb", "ember", "whip"];
+  for (const id of OMR.CHAR_ORDER) for (const wid of KINDS) { const k = OMR.KIT[id][wid] || OMR.KIT_DEFAULT[wid]; if (!k) { kf++; console.log(`KIT ${id}: ${wid} has no kit`); continue; }
+    if (!ITEMS.includes(k.item) || !ANIMS.includes(k.anim) || !["main", "off"].includes(k.hand)) { kf++; console.log(`KIT ${id}: ${wid} bad entry ${JSON.stringify(k)}`); } }
+  // hand motion: every (anim, item) pair used by a kit produces a visible anticipation (hand far from rest) and returns to rest
+  const pairs = new Set(); for (const hid in OMR.KIT) for (const wid in OMR.KIT[hid]) { const k = OMR.KIT[hid][wid]; if (k) pairs.add(k.anim + "/" + k.item); } for (const wid in OMR.KIT_DEFAULT) { const k = OMR.KIT_DEFAULT[wid]; if (k) pairs.add(k.anim + "/" + k.item); }
+  for (const pair of pairs) { const [anim, item] = pair.split("/");
+    const h = (since, cd) => ({ since, cd, cdT: 1, alt: 0, w: { cd } });
+    const rest = OMR.Render.armPose("main", h(9, 0), item, anim, {}, 0, false, 0), ant = OMR.Render.armPose("main", h(0.95, 0.12), item, anim, {}, 0, false, 0), rel = OMR.Render.armPose("main", h(0.03, 1), item, anim, {}, 0, false, 0);
+    if (![rest, ant, rel].every((a) => Number.isFinite(a.hx) && Number.isFinite(a.hy) && Number.isFinite(a.rot))) { kf++; console.log(`ARM ${anim}/${item}: non-finite pose`); }
+    if (["throw", "swing", "whip", "fling", "toss", "skyward"].includes(anim) && Math.hypot(ant.hx - rest.hx, ant.hy - rest.hy) < 4) { kf++; console.log(`ARM ${anim}/${item}: no anticipation (hand stays at rest)`); }
+    if (["draw", "cast", "bash"].includes(anim) && Math.hypot(ant.hx - rest.hx, ant.hy - rest.hy) + (ant.pull || 0) * 10 + Math.abs(ant.rot - rest.rot) * 10 < 1.5) { kf++; console.log(`ARM ${anim}/${item}: no wind-up before release`); }
+    if (item === "bomb" && anim === "throw" && rel.show > 0.05) { kf++; console.log(`ARM throw/bomb: bomb still in hand at release`); }
+    if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.2, 1), item, anim, {}, 0, false, 0).show > 0.05) { kf++; console.log(`ARM throw/bomb: hand never empties before the reload`); }
+    if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.25, 1), item, anim, {}, 0, false, 0).hy < -21) { kf++; console.log(`ARM throw/bomb: hand does not dip to the belt pouch for the next bomb`); }
+    if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.6, 1), item, anim, {}, 0, false, 0).show < 0.9) { kf++; console.log(`ARM throw/bomb: no new bomb pulled from the pouch`); }
+  }
+  // in-run: pyromancer with bomb only → no off-hand item; + sword → whip in the off hand, bombs leave from the throwing hand
+  OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = "pyromancer";
+  G.startRun("normal", "pyromancer"); G.view = { w: 960, h: 600 }; G.player.x = 0; G.player.y = 0; G.player.face = 1; G.enemies.length = 0; OMR.Input.dx = OMR.Input.dy = 0;
+  G.weapons.length = 0; G.weapons.push(G.makeWeapon("bomb")); G.computeStats();
+  if (G.offWeapon()) { kf++; console.log(`KIT pyromancer: off-hand weapon before any pickup (${G.offWeapon().id})`); }
+  const e2 = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: -0.2, dist: 120, force: true }); e2.hp = e2.maxHp = 1e9; e2.vx = e2.vy = 0;
+  spawned.length = 0; fireOnce(); const pr0 = spawned[0]; const rp = OMR.Render.releasePoint("bomb", "throw", true);
+  if (!pr0 || Math.abs(pr0.x - rp[0]) > 8 || Math.abs(pr0.y - rp[1]) > 8) { kf++; console.log(`KIT pyromancer: bomb did not leave from the hand (${pr0 ? pr0.x.toFixed(0) + "," + pr0.y.toFixed(0) : "none"} vs ${rp[0].toFixed(0)},${rp[1].toFixed(0)})`); }
+  if (!(G.hands.main.since < 0.05) || G.hands.main.w !== G.weapons[0]) { kf++; console.log(`KIT pyromancer: main hand did not start its motion on fire`); }
+  G.weapons.push(G.makeWeapon("sword")); G.computeStats();
+  const ow = G.offWeapon(); if (!ow || ow.id !== "sword") { kf++; console.log(`KIT pyromancer: sword pickup did not go to the off hand (${ow && ow.id})`); }
+  const ok = OMR.kitFor("pyromancer", ow); if (!ok || ok.item !== "whip" || ok.anim !== "whip" || ok.hand !== "off") { kf++; console.log(`KIT pyromancer: off-hand kit is ${JSON.stringify(ok)}`); }
+  for (let i = 0; i < 120; i++) G.step(1 / 60);
+  if (!(G.hands.off.w)) { kf++; console.log(`KIT pyromancer: the whip hand never fired`); }
+  global.__kf = kf; console.log(kf ? `ARTICULATED HEROES: ${kf} failures` : `ARTICULATED HEROES: ${OMR.CHAR_ORDER.length} heroes × ${KINDS.length} weapons have a kit; every motion anticipates → releases → reloads; thrown items leave from the hand; off-hand pickup works (pyromancer + sword → flaming whip)`);
+}
 
 // 5) ambient grade: continuous across the night (no snapping), boss wash eases in/out, dawn differs from night
 let gf = 0, maxStep = 0;
@@ -130,4 +167,4 @@ let gf = 0, maxStep = 0;
   G.boss = null; R.grade = null; R.bossEase = 0;
 }
 console.log(gf ? `AMBIENT GRADE: ${gf} failures` : `AMBIENT GRADE: continuous across the night (max per-second step ${maxStep.toFixed(1)}), boss wash eases in/out, night → dawn differs`);
-process.exit(fails + rf + sf + tf + gf ? 1 : 0);
+process.exit(fails + rf + sf + tf + gf + global.__kf ? 1 : 0);
