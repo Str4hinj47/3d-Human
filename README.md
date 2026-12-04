@@ -67,23 +67,12 @@ Every hero's **main attack is its own** (`OMR.ATTACK` in `config.js`): a project
 **Every other weapon adapts to the hero too** (`OMR.HERO_STYLE`): each hero has a fighting style — `staff` (Acolyte, Tempest, Sun Priest, Voidwalker), `bow` (Scout), `blade` (Rookie, Knight, Reaper, Dawnbringer), `hand` (Pyromancer, Warden, Gambler, Tinkerer) or `body` (Slime King). Any weapon picked up leaves from that focal point (the staff bowl, the bow hand, the sword hand…), is drawn in the hero's shape language and palette, and gets a hero-specific name in cards / build bar / results (`OMR.WEAPON_NOUNS`, codex keeps generic names). A wizard's Sword is a **Holy Crescent** cast from his staff, his Arrows are **Holy Darts**, his Bomb a **Holy Flask**; the Knight's Bolt is a **Sword Beam**, the Gambler's Arrows are **Flying Cards**, her Slash a **Card Fan**, the Slime King's Knives are **Goo Blades**, and so on for all 14 × 8 combinations (`Render.drawGenericProj`, skins `g_<kind>`; aura/orbit/lightning take the palette + the hero's ornament, `Render.motifDeco`). Evolutions keep their mechanics and take the hero palette with an adjective ("Holy Bladesaw").
 
 ## Sound effects
-SFX are **sample-based** (`game/audio/*.ogg`, 62 files / ~770 KB) using Kenney's **CC0** packs pulled from GitHub — *Impact Sounds* (punch/soft/metal hits, bell), *Sci-Fi Sounds* (lasers, explosions, force field), *Digital Audio* (power-ups, zaps, phasers, alarms), *UI Audio* (clicks/switches), *Casino Audio* (chips, cards, dice), *RPG Audio* (knife slices, coins, chop) and *Jingle Sounds* (stingers). See `game/audio/CREDITS.md` for the file-by-file mapping and license. `js/audio.js` maps game events → sample pools (`SAMPLES`) with random variants, ±pitch jitter, per-sound throttling and a 12-voice polyphony cap; hits pick soft/metal variants by enemy type, the Gambler's strike throws dice and her slash flicks cards. Samples decode in the background after the first gesture (hottest first, 3 at a time) and the original **synthesized** sounds remain as fallback (bow shots, sword whoosh, heartbeat, and everything until decoded / if a browser can't decode Vorbis) and as a layered body under big impacts (hurt, explode, thunder, boss, death). Music stays procedural.
+SFX are **real recordings**, not oscillator blips: `game/audio/` holds 132 trimmed, normalized samples (Ogg Vorbis + an MP3 twin for Safari/iOS; a browser downloads only one set, ~1.1 MB, lazily after the first tap — hottest sounds first, 3 at a time). Sources are open-licensed packs pulled from GitHub (`game/audio/CREDITS.md` has the file-by-file table and the required credit lines): Meta's **Oculus Audio Pack 01** (CC BY 4.0 — recorded punches, kicks, swooshes, whooshes, metal impacts, sword clashes, bone cracks, squish, magic spells, orchestral level-up/victory/loss stingers, creature roars, coins, locks, drawers, power-ups), artisticdude's **RPG Sound Pack** and Ogrebane's **Battle Sound Effects** from OpenGameArt (CC0 — real sword swings, unsheathing, chainmail, a bow release, slime squelches, potion bubbles, coins), **rubberduck**'s CC0 packs (fire bursts, explosion, cannon, thunder, gems, books, locks) and Kenney's CC0 packs (knife slices, dice, cards, chips, laser zaps, explosions, UI clicks). 
+
+`js/audio.js` maps game events → sample pools (`SAMPLES`) with random variants, ±pitch jitter, per-sound throttling and a 12-voice polyphony cap. Sword swings play recorded *swings*, kills are heavy punches/kicks (slime-type enemies squish, skeletons crack bones), hits on skeletons ring metal, the bow is a recorded bow release, firebombs add a flame burst under the explosion, equipping a hero unsheathes steel with an armor rustle, chests click open, hearts are potion bubbles, the boss arrives with a creature roar under creeping strings and dies with a blast, a bell and a dying roar, and level-up / dawn / death use orchestral stingers. The original **synthesized** sounds remain as fallback (until decoded, if a file fails) and as a low body under big impacts; the heartbeat and music are still procedural.
 
 ## Ambient grade (living background)
 The backdrop is graded along the run and never snaps (`Render.updateGrade`, keys in `Render.GRADE_KEYS`): moonlit navy → deep violet at the first boss → cold small hours → indigo pre-dawn → warm rose/gold at dawn → morning in endless. Ground tint, horizon wash, light colour and vignette strength interpolate between keys by run time and are eased every frame (~0.6 s), boss fights ease in a crimson wash over ~1 s and ease out on kill. On top sit parallax layers — drifting moonlight/dawn pools, fog banks and rising motes — all cell-hashed and time-driven (no per-frame allocation), so the scene breathes even when you stand still. The title screen drifts its gradient slowly (`titleDrift`/`titleGlow`, disabled under `prefers-reduced-motion`).
-
-## Developer mode (test every skin)
-Open the game with **`?dev=1`** in the URL (e.g. `index.html?dev=1`, or append it to the preview link). The flag is remembered in the save (`settings.dev`), so a plain refresh keeps it; `?dev=0` turns it off. Nothing in `js/dev.js` runs without it, so portal builds stay clean.
-
-A dashed **Developer** panel appears on the title screen:
-
-- **Unlock all heroes** — all 14 selectable immediately (Rookie → Slime King, legendaries included)
-- **+10k coins** · **Max upgrades** · **Reveal codex**
-- **All weapons in runs** — every run starts with all 6 weapon slots filled, so you can check how each hero reshapes every weapon
-- **God mode** — no damage
-- **Reset save** — wipes everything (confirm dialog)
-
-In a run: **F7** level up now · **F8** add a weapon · **F9** god mode. Console: `OMR.Dev.unlockAll() · giveCoins(n) · maxMeta() · revealCodex() · levelUpNow() · addWeapon() · resetSave()`.
 
 ## Tests
 ```
@@ -91,6 +80,7 @@ node tests/sim.js          # headless balance sim: data checks, hero/save migrat
 HERO_SWEEP=1 node tests/sim.js   # 3-run average survival per hero (circle bot)
 node tests/render_smoke.js # draws every hero skin in-run + as a portrait against a strict Canvas2D stub
 node tests/ui_smoke.js     # DOM-stub flow test: hero shop buy/equip/claim gating, legendary auto-grant, results nudge
+node tests/audio_samples.js # sample manifest ↔ folder (Ogg + MP3 twins), decode-all, routing/variants/layering/throttle/polyphony, synth fallback
 npm install && node tests/dom_flow.js   # real-DOM (jsdom) end-to-end: boot → play → level-ups → chest → pause → death → results → heroes/upgrades/codex → share
 npm install && node tests/dom_pixels.js  # real page + real rasterizer (Skia): asserts every portrait and the game canvas actually has painted pixels
 npm test                  # all of the above

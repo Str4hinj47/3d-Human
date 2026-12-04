@@ -30,6 +30,7 @@
     const C = OMR.CHARACTERS;
     const map = (arr) => Array.from(new Set(arr.map((id) => HERO_MIGRATION[id] || id).filter((id) => C[id])));
     data.char = HERO_MIGRATION[data.char] || data.char;
+    if (data.settings) delete data.settings.dev;
     data.unlocked = Array.isArray(data.unlocked) ? map(data.unlocked) : [];
     if (!data.unlocked.includes("rookie")) data.unlocked.unshift("rookie");
     if (!C[data.char] || !data.unlocked.includes(data.char)) data.char = "rookie";

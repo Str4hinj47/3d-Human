@@ -10,7 +10,6 @@
     OMR.UI.init();
     OMR.Render.init(canvas);
     OMR.Save.load();
-    if (OMR.Dev) OMR.Dev.init(); // no-op unless the page was opened with ?dev=1
     OMR.Audio.sfxOn = !!OMR.Save.data.settings.sfx;
     OMR.Audio.musicOn = !!OMR.Save.data.settings.music;
     OMR.Input.init(canvas, () => OMR.Audio.unlock());

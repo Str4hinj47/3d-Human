@@ -66,11 +66,11 @@
     show(name) { for (const s of SCREENS) this.el["screen-" + s].classList.toggle("hidden", s !== name); this.resetInput(); },
     // Overlays swallow pointer events, so drop any stale joystick/mouse state when one opens.
     resetInput() { const I = OMR.Input; if (!I) return; I.touch = null; I.mouse.down = false; },
-    hideAll() { for (const s of SCREENS) this.el["screen-" + s].classList.add("hidden"); if (OMR.Dev) OMR.Dev.sync(); },
+    hideAll() { for (const s of SCREENS) this.el["screen-" + s].classList.add("hidden"); },
     showHUD(v) { this.el.hud.classList.toggle("hidden", !v); if (v) this._last = {}; },
     hideLoading() { this.el.loading.classList.add("hidden"); },
 
-    showTitle() { this.hideAll(); this.showHUD(false); this.refreshTitle(); this.show("title"); if (OMR.Dev) OMR.Dev.sync(); },
+    showTitle() { this.hideAll(); this.showHUD(false); this.refreshTitle(); this.show("title"); },
     refreshTitle() {
       const S = OMR.Save.data, E = this.el, ch = OMR.CHARACTERS[S.char] || OMR.CHARACTERS.rookie;
       E["t-coins"].textContent = fmtN(S.coins);

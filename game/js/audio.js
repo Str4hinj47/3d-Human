@@ -39,32 +39,38 @@
     // layer: also play the synth underneath (body for big impacts). with: companion samples always played too.
     // variants: alternate pools chosen by play(name, {soft|metal}). all: play every file (staggered).
     SAMPLES: {
-      hit:      { files: ["hit_1", "hit_2", "hit_3"], gain: 0.32, var: 0.14, ms: 45, variants: { soft: ["hit_soft_1"], metal: ["hit_metal_1", "hit_metal_2"] } },
-      kill:     { files: ["kill_1", "kill_2", "chop_1"], gain: 0.45, var: 0.12, ms: 50, variants: { soft: ["kill_soft_1"] } },
-      hurt:     { files: ["hurt_1"], gain: 0.55, var: 0.05, layer: true },
-      gem:      { files: ["gem_1", "gem_2", "gem_3"], gain: 0.28, var: 0.16, ms: 55 },
-      coin:     { files: ["coin_1", "coin_2", "coin_3"], gain: 0.45, var: 0.08, ms: 40 },
-      click:    { files: ["click_1", "click_2", "click_3", "click_4"], gain: 0.5, var: 0.05 },
-      pick:     { files: ["switch_1", "click_2"], gain: 0.5, var: 0.04 },
-      equip:    { files: ["draw_1", "metal_1"], gain: 0.5, var: 0.04 },
+      // — melee: recorded sword swings (artisticdude RPG pack, Ogrebane, Oculus swooshes) —
+      whoosh:   { files: ["swing_1", "swing_2", "swing_3", "swish_1", "swish_3", "swoosh_1", "swoosh_2", "swoosh_3", "whoosh_m_1"], gain: 0.5, var: 0.1, ms: 110 },
+      shoot:    { files: ["bow_1"], gain: 0.6, var: 0.08, ms: 70 }, // real bow release
+      knife:    { files: ["knife_1", "knife_2", "whoosh_s_1", "whoosh_s_2", "whoosh_s_3"], gain: 0.42, var: 0.14, ms: 60 }, // slices + small whooshes
+      zap:      { files: ["rpg_spell_1", "rpg_spell_2", "spell_1", "magic_1", "laser_1", "pew_1"], gain: 0.42, var: 0.08, ms: 80 }, // spell casts
+      hit:      { files: ["punch_1", "punch_2", "punch_3", "punch_4", "hit_1", "hit_2"], gain: 0.4, var: 0.12, ms: 45, // recorded punches
+                  variants: { soft: ["slime_1", "slime_2", "slime_3", "slime_5", "rd_slime_1", "hit_soft_1"], metal: ["metal_hit_1", "metal_hit_3", "metal_hit_5", "clash_1", "sword_hit_1", "sword_hit_2", "hit_metal_1", "hit_metal_2"] } },
+      kill:     { files: ["punch_hard_1", "punch_hard_2", "punch_hardst_1", "kick_1", "kick_2", "kill_1", "kill_2", "chop_1"], gain: 0.5, var: 0.1, ms: 50,
+                  variants: { soft: ["squish_1", "squish_2", "squish_3", "kill_soft_1"], metal: ["bones_1", "skull_1", "metal_hit_2", "metal_ring_1"] } }, // squish / bones crack
+      hurt:     { files: ["punch_hardst_1", "hurt_1"], gain: 0.55, var: 0.05, layer: true },
+      gem:      { files: ["gem_1", "gem_2", "gem_3", "item_gem_1", "item_gem_4"], gain: 0.3, var: 0.14, ms: 55 },
+      coin:     { files: ["coin_rpg_1", "coin_rpg_2", "coin_rpg_3", "coin_drop_1", "item_coins_1", "coin_3"], gain: 0.45, var: 0.08, ms: 40 }, // real coins
+      click:    { files: ["click_1", "click_2", "click_3"], gain: 0.5, var: 0.05 },
+      pick:     { files: ["rpg_book_1", "rpg_book_2"], gain: 0.5, var: 0.06 }, // page flip when you take a card
+      equip:    { files: ["unsheathe_1", "unsheathe_3", "unsheathe_5"], with: ["armor_1", "chainmail_1", "cloth_1"], gain: 0.5, var: 0.04 }, // wield: steel leaves the scabbard, armor rustles
       error:    { files: ["error_1"], gain: 0.5, var: 0 },
-      levelup:  { files: ["levelup_1", "levelup_2", "levelup_3"], gain: 0.5, var: 0.04 },
-      chest:    { files: ["chest_1"], gain: 0.55, var: 0.03 },
-      heart:    { files: ["pep_1", "pep_2"], gain: 0.5, var: 0.05 },
-      magnet:   { files: ["rise_1", "rise_2"], gain: 0.42, var: 0.05 },
-      revive:   { files: ["jump_1", "rise_2"], gain: 0.5, var: 0 },
-      evolve:   { files: ["stinger_steel_1", "stinger_steel_2"], gain: 0.5, var: 0, layer: true },
-      dawn:     { files: ["stinger_hit_1", "stinger_hit_2", "stinger_hit_3"], gain: 0.5, var: 0 },
-      boss:     { files: ["stinger_nes_1", "alarm_1"], with: ["field_1"], gain: 0.45, var: 0, layer: true }, // alarm over a force-field hum
+      levelup:  { files: ["lvl_orch_1", "lvl_mallet_1"], gain: 0.5, var: 0.03 }, // orchestral stingers
+      chest:    { files: ["unlock_1", "rd_lock_open_1"], with: ["drawer_1", "door_open_1"], gain: 0.5, var: 0.04 }, // lock clicks, lid slides
+      heart:    { files: ["bubble_1", "bubble_2", "bubble_3", "bottle_1", "pep_1"], gain: 0.5, var: 0.06 }, // potion
+      magnet:   { files: ["belltree_up_1", "rise_1", "rise_2"], gain: 0.45, var: 0.04 },
+      revive:   { files: ["powerup_1", "powerup_2", "jump_1", "rise_2"], gain: 0.5, var: 0.04 },
+      evolve:   { files: ["stinger_steel_1", "stinger_steel_2"], with: ["anvil_1", "blade_1", "blade_2"], gain: 0.5, var: 0, layer: true }, // forged on an anvil
+      dawn:     { files: ["victory_1"], gain: 0.5, var: 0 },
+      boss:     { files: ["roar_1", "roar_2", "creature_roar_1", "creature_roar_3"], with: ["strings_1"], gain: 0.5, var: 0.04, layer: true }, // creature roar under creeping strings
       swarm:    { files: ["alarm_2"], gain: 0.4, var: 0, layer: true },
-      bossdie:  { files: ["boom_low_1", "bell_1"], gain: 0.6, var: 0, layer: true, all: true },
-      death:    { files: ["fall_1"], gain: 0.5, var: 0, layer: true },
-      zap:      { files: ["pew_1", "pew_2", "pew_3", "retro_1"], gain: 0.4, var: 0.1, ms: 80 },
-      thunder:  { files: ["thunder_1", "thunder_2"], with: ["zap_1", "zap_2", "zap_3"], gain: 0.45, var: 0.08, layer: true }, // big zap + electric crack
+      bossdie:  { files: ["boom_low_1", "bell_1", "roar_rev_1"], gain: 0.6, var: 0, layer: true, all: true }, // blast + bell + dying roar
+      death:    { files: ["loss_1"], with: ["fall_1"], gain: 0.5, var: 0 }, // orchestral loss
+      thunder:  { files: ["thunder_3", "thunder_1", "thunder_2"], with: ["zap_1", "zap_2"], gain: 0.5, var: 0.06, layer: true },
       dice:     { files: ["dice_1", "dice_2"], gain: 0.5, var: 0.06, layer: true },
       cards:    { files: ["cards_1", "cards_2"], gain: 0.45, var: 0.08 },
-      explode:  { files: ["boom_1"], gain: 0.55, var: 0.1, layer: true },
-      knife:    { files: ["knife_1", "knife_2"], gain: 0.42, var: 0.16, ms: 60 }
+      explode:  { files: ["explosion_1", "cannon_1", "boom_1"], gain: 0.55, var: 0.1, layer: true },
+      fire:     { files: ["fire_1", "fire_2", "fire_3", "fire_5", "fire_7"], gain: 0.55, var: 0.1, ms: 90, layer: true } // firebomb burst / burning ground
     },
     buf: {}, _loading: false, _voices: 0,
 
@@ -72,7 +78,10 @@
     loadSamples() {
       if (this._loading || !this.ctx || typeof fetch !== "function") return;
       this._loading = true;
-      const hot = ["hit_1", "gem_1", "kill_1", "pew_1", "knife_1", "click_1", "zap_1"];
+      const hot = ["swing_1", "punch_1", "hit_1", "gem_1", "coin_rpg_3", "knife_1", "click_1", "rpg_spell_1", "slime_1", "bow_1"];
+      // Vorbis everywhere except Safari/iOS, which get the MP3 copies (only one set is ever fetched)
+      const probe = typeof document !== "undefined" && document.createElement("audio");
+      const ext = probe && probe.canPlayType && probe.canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "mp3";
       const files = [...new Set(Object.values(this.SAMPLES).flatMap((d) => d.files.concat(d.with || [], ...Object.values(d.variants || {}))))];
       files.sort((a, b) => (hot.includes(b) ? 1 : 0) - (hot.includes(a) ? 1 : 0));
       let i = 0;
@@ -80,7 +89,7 @@
       const next = () => {
         if (i >= files.length || !this.ctx) return;
         const f = files[i++];
-        fetch("audio/" + f + ".ogg").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(decode)
+        fetch("audio/" + f + "." + ext).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(decode)
           .then((b) => { this.buf[f] = b; }).catch(() => { /* keep synth for this file */ }).then(next);
       };
       for (let k = 0; k < 3; k++) next();
@@ -184,6 +193,7 @@
         case "thunder": this.noise({ freq: 500, dur: 0.3, vol: 0.14, type: "lowpass" }); this.tone({ type: "square", f0: 1800, f1: 200, dur: 0.15, vol: 0.05, filter: 3000 }); break;
         case "zap": if (this.throttled("zap", 80)) return; this.tone({ type: "square", f0: 1400 + r() * 400, f1: 300, dur: 0.08, vol: 0.035, filter: 3000 }); break;
         case "whoosh": if (this.throttled("whoosh", 120)) return; this.noise({ freq: 700, dur: 0.12, vol: 0.04, type: "bandpass", q: 0.6 }); break;
+        case "fire": if (this.throttled("fire", 120)) return; this.noise({ freq: 1400, dur: 0.35, vol: 0.09, type: "bandpass", q: 0.5 }); this.noise({ freq: 260, dur: 0.6, vol: 0.12, type: "lowpass", q: 0.7, delay: 0.05 }); break;
       }
     },
 

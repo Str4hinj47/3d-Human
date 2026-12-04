@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "game"), AUDIO_DIR = path.join(ROOT, "audio");
 global.window = global; global.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; global.performance = { now: () => Date.now() };
-global.document = { createElement: () => ({}), addEventListener() {}, getElementById: () => null, querySelectorAll: () => [] };
+global.document = { createElement: () => ({ canPlayType: () => "probably" }), addEventListener() {}, getElementById: () => null, querySelectorAll: () => [] };
 global.location = { search: "", hostname: "localhost", referrer: "" };
 global.OMR = { UI: new Proxy({}, { get: () => () => {} }), SDK: new Proxy({}, { get: () => () => {} }), Input: {} };
 (0, eval)(fs.readFileSync(path.join(ROOT, "js", "audio.js"), "utf8"));
@@ -32,10 +32,14 @@ global.fetch = (url) => { const f = path.join(ROOT, url); if (!fs.existsSync(f))
   for (const s of stems) ok(onDisk.has(s), `sample "${s}" listed in SAMPLES but missing from game/audio`);
   for (const f of onDisk) ok(stems.has(f), `file ${f}.ogg in game/audio is not used by any sound`);
   for (const [name, d] of Object.entries(A.SAMPLES)) ok(d.files.length > 0 && d.gain > 0 && d.gain <= 1, `sound "${name}" has files and sane gain`);
-  const totalKB = [...onDisk].reduce((n, f) => n + fs.statSync(path.join(AUDIO_DIR, f + ".ogg")).size, 0) / 1024;
-  ok(totalKB < 1500, `sample set is small (${totalKB | 0} KB)`);
+  const mp3s = new Set(fs.readdirSync(AUDIO_DIR).filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, "")));
+  ok(mp3s.size === onDisk.size && [...onDisk].every((f) => mp3s.has(f)), "every Ogg has an MP3 twin (Safari/iOS fallback; a browser fetches only one set)");
+  const totalKB = [...onDisk].reduce((n, f) => n + fs.statSync(path.join(AUDIO_DIR, f + ".ogg")).size + fs.statSync(path.join(AUDIO_DIR, f + ".mp3")).size, 0) / 1024;
+  const oggKB = [...onDisk].reduce((n, f) => n + fs.statSync(path.join(AUDIO_DIR, f + ".ogg")).size, 0) / 1024;
+  ok(Math.max(oggKB, totalKB - oggKB) < 1500, `sample set a browser actually downloads is small (ogg ${oggKB | 0} KB / mp3 ${(totalKB - oggKB) | 0} KB)`);
   // every ogg is really an ogg
   for (const f of onDisk) ok(fs.readFileSync(path.join(AUDIO_DIR, f + ".ogg")).subarray(0, 4).toString() === "OggS", `${f}.ogg is Ogg Vorbis`);
+  for (const f of mp3s) { const h = fs.readFileSync(path.join(AUDIO_DIR, f + ".mp3")); ok(h.subarray(0, 3).toString("latin1") === "ID3" || (h[0] === 0xff && (h[1] & 0xe0) === 0xe0), `${f}.mp3 is MPEG audio`); }
 
   // 2) boot + load: before decode → synth; after → samples
   const synthCalls = []; A.synth = (n) => synthCalls.push(n); A.startMusic = () => {};
@@ -63,13 +67,16 @@ global.fetch = (url) => { const f = path.join(ROOT, url); if (!fs.existsSync(f))
   await new Promise((r) => setTimeout(r, 20));
   ok(started.filter((n) => n.isSample).length === 1 && synthCalls.length === 0, "hit is throttled to one voice per 45 ms (and does not fall through to the synth)");
   started.length = 0; A.play("thunder"); await new Promise((r) => setTimeout(r, 10));
-  ok(started.filter((n) => n.isSample).length === 2 && started.some((n) => n.buffer === A.buf.thunder_1 || n.buffer === A.buf.thunder_2) && started.some((n) => n.buffer === A.buf.zap_1 || n.buffer === A.buf.zap_2 || n.buffer === A.buf.zap_3), "thunder = big zap + electric crack companion");
+  ok(started.filter((n) => n.isSample).length === 2 && started.some((n) => ["thunder_1", "thunder_2", "thunder_3"].some((f) => n.buffer === A.buf[f])) && started.some((n) => n.buffer === A.buf.zap_1 || n.buffer === A.buf.zap_2), "thunder = big zap + electric crack companion");
 
   // 5) variant hints
   A._last = {}; started.length = 0; A.play("hit", { soft: true }); await new Promise((r) => setTimeout(r, 10));
-  ok(started.length === 1 && started[0].buffer === A.buf.hit_soft_1, "soft hint picks the soft impact");
+  const inPool = (f) => A.SAMPLES.hit.variants[f].map((n) => A.buf[n]).includes(started[0].buffer);
+  ok(started.length === 1 && inPool("soft"), "soft hint picks a soft (slime) impact");
   A._last = {}; started.length = 0; A.play("hit", { metal: true }); await new Promise((r) => setTimeout(r, 10));
-  ok(started.length === 1 && [A.buf.hit_metal_1, A.buf.hit_metal_2].includes(started[0].buffer), "metal hint picks a metal impact");
+  ok(started.length === 1 && inPool("metal"), "metal hint picks a metal impact");
+  A._last = {}; started.length = 0; A.play("kill", { metal: true }); await new Promise((r) => setTimeout(r, 10));
+  ok(started.length === 1 && A.SAMPLES.kill.variants.metal.map((n) => A.buf[n]).includes(started[0].buffer), "skeleton kills crunch bones");
 
   // 6) polyphony cap: ≤ 12 simultaneous sample voices
   await new Promise((r) => setTimeout(r, 30)); started.length = 0; A._voices = 0;
@@ -80,10 +87,13 @@ global.fetch = (url) => { const f = path.join(ROOT, url); if (!fs.existsSync(f))
   ok(A._voices >= 0, "voice counter stays sane");
 
   // 7) unknown sound → synth only, no crash
-  synthCalls.length = 0; A.play("whoosh"); ok(synthCalls.includes("whoosh"), "sounds without samples (whoosh/shoot/heartbeat) still use the synth");
+  synthCalls.length = 0; started.length = 0; A.play("heartbeat"); ok(synthCalls.includes("heartbeat") && !started.length, "synth-only sounds (heartbeat) never touch the sampler");
+  A._last = {}; A.play("whoosh"); await new Promise((r) => setTimeout(r, 10)); ok(started.length === 1 && !synthCalls.includes("whoosh"), "sword whoosh now comes from a recorded swing, not the synth");
+  A._last = {}; started.length = 0; A.play("shoot"); await new Promise((r) => setTimeout(r, 10)); ok(started.length === 1 && started[0].buffer === A.buf.bow_1, "bow shot uses the recorded bow");
+  A._last = {}; started.length = 0; A.play("equip"); await new Promise((r) => setTimeout(r, 10)); ok(started.length === 2, "wielding a hero = unsheathe + armor rustle");
 
   // 8) a missing file keeps the synth for that sound (simulate: drop a buffer)
-  delete A.buf.thunder_1; delete A.buf.thunder_2; started.length = 0; A.play("thunder");
+  for (const f of ["thunder_1", "thunder_2", "thunder_3", "zap_1", "zap_2"]) delete A.buf[f]; A._last = {}; started.length = 0; synthCalls.length = 0; A.play("thunder");
   ok(started.length === 0 && synthCalls.includes("thunder"), "undecoded files fall back to the synth");
 
   console.log(fails ? `AUDIO SAMPLES: ${fails} failures` : `AUDIO SAMPLES: ${stems.size} files / ${totalKB | 0} KB, all decode; routing, variants, layering, throttle and polyphony OK`);

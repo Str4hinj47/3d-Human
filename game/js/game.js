@@ -60,7 +60,6 @@
       this.player = { x: 0, y: 0, r: C.PLAYER.radius, hp: 100, maxHp: 100, dirX: 1, dirY: 0, face: 1, walk: 0, moving: false, hurtT: 0, invuln: 0, iframes: 0 };
       this.weapons.push(this.makeWeapon(ch.weapon));
       this.startWeaponId = ch.weapon; this.startWeaponEvo = (OMR.WEAPONS[ch.weapon].evo || {}).id || null; // evolved main weapon keeps the hero's attack skin
-      if (OMR.Dev && OMR.Dev.allWeapons) for (const id in OMR.WEAPONS) { if (this.weapons.length >= C.WEAPON_SLOTS) break; if (!this.hasWeapon(id)) { this.weapons.push(this.makeWeapon(id)); OMR.Save.discover("weapons", id); } } // developer mode: start with every weapon
       OMR.Save.discover("weapons", ch.weapon);
       this.computeStats();
       this.player.hp = this.player.maxHp;
@@ -175,7 +174,6 @@
     hurtPlayer(dmg) {
       const p = this.player;
       if (this.state !== "playing") return;
-      if (OMR.Dev && OMR.Dev.god) return; // developer mode: F9 god mode
       if ((p.invuln > 0 || p.iframes > 0) && dmg < 1000) return;
       const d = Math.max(1, dmg - this.stats.armor);
       p.hp -= d; p.hurtT = 0.18; p.iframes = 0.35; this.hurtFlash = Math.min(1, this.hurtFlash + 0.45);
@@ -360,7 +358,7 @@
       const boss = !!e.def.boss;
       this.spawnParts(e.x, e.y, boss ? 40 : e.elite ? 18 : 7, e.def.color, boss ? 320 : 130, boss ? 5 : 3);
       this.dropGem(e.x, e.y, e.xp);
-      OMR.Audio.play("kill", { soft: /slime|bat|ghost|spitter/.test(e.type) });
+      OMR.Audio.play("kill", { soft: /slime|bat|ghost|spitter/.test(e.type), metal: /skeleton/.test(e.type) });
       if (this.combo > 0 && this.combo % 25 === 0) { this.addText(this.player.x, this.player.y - 50, this.combo + " COMBO", "#ffc93c", 1, 20); }
       if (boss) {
         if (e.type !== "death") {
@@ -548,6 +546,7 @@
         const crit = this.rng() < this.stats.crit; const l = Math.hypot(dx, dy) || 1;
         this.hitEnemy(e, pr.dmg * (crit ? 2 : 1), dx / l, dy / l, crit);
       });
+      if (pr.burn) OMR.Audio.play("fire"); // firebomb: real flame burst under the explosion
       if (pr.burn) this.zones.push({ x: pr.x, y: pr.y, r: st_area * 0.75, life: 3.5, maxLife: 3.5, dps: pr.dmg * 0.3, tick: 0 });
     },
 

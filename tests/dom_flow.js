@@ -73,6 +73,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(d.querySelectorAll("svg.ic").length >= 30, "static icons injected (" + d.querySelectorAll("svg.ic").length + ")");
   noBadText("#screen-title", "title");
   console.log("boot ok · title:", d.getElementById("t-char-name").textContent, "·", d.getElementById("codex-badge").textContent);
+  ok(!d.getElementById("dev-panel") && !w.OMR.Dev, "no test hooks shipped: no panel, no console API");
 
   // ---- title → upgrades / codex / heroes overlays ----
   click("#btn-upgrades"); await sleep(50); ok(visible("screen-upgrades"), "upgrades opens"); ok(d.querySelectorAll(".up-item").length === OMR().META.length, "10 upgrade rows"); noBadText("#screen-upgrades", "upgrades");
@@ -141,56 +142,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const hit = [...d.querySelectorAll("body *")].filter((n) => n.children.length === 0 && EMOJI.test(n.textContent) && !n.closest(".ic-emo")).map((n) => n.textContent.trim().slice(0, 30));
   ok(hit.length === 0, "emoji only inside .ic-emo powerup icons" + (hit.length ? ": " + hit.join(", ") : ""));
   ok(d.querySelectorAll(".ic-emo").length > 0, "powerup emoji present in DOM (" + d.querySelectorAll(".ic-emo").length + ")");
-
-  // ---- developer mode: ?dev=1 unlocks everything for skin testing ----
-  { const failsBefore = fails.length;
-    const dom2 = await JSDOM.fromURL(`http://127.0.0.1:${port}/index.html?dev=1`, {
-      runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, virtualConsole: vc,
-      beforeParse(window) {
-        window.HTMLCanvasElement.prototype.getContext = function () { return (this.__ctx = this.__ctx || makeCtx(this)); };
-        window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-        window.confirm = () => false;
-      },
-    });
-    const w2 = dom2.window, d2 = w2.document;
-    for (let i = 0; i < 60 && !d2.getElementById("loading").classList.contains("hidden"); i++) await sleep(100);
-    const OM2 = w2.OMR, G2 = OM2.Game;
-    ok(OM2.Dev && OM2.Dev.enabled, "?dev=1 enables developer mode");
-    ok(!d2.getElementById("dev-panel").classList.contains("hidden"), "developer panel visible on the title screen");
-    d2.querySelector('[data-dev="unlock"]').click(); await sleep(30);
-    ok(OM2.Save.data.unlocked.length === OM2.CHAR_ORDER.length, "Unlock all heroes → " + OM2.Save.data.unlocked.length + " unlocked");
-    const coins0 = OM2.Save.data.coins; d2.querySelector('[data-dev="coins"]').click(); await sleep(30);
-    ok(OM2.Save.data.coins === coins0 + 10000, "+10k coins");
-    d2.querySelector('[data-dev="meta"]').click(); await sleep(30);
-    ok(OM2.META.every((m) => OM2.Save.data.upgrades[m.id] === m.max), "Max upgrades");
-    d2.querySelector('[data-dev="codex"]').click(); await sleep(30);
-    ok(OM2.Save.discoveredCount() === OM2.Save.totalCodex(), "Reveal codex (" + OM2.Save.discoveredCount() + "/" + OM2.Save.totalCodex() + ")");
-    d2.querySelector('[data-dev="weapons"]').click(); await sleep(30);
-    ok(OM2.Dev.allWeapons === true && d2.querySelector('[data-dev-state="weapons"]').textContent === "on", "all-weapons toggle shows on");
-    d2.getElementById("btn-chars").click(); await sleep(50);
-    ok(d2.querySelectorAll(".char-card").length === OM2.CHAR_ORDER.length && d2.querySelectorAll(".char-card.locked, .char-card[data-locked=\"1\"]").length === 0, "heroes screen: every hero selectable");
-    d2.querySelector("#screen-chars [data-close]").click(); await sleep(50);
-    ok(!d2.getElementById("dev-panel").classList.contains("hidden"), "panel back after closing the heroes screen");
-    d2.getElementById("btn-play").click(); await sleep(150);
-    ok(G2.state === "playing" && G2.weapons.length === OM2.CONFIG.WEAPON_SLOTS, "run starts with every weapon slot filled (" + G2.weapons.length + ")");
-    ok(d2.getElementById("dev-panel").classList.contains("hidden"), "panel hidden during a run");
-    w2.dispatchEvent(new w2.KeyboardEvent("keydown", { key: "F9" })); await sleep(30);
-    ok(OM2.Dev.god === true, "F9 toggles god mode");
-    const hp0 = G2.player.hp; G2.hurtPlayer(50); ok(G2.player.hp === hp0, "god mode: no damage");
-    w2.dispatchEvent(new w2.KeyboardEvent("keydown", { key: "F7" })); await sleep(50);
-    ok(G2.state === "levelup" && !d2.getElementById("screen-levelup").classList.contains("hidden"), "F7 opens the level-up screen");
-    OM2.UI.pickByKey(1); await sleep(50);
-    ok(G2.state === "playing", "pick resumes");
-    w2.close();
-    // and a normal boot never shows it
-    const dom3 = await JSDOM.fromURL(`http://127.0.0.1:${port}/index.html`, { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, virtualConsole: vc,
-      beforeParse(window) { window.HTMLCanvasElement.prototype.getContext = function () { return (this.__ctx = this.__ctx || makeCtx(this)); }; window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} }); } });
-    const w3 = dom3.window, d3 = w3.document;
-    for (let i = 0; i < 60 && !d3.getElementById("loading").classList.contains("hidden"); i++) await sleep(100);
-    ok(d3.getElementById("dev-panel").classList.contains("hidden") && !w3.OMR.Dev.enabled, "without ?dev the panel stays hidden");
-    w3.close();
-    console.log(`developer mode: ${fails.length - failsBefore === 0 ? "all checks passed" : (fails.length - failsBefore) + " FAILED"} (unlock-all, coins, meta, codex, all-weapons run, F7/F9, hidden without ?dev)`);
-  }
 
   console.log(`\ndraw calls: ${drawCalls} · unknown ctx members: ${[...unknown].join(", ") || "none"}`);
   if (errors.length) { console.log("ERRORS (" + errors.length + "):"); for (const e of errors.slice(0, 8)) console.log("  " + e); }
