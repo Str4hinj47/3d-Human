@@ -1,0 +1,480 @@
+/* =====================================================================
+   ONE MORE RUN — config.js
+   All tuning + content data. Balance changes happen here only.
+   ===================================================================== */
+(function () {
+  const OMR = (window.OMR = window.OMR || {});
+  OMR.VERSION = "0.1.0";
+  OMR.TITLE = "ONE MORE RUN";
+
+  const TAU = Math.PI * 2;
+
+  OMR.CONFIG = {
+    RUN_LENGTH: 600, // seconds until dawn
+    STEP: 1 / 60,
+    PLAYER: { hp: 100, speed: 195, radius: 13, pickup: 72 },
+    MAX_ENEMIES: 320,
+    MAX_PARTICLES: 420,
+    MAX_TEXTS: 70,
+    MAX_GEMS: 240,
+    WEAPON_SLOTS: 6,
+    PASSIVE_SLOTS: 6,
+    CRIT_BASE: 0.05,
+    // XP curve: first level-up ≈ 10s, then ~1 level / 15-20s early, ~1 / 45-60s late → ~30-35 upgrades in a full run
+    xpNeed: (lvl) => Math.floor(3 + lvl * 2.5 + Math.pow(lvl, 1.9)),
+    // Gentle first two minutes, then exponential-ish HP growth so late builds still face a wall of flesh
+    hpScale: (min) => Math.pow(1.15, Math.max(0, min - 1) * 1.75) * (1 + 0.12 * min),
+    dmgScale: (min) => 1 + 0.06 * min,
+    speedScale: (min) => 1 + 0.05 * min,
+    rateScale: (min) => Math.max(0.3, 1 - 0.08 * min),
+    coinsFor: (r) => Math.floor(r.kills * 0.3 + r.level * 4 + r.time * 0.2 + r.bossKills * 25 + r.chestsOpened * 5),
+    metaCost: (lvl) => Math.floor(25 * Math.pow(lvl + 1, 1.6)),
+    fmtTime: (s) => {
+      s = Math.max(0, Math.floor(s));
+      const m = Math.floor(s / 60), ss = s % 60;
+      return m + ":" + (ss < 10 ? "0" : "") + ss;
+    },
+  };
+
+  // Describe a level-up modifier for card text
+  function describe(mods) {
+    const out = [];
+    for (const k in mods) {
+      const v = mods[k];
+      switch (k) {
+        case "dmg": out.push("+" + v + " damage"); break;
+        case "count": out.push("+" + v + (v > 1 ? " projectiles" : " projectile")); break;
+        case "area": out.push("+" + v + " size"); break;
+        case "cd": out.push(v < 0 ? "Cooldown −" + Math.abs(v).toFixed(2) + "s" : "Cooldown +" + v + "s"); break;
+        case "pierce": out.push("+" + v + " pierce"); break;
+        case "speed": out.push("+" + v + " projectile speed"); break;
+        case "life": out.push("+" + v + "s duration"); break;
+        case "knock": out.push("+" + v + " knockback"); break;
+        case "homing": out.push("Better homing"); break;
+        case "slow": out.push("Slows enemies"); break;
+        case "critBonus": out.push("+" + Math.round(v * 100) + "% crit"); break;
+        case "spread": out.push("+" + v + "° spread"); break;
+        case "orbitR": out.push("+" + v + " orbit radius"); break;
+        case "orbitSpeed": out.push("Faster orbit"); break;
+        case "burn": out.push("Leaves burning ground"); break;
+        case "chain": out.push("Chains to " + v + " more"); break;
+        default: out.push("+" + v + " " + k);
+      }
+    }
+    return out.join(" · ");
+  }
+  OMR.describeMods = describe;
+
+  // ----------------------------- WEAPONS -----------------------------
+  // kinds: slash | bolt | arrows | aura | bomb | knives | orbit | lightning
+  OMR.WEAPONS = {
+    sword: {
+      name: "Sword", icon: "⚔️", color: "#dfe9ff", kind: "slash", maxLevel: 8,
+      desc: "Slashes at the nearest enemy.",
+      base: { cd: 0.85, dmg: 16, count: 1, area: 80, speed: 240, pierce: 99, life: 0.17, knock: 90 },
+      levels: [
+        { dmg: 6 }, { area: 22 }, { cd: -0.15 }, { dmg: 10 }, { count: 1 }, { area: 30 }, { dmg: 14 },
+      ],
+      evo: { id: "bladesaw", with: "might" },
+    },
+    bolt: {
+      name: "Bolt", icon: "🔮", color: "#6ec6ff", kind: "bolt", maxLevel: 8,
+      desc: "Seeks out the nearest enemy.",
+      base: { cd: 1.0, dmg: 11, count: 1, area: 9, speed: 430, pierce: 1, life: 2.2, knock: 20, homing: 6 },
+      levels: [
+        { dmg: 5 }, { count: 1 }, { cd: -0.12 }, { dmg: 7 }, { pierce: 1 }, { count: 1 }, { dmg: 10 },
+      ],
+      evo: { id: "storm", with: "haste" },
+    },
+    arrows: {
+      name: "Arrows", icon: "🏹", color: "#c8ff8a", kind: "arrows", maxLevel: 8,
+      desc: "Volley of arrows at the nearest enemy.",
+      base: { cd: 1.2, dmg: 12, count: 2, area: 6, speed: 560, pierce: 1, life: 1.3, knock: 30, spread: 14 },
+      levels: [
+        { count: 1 }, { dmg: 5 }, { cd: -0.15 }, { count: 1 }, { pierce: 1 }, { dmg: 8 }, { count: 2 },
+      ],
+      evo: { id: "goldenarrows", with: "luck" },
+    },
+    aura: {
+      name: "Aura", icon: "🟣", color: "#b388ff", kind: "aura", maxLevel: 8,
+      desc: "A damaging ring around you. Always on.",
+      base: { cd: 0.5, dmg: 6, area: 72, knock: 0 },
+      levels: [
+        { area: 14 }, { dmg: 3 }, { area: 14 }, { cd: -0.08 }, { dmg: 4 }, { area: 18 }, { dmg: 6 },
+      ],
+      evo: { id: "plague", with: "vitality" },
+    },
+    bomb: {
+      name: "Bomb", icon: "💣", color: "#ff9f43", kind: "bomb", maxLevel: 8,
+      desc: "Lobs a bomb at a random enemy. Explodes.",
+      base: { cd: 2.6, dmg: 28, count: 1, area: 85, speed: 320, pierce: 99, life: 3, knock: 120 },
+      levels: [
+        { dmg: 12 }, { area: 20 }, { cd: -0.4 }, { count: 1 }, { dmg: 18 }, { area: 25 }, { dmg: 25 },
+      ],
+      evo: { id: "meteor", with: "area" },
+    },
+    knives: {
+      name: "Knives", icon: "🔪", color: "#ffffff", kind: "knives", maxLevel: 8,
+      desc: "Rapid knives at the nearest enemy.",
+      base: { cd: 0.62, dmg: 8, count: 1, area: 5, speed: 680, pierce: 0, life: 1.1, knock: 15 },
+      levels: [
+        { count: 1 }, { dmg: 4 }, { cd: -0.1 }, { count: 1 }, { pierce: 1 }, { dmg: 6 }, { count: 2 },
+      ],
+      evo: { id: "thousandcuts", with: "speed" },
+    },
+    orbit: {
+      name: "Orbit", icon: "🪐", color: "#ffd166", kind: "orbit", maxLevel: 8,
+      desc: "Orbs that circle you and grind enemies.",
+      base: { cd: 0, dmg: 12, count: 3, area: 12, orbitR: 80, orbitSpeed: 2.9, hitCd: 0.45, knock: 50 },
+      levels: [
+        { dmg: 5 }, { count: 1 }, { orbitR: 18 }, { dmg: 6 }, { orbitSpeed: 0.8 }, { count: 1 }, { dmg: 10 },
+      ],
+      evo: { id: "gravitywell", with: "magnet" },
+    },
+    lightning: {
+      name: "Lightning", icon: "⚡", color: "#fff176", kind: "lightning", maxLevel: 8,
+      desc: "Strikes a random enemy on screen.",
+      base: { cd: 1.6, dmg: 34, count: 1, area: 60, knock: 40 },
+      levels: [
+        { dmg: 14 }, { count: 1 }, { cd: -0.3 }, { area: 15 }, { dmg: 18 }, { count: 1 }, { dmg: 28 },
+      ],
+      evo: { id: "thunderhead", with: "growth" },
+    },
+  };
+
+  // --------------------------- EVOLUTIONS ---------------------------
+  // Complete weapon definitions (maxLevel 1). Require base weapon at max + paired passive owned.
+  OMR.EVOLUTIONS = {
+    bladesaw: { name: "Bladesaw", icon: "🌀", color: "#e6f0ff", kind: "orbit", from: "sword", with: "might",
+      desc: "Two giant saw blades orbit you, shredding everything.", hint: "Max the Sword and hold Might.",
+      base: { cd: 0, dmg: 50, count: 2, area: 22, orbitR: 98, orbitSpeed: 4.2, hitCd: 0.32, knock: 70 } },
+    storm: { name: "Storm", icon: "⚡", color: "#9be7ff", kind: "bolt", from: "bolt", with: "haste",
+      desc: "Bolts of lightning that chain between enemies.", hint: "Max the Bolt and hold Haste.",
+      base: { cd: 0.55, dmg: 40, count: 2, area: 13, speed: 540, pierce: 3, life: 2.2, knock: 20, homing: 7, chain: 3 } },
+    plague: { name: "Plague", icon: "☠️", color: "#9dff6a", kind: "aura", from: "aura", with: "vitality",
+      desc: "A vast rotting ring that damages and slows.", hint: "Max the Aura and hold Vitality.",
+      base: { cd: 0.4, dmg: 22, area: 150, knock: 0, slow: true } },
+    thousandcuts: { name: "Thousand Cuts", icon: "🌪️", color: "#ffffff", kind: "knives", from: "knives", with: "speed",
+      desc: "An endless storm of knives in every direction.", hint: "Max the Knives and hold Speed.",
+      base: { cd: 0.14, dmg: 17, count: 1, area: 5, speed: 720, pierce: 1, life: 1.2, knock: 10, allDirs: true } },
+    meteor: { name: "Meteor", icon: "☄️", color: "#ff7b3c", kind: "bomb", from: "bomb", with: "area",
+      desc: "Massive explosions that leave the ground burning.", hint: "Max the Bomb and hold Area.",
+      base: { cd: 1.6, dmg: 95, count: 2, area: 150, speed: 380, pierce: 99, life: 3, knock: 140, burn: true } },
+    gravitywell: { name: "Gravity Well", icon: "🕳️", color: "#b388ff", kind: "orbit", from: "orbit", with: "magnet",
+      desc: "Four heavy orbs that drag XP gems toward you.", hint: "Max the Orbit and hold Magnet.",
+      base: { cd: 0, dmg: 34, count: 4, area: 16, orbitR: 125, orbitSpeed: 2.2, hitCd: 0.4, knock: 40, pull: true } },
+    goldenarrows: { name: "Golden Arrows", icon: "🌟", color: "#ffd700", kind: "arrows", from: "arrows", with: "luck",
+      desc: "Arrows of light that pierce everything and crit often.", hint: "Max the Arrows and hold Luck.",
+      base: { cd: 0.9, dmg: 42, count: 4, area: 7, speed: 700, pierce: 99, life: 1.4, knock: 30, spread: 16, critBonus: 0.35 } },
+    thunderhead: { name: "Thunderhead", icon: "🌩️", color: "#fff176", kind: "lightning", from: "lightning", with: "growth",
+      desc: "Triple lightning strikes, endlessly.", hint: "Max the Lightning and hold Growth.",
+      base: { cd: 1.0, dmg: 85, count: 3, area: 75, knock: 40 } },
+  };
+
+  // ---------------------------- PASSIVES ----------------------------
+  OMR.PASSIVES = {
+    might:    { name: "Might", icon: "💪", color: "#ff7b6b", maxLevel: 5, desc: "+8% damage per level",      apply: (s, l) => { s.dmgMul += 0.08 * l; } },
+    haste:    { name: "Haste", icon: "⏱️", color: "#ffd166", maxLevel: 5, desc: "−5% weapon cooldown per level", apply: (s, l) => { s.cdMul *= Math.pow(0.95, l); } },
+    vitality: { name: "Vitality", icon: "❤️", color: "#ff5d73", maxLevel: 5, desc: "+12 max HP per level (heals 12)", apply: (s, l) => { s.maxHp += 12 * l; } },
+    speed:    { name: "Speed", icon: "👟", color: "#7cfc00", maxLevel: 5, desc: "+5% move speed per level",   apply: (s, l) => { s.speedMul += 0.05 * l; } },
+    area:     { name: "Area", icon: "🎯", color: "#c792ea", maxLevel: 5, desc: "+6% weapon size per level",   apply: (s, l) => { s.areaMul += 0.06 * l; } },
+    magnet:   { name: "Magnet", icon: "🧲", color: "#82aaff", maxLevel: 5, desc: "+20% pickup range per level", apply: (s, l) => { s.pickupMul += 0.2 * l; } },
+    growth:   { name: "Growth", icon: "🌱", color: "#5ad35a", maxLevel: 5, desc: "+6% XP per level",           apply: (s, l) => { s.xpMul += 0.06 * l; } },
+    luck:     { name: "Luck", icon: "🍀", color: "#ffc93c", maxLevel: 5, desc: "+8% crit chance per level, better chests", apply: (s, l) => { s.luck += 0.08 * l; } },
+  };
+
+  // --------------------------- HEROES ---------------------------
+  // 14 heroes / 4 rarities. Common & Rare: coins. Epic: coins + milestone. Legendary: feat only (cost 0).
+  OMR.RARITY = {
+    common:    { name: "Common",    color: "#9fb0d8" },
+    rare:      { name: "Rare",      color: "#4fa3ff" },
+    epic:      { name: "Epic",      color: "#b06cff" },
+    legendary: { name: "Legendary", color: "#ffc93c" },
+  };
+  // Feats. `met(d)` / `progress(d)` receive the save data object (so migration can evaluate against the data being migrated).
+  const countCodex = (c) => ["weapons", "passives", "evolutions"].reduce((n, k) => n + Object.keys(c[k] || {}).filter((i) => c[k][i]).length, 0);
+  OMR.REQ = {
+    level20:   { text: "Reach level 20 in a single run",      met: (d) => (d.best.level || 0) >= 20,          progress: (d) => Math.min(100, Math.round(((d.best.level || 0) / 20) * 100)) },
+    bosses3:   { text: "Defeat 3 bosses (lifetime)",           met: (d) => (d.totals.bosses || 0) >= 3,        progress: (d) => Math.min(100, Math.round(((d.totals.bosses || 0) / 3) * 100)) },
+    chests10:  { text: "Open 10 chests (lifetime)",            met: (d) => (d.totals.chests || 0) >= 10,       progress: (d) => Math.min(100, Math.round(((d.totals.chests || 0) / 10) * 100)) },
+    streak5:   { text: "Keep a 5-day Daily streak",            met: (d) => (d.daily.bestStreak || 0) >= 5,     progress: (d) => Math.min(100, Math.round(((d.daily.bestStreak || 0) / 5) * 100)) },
+    dawn:      { text: "Survive until dawn (10:00)",           met: (d) => !!d.best.dawn,                        progress: (d) => Math.min(100, Math.round(((d.best.time || 0) / 600) * 100)) },
+    codexAll:  { text: "Discover every weapon, passive & evolution", met: (d) => { const c = d.codex || {}; return countCodex(c) >= OMR.CODEX_TOTAL; }, progress: (d) => { const c = d.codex || {}; return Math.round((countCodex(c) / Math.max(1, OMR.CODEX_TOTAL)) * 100); } },
+    bosses10:  { text: "Defeat 10 bosses (lifetime)",           met: (d) => (d.totals.bosses || 0) >= 10,       progress: (d) => Math.min(100, Math.round(((d.totals.bosses || 0) / 10) * 100)) },
+  };
+  OMR.reqMet = (ch, data) => !ch.req || !!OMR.REQ[ch.req].met(data || OMR.Save.data);
+  OMR.reqProgress = (ch, data) => (ch.req ? OMR.REQ[ch.req].progress(data || OMR.Save.data) : 100);
+  OMR.reqText = (ch) => (ch.req ? OMR.REQ[ch.req].text : "");
+
+  const SKIN = { l: "#f6d5b8", m: "#e8b98e", t: "#c98a5c", p: "#ffd6e0", g: "#a7e0a0", u: "#c9b8ff" };
+  OMR.CHARACTERS = {
+    rookie: {
+      id: "rookie", name: "Rookie", rarity: "common", cost: 0, req: null, weapon: "sword",
+      tagline: "Everyone starts somewhere.",
+      desc: "A farmhand with a borrowed sword and no plan. Balanced stats — the cleanest way to learn the rhythm of the night.",
+      perks: ["Balanced stats", "Starts with Sword"],
+      mods: {},
+      look: { style: "tunic", skin: SKIN.l, hair: "#6b3f1d", body: "#3d6fb4", body2: "#2b4a7a", accent: "#e9eefc", hat: "bandana", hatColor: "#d64545", item: "sword", eyes: "dot" },
+    },
+    scout: {
+      id: "scout", name: "Scout", rarity: "common", cost: 150, req: null, weapon: "arrows",
+      tagline: "First in, first out, first to the loot.",
+      desc: "Light gear, quick feet. Arrows seek the nearest threat while you keep moving — great for learning to kite.",
+      perks: ["+10% move speed", "−10% max HP", "Starts with Arrows"],
+      mods: { speedMul: 1.1, hpMul: 0.9 },
+      look: { style: "tunic", skin: SKIN.m, hair: "#2f2a26", body: "#3f8f5a", body2: "#2c6a42", accent: "#d9ffd9", hat: "hood", item: "bow", eyes: "dot" },
+    },
+    acolyte: {
+      id: "acolyte", name: "Acolyte", rarity: "common", cost: 250, req: null, weapon: "bolt",
+      tagline: "Reads one page of the grimoire per day.",
+      desc: "Glass cannon in training. Bolts fire faster and you dodge better, but you cannot afford to get cornered.",
+      perks: ["−5% cooldowns", "+5% move speed", "−15% max HP", "Starts with Bolt"],
+      mods: { cdMul: 0.95, speedMul: 1.05, hpMul: 0.85 },
+      look: { style: "robe", skin: SKIN.l, hair: "#c9c1a8", body: "#6a4bb8", body2: "#4a3390", accent: "#ffd166", hat: "wizard", hatColor: "#4a3390", item: "staff", eyes: "dot" },
+    },
+    knight: {
+      id: "knight", name: "Knight", rarity: "rare", cost: 500, req: null, weapon: "sword",
+      tagline: "Hold the line. Then hold it again.",
+      desc: "Heavy plate, heavy blade. Trades a little speed for a lot of health — the forgiving pick for pushing deeper runs.",
+      perks: ["+15% max HP", "−5% move speed", "Starts with Sword"],
+      mods: { hpMul: 1.15, speedMul: 0.95 },
+      look: { style: "armor", skin: SKIN.m, hair: "#3a2a1a", body: "#8d9bb5", body2: "#5c6b85", accent: "#4fa3ff", hat: "helmet", hatColor: "#8d9bb5", item: "sword", eyes: "dot" },
+    },
+    pyromancer: {
+      id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "bomb",
+      tagline: "Fire solves most problems. The rest need more fire.",
+      desc: "Bigger explosions, thinner skin. Every blast covers a wider area — ideal for clearing the big waves.",
+      perks: ["+15% area", "−10% max HP", "Starts with Bomb"],
+      mods: { areaMul: 1.15, hpMul: 0.9 },
+      look: { style: "robe", skin: SKIN.t, hair: "#1f1a1a", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "bomb", eyes: "dot" },
+    },
+    warden: {
+      id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "aura",
+      tagline: "Nothing gets past. Nothing gets close.",
+      desc: "A walking fortress. The aura grinds whatever touches you, and armor shrugs off the hits that land.",
+      perks: ["+40% max HP", "+1 armor", "−10% move speed", "Starts with Aura"],
+      mods: { hpMul: 1.4, armor: 1, speedMul: 0.9 },
+      look: { style: "armor", skin: SKIN.m, hair: "#4a3222", body: "#4d7a4a", body2: "#2f5230", accent: "#e8c170", hat: "horns", hatColor: "#4d7a4a", item: "shield", eyes: "dot" },
+    },
+    gambler: {
+      id: "gambler", name: "Gambler", rarity: "rare", cost: 900, req: null, weapon: "lightning",
+      tagline: "Luck is a skill if you believe hard enough.",
+      desc: "Rigged dice, richer chests. Everything drops more often — but every hit lands a little softer.",
+      perks: ["+25% luck", "−10% damage", "Starts with Lightning"],
+      mods: { luck: 0.25, dmgMul: 0.9 },
+      look: { style: "coat", skin: SKIN.l, hair: "#111111", body: "#2b6e5a", body2: "#1d4b3e", accent: "#ffc93c", hat: "tophat", hatColor: "#111111", item: "dice", eyes: "dot" },
+    },
+    tempest: {
+      id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "orbit",
+      tagline: "The storm doesn't walk. It arrives.",
+      desc: "Orbiting blades spin in a wide, fast ring. A tempo hero for players who have already seen level 20 once.",
+      perks: ["+15% move speed", "+10% area", "Starts with Orbit"],
+      mods: { speedMul: 1.15, areaMul: 1.1 },
+      look: { style: "coat", skin: SKIN.p, hair: "#e9f2ff", body: "#2a6fb0", body2: "#1b4a7c", accent: "#9fe8ff", hat: null, item: "staff", eyes: "glow", eyesColor: "#9fe8ff", cape: "#9fe8ff" },
+    },
+    reaper: {
+      id: "reaper", name: "Reaper's Apprentice", rarity: "epic", cost: 1800, req: "bosses3", weapon: "knives",
+      tagline: "Not yet the Reaper. Don't rush it.",
+      desc: "A scythe too big and a grin too wide. Devastating damage, paper defenses — bosses fall, mistakes don't forgive.",
+      perks: ["+20% damage", "−20% max HP", "Starts with Knives"],
+      mods: { dmgMul: 1.2, hpMul: 0.8 },
+      look: { style: "robe", skin: "#9aa3b5", hair: null, body: "#2a1f3d", body2: "#1a1228", accent: "#9cff7a", hat: "hood", item: "scythe", eyes: "glow", eyesColor: "#9cff7a", cape: "#1a1228" },
+    },
+    tinkerer: {
+      id: "tinkerer", name: "Tinkerer", rarity: "epic", cost: 1500, req: "chests10", weapon: "bomb",
+      tagline: "If it isn't broken, I haven't finished.",
+      desc: "Overclocked everything. Cooldowns tick like a clock with somewhere to be, at the cost of a little durability.",
+      perks: ["−20% cooldowns", "−5% max HP", "Starts with Bomb"],
+      mods: { cdMul: 0.8, hpMul: 0.95 },
+      look: { style: "coat", skin: SKIN.l, hair: "#b0452a", body: "#8a6b2f", body2: "#5e4820", accent: "#9fe8ff", hat: "goggles", hatColor: "#3e2723", item: "wrench", eyes: "dot" },
+    },
+    sunpriest: {
+      id: "sunpriest", name: "Sun Priest", rarity: "epic", cost: 2000, req: "streak5", weapon: "bolt",
+      tagline: "The sun rises because I show up.",
+      desc: "A disciple of the streak. Learns faster, lives longer — the reward for showing up five days straight.",
+      perks: ["+20% XP", "+10% max HP", "Starts with Bolt"],
+      mods: { xpMul: 1.2, hpMul: 1.1 },
+      look: { style: "robe", skin: SKIN.m, hair: "#f3e2a0", body: "#f0c04a", body2: "#c4902a", accent: "#fff3c4", hat: "halo", item: "book", eyes: "dot" },
+    },
+    dawnbringer: {
+      id: "dawnbringer", name: "Dawnbringer", rarity: "legendary", cost: 0, req: "dawn", weapon: "sword",
+      tagline: "I have seen the morning. It is worth it.",
+      desc: "Granted to those who survive until dawn. Slightly better at everything, wrapped in a trail of first light.",
+      perks: ["+10% damage, speed & HP", "Golden trail", "Starts with Sword"],
+      mods: { dmgMul: 1.1, speedMul: 1.1, hpMul: 1.1 },
+      look: { style: "armor", skin: SKIN.l, hair: "#fff1b8", body: "#f3e3b0", body2: "#c9a85a", accent: "#ffd166", hat: "crown", item: "sword", eyes: "glow", eyesColor: "#ffd166", cape: "#ffd166", wings: "#fff6d6", aura: "#ffc93c", trail: "#ffd166" },
+    },
+    voidwalker: {
+      id: "voidwalker", name: "Voidwalker", rarity: "legendary", cost: 0, req: "codexAll", weapon: "lightning",
+      tagline: "I have read everything. It read me back.",
+      desc: "The codex is complete; the void noticed. Immense luck and reach, paid for in health.",
+      perks: ["+30% luck", "+15% area", "−10% max HP", "Void trail", "Starts with Lightning"],
+      mods: { luck: 0.3, areaMul: 1.15, hpMul: 0.9 },
+      look: { style: "robe", skin: "#6c5a9c", hair: null, body: "#1b1530", body2: "#0f0b1e", accent: "#c56cff", hat: "hood", item: "staff", eyes: "glow", eyesColor: "#e0b3ff", cape: "#3a1f5e", aura: "#b06cff", trail: "#c56cff" },
+    },
+    slimeking: {
+      id: "slimeking", name: "Slime King", rarity: "legendary", cost: 0, req: "bosses10", weapon: "aura",
+      tagline: "My subjects died so I could rule. I'm fine with that.",
+      desc: "Ten bosses fell. The slimes crowned a new king. Enormous health, natural armor, regal menace.",
+      perks: ["+30% max HP", "+1 armor", "−10% move speed", "Starts with Aura"],
+      mods: { hpMul: 1.3, armor: 1, speedMul: 0.9 },
+      look: { style: "slime", skin: "#7ef29a", hair: null, body: "#2f9e4f", body2: "#1d6a35", accent: "#ffc93c", hat: "crown", item: "none", eyes: "glow", eyesColor: "#ff2d2d", scale: 1.15, aura: "#7ef29a" },
+    },
+  };
+  OMR.CHAR_ORDER = ["rookie", "scout", "acolyte", "knight", "pyromancer", "warden", "gambler", "tempest", "reaper", "tinkerer", "sunpriest", "dawnbringer", "voidwalker", "slimeking"];
+
+  // ----------------------------- ATTACK SKINS -----------------------------
+  // Every hero's main attack is visually distinct. `attack` is consulted by Game.fire()/auraTick()/orbitHits()
+  // and by Render.drawWeapons()/drawProjs(). Balance is unchanged apart from the small "signature" tweaks.
+  //   origin : where the projectile leaves the hero, in hero-local px (x mirrored by facing, y up-negative; feet = 0,0)
+  //   skin   : projectile renderer key   trail/impact : particle colors   sig : small mechanical signature
+  OMR.ATTACK = {
+    rookie:       { skin: "slash",    origin: "sword",  color: "#e9eefc", trail: "#c9d6ff", sig: {} },
+    scout:        { skin: "arrow",    origin: "bow",    color: "#d9ffd9", trail: "#7fdc8a", sig: { speed: 1.12, area: 0.85, pierce: 1 } },
+    acolyte:      { skin: "holyOrb",  origin: "staff",  color: "#ffd166", trail: "#fff3c4", sig: { homing: 2.2 } },
+    knight:       { skin: "heavySlash", origin: "sword", color: "#c7d2e6", trail: "#4fa3ff", sig: { knock: 1.6, area: 1.12, speed: 0.92 } },
+    pyromancer:   { skin: "firebomb", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: { burn: true } },
+    warden:       { skin: "stoneAura", origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
+    gambler:      { skin: "luckyBolt", origin: "hand",  color: "#ffd166", trail: "#7dffb0", sig: { crit: 0.15 } },
+    tempest:      { skin: "stormOrb",  origin: null,    color: "#9fe8ff", trail: "#ffffff", sig: {} },
+    reaper:       { skin: "sickle",    origin: "scythe", color: "#9cff7a", trail: "#5ad46a", sig: { pierce: 1 } },
+    tinkerer:     { skin: "gearbomb",  origin: "hand",   color: "#e0b25a", trail: "#9fe8ff", sig: { count: 1 } },
+    sunpriest:    { skin: "sunburst",  origin: "book",   color: "#fff3c4", trail: "#ffb13d", sig: { pierce: 1 } },
+    dawnbringer:  { skin: "dawnSlash", origin: "sword",  color: "#ffd166", trail: "#ffffff", sig: { area: 1.18 } },
+    voidwalker:   { skin: "voidStar",  origin: "staff",  color: "#c56cff", trail: "#7a2fd6", sig: { chain: 1 } },
+    slimeking:    { skin: "gooAura",   origin: null,     color: "#7ee081", trail: "#c8ff6a", sig: {} }
+  };
+  // hero-local anchor points (match drawHero/drawHeroBody geometry); x is mirrored by facing
+  OMR.ATTACK_ORIGIN = { sword: [16, -30], bow: [14, -22], staff: [23.2, -54.2], hand: [14, -24], scythe: [18, -36], book: [14, -30], center: [0, -20] };
+
+  // ----------------------------- HERO FIGHTING STYLE -----------------------------
+  // EVERY weapon a hero picks up takes the hero's form: where it leaves from (STYLE_ORIGIN → ATTACK_ORIGIN),
+  // the shape language of its projectiles (Render.drawGenericProj) and the hero's palette. A wizard casts
+  // crescents, darts and flasks from his staff bowl — he never swings a sword or shoots arrows.
+  OMR.HERO_STYLE = { rookie: "blade", scout: "bow", acolyte: "staff", knight: "blade", pyromancer: "hand", warden: "hand", gambler: "hand", tempest: "staff", reaper: "blade", tinkerer: "hand", sunpriest: "staff", dawnbringer: "blade", voidwalker: "staff", slimeking: "body" };
+  OMR.STYLE_ORIGIN = { staff: "staff", bow: "bow", blade: "sword", hand: "hand", body: "center" };
+  // small ornament used on trails / accents so same-style heroes still read differently
+  OMR.HERO_MOTIF = { rookie: "sparkle", scout: "sparkle", acolyte: "halo", knight: "sparkle", pyromancer: "flame", warden: "leaf", gambler: "die", tempest: "arc", reaper: "wisp", tinkerer: "gear", sunpriest: "rays", dawnbringer: "rays", voidwalker: "star", slimeking: "drop" };
+  // hero-flavoured weapon names (codex keeps the generic names). Keyed by weapon id.
+  OMR.WEAPON_NOUNS = {
+    rookie:      { sword: "Training Sword", bolt: "Steel Dart",    arrows: "Thrown Daggers",  aura: "Grit",           bomb: "Rock",          knives: "Throwing Knives", orbit: "Spinning Blades", lightning: "Sky Bolt" },
+    scout:       { sword: "Bow Sweep",     bolt: "Spirit Arrow",   arrows: "Hunter's Arrows", aura: "Thorn Ring",     bomb: "Grenade",       knives: "Throwing Knives", orbit: "Arrow Ring",      lightning: "Sky Bolt" },
+    acolyte:     { sword: "Holy Crescent", bolt: "Holy Orb",       arrows: "Holy Darts",     aura: "Holy Ward",      bomb: "Holy Flask",    knives: "Holy Shards",    orbit: "Halo",           lightning: "Smite" },
+    knight:      { sword: "Greatsword",    bolt: "Sword Beam",     arrows: "Javelins",       aura: "Warcry",         bomb: "Iron Bomb",     knives: "Throwing Knives", orbit: "Blade Wheel",    lightning: "Oath Strike" },
+    pyromancer:  { sword: "Flame Whip",    bolt: "Fireball",       arrows: "Fire Darts",     aura: "Heat Haze",      bomb: "Firebomb",      knives: "Fire Knives",    orbit: "Cinder Ring",    lightning: "Firestorm" },
+    warden:      { sword: "Shield Bash",   bolt: "Stone",          arrows: "Splinters",      aura: "Briar Ring",     bomb: "Boulder",       knives: "Thorns",         orbit: "Standing Stones", lightning: "Root Strike" },
+    gambler:     { sword: "Card Fan",      bolt: "Lucky Die",      arrows: "Flying Cards",   aura: "Fortune Field",  bomb: "Dice Bomb",     knives: "Sharp Cards",    orbit: "Chip Ring",      lightning: "Jackpot" },
+    tempest:     { sword: "Wind Crescent", bolt: "Storm Orb",      arrows: "Wind Darts",     aura: "Gale Ward",      bomb: "Thunder Flask", knives: "Ice Shards",     orbit: "Storm Orbs",     lightning: "Tempest Strike" },
+    reaper:      { sword: "Scythe Sweep",  bolt: "Wraith Bolt",    arrows: "Bone Needles",   aura: "Dread Aura",     bomb: "Skull Bomb",    knives: "Sickles",        orbit: "Soul Ring",      lightning: "Pale Strike" },
+    tinkerer:    { sword: "Wrench Arc",   bolt: "Cog Shot",       arrows: "Nails",          aura: "Steam Field",    bomb: "Gear Bomb",     knives: "Saw Discs",      orbit: "Gear Orbit",     lightning: "Tesla Strike" },
+    sunpriest:   { sword: "Sun Crescent",  bolt: "Sunburst",       arrows: "Light Darts",    aura: "Glow Ward",      bomb: "Sun Flask",     knives: "Light Shards",   orbit: "Sun Ring",       lightning: "Judgement" },
+    dawnbringer: { sword: "Dawnblade",     bolt: "Dawn Beam",      arrows: "Radiant Lances", aura: "Dawn Ward",      bomb: "Solar Bomb",    knives: "Radiant Knives", orbit: "Dawn Blades",    lightning: "Sun Strike" },
+    voidwalker:  { sword: "Void Crescent", bolt: "Void Orb",       arrows: "Void Darts",     aura: "Void Ward",      bomb: "Void Flask",    knives: "Void Shards",    orbit: "Dark Halo",      lightning: "Collapse" },
+    slimeking:   { sword: "Goo Splash",    bolt: "Goo Orb",        arrows: "Goo Spikes",     aura: "Goo Aura",       bomb: "Goo Bomb",      knives: "Goo Blades",     orbit: "Slimelings",     lightning: "Slime Strike" }
+  };
+  // form-neutral card descriptions per fighting style (hand heroes echo their own noun instead, see Game.weaponDesc)
+  OMR.STYLE_DESC = {
+    staff: { sword: "A crescent of cast magic slashes at the nearest enemy.", bolt: "A magic orb that seeks out the nearest enemy.", arrows: "A volley of magic darts at the nearest enemy.", aura: "A ward of power around you. Always on.", bomb: "Lobs a flask of raw magic at a random enemy. Explodes.", knives: "Rapid shards of magic at the nearest enemy.", orbit: "Orbs of power circle you and grind enemies.", lightning: "Calls a strike from above on a random enemy." },
+    bow:   { sword: "A sweeping slash with the bow itself.", bolt: "A spirit arrow that seeks out the nearest enemy.", arrows: "Volley of arrows at the nearest enemy.", aura: "A ring of thorns around you. Always on.", bomb: "Lobs a grenade at a random enemy. Explodes.", knives: "Rapid throwing knives at the nearest enemy.", orbit: "Arrows circle you and grind enemies.", lightning: "Calls a bolt from the sky on a random enemy." },
+    blade: { sword: "Slashes at the nearest enemy.", bolt: "A beam of force that seeks out the nearest enemy.", arrows: "Hurls a volley of daggers at the nearest enemy.", aura: "A warcry that damages everything around you. Always on.", bomb: "Lobs a bomb at a random enemy. Explodes.", knives: "Rapid throwing knives at the nearest enemy.", orbit: "Blades circle you and grind enemies.", lightning: "Calls a strike from above on a random enemy." },
+    body:  { sword: "A splash of goo at the nearest enemy.", bolt: "A glob of goo that seeks out the nearest enemy.", arrows: "A volley of goo spikes at the nearest enemy.", aura: "A ring of goo around you. Always on.", bomb: "Lobs a goo bomb at a random enemy. Explodes.", knives: "Rapid goo blades at the nearest enemy.", orbit: "Slimelings circle you and grind enemies.", lightning: "Spits a strike at a random enemy." }
+  };
+  // evolution names = adjective + evolution name (e.g. "Holy Bladesaw")
+  OMR.HERO_ADJ = { rookie: "Trainee's", scout: "Hunter's", acolyte: "Holy", knight: "Iron", pyromancer: "Blazing", warden: "Verdant", gambler: "Lucky", tempest: "Howling", reaper: "Grim", tinkerer: "Clockwork", sunpriest: "Radiant", dawnbringer: "Dawnlit", voidwalker: "Void", slimeking: "Royal" };
+  /** Hero-flavoured display name of a weapon / evolution. */
+  OMR.weaponName = (id, heroId) => {
+    const w = OMR.WEAPONS[id]; if (w) return (OMR.WEAPON_NOUNS[heroId] && OMR.WEAPON_NOUNS[heroId][id]) || w.name;
+    const e = OMR.EVOLUTIONS[id]; if (e) return ((OMR.HERO_ADJ[heroId] || "") + " " + e.name).trim();
+    return id;
+  };
+  // exact staff-bowl position (acolyte/voidwalker): derived from Render.heroItem() pivot (15,-16), tilt 0.16, orb (2,-39)
+  OMR.STAFF_BOWL = { x: 23.2, y: -54.2 };
+  // per-skin mechanical signatures (multipliers) — applied in fire(); defaults keep base weapon stats
+  OMR.ATTACK_SIG = {
+    speed: (v, m) => v * m, area: (v, m) => v * m, pierce: (v, m) => v + m, knock: (v, m) => (v || 0) * m,
+    homing: (v, m) => Math.max(v || 0, m), chain: (v, m) => (v || 0) + m, crit: (v, m) => v + m, count: (v, m) => v + m, burn: (v, m) => v || m
+  };
+
+  // ----------------------------- ENEMIES -----------------------------
+  OMR.ENEMIES = {
+    slime:      { name: "Slime",      hp: 8,    speed: 56,  dmg: 5,  xp: 1,  r: 14, color: "#5ad35a", dark: "#1f6b1f", shape: "slime" },
+    bat:        { name: "Bat",        hp: 5,    speed: 118, dmg: 3,  xp: 1,  r: 10, color: "#a66bff", dark: "#4a2290", shape: "bat", wobble: true },
+    skeleton:   { name: "Skeleton",   hp: 18,   speed: 70,  dmg: 6,  xp: 2,  r: 15, color: "#eeeeee", dark: "#7a7a7a", shape: "skull" },
+    spitter:    { name: "Spitter",    hp: 16,   speed: 52,  dmg: 5,  xp: 3,  r: 14, color: "#ff9f43", dark: "#9c4a08", shape: "spitter",
+                  ranged: { cd: 2.8, range: 380, speed: 200, dmg: 6 } },
+    brute:      { name: "Brute",      hp: 70,   speed: 44,  dmg: 14, xp: 6,  r: 24, color: "#e0503c", dark: "#6e160c", shape: "brute" },
+    ghost:      { name: "Ghost",      hp: 30,   speed: 84,  dmg: 7,  xp: 3,  r: 14, color: "#d6ecff", dark: "#6f9cc2", shape: "ghost" },
+    boss_slime: { name: "Slime King", hp: 1500, speed: 42,  dmg: 20, xp: 120, r: 46, color: "#38b000", dark: "#154a00", shape: "slime", boss: true },
+    boss_bone:  { name: "Bone Lord",  hp: 4500, speed: 48,  dmg: 25, xp: 220, r: 44, color: "#f6f6f6", dark: "#7a7a7a", shape: "skull", boss: true },
+    boss_doom:  { name: "Doom Brute", hp: 9500, speed: 40,  dmg: 35, xp: 400, r: 54, color: "#b3261e", dark: "#4a0a06", shape: "brute", boss: true },
+    death:      { name: "Death",      hp: 1e9,  speed: 185, dmg: 999, xp: 0,  r: 30, color: "#15131c", dark: "#000000", shape: "death", boss: true },
+  };
+
+  // ------------------------- SPAWN PHASES -------------------------
+  // Continuous spawners. `until` = seconds; intervals in seconds (scaled by rateScale).
+  OMR.WAVES = [
+    { until: 25,  spawn: [{ type: "slime", every: 1.0 }] },
+    { until: 60,  spawn: [{ type: "slime", every: 0.95 }, { type: "bat", every: 2.4 }] },
+    { until: 120, spawn: [{ type: "slime", every: 0.85 }, { type: "bat", every: 1.8 }, { type: "skeleton", every: 3.5 }] },
+    { until: 180, spawn: [{ type: "slime", every: 0.75 }, { type: "bat", every: 1.6 }, { type: "skeleton", every: 3.0 }, { type: "spitter", every: 4.5 }] },
+    { until: 240, spawn: [{ type: "slime", every: 0.65 }, { type: "bat", every: 1.4 }, { type: "skeleton", every: 2.6 }, { type: "spitter", every: 4.0 }] },
+    { until: 300, spawn: [{ type: "slime", every: 0.45 }, { type: "bat", every: 1.0 }, { type: "skeleton", every: 1.8 }, { type: "ghost", every: 3.2 }, { type: "brute", every: 5.5 }] },
+    { until: 420, spawn: [{ type: "bat", every: 0.8 }, { type: "skeleton", every: 1.5 }, { type: "ghost", every: 2.2 }, { type: "brute", every: 4.2 }, { type: "spitter", every: 3.0 }] },
+    { until: 540, spawn: [{ type: "bat", every: 0.62 }, { type: "skeleton", every: 1.2 }, { type: "ghost", every: 1.8 }, { type: "brute", every: 3.2 }, { type: "spitter", every: 2.6 }] },
+    { until: 1e9, spawn: [{ type: "bat", every: 0.34 }, { type: "skeleton", every: 0.7 }, { type: "ghost", every: 1.0 }, { type: "brute", every: 1.7 }, { type: "spitter", every: 1.5 }] },
+  ];
+
+  // One-time set pieces.
+  OMR.EVENTS = [
+    { t: 45,  type: "ring",  count: 14, enemy: "bat" },
+    { t: 90,  type: "elite", enemy: "slime" },
+    { t: 120, type: "ring",  count: 18, enemy: "bat" },
+    { t: 180, type: "boss",  enemy: "boss_slime", msg: "The Slime King" },
+    { t: 240, type: "ring",  count: 22, enemy: "skeleton" },
+    { t: 270, type: "elite", enemy: "brute" },
+    { t: 330, type: "ring",  count: 28, enemy: "ghost" },
+    { t: 360, type: "boss",  enemy: "boss_bone", msg: "The Bone Lord rises" },
+    { t: 420, type: "elite", enemy: "skeleton" },
+    { t: 425, type: "elite", enemy: "spitter" },
+    { t: 450, type: "ring",  count: 36, enemy: "bat" },
+    { t: 500, type: "ring",  count: 10, enemy: "brute" },
+    { t: 540, type: "boss",  enemy: "boss_doom", msg: "The Doom Brute" },
+    { t: 570, type: "ring",  count: 44, enemy: "ghost" },
+    { t: 585, type: "ring",  count: 48, enemy: "bat" },
+  ];
+
+  // --------------------------- META UPGRADES ---------------------------
+  OMR.META = [
+    { id: "might",    name: "Might", icon: "💪", max: 5, desc: "+4% damage per level",            apply: (s, l) => { s.dmgMul += 0.04 * l; } },
+    { id: "haste",    name: "Haste", icon: "⏱️", max: 5, desc: "−3% cooldowns per level",          apply: (s, l) => { s.cdMul *= Math.pow(0.97, l); } },
+    { id: "vitality", name: "Vitality", icon: "❤️", max: 5, desc: "+8 max HP per level",             apply: (s, l) => { s.maxHp += 8 * l; } },
+    { id: "speed",    name: "Speed", icon: "👟", max: 5, desc: "+3% move speed per level",         apply: (s, l) => { s.speedMul += 0.03 * l; } },
+    { id: "area",     name: "Area", icon: "🎯", max: 5, desc: "+4% weapon size per level",        apply: (s, l) => { s.areaMul += 0.04 * l; } },
+    { id: "magnet",   name: "Magnet", icon: "🧲", max: 5, desc: "+12% pickup range per level",      apply: (s, l) => { s.pickupMul += 0.12 * l; } },
+    { id: "growth",   name: "Growth", icon: "🌱", max: 5, desc: "+4% XP per level",                apply: (s, l) => { s.xpMul += 0.04 * l; } },
+    { id: "luck",     name: "Luck", icon: "🍀", max: 5, desc: "+6% crit per level · +1 reroll at lvl 2/4", apply: (s, l) => { s.luck += 0.06 * l; } },
+    { id: "armor",    name: "Armor", icon: "🛡️", max: 3, desc: "−1 damage taken per level",        apply: (s, l) => { s.armor += l; } },
+    { id: "revival",  name: "Revival", icon: "👼", max: 1, desc: "Cheat death once per run",         apply: (s, l) => { s.revival += l; } },
+  ];
+
+  // --------------------------- ACHIEVEMENTS ---------------------------
+  OMR.ACHIEVEMENTS = [
+    { id: "first_blood", name: "First Blood", icon: "droplet", desc: "Kill your first monster",       coins: 10 },
+    { id: "century",     name: "Century", icon: "target", desc: "100 kills in one run",          coins: 30 },
+    { id: "slayer",      name: "Slayer", icon: "swords", desc: "1,000 total kills",             coins: 60 },
+    { id: "level20",     name: "Seasoned", icon: "arrow-up-right", desc: "Reach level 20 in one run",     coins: 40 },
+    { id: "level30",     name: "Veteran", icon: "chevrons-up", desc: "Reach level 30 in one run",     coins: 80 },
+    { id: "survive3",    name: "Night Owl", icon: "moon", desc: "Survive 3:00",                  coins: 30 },
+    { id: "survive5",    name: "Survivor", icon: "moon-star", desc: "Survive 5:00",                  coins: 60 },
+    { id: "dawn",        name: "Dawn", icon: "sunrise", desc: "Survive until dawn (10:00)",    coins: 150 },
+    { id: "evolution",   name: "Transcendence", icon: "wand-sparkles", desc: "Evolve a weapon",               coins: 40 },
+    { id: "boss",        name: "Kingslayer", icon: "crown", desc: "Defeat a boss",                 coins: 50 },
+    { id: "chests5",     name: "Looter", icon: "gift", desc: "Open 5 chests (total)",         coins: 40 },
+    { id: "collector",   name: "Collector", icon: "book-open", desc: "Discover 10 codex entries",     coins: 60 },
+    { id: "daily3",      name: "Regular", icon: "flame", desc: "3-day Daily streak",           coins: 50 },
+    { id: "runs10",      name: "Persistent", icon: "repeat", desc: "Play 10 runs",                  coins: 50 },
+  ];
+
+  OMR.TAU = TAU;
+  OMR.CODEX_TOTAL = Object.keys(OMR.WEAPONS).length + Object.keys(OMR.PASSIVES).length + Object.keys(OMR.EVOLUTIONS).length;
+})();

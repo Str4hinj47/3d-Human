@@ -1,0 +1,277 @@
+# Game Design Document — **ONE MORE RUN** (working title)
+
+> *Survive until dawn. You won't. Try anyway.*
+
+A 10-minute, one-thumb **survivor-like ("bullet heaven")** built for CrazyGames / Poki: instant play, random build choices, permanent upgrades, a collection codex, and a seeded Daily Run with a spoiler-free share. Vanilla JS + Canvas 2D, zero external assets, portal-SDK compliant.
+
+Companion document: `docs/RESEARCH.md` (audience + psychology, sourced). This doc turns that research into mechanics. Section 8 is the explicit **psychology → mechanic map**.
+
+---
+
+## 1. Pitch
+
+You are a tiny hero in a field at night. Monsters pour in from the dark. Your weapons fire themselves — **you only move**. Every few seconds something dies, every thirty seconds you pick one of three random upgrades, every minute an elite drops a chest that explodes into upgrades, every three minutes a boss arrives. At **10:00 the sun comes up**. Almost nobody sees it on their first try.
+
+Each run earns coins for permanent upgrades and reveals new weapons, evolutions and characters in the Codex. Once a day there's a **Daily Run** — same seed for everyone, shareable result, light streak.
+
+**Why this genre for this audience:** action gives the best D1 on portals; the roguelite meta gives puzzle-length sessions; runs of 3–10 minutes fit school/office breaks; WASD or one thumb; reads instantly on a phone; chaotic enough to clip.
+
+---
+
+## 2. Design pillars
+
+1. **Zero friction, instant fun** — one tap to play; first kill < 3 s; first choice < 12 s.
+2. **Always something in the next 10 seconds** — XP gem, kill, pop, level-up, chest, boss.
+3. **Random rewards, player-chosen** — variable outcomes arrive as meaningful choices.
+4. **Every run changes the next** — coins → upgrades → discoveries → new character.
+5. **Fair by design** — no energy, no forced ads, no punishing streaks, no guilt copy.
+
+---
+
+## 3. Core loop
+
+```
+MOVE → auto-kill → collect XP → LEVEL UP → choose 1 of 3 → stronger → harder waves → elite → CHEST (1/3/5 upgrades) → boss → survive → DAWN (10:00)
+                                                 ↘ die → results (near-miss / new best) → coins → ONE MORE RUN (instant)
+```
+
+Meta loop (across runs): coins → permanent upgrades → deeper runs → codex/achievements → unlock characters → Daily Run → share → streak.
+
+### Second-by-second hook schedule (first run)
+
+| Time | What happens | Hook |
+|---|---|---|
+| 0:00 | Tap PLAY → already moving; Sword auto-slashes | zero friction |
+| 0:02 | First slimes die, gems fly to you with a ping | reward cadence |
+| 0:08–0:12 | **LEVEL UP** — 3 cards | first variable reward + agency |
+| 0:25 | Bats join | novelty |
+| 0:45 | **BAT SWARM** ring event | set-piece, clip-able |
+| 1:30 | Elite → **CHEST** | jackpot (slot machine) |
+| 3:00 | **Boss: Slime King** | peak moment |
+| ~3–4 min | First death → "You survived 3:42 — 1:18 from 5:00" | near-miss → instant restart |
+| Post-run | +180 coins → buy 4 upgrades (endowed progress) | next run starts stronger |
+
+---
+
+## 4. Content
+
+### 4.1 Heroes (14 skins / 4 rarities — Rookie is free, the rest are bought with coins or earned by feats)
+Every hero has its own procedurally drawn skin (`look` spec: body style, hat, held item, cape/wings/aura/trail), a **starting weapon** and **perks** that apply every run. The HEROES screen is a shop: rarity-coloured cards with an animated portrait, price + coin progress bar, and the requirement + progress for gated heroes. Legendaries cannot be bought — they auto-unlock the moment the feat is met (announced on the results screen).
+
+| Rarity | Hero | Cost / Feat | Start | Perks |
+|---|---|---|---|---|
+| Common | **Rookie** | free | Sword | balanced — the starter |
+| Common | **Scout** | 150 🪙 | Arrows | +10% speed, −10% HP |
+| Common | **Acolyte** | 250 🪙 | Bolt | −5% cooldown, +5% speed, −15% HP |
+| Rare | **Knight** | 500 🪙 | Sword | +15% HP, −5% speed |
+| Rare | **Pyromancer** | 600 🪙 | Bomb | +15% area, −10% HP |
+| Rare | **Warden** | 700 🪙 | Aura | +40% HP, +1 armor, −10% speed |
+| Rare | **Gambler** | 900 🪙 | Lightning | +25% luck, −10% damage |
+| Epic | **Tempest** | 1500 🪙 + reach Lv 20 | Orbit | +15% speed, +10% area |
+| Epic | **Reaper's Apprentice** | 1800 🪙 + 3 bosses | Knives | +20% damage, −20% HP |
+| Epic | **Tinkerer** | 1500 🪙 + 10 chests | Bomb | −20% cooldown, −5% HP |
+| Epic | **Sun Priest** | 2000 🪙 + 5-day streak | Bolt | +20% XP, +10% HP |
+| Legendary | **Dawnbringer** | survive until dawn | Sword | +10% dmg/speed/HP, golden trail, wings + aura |
+| Legendary | **Voidwalker** | complete the Codex | Lightning | +30% luck, +15% area, −10% HP, void trail |
+| Legendary | **Slime King** | 10 bosses (lifetime) | Aura | +30% HP, +1 armor, −10% speed — you *are* the slime |
+
+Progression curve: a typical first week of play (≈300–900 coins/day) buys the Commons quickly, Rars over a few days, Epics after a milestone, and Legendaries are stories ("I finally got Dawn"). Perks are deliberately small (≤20%) so the starter stays viable and skill dominates. Old saves (Knight/Mage/Ranger/Tank) migrate onto the new roster automatically.
+
+### 4.2 Weapons (8 base, max level 8, 6 slots)
+| Weapon | Behaviour | Evolution (needs max weapon + paired passive) |
+|---|---|---|
+| ⚔️ Sword | Arc slash in facing direction | 🌀 **Bladesaw** (Might) — 2 blades orbit you |
+| 🔮 Bolt | Homing projectile to nearest | ⚡ **Storm** (Haste) — bolts chain to 3 more |
+| 🏹 Arrows | N arrows forward with spread | 🌟 **Golden Arrows** (Luck) — pierce everything, high crit |
+| 🟣 Aura | Damage ring, ticks every 0.5 s | ☠️ **Plague** (Vitality) — huge ring that slows |
+| 💣 Bomb | Lobs at a random enemy, AoE | ☄️ **Meteor** (Area) — bigger, leaves burning ground |
+| 🔪 Knives | Fast projectiles in move direction | 🌪️ **Thousand Cuts** (Speed) — knives in all directions, non-stop |
+| 🪐 Orbit | Orbs circling you | 🕳️ **Gravity Well** (Magnet) — orbs pull gems |
+| ⚡ Lightning | Strike a random enemy on screen | 🌩️ **Thunderhead** (Growth) — 3 strikes |
+
+### 4.3 Passives (8, max level 5, 6 slots)
+Might (+dmg), Haste (−cooldown), Vitality (+max HP), Speed (+move), Area (+size), Magnet (+pickup), Growth (+XP), Luck (+crit, better chest odds).
+
+### 4.4 Enemies
+Slime (basic) · Bat (fast, wobble) · Skeleton (medium) · Spitter (ranged) · Ghost (fast, translucent) · Brute (tank). **Elites** (gold ring, 12× HP, drop chest). **Bosses** at 3:00 Slime King, 6:00 Bone Lord, 9:00 Doom Brute (drop chest + heart + coins; spawn minions). **Death** arrives in Endless after dawn.
+
+### 4.5 Difficulty director
+- Continuous spawner phases (interval per type tightens every ~60 s), HP ×(1 + 0.25m + 0.02m²), spawn rate ×max(0.35, 1 − 0.07m).
+- Ring events (circle of N enemies closing in) at 0:45, 2:00, 4:00, 5:30, 7:30, 9:45.
+- Elites at 1:30, 4:30, 7:00 (×2). Bosses at 3:00, 6:00, 9:00.
+- Enemy cap 260 (perf), particles 400, damage texts 60.
+
+---
+
+## 5. Meta-progression (between runs)
+
+### 5.1 Coins
+`coins = kills×0.25 + level×3 + seconds×0.15 + bossKills×25` → a 4-minute first run ≈ 150–200 coins. Costs: `25 × (level+1)^1.6` → first purchase 25 coins. **You can always buy something after a run.**
+
+### 5.2 Permanent upgrades (10 tracks)
+Might, Haste, Vitality, Speed, Area, Magnet, Growth, Luck (5 lvls each), Armor (3), Revival (1). Each shows a progress bar "next level in N coins".
+
+### 5.3 Codex
+Weapons / Passives / Evolutions / Characters tabs. Undiscovered = silhouette "???" with a riddle hint ("Evolve a maxed Sword with Might"). Discovered when acquired.
+
+### 5.4 Achievements (toast + coin reward)
+First Blood · Century (100 kills in a run) · Slayer (1,000 total) · Level 20 · Level 30 · Survive 3:00 · Survive 5:00 · Survive 10:00 (Dawn) · First Evolution · Boss Slayer · 5 Chests · Collector (10 codex) · Daily ×3. (Heroes are no longer tied to achievements — see 4.1.)
+
+### 5.5 Rerolls
+Meta "Luck" also grants 1 reroll per run per 2 levels of Luck (v0.1: 1 reroll/run). Skip gives +10 coins.
+
+---
+
+## 6. Daily Run & sharing
+
+- Seed = UTC date `YYYYMMDD`. Knight + Sword for everyone. Enemy spawns, ring events, level-up option rolls, chest rolls, crits are seeded. Player choices differ → same world, different fates.
+- Streak 🔥 increments once per day when a Daily is finished. **Light:** it is a badge, nothing is lost, nothing is sold to protect it.
+- Result text (spoiler-free by nature, compact, chat-friendly):
+
+```
+One More Run · Daily #204
+🕗 7:12  ⬆ Lv 28  💀 1,104
+⚔️🔮🟣⚡ ✨ evolved: Storm
+🔥 5-day streak
+```
+- Share via Web Share API → clipboard fallback → toast "Copied!". Also a "Copy result" button on normal runs.
+
+---
+
+## 7. Game feel ("juice") spec
+
+- **Hit:** enemy flash white 60 ms, 2–3 sparks, damage number (small; crits yellow, bigger).
+- **Kill:** 6–10 particle burst in enemy colour, pop SFX (pitch varies), squash animation.
+- **Gem pickup:** sine ping (throttled), gem accelerates toward player with trail.
+- **Level-up:** 0.25 s slow-mo → freeze, chime arpeggio, cards slide in staggered.
+- **Chest:** slow-mo 0.15× for 1.2 s, "CHEST!" banner, roll sound → reveal list, coins fly.
+- **Boss death:** hit-stop 120 ms at 0.2×, big shake, shockwave ring, `happytime()`.
+- **Player hurt:** red vignette flash, shake, low thud; HP < 30% → pulsing vignette + heartbeat.
+- **Evolution:** gold flash, screen shake, big text "STORM UNLEASHED", codex toast.
+- **Audio:** 100% synthesized (Web Audio): no files to download. Music: minimal procedural loop (bass + arp + hats) that adds layers with intensity; mute toggles for music and SFX separately.
+- **Rendering:** Canvas 2D, DPR-aware, camera follow, pattern-tile ground, vignette cached, culling off-screen draws.
+
+---
+
+## 8. Psychology → mechanic map
+
+| Principle (research ref) | Mechanic in this game | Where the player feels it |
+|---|---|---|
+| Variable-ratio reinforcement (C1) | Random 3-choice level-ups; chests 1/3/5 upgrades; crits; rare drops | "What will I get this time?" |
+| Anticipation > reward (C2) | Slow-mo before chest reveal; staggered card entrance; evolution glow | The half-second before the reveal |
+| Near-miss (C3) | Death screen gap framing; 3/5/10-minute achievement thresholds; boss at 9:00 | "48 seconds from my best" |
+| Loss aversion / streaks (C4) | Daily streak 🔥 (light); best time protected and shown | Wanting to keep the 🔥 going |
+| Goal-gradient (C5) | XP bar; 10:00 dawn countdown; upgrade cost bars | Pushing harder near the end |
+| Zeigarnik (C6) | Codex silhouettes, evolution riddles, locked characters | "What's behind the ???" |
+| Flow (C7) | Scripted escalation; enemy tiers; events | Time disappears |
+| SDT autonomy (C8) | Build choices, 4 characters, reroll/skip | "My build" |
+| SDT competence (C8) | Numbers go up, power fantasy, personal bests | "I'm getting stronger" |
+| SDT relatedness (C8) | Shared Daily, share text, same-seed comparisons | "Did you beat 7:12?" |
+| Peak-end (C9) | Death sequence, results card, ONE MORE RUN | The run *ends well* even when you die |
+| Compounding (C10) | All of the above in one system | Hard to leave |
+| Juice (C11) | Full section 7 | Felt pleasure |
+| Shareability (C12) | Spoiler-free result text | Posting it |
+| Endowed progress | Coins after first run buy 3–4 upgrades | Immediate meta progress |
+| Fairness (VS lesson) | No energy/forced ads/punishing streaks | Trust → return |
+
+---
+
+## 9. Screens & flow
+
+```
+TITLE ──▶ PLAY ──▶ GAMEPLAY ⇄ LEVEL-UP (3 cards) ⇄ CHEST (auto) ⇄ PAUSE
+  │                      │
+  ├─ DAILY ──────────────┤
+  ├─ UPGRADES            ├─▶ DEATH/RESULTS ──▶ ONE MORE RUN (instant)  [midgame ad here, natural break]
+  ├─ CODEX               │                 ├─▶ UPGRADES
+  ├─ CHARACTERS          │                 └─▶ MENU
+  └─ ⚙ sound/music       └─▶ DAWN (10:00) ──▶ KEEP GOING (Endless) / RESULTS
+```
+HUD: HP bar (red), XP bar (green, full width), timer (center), level, kills, coins, pause/mute buttons; boss HP bar when a boss is alive; event banners ("BAT SWARM!").
+
+Mobile: virtual joystick appears where you touch; cards stack vertically; all tap targets ≥ 52 px; safe-area insets respected.
+
+---
+
+## 10. Technical architecture
+
+```
+game/
+  index.html        — shell, SDK loader, DOM overlays' roots
+  css/style.css     — theme, screens, HUD, cards, responsive
+  js/config.js      — all tuning + content data (weapons, passives, enemies, waves, meta, achievements)
+  js/rng.js         — seeded PRNG (mulberry32) for Daily
+  js/sdk.js         — portal adapter: CrazyGames v3 / Poki v2 / no-op; dedupe; ads; data save
+  js/audio.js       — Web Audio synth SFX + procedural music
+  js/input.js       — keyboard, mouse-hold, touch joystick
+  js/save.js        — localStorage + SDK data module; defaults; migrations
+  js/game.js        — run state, spawner, weapons, collisions (spatial hash), level-ups, chests, results
+  js/render.js      — Canvas 2D drawing (enemies, player, weapons, particles, HUD-ish overlays)
+  js/ui.js          — DOM screens, cards, toasts, results, share
+  js/main.js        — boot, loop (fixed step), resize, visibility pause
+```
+No build step. No external requests except the portal SDK (dynamically chosen). Works in iframes, `file://` not supported (ES features only), tested over http(s).
+
+---
+
+## 11. Portal compliance checklist (build-time)
+
+- [x] SDK auto-detect (referrer/host/`?portal=`) — only one SDK loads per host; no-op elsewhere.
+- [x] `loadingStart/Stop` around boot; `gameplayStart` on first input / run start; `gameplayStop` on pause, level-up, chest, death, dawn, blur; deduped.
+- [x] Ads: midgame only between runs (after results → on "One More Run"), ≥ 90 s apart; rewarded opt-in (Revive once/run, ×2 coins at results); mute+pause+input-off during ads; ad-blocker safe (reward only on success).
+- [x] No Esc binding; no custom fullscreen; no external links; no other-portal branding.
+- [x] Pause on `visibilitychange`/blur; resume via tap.
+- [x] iOS audio unlock on first gesture; separate SFX/music toggles persisted.
+- [x] `user-select:none`, `touch-action:none`, context menu prevented, safe-area insets.
+- [x] Performance: ≤ 260 enemies, pooled particles, spatial hash, DPR cap 2, culling. Target 60 fps on a 4 GB Chromebook.
+
+---
+
+## 12. Ethical guardrails (what we deliberately don't do)
+
+- No energy/lives system, no wait timers, no "streak saver" purchases, no guilt notifications.
+- Ads never interrupt gameplay; rewarded ads are opt-in and clearly labelled (video icon, not green).
+- Randomness never costs money; there is no shop for outcomes.
+- Streaks never remove anything; they are achievements, not contracts.
+- Session length is bounded by design (10-minute dawn), with a clear end screen — the game respects "I'm done".
+- A visible "I'm done for today" isn't needed because the loop is honest: the fun *is* the hook.
+
+---
+
+## 13. KPI targets (post-launch on portals)
+
+| KPI | Platform avg | Target |
+|---|---|---|
+| Click → play | 65% | 75%+ (one-tap title) |
+| Playing at 1 min | 80% | 90%+ (first level-up ≤ 12 s) |
+| Avg playtime | 10 min | 14+ min (2–3 runs/session) |
+| D1 | 6.7% | 12–15% (Daily + meta + codex) |
+| D7 | ~3% | 6%+ (characters/evolutions/codex) |
+| Runs per session | — | 2.5+ |
+
+Instrumentation via SDK events + local counters (runs, best time, upgrades bought) — no third-party analytics.
+
+---
+
+## 14. Roadmap
+
+**v0.1 — Vertical slice (this build):** full core loop, 8 weapons + 8 evolutions, 8 passives, 6 enemies, elites, 3 bosses, events, 4 characters (3 locked), coins + 10 upgrades, codex, achievements, Daily Run + share, pause/results/dawn/endless, mobile joystick, synthesized audio, SDK adapter with no-op fallback, save system.
+
+**v0.2 — Feel & balance:** playtest tuning (first-run death ≈ 3–4 min; Dawn reachable with meta by run ~8–12), damage-number readability pass, music intensity layers, second background biome, DPS recap on results, "build" share icons.
+
+**v0.3 — Portal submission:** Poki + CrazyGames SDK verified in their preview tools, loading screen timing, ad placements validated, asset budget check (<1 MB total), localization strings table (EN first), QA on iOS Safari / Android Chrome / low-end Chromebook.
+
+**v1.0 — Post-launch:** weekly "Mutation" modifier on Daily (e.g., "all enemies fast, +50% XP"), seasonal cosmetics (no gameplay power), leaderboards if portals provide them, second map.
+
+---
+
+## 15. Risks & mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Crowded genre on portals | Differentiate via Daily + codex + fairness + feel; strong thumbnail; name that states the hook |
+| Name collision ("One More Run") | Check trademark before submission; alternates: *Till Dawn*, *Horde Till Dawn*, *Dawnbreaker* |
+| Mobile perf with 200+ enemies | Spatial hash, pooled particles, DPR cap, culling, quality tier that lowers caps on low FPS |
+| First run too hard/easy | All numbers in `config.js`; tuning targets written above; simulate via telemetry after launch |
+| Portal rejection | Compliance checklist above; test both SDKs in their dev previews; no external requests |
+| Ad fatigue | Midgame only between runs, platform-controlled frequency; never mid-run |

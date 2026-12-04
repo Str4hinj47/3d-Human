@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="One More Run — survive until dawn. A 10-minute roguelite survivor game. Move, auto-attack, level up, evolve weapons. Play free in your browser.">
+<meta name="theme-color" content="#0a0d14">
+<title>One More Run — Survive until dawn</title>
+<link rel="stylesheet" href="css/style.css?v=11">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div id="xpbar"><div id="xpfill"></div><span id="lvltext">1</span></div>
+    <div id="hud-row">
+      <div id="hpwrap"><div id="hpfill"></div><span id="hptext">100</span></div>
+      <div id="timer">0:00</div>
+      <div id="stats">
+        <span class="stat" data-icon="skull"><b id="kills">0</b></span>
+        <span class="stat" data-icon="coins"><b id="coins">0</b></span>
+      </div>
+      <div id="hud-btns">
+        <button id="btn-mute" class="btn-icon" aria-label="Sound"></button>
+        <button id="btn-pause" class="btn-icon" data-icon="pause" aria-label="Pause"></button>
+      </div>
+    </div>
+    <div id="bossbar" class="hidden"><span id="bossname"></span><div id="bosswrap"><div id="bossfill"></div></div></div>
+  </div>
+  <div id="banner" class="hidden"></div>
+  <div id="buildbar"></div>
+</div>
+
+<div id="chest-reveal" class="hidden"><div class="chest-title">Chest</div><div id="chest-lines"></div></div>
+<div id="toasts"></div>
+
+<!-- ============ TITLE ============ -->
+<div id="screen-title" class="screen">
+  <div class="title-wrap">
+    <div class="logo"><span class="logo-top">One more</span><span class="logo-bottom">Run</span></div>
+    <div class="tagline">Survive until dawn</div>
+    <button id="btn-play" class="btn btn-primary btn-xl" data-icon="play"><span>Play</span></button>
+    <nav class="tiles">
+      <button id="btn-chars" class="tile"><canvas id="t-portrait" class="portrait" width="48" height="48"></canvas><b>Heroes</b><small id="t-char-name">Rookie</small></button>
+      <button id="btn-daily" class="tile" data-icon="calendar"><b>Daily</b><small id="daily-badge"></small></button>
+      <button id="btn-upgrades" class="tile" data-icon="circle-arrow-up"><b>Upgrades</b><small id="up-badge"></small></button>
+      <button id="btn-codex" class="tile" data-icon="book-open"><b>Codex</b><small id="codex-badge"></small></button>
+    </nav>
+    <div class="chips">
+      <span class="chip" data-icon="coins"><b id="t-coins">0</b></span>
+      <span class="chip" data-icon="clock"><b id="t-best">0:00</b></span>
+      <span class="chip" data-icon="flame"><b id="t-streak">0</b></span>
+    </div>
+    <div class="title-foot">
+      <button id="btn-sfx" class="btn-icon" aria-label="Sound effects"></button>
+      <button id="btn-music" class="btn-icon" aria-label="Music"></button>
+      <span class="hint">WASD or drag to move</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LEVEL UP ============ -->
+<div id="screen-levelup" class="screen hidden">
+  <div class="lu-head"><div class="lu-title">Level up</div></div>
+  <div id="lu-cards" class="cards"></div>
+  <div class="lu-foot">
+    <button id="btn-reroll" class="btn btn-ghost" data-icon="dices"><span>Reroll</span><small id="reroll-n">1</small></button>
+    <button id="btn-skip" class="btn btn-ghost" data-icon="skip-forward"><span>Skip</span><small>+10</small></button>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="screen-pause" class="screen hidden">
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">Paused</span></div>
+    <button id="btn-resume" class="btn btn-primary btn-xl" data-icon="play"><span>Resume</span></button>
+    <div class="toggles">
+      <button id="btn-p-sfx" class="toggle" aria-pressed="true"><span class="toggle-ic" data-icon="volume-2"></span><span class="toggle-label">Sound</span><span class="switch"></span></button>
+      <button id="btn-p-music" class="toggle" aria-pressed="true"><span class="toggle-ic" data-icon="audio-lines"></span><span class="toggle-label">Music</span><span class="switch"></span></button>
+    </div>
+    <div class="row">
+      <button id="btn-restart" class="btn btn-ghost" data-icon="rotate-ccw"><span>Restart</span></button>
+      <button id="btn-quit" class="btn btn-ghost" data-icon="house"><span>Quit</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div id="screen-results" class="screen hidden">
+  <div class="panel">
+    <div id="res-title" class="res-title">You died</div>
+    <div id="res-time" class="res-time">0:00</div>
+    <div id="res-near" class="res-near"></div>
+    <div class="res-grid">
+      <div class="stat"><b id="res-level">1</b><small>Level</small></div>
+      <div class="stat"><b id="res-kills">0</b><small>Kills</small></div>
+      <div class="stat"><b id="res-boss">0</b><small>Bosses</small></div>
+      <div class="stat"><b id="res-chests">0</b><small>Chests</small></div>
+    </div>
+    <div id="res-build" class="res-build"></div>
+    <div id="res-coins" class="res-coins"></div>
+    <div id="res-next" class="res-next"></div>
+    <div id="res-ach" class="res-ach"></div>
+    <button id="btn-again" class="btn btn-primary btn-xl" data-icon="play"><span>One more run</span></button>
+    <div class="row">
+      <button id="btn-res-revive" class="btn btn-ad" data-icon="monitor-play"><span>Revive</span></button>
+      <button id="btn-res-double" class="btn btn-ad" data-icon="monitor-play"><span>2× coins</span></button>
+    </div>
+    <div class="row">
+      <button id="btn-res-chars" class="btn btn-ghost" data-icon="users"><span>Heroes</span></button>
+      <button id="btn-res-upgrades" class="btn btn-ghost" data-icon="circle-arrow-up"><span>Upgrades</span></button>
+      <button id="btn-res-share" class="btn btn-ghost" data-icon="share-2"><span>Share</span></button>
+      <button id="btn-res-menu" class="btn btn-ghost" data-icon="house"><span>Menu</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DAWN ============ -->
+<div id="screen-dawn" class="screen hidden">
+  <div class="panel">
+    <div class="res-title win">Dawn breaks</div>
+    <div class="res-time">10:00</div>
+    <div class="res-near">You survived the night.</div>
+    <button id="btn-endless" class="btn btn-primary btn-xl" data-icon="play"><span>Keep going</span></button>
+    <button id="btn-dawn-results" class="btn btn-ghost" data-icon="trophy"><span>Results</span></button>
+  </div>
+</div>
+
+<!-- ============ UPGRADES ============ -->
+<div id="screen-upgrades" class="screen hidden">
+  <div class="panel wide">
+    <div class="panel-head">
+      <span class="panel-title">Upgrades</span>
+      <span class="chip" data-icon="coins"><b id="up-coins">0</b></span>
+      <button class="btn-icon" data-close data-icon="x" aria-label="Close"></button>
+    </div>
+    <div id="up-grid" class="up-grid"></div>
+  </div>
+</div>
+
+<!-- ============ CODEX ============ -->
+<div id="screen-codex" class="screen hidden">
+  <div class="panel wide">
+    <div class="panel-head">
+      <span class="panel-title">Codex</span>
+      <span class="chip" id="codex-count">0 / 0</span>
+      <button class="btn-icon" data-close data-icon="x" aria-label="Close"></button>
+    </div>
+    <div id="codex-tabs" class="seg"></div>
+    <div id="codex-grid" class="codex-grid"></div>
+  </div>
+</div>
+
+<!-- ============ HEROES ============ -->
+<div id="screen-chars" class="screen hidden">
+  <div class="panel wide">
+    <div class="panel-head">
+      <span class="panel-title">Heroes</span>
+      <span class="chip" data-icon="coins"><b id="char-coins">0</b></span>
+      <button class="btn-icon" data-close data-icon="x" aria-label="Close"></button>
+    </div>
+    <div id="char-grid" class="char-grid"></div>
+    <div id="char-detail" class="char-detail"></div>
+  </div>
+</div>
+
+<div id="loading"><div class="spinner"></div></div>
+
+<script src="js/config.js?v=11"></script>
+<script src="js/icons.js?v=11"></script>
+<script src="js/rng.js?v=11"></script>
+<script src="js/sdk.js?v=11"></script>
+<script src="js/audio.js?v=11"></script>
+<script src="js/input.js?v=11"></script>
+<script src="js/save.js?v=11"></script>
+<script src="js/game.js?v=11"></script>
+<script src="js/render.js?v=11"></script>
+<!-- developer panel (only visible with ?dev=1) -->
+<div id="dev-panel" class="dev-panel hidden" aria-label="Developer tools">
+  <span class="label">Developer</span>
+  <button class="btn btn-ghost" data-dev="unlock">Unlock all heroes</button>
+  <button class="btn btn-ghost" data-dev="coins">+10k coins</button>
+  <button class="btn btn-ghost" data-dev="meta">Max upgrades</button>
+  <button class="btn btn-ghost" data-dev="codex">Reveal codex</button>
+  <button class="btn btn-ghost" data-dev="weapons">All weapons in runs: <b data-dev-state="weapons">off</b></button>
+  <button class="btn btn-ghost" data-dev="god">God mode: <b data-dev-state="god">off</b></button>
+  <button class="btn btn-ghost" data-dev="reset">Reset save</button>
+  <span class="hint">In a run: F7 level up · F8 +weapon · F9 god</span>
+</div>
+
+<script src="js/ui.js?v=11"></script>
+<script src="js/dev.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
+</body>
+</html>
