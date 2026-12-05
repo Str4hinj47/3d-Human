@@ -17,6 +17,7 @@
     MAX_PARTICLES: 420,
     MAX_TEXTS: 70,
     MAX_GEMS: 240,
+    BODY_Y: -14, // the hero's visual centre (chest) relative to the feet point p.y — rings "around the hero" (aura, orbit) centre here
     WEAPON_SLOTS: 6,
     PASSIVE_SLOTS: 6,
     CRIT_BASE: 0.05,
@@ -368,18 +369,18 @@
   };
   const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
   OMR.KIT = {
-    rookie:     { sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("bow", "draw"), bolt: O("wand", "cast"), bomb: O("bomb", "throw"), aura: O("shield", "bash"), lightning: O("none", "skyward") },
-    scout:      { arrows: M("bow", "draw"), sword: M("bow", "swing"), knives: O("daggers", "fling"), bolt: O("wand", "cast"), bomb: O("bomb", "throw"), aura: O("orb", "bash"), lightning: O("none", "skyward") },
+    rookie:     { sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bolt: O("daggers", "fling"), bomb: O("rock", "throw"), aura: O("shield", "bash"), lightning: O("none", "skyward") }, // Rock, Steel Dart, Thrown Daggers: what he holds is what he throws
+    scout:      { arrows: M("bow", "draw"), sword: M("bow", "swing"), knives: O("daggers", "fling"), bolt: O("bow", "draw"), bomb: O("bomb", "throw"), aura: O("orb", "bash"), lightning: O("none", "skyward") },
     acolyte:    { bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: M("staff", "cast"), lightning: M("staff", "cast"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     knight:     { sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
-    pyromancer: { bomb: M("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("bow", "draw"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") },
+    pyromancer: { bomb: M("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") },
     warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
-    gambler:    { lightning: M("dice", "toss"), bolt: M("dice", "toss"), sword: O("cards", "fling"), knives: O("cards", "fling"), arrows: O("cards", "fling"), bomb: O("bomb", "throw"), aura: O("orb", "bash") },
+    gambler:    { lightning: M("dice", "toss"), bolt: M("dice", "toss"), sword: O("cards", "fling"), knives: O("cards", "fling"), arrows: O("cards", "fling"), bomb: O("dice", "toss"), aura: O("orb", "bash") },
     tempest:    { orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
-    reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("bomb", "throw"), aura: O("orb", "bash") },
-    tinkerer:   { sword: M("wrench", "swing"), lightning: M("wrench", "cast"), bomb: O("bomb", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bolt: O("wand", "cast"), aura: O("none", "bash") },
+    reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("skull", "throw"), aura: O("orb", "bash") },
+    tinkerer:   { sword: M("wrench", "swing"), lightning: M("wrench", "cast"), bomb: O("bomb", "throw"), knives: O("gear", "fling"), arrows: O("daggers", "fling"), bolt: O("gear", "fling"), aura: O("none", "bash") },
     sunpriest:  { bolt: M("book", "cast"), sword: M("book", "cast"), lightning: M("book", "cast"), arrows: M("book", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
-    dawnbringer:{ sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
+    dawnbringer:{ sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("sun", "throw") },
     voidwalker: { lightning: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     slimeking:  { sword: M("none", "idle"), knives: M("none", "idle"), arrows: M("none", "idle"), bolt: M("none", "idle"), bomb: M("none", "idle"), aura: M("none", "idle"), lightning: M("none", "idle"), orbit: M("none", "idle") }
   };

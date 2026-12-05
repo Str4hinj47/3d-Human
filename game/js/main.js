@@ -8,7 +8,7 @@
 
   async function boot() {
     OMR.UI.init();
-    OMR.Render.init(canvas);
+    OMR.Render.init(canvas); OMR.Render.initialQuality();
     OMR.Save.load();
     if (OMR.Engagement) OMR.Engagement.load();
     OMR.Audio.sfxOn = !!OMR.Save.data.settings.sfx;
@@ -55,6 +55,10 @@
 
   let last = 0, acc = 0;
   let _pt = 0, _errCount = 0, _errLast = "";
+  // Adaptive quality: a device that can't hold ~40 fps drops resolution (then particles/texts) before it drops frames;
+  // one with headroom climbs back. EMA of the frame delta (tab-switch gaps > 100 ms don't count) + the time spent
+  // inside the frame, with hysteresis so it never oscillates.
+  let _ft = 0, _fc = 0, _qT = 0, _cool = 0;
   function frame(now) {
     // A throwing frame must never kill the loop (requestAnimationFrame would not be re-scheduled).
     try { step(now); } catch (e) {
@@ -64,8 +68,8 @@
     requestAnimationFrame(frame);
   }
   function step(now) {
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
-    const G = OMR.Game;
+    const raw = last ? (now - last) / 1000 : 0, dt = Math.min(0.1, raw); last = now;
+    const G = OMR.Game, _t0 = performance.now();
     OMR.Input.update();
     if (G.state === "playing" || G.state === "dying") {
       acc += dt; let n = 0;
@@ -77,6 +81,14 @@
     } else acc = 0;
     OMR.Render.draw();
     OMR.UI.tick();
+    if (raw > 0 && raw < 0.1) _ft = _ft ? _ft * 0.9 + raw * 0.1 : raw; // frame delta EMA (skips the first frame and tab switches)
+    const _cost = (performance.now() - _t0) / 1000; _fc = _fc ? _fc * 0.9 + _cost * 0.1 : _cost; // CPU time inside the frame
+    _qT += dt; _cool -= dt;
+    if (_qT > 1.5 && G.state === "playing") {
+      _qT = 0; const R = OMR.Render;
+      if (_ft > 0.022 && R.quality > 0) { R.setQuality(R.quality - 1); _ft = 0.02; _fc = 0; _cool = 20; } // below ~45 fps: step down (and wait 20 s before trying to climb back)
+      else if (_ft < 0.0175 && _fc < 0.006 && R.quality < R.qualityMax && _cool <= 0) { R.setQuality(R.quality + 1); _cool = 15; } // locked at 60 fps with CPU headroom: step back up
+    }
     // Idle-animated hero portrait on the title screen (~12 fps is plenty; skips when hidden)
     if (OMR.UI._titleLook && G.state === "idle" && !OMR.UI.el["screen-title"].classList.contains("hidden")) {
       _pt += dt; if (_pt > 0.08) { _pt = 0; OMR.Render.drawPortrait(OMR.UI.el["t-portrait"], OMR.UI._titleLook, performance.now() / 1000); }

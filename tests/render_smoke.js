@@ -118,7 +118,7 @@ console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_
 // 4b) articulated heroes: every hero × weapon has a kit entry (what is held, which hand, which motion); both hands resolve;
 //    thrown/flung items leave from the hand at release; the off-hand weapon only appears once picked up (pyromancer + sword → whip)
 {
-  let kf = 0; global.__kf = 0; const ANIMS = ["throw", "swing", "whip", "draw", "cast", "bash", "fling", "toss", "skyward", "idle"], ITEMS = ["none", "sword", "bow", "staff", "shield", "bomb", "scythe", "book", "dice", "wrench", "daggers", "cards", "wand", "flask", "rock", "javelin", "orb", "ember", "whip"];
+  let kf = 0; global.__kf = 0; const ANIMS = ["throw", "swing", "whip", "draw", "cast", "bash", "fling", "toss", "skyward", "idle"], ITEMS = ["none", "sword", "bow", "staff", "shield", "bomb", "scythe", "book", "dice", "wrench", "daggers", "cards", "wand", "flask", "rock", "javelin", "orb", "ember", "whip", "skull", "gear", "sun"];
   for (const id of OMR.CHAR_ORDER) for (const wid of KINDS) { const k = OMR.KIT[id][wid] || OMR.KIT_DEFAULT[wid]; if (!k) { kf++; console.log(`KIT ${id}: ${wid} has no kit`); continue; }
     if (!ITEMS.includes(k.item) || !ANIMS.includes(k.anim) || !["main", "off"].includes(k.hand)) { kf++; console.log(`KIT ${id}: ${wid} bad entry ${JSON.stringify(k)}`); } }
   // hand motion: every (anim, item) pair used by a kit produces a visible anticipation (hand far from rest) and returns to rest
@@ -228,4 +228,70 @@ let gf = 0, maxStep = 0;
   G.boss = null; R.grade = null; R.bossEase = 0;
 }
 console.log(gf ? `AMBIENT GRADE: ${gf} failures` : `AMBIENT GRADE: continuous across the night (max per-second step ${maxStep.toFixed(1)}), boss wash eases in/out, night → dawn differs`);
-process.exit(fails + rf + sf + tf + gf + global.__kf + global.__hf ? 1 : 0);
+// 5) perf budget (phones): mobs cost no shadow blurs and no per-enemy gradients; halos/gems are cached sprites; op counts per
+//    mob stay inside the budget (also in the crowded "lite" mode); the quality governor's contract; the hero's aura ring is
+//    centred on the body (CONFIG.BODY_Y), the same centre the hit circle uses
+{
+  let pf = 0; const C = OMR.CONFIG;
+  OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = "rookie"; G.startRun("normal", "rookie");
+  OMR.WAVES = [{ until: 1e9, spawn: [] }]; OMR.EVENTS = []; G.time = 200; G.enemies.length = 0;
+  const cnt = { f: 0, s: 0, g: 0, b: 0, img: 0, arcs: [], tr: [] }, counted = () => new Proxy({}, { get: (t, k) => {
+    if (k === "fill") return () => { cnt.f++; }; if (k === "stroke") return () => { cnt.s++; };
+    if (k === "translate") return (x, y) => { cnt.tr.push([x, y]); };
+    if (k === "drawImage") return () => { cnt.img++; };
+    if (k === "createRadialGradient" || k === "createLinearGradient") return () => { cnt.g++; return { addColorStop() {} }; };
+    if (k === "arc") return (x, y, r) => { cnt.arcs.push([x, y, r]); };
+    if (k === "canvas") return { width: 300, height: 300, clientWidth: 76, clientHeight: 76, getAttribute: () => 76 };
+    if (k === "measureText") return () => ({ width: 10 });
+    if (CTX_METHODS.has(k)) return () => {};
+    if (typeof k === "symbol") return undefined;
+    return t[k];
+  }, set: (t, k, v) => { if (k === "shadowBlur" && v > 0) cnt.b++; if (typeof k !== "symbol" && !CTX_PROPS.has(k)) { _bad.push(k); throw new TypeError(`ctx.${String(k)} is not settable`); } t[k] = v; return true; } });
+  R.clearCaches(); R.lite = false; R.quality = 2; R.scale = 1; R.dpr = 1;
+  const types = ["slime", "bat", "skeleton", "spitter", "brute", "ghost"], budget = { slime: 12, bat: 15, skeleton: 17, spitter: 18, brute: 26, ghost: 13 }, budgetLite = { slime: 11, bat: 13, skeleton: 17, spitter: 17, brute: 23, ghost: 13 };
+  for (const lite of [false, true]) for (const tp of types) {
+    G.enemies.length = 0; const e = G.spawnEnemy(tp, { at: { x: 0, y: 0 }, angle: 0, dist: 0, force: true }); e.spawnT = 0; e.speed = 0; e.hp = e.maxHp = 1e9;
+    R.lite = lite; const cx = counted(); ctxDepth = 0; R.drawEnemies(cx, G, -1e4, -1e4, 1e4, 1e4); // 1st draw warms the caches
+    cnt.f = cnt.s = cnt.g = cnt.b = cnt.img = 0; R.drawEnemies(cx, G, -1e4, -1e4, 1e4, 1e4);
+    if (ctxDepth !== 0) { pf++; console.log(`PERF: drawEnemies leaks ${ctxDepth} ctx.save()`); }
+    if (cnt.b !== 0) { pf++; console.log(`PERF: ${tp} sets shadowBlur ${cnt.b}× (a blur per mob is the costliest thing on phones)`); }
+    if (cnt.g !== 0) { pf++; console.log(`PERF: ${tp} creates ${cnt.g} gradients per frame (bodies use the cached gradient)`); }
+    if (cnt.img !== 1) { pf++; console.log(`PERF: ${tp} halo: expected 1 sprite blit, got ${cnt.img}`); }
+    const n = cnt.f + cnt.s, cap = lite ? budgetLite[tp] : budget[tp]; if (n > cap) { pf++; console.log(`PERF: ${tp}${lite ? " (lite)" : ""} draws ${n} paths (budget ${cap})`); }
+  }
+  // 60 mobs at once: still no blurs, no gradients (after the cache warms up), and the sprites are shared, not one per enemy
+  G.enemies.length = 0; for (let i = 0; i < 60; i++) { const e = G.spawnEnemy(types[i % 6], { at: { x: (i % 10) * 60 - 300, y: Math.floor(i / 10) * 60 - 150 }, angle: 0, dist: 0, force: true }); e.spawnT = 0; e.speed = 0; e.hp = e.maxHp = 1e9; }
+  R.lite = false; cnt.f = cnt.s = cnt.g = cnt.b = cnt.img = 0; const cx = counted(); R.drawEnemies(cx, G, -1e4, -1e4, 1e4, 1e4); R.drawEnemies(cx, G, -1e4, -1e4, 1e4, 1e4);
+  if (cnt.b !== 0) { pf++; console.log(`PERF: 60 mobs set shadowBlur ${cnt.b}× over two frames`); }
+  if (cnt.g !== 0) { pf++; console.log(`PERF: 60 mobs create ${cnt.g} gradients over two frames (the body gradients should be cached after the first)`); }
+  if (cnt.img !== 120) { pf++; console.log(`PERF: 60 mobs × 2 frames: expected 120 sprite blits, got ${cnt.img}`); }
+  if (R._sprites.size > 12) { pf++; console.log(`PERF: ${R._sprites.size} sprite variants for one size class (expected ≤ 12: one per colour/size)`); }
+  R.lite = true; cnt.f = cnt.s = 0; R.drawEnemies(cx, G, -1e4, -1e4, 1e4, 1e4); const liteOps = cnt.f + cnt.s; R.lite = false; cnt.f = cnt.s = 0; R.drawEnemies(cx, G, -1e4, -1e4, 1e4, 1e4); const fullOps = cnt.f + cnt.s;
+  if (liteOps > fullOps * 0.88) { pf++; console.log(`PERF: lite mode saves nothing (${liteOps} vs ${fullOps} paths)`); }
+  // gems: one blit each, never a blur
+  G.gems.length = 0; for (let i = 0; i < 40; i++) G.gems.push({ x: i * 10 - 200, y: 0, v: i % 7 === 0 ? 30 : i % 3 === 0 ? 6 : 1, t: i, pull: 0 });
+  cnt.b = cnt.img = cnt.f = cnt.s = 0; R.drawGems(cx, G, -1e4, -1e4, 1e4, 1e4);
+  if (cnt.b !== 0 || cnt.img !== 40 || cnt.f + cnt.s !== 0) { pf++; console.log(`PERF: gems → blurs ${cnt.b}, blits ${cnt.img}, paths ${cnt.f + cnt.s} (expected 0 / 40 / 0)`); }
+  // quality governor contract
+  const q0 = C.MAX_PARTICLES, q2 = C.MAX_TEXTS; R.setQuality(0); if (R.dprCap !== 1 || C.MAX_PARTICLES !== 180 || C.MAX_TEXTS !== 24 || R.quality !== 0) { pf++; console.log("PERF: setQuality(0) contract broken"); }
+  R.setQuality(1); if (R.dprCap !== 1.5 || C.MAX_PARTICLES !== 300 || C.MAX_TEXTS !== 45) { pf++; console.log("PERF: setQuality(1) contract broken"); }
+  R.setQuality(2); if (R.dprCap !== 2 || C.MAX_PARTICLES !== q0 || C.MAX_TEXTS !== q2) { pf++; console.log("PERF: setQuality(2) contract broken"); }
+  // the aura ring (visual) and the hit circle (Game.auraTick) share the body centre
+  G.weapons.length = 0; G.computeStats(); const aw = G.makeWeapon("aura"); G.weapons.push(aw); aw.level = 2; aw.stats = G.weaponStats(aw); aw.cd = 9;
+  const p = G.player; p.x = 123; p.y = -45; cnt.arcs.length = 0; cnt.tr.length = 0; R.drawWeapons(cx, G, -1e4, -1e4, 1e4, 1e4);
+  // the ring is either drawn around a translate(ax, ay) (the hero's own kit aura) or as an arc at (ax, ay): both must sit at the body centre
+  const at = (x, y) => Math.abs(x - p.x) < 0.6 && Math.abs(y - (p.y + C.BODY_Y)) < 0.6;
+  const ring = cnt.arcs.find(([x, y, r]) => at(x, y) && Math.abs(r - aw.stats.area) < aw.stats.area * 0.1), kitRing = cnt.tr.some(([x, y]) => at(x, y));
+  if (!ring && !kitRing) { pf++; console.log(`PERF/aura: nothing drawn around the body centre (${p.x}, ${(p.y + C.BODY_Y).toFixed(1)}); arcs ${cnt.arcs.length}, translates ${cnt.tr.length}`); }
+  // and the hit circle uses the same centre: an enemy standing right at the ring's edge, level with the chest, is hit; one at the feet level below it is not
+  G.enemies.length = 0; const mk = (x, y) => { const e = G.spawnEnemy("slime", { at: { x, y }, angle: 0, dist: 0, force: true }); e.spawnT = 0; e.hp = e.maxHp = 1e9; e.speed = 0; return e; };
+  const R0 = aw.stats.area + 14; // + the slime's radius
+  const edge = mk(p.x + aw.stats.area - 5, p.y + C.BODY_Y), top = mk(p.x, p.y + C.BODY_Y - R0 + 5), far = mk(p.x, p.y + C.BODY_Y + R0 + 5), hpE = edge.hp, hpT = top.hp, hpF = far.hp;
+  for (let i = 0; i < 50; i++) { aw.cd = 0; G.step(1 / 60); }
+  if (edge.hp >= hpE) { pf++; console.log("PERF/aura: enemy on the ring's edge (chest level) is not hit"); }
+  if (top.hp >= hpT) { pf++; console.log("PERF/aura: enemy just inside the ring above the head is not hit (hit circle is not centred on the body)"); }
+  if (far.hp < hpF) { pf++; console.log("PERF/aura: enemy beyond the ring (bottom) is hit — hit circle and ring disagree"); }
+  console.log(pf ? `PERF BUDGET: ${pf} failures` : `PERF BUDGET: mobs draw 0 blurs / 0 gradients per frame, halos + gems are cached sprites, ${fullOps} paths for 60 mobs (${liteOps} when crowded), quality governor 2→1→0 contracts hold, aura ring = hit circle = body centre`);
+  global.__pf = pf;
+}
+process.exit(fails + rf + sf + tf + gf + global.__kf + global.__hf + global.__pf ? 1 : 0);

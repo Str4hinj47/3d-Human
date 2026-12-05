@@ -513,7 +513,8 @@
       if (e.dead) return;
       e.hp -= dmg; e.flash = 0.07; this.damageDealt += dmg;
       if ((kx || ky) && e.knockMul > 0) { const k = 4 * (crit ? 1.5 : 1) * e.knockMul; e.x += kx * k; e.y += ky * k; }
-      if (this.texts.length < C.MAX_TEXTS && (crit || dmg >= 25 || this.rng() < 0.3)) this.addText(e.x + (this.rng() - 0.5) * 14, e.y - e.r - 4, Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd166" : "#ffffff", 0.55, crit ? 17 : 12);
+      const q = (OMR.Render && OMR.Render.quality != null) ? OMR.Render.quality : 2; // low quality (slow phone): only big hits and crits get a number
+      if (this.texts.length < C.MAX_TEXTS && (crit || dmg >= (q === 0 ? 40 : 25) || (q > 0 && this.rng() < 0.3))) this.addText(e.x + (this.rng() - 0.5) * 14, e.y - e.r - 4, Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd166" : "#ffffff", 0.55, crit ? 17 : 12);
       if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(e.x, e.y, 2, e.def.color, 90, 2);
       OMR.Audio.play("hit", { soft: /slime|bat|ghost|spitter/.test(e.type), metal: /skeleton/.test(e.type) });
       if (e.hp <= 0) this.killEnemy(e);
@@ -561,7 +562,7 @@
     },
     orbPositions(w) {
       const p = this.player, st = w.stats, out = [];
-      for (let i = 0; i < st.count; i++) { const a = w.angle + (i / st.count) * TAU; out.push({ x: p.x + Math.cos(a) * st.orbitR, y: p.y + Math.sin(a) * st.orbitR }); }
+      for (let i = 0; i < st.count; i++) { const a = w.angle + (i / st.count) * TAU; out.push({ x: p.x + Math.cos(a) * st.orbitR, y: p.y + C.BODY_Y + Math.sin(a) * st.orbitR }); } // circles the body, like the aura
       return out;
     },
     orbitHits(w) {
@@ -584,12 +585,12 @@
       void p;
     },
     auraTick(w) {
-      const p = this.player, st = w.stats;
+      const p = this.player, st = w.stats, cy = p.y + C.BODY_Y; // the ring is centred on the hero's body (see Render)
       if ((this.attackT || 0) < 0.4) this.attackT = 0.75; // gentle pulse for aura heroes
       const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, st);
-      this.queryGrid(p.x, p.y, st.area + 60, (e) => {
+      this.queryGrid(p.x, cy, st.area + 60, (e) => {
         if (e.dead) return;
-        const dx = e.x - p.x, dy = e.y - p.y, rr = st.area + e.r; if (dx * dx + dy * dy > rr * rr) return;
+        const dx = e.x - p.x, dy = e.y - cy, rr = st.area + e.r; if (dx * dx + dy * dy > rr * rr) return;
         const crit = this.rng() < this.stats.crit; const l = Math.hypot(dx, dy) || 1;
         this.hitEnemy(e, st.dmg * (crit ? 2 : 1), (dx / l) * 0.3, (dy / l) * 0.3, crit);
         if (st.slow) e.slowT = 1.0;
