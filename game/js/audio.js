@@ -78,6 +78,7 @@
       gem:      { files: ["gem_1", "gem_2", "gem_3", "item_gem_1", "item_gem_4"], gain: 0.8, var: 0.1, ms: 70, prio: 1, rev: 0.3 },
       coin:     { files: ["coin_rpg_1", "coin_rpg_2", "coin_rpg_3", "coin_drop_1", "item_coins_1", "coin_3"], gain: 0.8, var: 0.06, ms: 50, prio: 1, rev: 0.2 },
       click:    { files: ["click_1", "click_2", "click_3"], gain: 0.8, var: 0.03, prio: 2 },
+      blub:     { files: ["slime_1", "squish_2"], gain: 0.7, var: 0.08, ms: 120, prio: 2, rev: 0.2 }, // a subject is born
       pick:     { files: ["rpg_book_1", "rpg_book_2"], gain: 0.8, var: 0.05, prio: 2, rev: 0.2 },
       equip:    { files: ["unsheathe_1", "unsheathe_3", "unsheathe_5"], with: ["armor_1", "chainmail_1", "cloth_1"], withGain: 0.6, gain: 0.85, var: 0.03, prio: 3, rev: 0.3 },
       error:    { files: ["error_1"], gain: 0.8, var: 0, prio: 2 },

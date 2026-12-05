@@ -160,6 +160,7 @@
       this.drawGems(ctx, G, L, T, Rr, B);
       this.drawDrops(ctx, G, L, T, Rr, B);
       this.drawEnemies(ctx, G, L, T, Rr, B);
+      this.drawMinions(ctx, G, L, T, Rr, B);
       this.drawEnemyProjs(ctx, G);
       this.drawPlayer(ctx, G);
       this.drawWeapons(ctx, G, L, T, Rr, B);
@@ -646,6 +647,28 @@
       }
     },
 
+    // The Slime King's subjects (Royal Brood): little mint slimes with a gold crown — a colour no enemy wears — that hop
+    // at their target, squash when they bite, and shrink away when their time is up. One cached gradient per size.
+    drawMinions(ctx, G, L, T, Rr, B) {
+      for (const m of G.minions) {
+        if (m.dead || m.x < L - 40 || m.x > Rr + 40 || m.y < T - 40 || m.y > B + 40) continue;
+        const r = m.r, u = m.hopT / 0.5, hopH = Math.abs(Math.sin(Math.PI * u)) * r * 0.7, fade = Math.min(1, m.life / 0.6), sc = Math.min(1, m.age / 0.2) * (1 + m.squish * 0.22);
+        const col = m.big ? "#8fffd6" : "#6ff0c0", dark = m.big ? "#1b7d6a" : "#1e8a66";
+        ctx.save(); ctx.translate(m.x, m.y); ctx.globalAlpha = fade;
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(0, r * 0.85, r * 0.9 * (1 - hopH / (r * 3)), r * 0.3 * (1 - hopH / (r * 3)), 0, 0, TAU); ctx.fill();
+        ctx.translate(0, -hopH); ctx.scale(sc, 2 - sc);
+        const g = this.grad("minion:" + r.toFixed(1) + ":" + col, () => { const g = ctx.createRadialGradient(-r * 0.3, -r * 0.5, r * 0.1, 0, 0, r * 1.1); g.addColorStop(0, "#d8fff4"); g.addColorStop(0.45, col); g.addColorStop(1, dark); return g; });
+        ctx.fillStyle = g; ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.86, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        if (!this.lite) { ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.5, r * 0.3, r * 0.16, -0.5, 0, TAU); ctx.fill(); }
+        const tg = m.target && !m.target.dead ? m.target : null, lx = tg ? (tg.x - m.x) : m.face * 20, ly = tg ? (tg.y - m.y) : 0, ll = Math.hypot(lx, ly) || 1;
+        this.eyes(ctx, -r * 0.32, r * 0.32, -r * 0.12, r * 0.24, dark, (lx / ll) * 1.4, (ly / ll) * 1.4, 0);
+        ctx.strokeStyle = dark; ctx.lineWidth = 1.6; ctx.beginPath(); if (m.squish > 0.4) ctx.ellipse(0, r * 0.3, r * 0.2, r * 0.14, 0, 0, TAU); else ctx.arc(0, r * 0.22, r * 0.2, 0.3, Math.PI - 0.3); ctx.stroke();
+        const cs = m.big ? 1.3 : 1; ctx.fillStyle = "#ffc93c"; ctx.strokeStyle = "#a66a00"; ctx.lineWidth = 1; ctx.beginPath(); // the crown: these are HIS
+        ctx.moveTo(-r * 0.42 * cs, -r * 0.76); ctx.lineTo(-r * 0.42 * cs, -r * 1.14 * cs); ctx.lineTo(-r * 0.14 * cs, -r * 0.94); ctx.lineTo(0, -r * 1.26 * cs); ctx.lineTo(r * 0.14 * cs, -r * 0.94); ctx.lineTo(r * 0.42 * cs, -r * 1.14 * cs); ctx.lineTo(r * 0.42 * cs, -r * 0.76); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (m.big) { ctx.fillStyle = "#ff4d6d"; ctx.beginPath(); ctx.arc(0, -r * 0.9, r * 0.1, 0, TAU); ctx.fill(); }
+        ctx.restore();
+      }
+    },
     drawEnemyProjs(ctx, G) {
       const t = this.t;
       for (const b of G.eprojs) {

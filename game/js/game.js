@@ -10,7 +10,7 @@
     mode: "normal", endless: false, won: false,
     time: 0, kills: 0, level: 1, xp: 0, xpNeed: 10, coins: 0, bossKills: 0, chestsOpened: 0, damageDealt: 0,
     player: null, charId: "rookie",
-    enemies: [], projs: [], eprojs: [], gems: [], drops: [], parts: [], texts: [], zones: [],
+    enemies: [], projs: [], eprojs: [], gems: [], drops: [], parts: [], texts: [], zones: [], minions: [],
     weapons: [], passives: {}, stats: null, rng: Math.random, seed: 0,
     spawnT: {}, waveIdx: 0, eventIdx: 0, deathT: 30,
     shake: 0, flash: 0, flashColor: "#fff", hurtFlash: 0, hitStop: 0, slowT: 0, dyingT: 0,
@@ -91,7 +91,7 @@
       this.mode = mode; this.charId = charId; this.endless = false; this.won = false;
       this.time = 0; this.kills = 0; this.level = 1; this.xp = 0; this.xpNeed = C.xpNeed(1); this.coins = 0; this.bossKills = 0;
       this.chestsOpened = 0; this.damageDealt = 0;
-      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.fields = []; this.hazards = []; this.ward = null;
+      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.fields = []; this.hazards = []; this.ward = null; this.minions = [];
       this.weapons = []; this.passives = {}; this.spawnT = {}; this.waveIdx = 0; this.eventIdx = 0; this.deathT = 30;
       this.shake = 0; this.flash = 0; this.hurtFlash = 0; this.hitStop = 0; this.slowT = 0; this.dyingT = 0;
       this.pendingLevels = 0; this.revivedThisRun = false; this.doubledThisRun = false; this.boss = null; this.combo = 0; this.comboT = 0;
@@ -185,6 +185,7 @@
       this.updateSpawner(g);
       this.buildGrid();
       this.updateEnemies(g);
+      this.updateMinions(g);
       this.updateProjectiles(g);
       this.updateEnemyProjs(g);
       this.updateHazards(g);
@@ -597,6 +598,7 @@
         if (st.kind === "aura") { if (w.cd <= 0) { w.cd = st.cd; this.auraTick(w); } continue; }
         if (st.kind === "summon") { this.choirTick(w, dt); continue; }
         if (st.kind === "shield") { this.wardTick(w, dt); continue; }
+        if (st.kind === "minion") { this.broodTick(w, dt); continue; }
         if (w.cd <= 0) { w.cd = Math.max(0.05, st.cd); this.fire(w); }
       }
     },
@@ -623,6 +625,51 @@
       const p = this.player;
       for (const g of this.gems) { if (g.pull > 0) continue; for (const o of this.orbPositions(w)) { if (Math.hypot(g.x - o.x, g.y - o.y) < 160) { g.pull = 300; break; } } }
       void p;
+    },
+    // ---- Royal Brood: the Slime King does not fight — his subjects do. He spits out a loyal slime that hops at the nearest
+    // enemy and batters it (hitCd per enemy), lives a while, then pops. Only `count` live at once; bosses squash them.
+    broodTick(w, dt) {
+      const p = this.player, st = w.stats;
+      if (this.minions.length < st.count && w.cd <= 0) {
+        w.cd = Math.max(0.3, st.cd); const a = this.rng() * TAU, cy = p.y + C.BODY_Y + 6;
+        this.minions.push({ x: p.x + Math.cos(a) * 8, y: cy + Math.sin(a) * 4, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, r: st.area, speed: st.speed, life: st.life, maxLife: st.life, age: 0, phase: this.rng() * TAU, hopT: 0, target: null, retarget: 0, hitCds: new Map(), dmg: st.dmg, knock: st.knock, hitCd: st.hitCd || 0.5, split: !!st.split, w, squish: 0, face: 1 });
+        this.attackT = Math.max(this.attackT || 0, 0.45); // the king squishes as he spits one out
+        if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(p.x, cy, 4, "#6ff0c0", 80, 2);
+        OMR.Audio.play("blub");
+      }
+    },
+    updateMinions(dt) {
+      const p = this.player, t = this.time, list = this.minions; if (!list.length) return;
+      const bosses = this.enemies.filter((e) => !e.dead && e.def.boss && e.spawnT <= 0);
+      let anyDead = false; const pop = (m, n) => { m.dead = true; anyDead = true; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(m.x, m.y, n, "#6ff0c0", 80, 2); };
+      for (const m of list) {
+        if (m.dead) { anyDead = true; continue; }
+        m.life -= dt; m.age += dt; if (m.life <= 0) { pop(m, 5); continue; }
+        for (const b of bosses) if (Math.hypot(b.x - m.x, b.y - m.y) < b.r - 4) { pop(m, 6); break; } // a boss squashes them
+        if (m.dead) continue;
+        for (const h of this.hazards) if (h.hit && Math.hypot(h.x - m.x, h.y - m.y) < h.r) { pop(m, 6); break; } // and so does a slam or a meteor
+        if (m.dead) continue;
+        m.squish = Math.max(0, m.squish - dt * 4);
+        m.retarget -= dt;
+        if (m.retarget <= 0 || !m.target || m.target.dead) { m.retarget = 0.3; let best = null, bd = 1e9; this.queryGrid(m.x, m.y, 240, (e) => { if (e.dead || e.spawnT > 0 || e.type === "death") return; const q = (e.x - m.x) * (e.x - m.x) + (e.y - m.y) * (e.y - m.y); if (q < bd) { bd = q; best = e; } }); m.target = best; }
+        m.hopT = (m.hopT + dt) % 0.5; const burst = 0.3 + 1.4 * Math.abs(Math.sin(Math.PI * m.hopT / 0.5));
+        const tg = m.target; let dx, dy, want;
+        if (tg) { dx = tg.x - m.x; dy = tg.y - m.y; want = Math.min(1, Math.max(0, (Math.hypot(dx, dy) - m.r - tg.r + 4) / 30)); }
+        else { const a = m.phase + t * 0.6; dx = p.x + Math.cos(a) * 58 - m.x; dy = p.y + C.BODY_Y + 8 + Math.sin(a) * 42 - m.y; want = Math.min(1, Math.hypot(dx, dy) / 40); } // no enemy near: loiter round the king
+        const d = Math.hypot(dx, dy) || 1;
+        m.x += ((dx / d) * m.speed * burst * want + m.vx) * dt; m.y += ((dy / d) * m.speed * burst * want + m.vy) * dt; m.vx *= 0.85; m.vy *= 0.85; if (Math.abs(dx) > 4) m.face = dx > 0 ? 1 : -1;
+        if (tg) {
+          const ex = tg.x - m.x, ey = tg.y - m.y, dd = Math.hypot(ex, ey) || 1;
+          if (dd < m.r + tg.r + 3) { const last = m.hitCds.get(tg); if (last === undefined || t - last >= m.hitCd) { // bite
+            m.hitCds.set(tg, t); const crit = this.rng() < this.stats.crit;
+            this.hitEnemy(tg, m.dmg * (crit ? 2 : 1), (ex / dd) * m.knock * 0.3, (ey / dd) * m.knock * 0.3, crit, m.w);
+            m.squish = 1; m.vx -= (ex / dd) * 70; m.vy -= (ey / dd) * 70; OMR.Audio.play("hit", { soft: true });
+            if (tg.dead && m.split && list.filter((q) => !q.dead).length < m.w.stats.count) { list.push(Object.assign({}, m, { hitCds: new Map(), target: null, retarget: 0, phase: this.rng() * TAU, vx: Math.cos(m.phase) * 120, vy: Math.sin(m.phase) * 120, squish: 1, age: 0 })); if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(m.x, m.y, 5, "#8fffd6", 70, 2); } // a kill splits it in two
+          } }
+        }
+      }
+      for (let i = 0; i < list.length; i++) { const a = list[i]; if (a.dead) continue; for (let j = i + 1; j < list.length; j++) { const b = list[j]; if (b.dead) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, min = a.r + b.r; if (d < min) { const k = ((min - d) / d) * 0.5; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } } } // subjects keep off each other
+      if (anyDead) this.minions = list.filter((m) => !m.dead);
     },
     // ---- Bulwark: a ward that harms nothing. Enemies crossing its rim are shoved back — hard at the edge, softer inside, weaker the
     // more of them lean on it at once, bosses barely — and enemy shots pass through it but are bent around the body (wardSteer).
@@ -1028,7 +1075,7 @@
       return (OMR.STYLE_DESC[style] || {})[id] || def.desc;
     },
     describeOption(o) {
-      if (o.kind === "weapon") { const def = OMR.WEAPONS[o.id]; const isNew = o.level === 1; const mod = isNew ? null : def.levels[o.level - 2]; return { icon: def.icon, name: this.weaponName(o.id), tag: isNew ? "New weapon" : `Lv ${o.level - 1} → ${o.level}`, desc: isNew ? this.weaponDesc(o.id) : OMR.describeMods(mod || {}), cls: "weapon" }; }
+      if (o.kind === "weapon") { const def = OMR.WEAPONS[o.id]; const isNew = o.level === 1; const mod = isNew ? null : def.levels[o.level - 2]; return { icon: def.icon, name: this.weaponName(o.id), tag: isNew ? "New weapon" : `Lv ${o.level - 1} → ${o.level}`, desc: isNew ? this.weaponDesc(o.id) : OMR.describeMods(mod || {}, def.kind), cls: "weapon" }; }
       if (o.kind === "passive") { const def = OMR.PASSIVES[o.id]; const isNew = !(o.id in this.passives); return { icon: def.icon, name: def.name, tag: isNew ? "New passive" : `Lv ${o.level - 1} → ${o.level}`, desc: def.desc, cls: "passive" }; }
       if (o.kind === "evo") { const def = OMR.EVOLUTIONS[o.id]; return { icon: def.icon, name: this.weaponName(o.id), tag: "Evolution", desc: def.desc, cls: "evo" }; }
       if (o.kind === "heal") return { icon: "🍖", name: "Roast Chicken", tag: "Heal", desc: "Restore 40 HP", cls: "passive" };

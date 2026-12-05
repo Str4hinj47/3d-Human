@@ -73,7 +73,7 @@ Every hero has its own procedurally drawn skin (`look` spec: body style, hat, he
 | Epic | **Sun Priest** | 2000 🪙 + 5-day streak | Sunbeam | +20% XP, +10% HP |
 | Legendary | **Dawnbringer** | survive until dawn | Sword | +10% dmg/speed/HP, golden trail, wings + aura |
 | Legendary | **Voidwalker** | complete the Codex | Stasis | +30% luck, +15% area, −10% HP, void trail |
-| Legendary | **Slime King** | 10 bosses (lifetime) | Aura | +30% HP, +1 armor, −10% speed — you *are* the slime |
+| Legendary | **Slime King** | 10 bosses (lifetime) | Royal Brood | +30% HP, +1 armor, −10% speed — you *are* the slime |
 
 Progression curve: a typical first week of play (≈300–900 coins/day) buys the Commons quickly, Rars over a few days, Epics after a milestone, and Legendaries are stories ("I finally got Dawn"). Perks are deliberately small (≤20%) so the starter stays viable and skill dominates. Old saves (Knight/Mage/Ranger/Tank) migrate onto the new roster automatically.
 
@@ -97,6 +97,7 @@ Progression curve: a typical first week of play (≈300–900 coins/day) buys th
 | ☀️ Sunbeam | Sun Priest | A beam from the book that *sweeps* across the target and the crowd behind it; stays in the casting hand | 🌠 **Solar Flare** (Growth) — twin beams, wider sweep, sets the ground burning |
 | ⏳ Stasis | Voidwalker | A bubble of stopped time on the crowd nearest the hero: enemies inside cannot move or strike (bosses are only slowed) | ⌛ **Event Horizon** (Luck) — wider, longer, bursts when it collapses |
 | 🛡️ Bulwark | Warden | Deals **no damage**. A ward around the body: enemies crossing its rim are shoved back (hard at the edge, softer inside; two or three leaning on it at once already halve the push, bosses barely feel it) and the ward turns **one shot at a time** — it is bent around his body, then the ward needs half a second before it can turn another; everything else lands. Because it kills nothing he also starts with the Sword, which he performs as a Shield Bash | 🏰 **Bastion** (Vitality) — wider, harder, and every 3.5 s it throws everything leaning on it (and the shots inside) clear |
+| 👑 Royal Brood | Slime King | **Friendly troops.** He spits out loyal slime subjects (a colour no enemy wears, each with a crown) that hop at the nearest enemy and batter it; only `count` live at once, each lives ~9 s, bosses squash them, slams and meteors kill them. The king himself deals nothing — his first picked-up weapon is his only other offence | 🎖️ **Slime Legion** (Growth) — bigger armoured subjects, more of them, and every one that scores a kill splits in two |
 | 🔥 Flame Jet | Pyromancer | A sustained cone from the ember in his fist: short reach, re-aims at the nearest enemy, shoves them back | 🌋 **Inferno** (Might) — longer, wider, leaves burning ground |
 
 ### 4.3 Passives (8, max level 5, 6 slots)

@@ -108,6 +108,30 @@ for (const id of OMR.CHAR_ORDER) {
     // ...and half a second later it can turn the next one
     G.eprojs.length = 0; const hp1 = G.player.hp, late = fire(-0.8); for (let i = 0; i < 120; i++) G.step(1 / 60);
     if (late.life <= 0 || G.player.hp !== hp1) { sf++; console.log(`ATTACK SKIN ${id}: the ward did not turn the next shot after recovering`); }
+  } else if (kind === "minion") { // the Slime King's Royal Brood: loyal subjects that fight for him
+    if (sk.skin !== "royalBrood") { sf++; console.log(`ATTACK SKIN ${id}: a brood hero must carry the royalBrood skin (got ${sk.skin})`); }
+    OMR.Input.dx = OMR.Input.dy = 0; G.player.x = 0; G.player.y = 0; G.enemies.length = 0;
+    fireOnce(); // his cooldown is spent → a subject is spat out on the spot
+    if (G.minions.length !== 1) { sf++; console.log(`ATTACK SKIN ${id}: the king did not spit out a subject (${G.minions.length})`); continue; }
+    const m0 = G.minions[0], dm = Math.hypot(m0.x - G.player.x, m0.y - (G.player.y + OMR.CONFIG.BODY_Y));
+    if (dm > 30) { sf++; console.log(`ATTACK SKIN ${id}: subjects must come from the king's body (d=${dm.toFixed(0)})`); }
+    const cap = G.weapons[0].stats.count; for (let i = 0; i < 60 * 8; i++) G.step(1 / 60);
+    if (G.minions.length !== cap) { sf++; console.log(`ATTACK SKIN ${id}: the brood should settle at its cap (${cap}) — ${G.minions.length} alive`); }
+    // they fight: a parked enemy is battered — by the subjects alone, the king has no other weapon
+    G.enemies.length = 0; const e = G.spawnEnemy("brute", { at: { x: 0, y: 0 }, angle: 0, dist: 90, force: true }); e.hp = e.maxHp = 1e9; e.spawnT = 0; e.speed = 0; e.def = Object.assign({}, e.def, { atk: null });
+    const dealt0 = G.damageDealt; for (let i = 0; i < 60 * 6; i++) G.step(1 / 60);
+    if (G.damageDealt - dealt0 < 40) { sf++; console.log(`ATTACK SKIN ${id}: the subjects did not fight (dealt ${(G.damageDealt - dealt0).toFixed(0)})`); }
+    if (!G.minions.every((q) => q.target === e || q.target === null)) { sf++; console.log(`ATTACK SKIN ${id}: a subject is chasing something that is not there`); }
+    // a legion subject that scores a kill splits in two — never past the cap
+    G.enemies.length = 0; G.minions.length = 0; G.weapons[0].id = "legion"; G.weapons[0].stats = G.weaponStats(G.weapons[0]); G.weapons[0].cd = 0;
+    for (let i = 0; i < 60 * 8; i++) G.step(1 / 60);
+    const capL = G.weapons[0].stats.count, alive0 = Math.min(G.minions.length, capL - 1); G.minions.length = alive0; G.weapons[0].cd = 99; // no fresh spawn during the kill: the +1 must be the split
+    const s = G.spawnEnemy("slime", { at: { x: G.minions[0].x + 8, y: G.minions[0].y }, angle: 0, dist: 0, force: true }); s.hp = 1; s.spawnT = 0;
+    for (let i = 0; i < 180 && !s.dead; i++) G.step(1 / 60);
+    if (!s.dead) { sf++; console.log(`ATTACK SKIN ${id}: a legion subject could not kill a 1-hp slime next to it`); }
+    else if (G.minions.length !== alive0 + 1) { sf++; console.log(`ATTACK SKIN ${id}: a kill must split the subject in two (${alive0} → ${G.minions.length})`); }
+    G.weapons[0].cd = 0; for (let i = 0; i < 60 * 6; i++) G.step(1 / 60);
+    if (G.minions.length > capL) { sf++; console.log(`ATTACK SKIN ${id}: the legion grew past its cap (${G.minions.length} > ${capL})`); }
   } else if (kind === "aura" || kind === "orbit") {
     if (!((sk.skin.endsWith("Aura") && kind === "aura") || (sk.skin === "stormOrb" && kind === "orbit"))) { sf++; console.log(`ATTACK SKIN ${id}: skin ${sk.skin} on a ${kind} weapon`); }
   } else { // lightning (gambler/voidwalker): strike() must theme the bolt particle

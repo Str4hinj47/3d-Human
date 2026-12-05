@@ -39,17 +39,17 @@
   };
 
   // Describe a level-up modifier for card text
-  function describe(mods) {
-    const out = [];
+  function describe(mods, kind) {
+    const out = [], unit = kind === "minion" ? "subject" : "projectile";
     for (const k in mods) {
       const v = mods[k];
       switch (k) {
         case "dmg": out.push("+" + v + " damage"); break;
-        case "count": out.push("+" + v + (v > 1 ? " projectiles" : " projectile")); break;
+        case "count": out.push("+" + v + (v > 1 ? " " + unit + "s" : " " + unit)); break;
         case "area": out.push("+" + v + " size"); break;
         case "cd": out.push(v < 0 ? "Cooldown −" + Math.abs(v).toFixed(2) + "s" : "Cooldown +" + v + "s"); break;
         case "pierce": out.push("+" + v + " pierce"); break;
-        case "speed": out.push("+" + v + " projectile speed"); break;
+        case "speed": out.push("+" + v + (kind === "minion" ? " subject speed" : " projectile speed")); break;
         case "life": out.push("+" + v + "s duration"); break;
         case "knock": out.push("+" + v + " knockback"); break;
         case "steer": out.push("+" + v + " shot deflection"); break;
@@ -195,6 +195,13 @@
       levels: [ { knock: 8 }, { area: 6 }, { knock: 8 }, { area: 6 }, { knock: 8 }, { area: 6 }, { knock: 8 } ],
       evo: { id: "bastion", with: "vitality" },
     },
+    brood: {
+      name: "Royal Brood", icon: "👑", color: "#6ff0c0", kind: "minion", maxLevel: 8, exclusive: "slimeking",
+      desc: "Spits out loyal slime subjects that hop at your enemies and batter them. Only a few live at once. Slime King only.",
+      base: { cd: 1.6, dmg: 8, count: 3, area: 11, speed: 150, life: 9, knock: 20, hitCd: 0.5 },
+      levels: [ { dmg: 3 }, { count: 1 }, { cd: -0.2 }, { dmg: 4 }, { life: 2 }, { count: 1 }, { dmg: 5 } ],
+      evo: { id: "legion", with: "growth" },
+    },
   };
 
   // --------------------------- EVOLUTIONS ---------------------------
@@ -242,6 +249,9 @@
     bastion: { name: "Bastion", icon: "🏰", color: "#bfe8a8", kind: "shield", from: "bulwark", with: "vitality",
       desc: "A wider, harder ward that every few seconds throws everything leaning on it — and the shots inside — clear of you.", hint: "Max the Bulwark and hold Vitality.",
       base: { cd: 0, dmg: 0, area: 120, knock: 150, steer: 3000, pulse: 3.5 } },
+    legion: { name: "Slime Legion", icon: "🎖️", color: "#8fffd6", kind: "minion", from: "brood", with: "growth",
+      desc: "Armoured subjects in greater numbers — and every one that scores a kill splits in two.", hint: "Max the Royal Brood and hold Growth.",
+      base: { cd: 1.1, dmg: 15, count: 6, area: 14, speed: 165, life: 12, knock: 70, hitCd: 0.5, split: true } },
   };
 
   // ---------------------------- PASSIVES ----------------------------
@@ -386,10 +396,10 @@
       look: { style: "robe", skin: "#6c5a9c", hair: null, body: "#1b1530", body2: "#0f0b1e", accent: "#c56cff", hat: "hood", item: "staff", eyes: "glow", eyesColor: "#e0b3ff", cape: "#3a1f5e", aura: "#b06cff", trail: "#c56cff" },
     },
     slimeking: {
-      id: "slimeking", name: "Slime King", rarity: "legendary", cost: 0, req: "bosses10", weapon: "aura",
+      id: "slimeking", name: "Slime King", rarity: "legendary", cost: 0, req: "bosses10", weapon: "brood",
       tagline: "My subjects died so I could rule. I'm fine with that.",
-      desc: "Ten bosses fell. The slimes crowned a new king. Enormous health, natural armor, regal menace.",
-      perks: ["+30% max HP", "+1 armor", "−10% move speed", "Starts with Aura"],
+      desc: "Ten bosses fell. The slimes crowned a new king. He does not fight — he spits out loyal subjects who do. Enormous health, natural armor.",
+      perks: ["+30% max HP", "+1 armor", "−10% move speed", "Starts with Royal Brood"],
       mods: { hpMul: 1.3, armor: 1, speedMul: 0.9 },
       look: { style: "slime", skin: "#7ef29a", hair: null, body: "#2f9e4f", body2: "#1d6a35", accent: "#ffc93c", hat: "crown", item: "none", eyes: "glow", eyesColor: "#ff2d2d", scale: 1.15, aura: "#7ef29a" },
     },
@@ -415,7 +425,7 @@
     sunpriest:    { skin: "sunbeam",   origin: "book",   color: "#fff3c4", trail: "#ffb13d", sig: {} },
     dawnbringer:  { skin: "dawnSlash", origin: "sword",  color: "#ffd166", trail: "#ffffff", sig: { area: 1.18 } },
     voidwalker:   { skin: "stasisBubble", origin: "staff", color: "#c56cff", trail: "#7a2fd6", sig: {} },
-    slimeking:    { skin: "gooAura",   origin: null,     color: "#7ee081", trail: "#c8ff6a", sig: {} }
+    slimeking:    { skin: "royalBrood", origin: null,     color: "#6ff0c0", trail: "#ffc93c", sig: {} }
   };
   // hero-local anchor points (match drawHero/drawHeroBody geometry); x is mirrored by facing
   OMR.ATTACK_ORIGIN = { sword: [16, -30], bow: [14, -22], staff: [23.2, -54.2], hand: [14, -24], scythe: [18, -36], book: [14, -30], center: [0, -20] };
@@ -437,7 +447,7 @@
     sword: { item: "sword", anim: "swing", hand: "off" }, knives: { item: "daggers", anim: "fling", hand: "off" },
     arrows: { item: "bow", anim: "draw", hand: "off" }, bolt: { item: "wand", anim: "cast", hand: "off" },
     bomb: { item: "bomb", anim: "throw", hand: "off" }, aura: { item: "orb", anim: "bash", hand: "off" },
-    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null, shield: { item: "shield", anim: "bash", hand: "main" },
+    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null, shield: { item: "shield", anim: "bash", hand: "main" }, minion: { item: "none", anim: "idle", hand: "main" },
     summon: { item: "orb", anim: "cast", hand: "off" }, vortex: { item: "none", anim: "skyward", hand: "off" }, beam: { item: "none", anim: "cast", hand: "off" }, stasis: { item: "none", anim: "skyward", hand: "off" }, flame: { item: "none", anim: "cast", hand: "off" },
   };
   const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
@@ -455,14 +465,14 @@
     sunpriest:  { beam: M("book", "cast"), bolt: M("book", "cast"), sword: M("book", "cast"), lightning: M("book", "cast"), arrows: M("book", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     dawnbringer:{ sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("sun", "throw") },
     voidwalker: { stasis: M("staff", "cast"), lightning: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
-    slimeking:  { sword: M("none", "idle"), knives: M("none", "idle"), arrows: M("none", "idle"), bolt: M("none", "idle"), bomb: M("none", "idle"), aura: M("none", "idle"), lightning: M("none", "idle"), orbit: M("none", "idle") }
+    slimeking:  { sword: M("none", "idle"), knives: M("none", "idle"), arrows: M("none", "idle"), bolt: M("none", "idle"), bomb: M("none", "idle"), aura: M("none", "idle"), lightning: M("none", "idle"), orbit: M("none", "idle"), minion: M("none", "idle") }
   };
   for (const kid in OMR.KIT) if (!OMR.KIT[kid].orbit) OMR.KIT[kid].orbit = { item: "none", anim: "idle", hand: "off" }; // orbit: nothing in hand, the orbs circle the hero
   // order in which the free hand picks up something to hold (first owned weapon whose kit says hand:"off")
   OMR.OFF_PRIORITY = ["sword", "knives", "bomb", "arrows", "bolt", "aura", "lightning"];
   // weapons whose attack goes toward a target (the hero turns to face it and the arm motion aims at it); aura/orbit/lightning don't
   OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1, beam: 1, flame: 1 };
-  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame", shield: "shield" };
+  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame", shield: "shield", minion: "minion" };
   /** kit entry for a weapon object (by its base kind) and a hero */
   OMR.kitFor = (heroId, w) => { const kid = w && w.stats ? OMR.KIND_ID[w.stats.kind] : null; return kid ? ((OMR.KIT[heroId] || {})[kid] || OMR.KIT_DEFAULT[kid] || null) : null; };
 
