@@ -190,9 +190,9 @@
     },
     bulwark: {
       name: "Bulwark", icon: "🛡️", color: "#8fd17a", kind: "shield", maxLevel: 8, exclusive: "warden",
-      desc: "A ward around you that harms nothing: it shoves enemies back and bends their shots around your body. Warden only.",
-      base: { cd: 0, dmg: 0, area: 70, knock: 140, steer: 950 },
-      levels: [ { knock: 14 }, { area: 6 }, { steer: 100 }, { knock: 14 }, { area: 6 }, { steer: 100 }, { knock: 14 } ],
+      desc: "A ward around you that harms nothing: it shoves enemies back and turns one shot at a time around your body. Warden only.",
+      base: { cd: 0, dmg: 0, area: 70, knock: 85, steer: 2400 },
+      levels: [ { knock: 8 }, { area: 6 }, { knock: 8 }, { area: 6 }, { knock: 8 }, { area: 6 }, { knock: 8 } ],
       evo: { id: "bastion", with: "vitality" },
     },
   };
@@ -240,8 +240,8 @@
       desc: "A longer, wider jet that leaves the ground burning.", hint: "Max the Flame Jet and hold Might.",
       base: { cd: 2.6, dmg: 26, count: 1, area: 26, len: 210, half: 0.5, life: 1.8, knock: 3, tickEvery: 0.08, burn: true } },
     bastion: { name: "Bastion", icon: "🏰", color: "#bfe8a8", kind: "shield", from: "bulwark", with: "vitality",
-      desc: "A wider, harder ward that every few seconds throws everything leaning on it — and their shots — clear of you.", hint: "Max the Bulwark and hold Vitality.",
-      base: { cd: 0, dmg: 0, area: 120, knock: 260, steer: 1500, pulse: 3.5 } },
+      desc: "A wider, harder ward that every few seconds throws everything leaning on it — and the shots inside — clear of you.", hint: "Max the Bulwark and hold Vitality.",
+      base: { cd: 0, dmg: 0, area: 120, knock: 150, steer: 3000, pulse: 3.5 } },
   };
 
   // ---------------------------- PASSIVES ----------------------------
@@ -325,8 +325,8 @@
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
       tagline: "Nothing gets past. Nothing gets close.",
       desc: "A walking fortress. His ward harms nothing — it shoves whatever comes at him back and bends their shots around his body. Armor shrugs off the rest.",
-      perks: ["+20% max HP", "+1 armor", "−10% move speed", "Starts with Bulwark + Shield Bash"],
-      mods: { hpMul: 1.2, armor: 1, speedMul: 0.9 },
+      perks: ["+10% max HP", "+1 armor", "−10% move speed", "Starts with Bulwark + Shield Bash"],
+      mods: { hpMul: 1.1, armor: 1, speedMul: 0.9 },
       look: { style: "armor", skin: SKIN.m, hair: "#4a3222", body: "#4d7a4a", body2: "#2f5230", accent: "#e8c170", hat: "horns", hatColor: "#4d7a4a", item: "shield", eyes: "dot" },
     },
     gambler: {

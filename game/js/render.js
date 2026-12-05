@@ -1312,7 +1312,7 @@
           // A rim only (briar, standing stones, flares where something leans on it) — never a disc. HERO_KIT[hero].shield.
           const ax = p.x, ay = p.y + OMR.CONFIG.BODY_Y, r = st.area * (1 + Math.sin(t * 3) * 0.012) + 3 * (w.press || 0), WP = this.weaponPal(G, w);
           ctx.save(); ctx.translate(ax, ay);
-          if (!this.heroProj(ctx, "shield", G.heroId, r, t, { c1: WP.c1, c2: WP.c2, c3: "#ffffff", press: w.press || 0, contacts: w.contacts, evo: st.pulse ? 1 : 0 })) {
+          if (!this.heroProj(ctx, "shield", G.heroId, r, t, { c1: WP.c1, c2: WP.c2, c3: "#ffffff", press: w.press || 0, contacts: w.contacts, evo: st.pulse ? 1 : 0, shot: w.lock && w.lock.life > 0 ? w.shotA : null })) {
             ctx.strokeStyle = this.hexA(WP.c1, 0.35); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, TAU); ctx.stroke();
             ctx.strokeStyle = this.hexA(WP.c1, 0.75); ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU + t * 0.3; ctx.moveTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4)); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke();
           }
@@ -2120,6 +2120,7 @@
           ctx.fillStyle = R.hexA(P.c2, 0.9); const nT = 18 + 6 * ev; for (let i = 0; i < nT; i++) { const q = (i / nT) * TAU + t * 0.15, L = 6 + 4 * pr + 2 * ev; ctx.save(); ctx.translate(Math.cos(q) * r, Math.sin(q) * r); ctx.rotate(q + Math.PI / 2); ctx.beginPath(); ctx.moveTo(-2.5, 0); ctx.lineTo(0, -L); ctx.lineTo(2.5, 0); ctx.closePath(); ctx.fill(); ctx.restore(); } // thorns
           ctx.fillStyle = "#6b7a5a"; ctx.strokeStyle = P.c2; ctx.lineWidth = 1.5; const nS = 6 + 3 * ev; for (let i = 0; i < nS; i++) { const q = t * 0.35 + (i / nS) * TAU, fl = 0.5 + 0.5 * Math.sin(t * 5 + i); ctx.save(); ctx.translate(Math.cos(q) * r, Math.sin(q) * r * 0.92); ctx.rotate(q + Math.PI / 2); ctx.globalAlpha = g0 * (0.55 + 0.45 * fl); ctx.scale(1.25, 1.25); ctx.beginPath(); ctx.moveTo(-5, 4); ctx.lineTo(-3, -5 - 3 * pr); ctx.lineTo(3, -6 - 3 * pr); ctx.lineTo(5, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); } // standing stones, bracing outward under pressure
           if (P.contacts && P.contacts.length) { ctx.strokeStyle = R.hexA(P.c3, 0.55); ctx.lineWidth = 3; for (const c of P.contacts) { ctx.globalAlpha = g0 * (0.35 + 0.6 * c.f); ctx.beginPath(); ctx.arc(0, 0, r + 2, c.a - 0.3, c.a + 0.3); ctx.stroke(); } ctx.globalAlpha = g0; } // where they lean on it
+          if (P.shot != null) { ctx.strokeStyle = R.hexA(P.c2, 0.9); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, 0, r + 3, P.shot - 0.4, P.shot + 0.4); ctx.stroke(); } // the one shot it is turning, marked on the rim
         },
         strike: (R, ctx, A, t, P, seed, a) => { const ph = R.strikePhase(a), h = P.h || 420, g0 = ctx.globalAlpha; if (!ph.lit) { ctx.save(); ctx.globalAlpha = g0 * Math.max(0.25, ph.down); R.pkZig(ctx, 12, -h, 0, -h + (h - 6) * ph.down, R.hexA(P.c1, 0.8), 2, 0.5, seed); ctx.fillStyle = P.c1; ctx.beginPath(); ctx.arc(0, -h + (h - 6) * ph.down, 2.5, 0, TAU); ctx.fill(); ctx.restore(); return; } // a thin green spark calls them, then the roots erupt
           const grow = Math.min(1, ph.after / 0.3), k = Math.min(1, ph.k * 1.4); R.pkGroundBurst(ctx, A, "#c8bfa8", ph.after, seed, { flash: "#c8bfa8", spark: "#8a6a46", flat: 0.5 });

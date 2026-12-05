@@ -65,7 +65,7 @@ Every hero has its own procedurally drawn skin (`look` spec: body style, hat, he
 | Common | **Acolyte** | 250 🪙 | Choir | −5% cooldown, +5% speed, −15% HP |
 | Rare | **Knight** | 500 🪙 | Sword | +15% HP, −5% speed |
 | Rare | **Pyromancer** | 600 🪙 | Flame Jet | +15% area, −10% HP |
-| Rare | **Warden** | 700 🪙 | Bulwark + Sword (Shield Bash) | +20% HP, +1 armor, −10% speed |
+| Rare | **Warden** | 700 🪙 | Bulwark + Sword (Shield Bash) | +10% HP, +1 armor, −10% speed |
 | Rare | **Gambler** | 900 🪙 | Lightning | +25% luck, −10% damage |
 | Epic | **Tempest** | 1500 🪙 + reach Lv 20 | Cyclone | +15% speed, +10% area |
 | Epic | **Reaper's Apprentice** | 1800 🪙 + 3 bosses | Knives | +20% damage, −20% HP |
@@ -96,7 +96,7 @@ Progression curve: a typical first week of play (≈300–900 coins/day) buys th
 | 🌬️ Cyclone | Tempest | A tornado *walks* into the crowd, drags enemies into its funnel (bosses resist) and shreds them for ~4.5 s | 🌪️ **Hurricane** (Area) — vast, 7 s, nothing escapes the pull, slows |
 | ☀️ Sunbeam | Sun Priest | A beam from the book that *sweeps* across the target and the crowd behind it; stays in the casting hand | 🌠 **Solar Flare** (Growth) — twin beams, wider sweep, sets the ground burning |
 | ⏳ Stasis | Voidwalker | A bubble of stopped time on the crowd nearest the hero: enemies inside cannot move or strike (bosses are only slowed) | ⌛ **Event Horizon** (Luck) — wider, longer, bursts when it collapses |
-| 🛡️ Bulwark | Warden | Deals **no damage**. A ward around the body: enemies crossing its rim are shoved back (hard at the edge, softer inside; the more lean on it at once the weaker it gets — about eight overwhelm it; bosses barely feel it) and enemy shots pass *through* it but are bent around his body. Because it kills nothing he also starts with the Sword, which he performs as a Shield Bash | 🏰 **Bastion** (Vitality) — wider, harder, and every 3.5 s it throws everything leaning on it (and every shot inside) clear |
+| 🛡️ Bulwark | Warden | Deals **no damage**. A ward around the body: enemies crossing its rim are shoved back (hard at the edge, softer inside; two or three leaning on it at once already halve the push, bosses barely feel it) and the ward turns **one shot at a time** — it is bent around his body, then the ward needs half a second before it can turn another; everything else lands. Because it kills nothing he also starts with the Sword, which he performs as a Shield Bash | 🏰 **Bastion** (Vitality) — wider, harder, and every 3.5 s it throws everything leaning on it (and the shots inside) clear |
 | 🔥 Flame Jet | Pyromancer | A sustained cone from the ember in his fist: short reach, re-aims at the nearest enemy, shoves them back | 🌋 **Inferno** (Might) — longer, wider, leaves burning ground |
 
 ### 4.3 Passives (8, max level 5, 6 slots)

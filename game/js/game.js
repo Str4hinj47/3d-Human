@@ -632,9 +632,10 @@
       const list = this.wardList || (this.wardList = []); list.length = 0;
       this.queryGrid(p.x, cy, R + 60, (e) => { if (e.dead || e.spawnT > 0) return; const dx = e.x - p.x, dy = e.y - cy, rr = R + e.r; if (dx * dx + dy * dy <= rr * rr) list.push(e); });
       const n = list.length, ct = w.contacts || (w.contacts = []); ct.length = 0; w.press = 0;
-      this.ward = { r: R, steer: st.steer || 0 };
+      this.ward = { r: R, steer: st.steer || 0, w };
+      if (w.deflectT > 0) w.deflectT -= dt;
       if (!n) return;
-      const K = st.knock / (1 + 0.12 * n);
+      const K = st.knock / (1 + 0.18 * n);
       for (const e of list) {
         const dx = e.x - p.x, dy = e.y - cy, d = Math.hypot(dx, dy) || 1, q = 1 - d / (R + e.r); if (q <= 0) continue; const f = Math.sqrt(q); // strong right at the rim, so they lean on it rather than sinking in
         const push = K * f * (e.def.boss ? 0.12 : e.elite ? 0.5 : 1);
@@ -646,21 +647,25 @@
     // Bastion: the ward lets go — everything leaning on it (and every shot inside) is thrown clear. Still no damage.
     wardPulse(w, R) {
       const p = this.player, cy = p.y + C.BODY_Y;
-      this.queryGrid(p.x, cy, R + 60, (e) => { if (e.dead || e.spawnT > 0) return; const dx = e.x - p.x, dy = e.y - cy, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) return; const k = (1 - 0.5 * d / R) * (e.def.boss ? 0.15 : e.elite ? 0.5 : 1); e.x += (dx / d) * 70 * k; e.y += (dy / d) * 70 * k; });
+      this.queryGrid(p.x, cy, R + 60, (e) => { if (e.dead || e.spawnT > 0) return; const dx = e.x - p.x, dy = e.y - cy, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) return; const k = (1 - 0.5 * d / R) * (e.def.boss ? 0.15 : e.elite ? 0.5 : 1); e.x += (dx / d) * 40 * k; e.y += (dy / d) * 40 * k; });
       for (const b of this.eprojs) { const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > R) continue; const sp = Math.hypot(b.vx, b.vy) || 1; b.vx += (dx / d) * 160; b.vy += (dy / d) * 160; const ns = Math.hypot(b.vx, b.vy) || 1; b.vx *= sp / ns; b.vy *= sp / ns; }
       this.ring(p.x, cy, R, "#e8c170", 0.4); this.shake = Math.max(this.shake, 2.5); OMR.Audio.play("whoosh");
       const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, { cd: 0.5 });
     },
-    // A shot crossing the ward is not stopped: it is bent sideways, away from the body, until it is past. Speed is kept.
+    // The shot the ward has locked is not stopped: it is bent sideways, away from the body, until it is past. Speed is kept.
+    // Returns false once there is nothing left to turn (past the body, out of the ward) so the lock is released.
     wardSteer(b, dt, p, W) {
-      const rx = b.x - p.x, ry = b.y - p.y, d = Math.hypot(rx, ry); if (d > W.r || d < 1) return;
-      const sp = Math.hypot(b.vx, b.vy) || 1, toward = -(rx * b.vx + ry * b.vy) / (d * sp); if (toward <= 0) return;
-      const px = -b.vy / sp, py = b.vx / sp, s = rx * px + ry * py;
-      if (Math.abs(s) > 1.5) b.wside = s > 0 ? 1 : -1; else if (!b.wside) b.wside = (b.x * 7 + b.y * 3) > 0 ? 1 : -1; // dead-on: pick a side and keep it
-      const k = W.steer * Math.sqrt(1 - d / W.r) * toward * dt;
-      b.vx += px * b.wside * k; b.vy += py * b.wside * k;
-      const ns = Math.hypot(b.vx, b.vy) || 1; b.vx *= sp / ns; b.vy *= sp / ns; b.warded = 0.1;
+      const rx = b.x - p.x, ry = b.y - p.y, d = Math.hypot(rx, ry); if (d > W.r || d < 1) return false;
+      const sp = Math.hypot(b.vx, b.vy) || 1, tc = -(rx * b.vx + ry * b.vy) / (sp * sp); if (tc <= 0.02) return false; // tc = s until its closest approach; past him → nothing left to turn
+      W.w.shotA = Math.atan2(ry, rx);
+      const miss = Math.abs(rx * b.vy - ry * b.vx) / sp, need = b.r + p.r + 9; // how far off it would pass as it flies now / what a clean miss needs
+      const nx = -b.vy / sp, ny = b.vx / sp, sd = rx * nx + ry * ny; // n = perpendicular to its path; the hero is on the −n side when sd > 0, so bend toward +n·sign(sd)
+      if (Math.abs(sd) > 1.5) b.wside = sd > 0 ? 1 : -1; else if (!b.wside) b.wside = (b.x * 7 + b.y * 3) > 0 ? 1 : -1; // dead-on: pick a side and keep it
+      const k = Math.min(W.steer, 2 * Math.max(0, need + 4 - miss) / (tc * tc)) * dt; // just the turn that makes it pass clear, capped by the ward's strength
+      b.vx += nx * b.wside * k; b.vy += ny * b.wside * k;
+      const ns = Math.hypot(b.vx, b.vy) || 1; b.vx *= sp / ns; b.vy *= sp / ns; b.warded = 0.1; // speed is kept — it is steered, not slowed
       if (!b.inWard) { b.inWard = true; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(b.x, b.y, 3, "#e8c170", 60, 1); }
+      return true;
     },
     auraTick(w) {
       const p = this.player, st = w.stats, cy = p.y + C.BODY_Y; // the ring is centred on the hero's body (see Render)
@@ -911,9 +916,15 @@
     },
 
     updateEnemyProjs(dt) {
-      const p = this.player, W = this.ward;
+      const p = this.player, W = this.ward, wd = W && W.w;
+      if (wd && wd.lock && wd.lock.life <= 0) { wd.lock = null; wd.deflectT = 0.5; } // the shot it was turning is gone
       for (const b of this.eprojs) {
-        b.life -= dt; b.px = b.x; b.py = b.y; if (W && !b.noward) this.wardSteer(b, dt, p, W); if (b.warded > 0) b.warded -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.spin !== undefined) b.spin += dt * 14;
+        b.life -= dt; b.px = b.x; b.py = b.y;
+        if (W && !b.noward && b.life > 0) { // one shot at a time: the locked shot is bent until it is past; the next can be locked half a second later
+          if (wd.lock === b) { if (!this.wardSteer(b, dt, p, W)) { wd.lock = null; wd.deflectT = 0.5; } }
+          else if (!wd.lock && !(wd.deflectT > 0) && !b.turned && this.wardSteer(b, dt, p, W)) { wd.lock = b; b.turned = true; }
+        }
+        if (b.warded > 0) b.warded -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.spin !== undefined) b.spin += dt * 14;
         if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { this.hurtPlayer(b.dmg); b.life = 0; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(b.x, b.y, 4, b.kind === "bone" ? "#f6f6f6" : b.kind === "fire" ? "#ff9f43" : "#9dff57", 90, 2); }
       }
       if (this.eprojs.some((b) => b.life <= 0)) this.eprojs = this.eprojs.filter((b) => b.life > 0);

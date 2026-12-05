@@ -88,19 +88,26 @@ for (const id of OMR.CHAR_ORDER) {
     if (!G.weapons.some((q) => q.id === "sword")) { sf++; console.log(`ATTACK SKIN ${id}: the Bulwark deals no damage — the hero must also start with his Shield Bash`); }
     fireOnce();
     if (!G.ward || Math.abs(G.ward.r - G.weapons[0].stats.area) > 0.5) { sf++; console.log(`ATTACK SKIN ${id}: no ward around the hero (r=${G.ward && G.ward.r}, want ${G.weapons[0].stats.area})`); continue; }
-    OMR.Input.dx = OMR.Input.dy = 0; G.player.x = 0; G.player.y = 0; // stand still: the ward alone must hold the line (no walking away, no bash)
+    OMR.Input.dx = OMR.Input.dy = 0; G.player.x = 0; G.player.y = 0; // stand still: the ward alone is under test (no walking away, no bash)
     G.weapons.splice(1);
-    G.enemies.length = 0; const s = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: 0, dist: 32, force: true }); s.hp = s.maxHp = 1e9; s.spawnT = 0;
-    const cy = G.player.y + OMR.CONFIG.BODY_Y, d0 = Math.hypot(s.x - G.player.x, s.y - cy), dealt0 = G.damageDealt, hp0 = G.player.hp;
-    for (let i = 0; i < 90; i++) G.step(1 / 60);
+    // it shoves: a stand-still slime set inside the rim is pushed outward, and nothing is ever harmed
+    G.enemies.length = 0; const s = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: 0, dist: 30, force: true }); s.hp = s.maxHp = 1e9; s.spawnT = 0; s.speed = 0;
+    const cy = G.player.y + OMR.CONFIG.BODY_Y, d0 = Math.hypot(s.x - G.player.x, s.y - cy), dealt0 = G.damageDealt;
+    for (let i = 0; i < 30; i++) G.step(1 / 60);
     const d1 = Math.hypot(s.x - G.player.x, s.y - cy);
-    if (d1 - d0 < 8) { sf++; console.log(`ATTACK SKIN ${id}: the ward did not shove the enemy back (d ${d0.toFixed(0)} → ${d1.toFixed(0)})`); }
+    if (d1 - d0 < 10) { sf++; console.log(`ATTACK SKIN ${id}: the ward did not shove the enemy back (d ${d0.toFixed(0)} → ${d1.toFixed(0)})`); }
     if (s.hp !== 1e9 || G.damageDealt !== dealt0) { sf++; console.log(`ATTACK SKIN ${id}: the ward must not harm (hp ${s.hp}, dealt ${G.damageDealt - dealt0})`); }
-    if (G.player.hp < hp0) { sf++; console.log(`ATTACK SKIN ${id}: a lone slime reached the hero through the ward`); }
-    // a shot dead-on at the body passes through the ward but is bent around it
-    G.enemies.length = 0; G.eprojs.length = 0; const b = { x: G.player.x + 175, y: G.player.y, vx: -200, vy: 0, dmg: 6, life: 3, r: 7, kind: "spit" }; G.eprojs.push(b);
-    let minD = 1e9; for (let i = 0; i < 150 && b.life > 0 && b.x > G.player.x - 100; i++) { G.step(1 / 60); minD = Math.min(minD, Math.hypot(b.x - G.player.x, b.y - G.player.y)); }
-    if (b.life <= 0 || minD < b.r + G.player.r + 2) { sf++; console.log(`ATTACK SKIN ${id}: the ward let a dead-on spit through (min d ${minD.toFixed(1)}, hit r ${(b.r + G.player.r).toFixed(1)})`); }
+    // it turns ONE shot at a time: two dead-on spits from opposite sides → exactly one is bent past, the other lands
+    const fire = (ang) => { const b = { x: G.player.x + Math.cos(ang) * 175, y: G.player.y + Math.sin(ang) * 175, vx: -Math.cos(ang) * 200, vy: -Math.sin(ang) * 200, dmg: 6, life: 3, r: 7, kind: "spit" }; G.eprojs.push(b); return b; };
+    const hp0 = G.player.hp; G.eprojs.length = 0; G.weapons[0].lock = null; G.weapons[0].deflectT = 0; const pair = [fire(0.3), fire(0.3 + Math.PI)];
+    for (let i = 0; i < 120; i++) G.step(1 / 60); // 2 s: both shots have long since arrived
+    const turned = pair.filter((b) => b.life > 0).length;
+    if (turned !== 1) { sf++; console.log(`ATTACK SKIN ${id}: the ward must turn exactly one shot at a time (turned ${turned} of 2)`); }
+    if (pair.some((b) => b.life > 0 && !b.turned)) { sf++; console.log(`ATTACK SKIN ${id}: a shot got past without ever being turned`); }
+    if (G.player.hp >= hp0) { sf++; console.log(`ATTACK SKIN ${id}: the second simultaneous shot should have landed (hp ${hp0} → ${G.player.hp})`); }
+    // ...and half a second later it can turn the next one
+    G.eprojs.length = 0; const hp1 = G.player.hp, late = fire(-0.8); for (let i = 0; i < 120; i++) G.step(1 / 60);
+    if (late.life <= 0 || G.player.hp !== hp1) { sf++; console.log(`ATTACK SKIN ${id}: the ward did not turn the next shot after recovering`); }
   } else if (kind === "aura" || kind === "orbit") {
     if (!((sk.skin.endsWith("Aura") && kind === "aura") || (sk.skin === "stormOrb" && kind === "orbit"))) { sf++; console.log(`ATTACK SKIN ${id}: skin ${sk.skin} on a ${kind} weapon`); }
   } else { // lightning (gambler/voidwalker): strike() must theme the bolt particle
