@@ -317,7 +317,7 @@
       desc: "Light gear, quick feet. Arrows seek the nearest threat while you keep moving — great for learning to kite.",
       perks: ["+10% move speed", "−10% max HP", "Starts with Arrows"],
       mods: { speedMul: 1.1, hpMul: 0.9 },
-      look: { style: "tunic", skin: SKIN.m, hair: "#2f2a26", body: "#3f8f5a", body2: "#2c6a42", accent: "#d9ffd9", hat: "hood", item: "bow", eyes: "dot" },
+      look: { style: "tunic", skin: SKIN.m, hair: "#2f2a26", body: "#3f8f5a", body2: "#2c6a42", accent: "#d9ffd9", hat: "feathercap", hatColor: "#2f7a4a", item: "bow", eyes: "dot" },
     },
     acolyte: {
       id: "acolyte", name: "Acolyte", rarity: "common", cost: 250, req: null, weapon: "choir",
@@ -341,7 +341,7 @@
       desc: "A jet of flame from the ember in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
       perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: SKIN.t, hair: "#1f1a1a", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "ember", eyes: "dot" },
+      look: { style: "robe", skin: SKIN.t, hair: "#3b2217", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "topknot", item: "ember", eyes: "dot" },
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
@@ -358,7 +358,7 @@
       desc: "A warrior of the charged heavens. Arcs leap from his blade to the nearest foe — and from foe to foe.",
       perks: ["+10% area", "+8% move speed", "Starts with Arc Lightning"],
       mods: { areaMul: 1.1, speedMul: 1.08 },
-      look: { style: "coat", skin: SKIN.l, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "fizz", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
+      look: { style: "coat", skin: SKIN.m, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "fizz", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
               cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff" }, // the storm warrior: electrified hair standing on end, steel over a navy coat, a lightning emblem, a charged blade
     },
     tempest: {
@@ -407,7 +407,7 @@
       desc: "The codex is complete; the void noticed. She stops time in a bubble round the thickest crowd. Immense luck and reach, paid for in health.",
       perks: ["+30% luck", "+15% area", "−10% max HP", "Void trail", "Starts with Stasis"],
       mods: { luck: 0.3, areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: "#6c5a9c", hair: null, body: "#1b1530", body2: "#0f0b1e", accent: "#c56cff", hat: "hood", item: "staff", eyes: "glow", eyesColor: "#e0b3ff", cape: "#3a1f5e", aura: "#b06cff", trail: "#c56cff" },
+      look: { style: "robe", skin: "#6c5a9c", hair: null, body: "#1b1530", body2: "#0f0b1e", accent: "#c56cff", hat: "voidcrest", item: "staff", eyes: "glow", eyesColor: "#e0b3ff", cape: "#3a1f5e", aura: "#b06cff", trail: "#c56cff" },
     },
     slimeking: {
       id: "slimeking", name: "Slime King", rarity: "legendary", cost: 0, req: "bosses10", weapon: "brood",

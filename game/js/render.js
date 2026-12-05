@@ -970,7 +970,7 @@
       ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.ellipse(hx + 4, hy + 6.5, 2.2, 1.4, 0, 0, TAU); ctx.fill(); // chin light
       this.circ(ctx, hx - 9.3, hy + 1.2, 2.3, this.mix(L.skin, "#000000", 0.08), OUT); // ear
       this.fs(ctx, this.mix(L.skin, "#ffffff", 0.12), OUT, () => { ctx.moveTo(hx + 9, hy - 1.2); ctx.quadraticCurveTo(hx + 12.2, hy + 1.4, hx + 9, hy + 3.2); ctx.closePath(); }); // nose
-      if (L.hair && !["helmet", "horns", "wizard", "tophat", "crown", "halo", "antenna", "goggles"].includes(L.hat)) {
+      if (L.hair && !["helmet", "horns", "wizard", "tophat", "crown", "halo", "antenna", "goggles", "fizz"].includes(L.hat)) {
         this.fs(ctx, L.hair, OUT, () => ctx.arc(hx, hy - 1, 9.9, Math.PI * 1.0, Math.PI * 1.99));
         this.fs(ctx, L.hair, null, () => { ctx.moveTo(hx - 9.6, hy - 1); ctx.lineTo(hx - 3, hy - 5); ctx.lineTo(hx - 8, hy + 3); ctx.closePath(); });
         ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx, hy - 1.5, 7.5, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
@@ -1033,13 +1033,44 @@
           this.circ(ctx, hx + 1, hy - 6, 3.6, A, "#3e2723"); this.circ(ctx, hx + 8, hy - 6, 3.6, A, "#3e2723");
           ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(hx + 2, hy - 7.2, 1.1, 0, TAU); ctx.arc(hx + 9, hy - 7.2, 1.1, 0, TAU); ctx.fill();
           break;
-        case "fizz": { // electrified hair: a crown of jagged spikes standing on end, fizzing a little every few frames
-          const fl = Math.floor(t * 18), HC = L.hair || "#dff6ff", HC2 = this.mix(HC, A, 0.4);
-          for (let i = 0; i < 14; i++) {
-            const q = -Math.PI * 0.95 + (i / 13) * Math.PI * 0.9, len = 4 + 8 * this.lh(i * 3.1 + 0.5) + (i % 3 === 0 ? 3.5 : 0), jx = (this.lh(fl + i * 1.7) - 0.5) * 2.8, jy = (this.lh(fl * 1.3 + i * 2.3) - 0.5) * 2.8;
-            const bx = hx + Math.cos(q) * 7.2, by = hy - 1 + Math.sin(q) * 7.2, tx = hx + Math.cos(q) * (8.2 + len) + jx, ty = hy - 1 + Math.sin(q) * (8.2 + len) + jy, px = -Math.sin(q) * 2.3, py = Math.cos(q) * 2.3;
+        case "fizz": { // electrified hair: a wild cap with a zig-zag hairline above the brows, and a crown of spikes standing on end from the rim, fizzing a little every few frames
+          const fl = Math.floor(t * 18), HC = L.hair || "#dff6ff", HC2 = this.mix(HC, A, 0.45), CY = hy - 0.5;
+          for (let i = 0; i < 12; i++) { // spikes first, so the cap covers their roots
+            const q = -Math.PI * 0.93 + (i / 11) * Math.PI * 0.86, len = 4 + 7 * this.lh(i * 3.1 + 0.5) + (i % 3 === 0 ? 2.5 : 0), jx = (this.lh(fl + i * 1.7) - 0.5) * 2.8, jy = (this.lh(fl * 1.3 + i * 2.3) - 0.5) * 2.8, cq = Math.cos(q), sq = Math.sin(q);
+            const bx = hx + cq * 9.2, by = CY + sq * 9.2, tx = hx + cq * (9.2 + len) + jx, ty = CY + sq * (9.2 + len) + jy, px = -sq * 2.2, py = cq * 2.2;
             this.fs(ctx, i % 2 ? HC : HC2, OUT, () => { ctx.moveTo(bx - px, by - py); ctx.lineTo(tx, ty); ctx.lineTo(bx + px, by + py); ctx.closePath(); });
           }
+          this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.3, hy + 0.5); ctx.arc(hx, CY, 10.3, Math.PI, Math.PI * 2); ctx.lineTo(hx + 9.6, hy - 5.4);
+            ctx.quadraticCurveTo(hx + 8, hy - 2.9, hx + 6.2, hy - 5.4); ctx.quadraticCurveTo(hx + 4.4, hy - 2.9, hx + 2.6, hy - 5.4); ctx.quadraticCurveTo(hx + 0.6, hy - 2.9, hx - 1.4, hy - 5.4); ctx.quadraticCurveTo(hx - 3.6, hy - 2.9, hx - 5.8, hy - 5.2); ctx.quadraticCurveTo(hx - 8, hy - 2.7, hx - 10.3, hy + 0.5); ctx.closePath(); }); // the cap
+          this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.3, hy - 0.5); ctx.lineTo(hx - 9.4, hy + 4.6); ctx.lineTo(hx - 6.6, hy + 0.6); ctx.closePath(); }); // tuft in front of the ear
+          break;
+        }
+        case "feathercap": { // ranger's cap: a soft crown whose point droops back, and one long feather that sways
+          const sw = Math.sin(t * 2.6) * 0.9;
+          this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 12.6, hy - 14.5); ctx.quadraticCurveTo(hx - 16.5, hy - 19, hx - 18 + sw, hy - 24.5); ctx.quadraticCurveTo(hx - 13.2, hy - 22, hx - 10, hy - 16.5); ctx.closePath(); }); // feather
+          ctx.strokeStyle = this.mix(A, "#000000", 0.35); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(hx - 12, hy - 15.8); ctx.quadraticCurveTo(hx - 14.8, hy - 20, hx - 17.2 + sw, hy - 23.4); ctx.stroke(); // quill
+          this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 10.6, hy - 3); ctx.quadraticCurveTo(hx - 11.2, hy - 10.5, hx - 5.5, hy - 13); ctx.quadraticCurveTo(hx - 10.5, hy - 13.5, hx - 14.5, hy - 17); ctx.quadraticCurveTo(hx - 7.5, hy - 16.5, hx - 1, hy - 14.2); ctx.quadraticCurveTo(hx + 7.5, hy - 13.5, hx + 10.6, hy - 4.5); ctx.lineTo(hx + 10.6, hy - 3); ctx.closePath(); }); // cap, point at the back
+          this.fs(ctx, this.mix(H, "#000000", 0.3), OUT, () => { ctx.moveTo(hx - 10.6, hy - 3); ctx.lineTo(hx + 10.6, hy - 3); ctx.lineTo(hx + 10.6, hy - 5.6); ctx.quadraticCurveTo(hx, hy - 7, hx - 10.6, hy - 5.6); ctx.closePath(); }); // band
+          break;
+        }
+        case "topknot": { // hair pulled up into a knot with a tie, and a flame burning on the knot
+          const fl = Math.floor(t * 12), fh = 6.5 + 2.5 * this.lh(fl * 1.7), sw = (this.lh(fl * 2.3 + 1) - 0.5) * 2.4, HC = L.hair || "#2a1a12";
+          this.fs(ctx, HC, OUT, () => ctx.arc(hx - 1, hy - 13, 3.8, 0, TAU)); // knot
+          this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 4.4, hy - 10.2); ctx.lineTo(hx + 2.4, hy - 10.2); ctx.lineTo(hx + 1.8, hy - 12); ctx.lineTo(hx - 3.8, hy - 12); ctx.closePath(); }); // tie
+          this.fs(ctx, "#ff6a2f", null, () => { ctx.moveTo(hx - 5, hy - 13.6); ctx.quadraticCurveTo(hx - 6, hy - 18, hx - 1 + sw, hy - 15.5 - fh); ctx.quadraticCurveTo(hx + 4, hy - 18, hx + 3, hy - 13.6); ctx.closePath(); }); // outer flame, licking round the top of the knot
+          this.fs(ctx, "#ffc93c", null, () => { ctx.moveTo(hx - 2.6, hy - 13.8); ctx.quadraticCurveTo(hx - 3, hy - 16.5, hx - 1 + sw * 0.6, hy - 15.5 - fh * 0.58); ctx.quadraticCurveTo(hx + 1, hy - 16.5, hx + 0.8, hy - 13.8); ctx.closePath(); }); // inner flame
+          this.circ(ctx, hx - 1, hy - 15.5, 0.9, "#fff3c4", null); // core
+          break;
+        }
+        case "voidcrest": { // a broken crown of void crystals floating above her brow, each drifting on its own; a third eye open on the forehead
+          const RC = L.eyesColor || A, RK = this.mix(RC, "#1b1530", 0.3);
+          for (let i = 0; i < 5; i++) {
+            const q = -Math.PI * 0.88 + (i / 4) * Math.PI * 0.76, rr = 15 + Math.sin(t * 1.3 + i * 1.9) * 1.2, sz = (i === 2 ? 1.5 : 1.05) + (i % 2) * 0.1;
+            ctx.save(); ctx.translate(hx + Math.cos(q) * rr, hy - 1 + Math.sin(q) * rr * 0.92); ctx.rotate(q + Math.PI / 2 + Math.sin(t * 0.9 + i) * 0.12); ctx.scale(sz, sz);
+            this.fs(ctx, i % 2 ? RK : RC, OUT, () => { ctx.moveTo(0, -4.2); ctx.lineTo(2, 0); ctx.lineTo(0, 4.2); ctx.lineTo(-2, 0); ctx.closePath(); });
+            ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(0.8, -0.4); ctx.lineTo(0, 1); ctx.closePath(); ctx.fill(); ctx.restore();
+          }
+          ctx.save(); ctx.shadowColor = RC; ctx.shadowBlur = 7; this.fs(ctx, "#f6ecff", null, () => { ctx.moveTo(hx + 4.6, hy - 8.2); ctx.lineTo(hx + 5.8, hy - 6.1); ctx.lineTo(hx + 4.6, hy - 4.3); ctx.lineTo(hx + 3.4, hy - 6.1); ctx.closePath(); }); ctx.restore(); // third eye
           break;
         }
         case "halo":
