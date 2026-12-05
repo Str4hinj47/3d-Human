@@ -652,11 +652,13 @@
       }
     },
 
-    // The Slime King's subjects (Royal Brood): little mint slimes with a gold crown — a colour no enemy wears — that hop
-    // at their target, squash when they bite, and shrink away when their time is up. One cached gradient per size.
+    // Friendly troops of the minion weapons: the Slime King's subjects (Royal Brood) are little mint slimes with a gold crown —
+    // a colour no enemy wears — that hop at their target, squash when they bite, and shrink away when their time is up (one cached
+    // gradient per size); the Reaper's skeletons (Raise Dead) are drawn by drawSkeletonMinion.
     drawMinions(ctx, G, L, T, Rr, B) {
       for (const m of G.minions) {
         if (m.dead || m.x < L - 40 || m.x > Rr + 40 || m.y < T - 40 || m.y > B + 40) continue;
+        if (m.skin === "skeleton") { this.drawSkeletonMinion(ctx, m); continue; }
         const r = m.r, u = m.hopT / 0.5, hopH = Math.abs(Math.sin(Math.PI * u)) * r * 0.7, fade = Math.min(1, m.life / 0.6), sc = Math.min(1, m.age / 0.2) * (1 + m.squish * 0.22);
         const col = m.big ? "#8fffd6" : "#6ff0c0", dark = m.big ? "#1b7d6a" : "#1e8a66";
         ctx.save(); ctx.translate(m.x, m.y); ctx.globalAlpha = fade;
@@ -673,6 +675,56 @@
         if (m.big) { ctx.fillStyle = "#ff4d6d"; ctx.beginPath(); ctx.arc(0, -r * 0.9, r * 0.1, 0, TAU); ctx.fill(); }
         ctx.restore();
       }
+    },
+    // The Reaper's skeletons (Raise Dead / Grave Host): bone warriors in his ragged purple that climb out of the ground round his feet
+    // (scale up from the feet over a grave-glow), walk — not hop — at their target and cut with a rusty sword: a lunge and a green wake
+    // on the hit. The Grave Host's wear a steel helm with a green plume and carry a round shield. Drawn from the feet up, facing
+    // m.face; one ctx.save per skeleton and no blur (phones). Light upper-right, selout outlines (a dark shade of the bone, not black).
+    drawSkeletonMinion(ctx, m) {
+      const r = m.r, fade = Math.min(1, m.life / 0.6), k = Math.min(1, m.age / 0.35), sq = m.squish, bob = m.moving ? Math.abs(Math.sin(m.walk)) * r * 0.08 : 0;
+      const BONE = "#e9e4d1", SHADE = "#a39f8c", DARK = "#1a1228", CLOAK = "#35284d", GLOW = "#9cff7a", RUST = "#8a5a3a", STEEL = "#9aa3b5";
+      ctx.save(); ctx.translate(m.x, m.y + r * 0.95); ctx.globalAlpha = fade; // the origin is the ground under its feet
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.62, r * 0.17, 0, 0, TAU); ctx.fill();
+      if (m.age < 0.7) { const a = 1 - m.age / 0.7; ctx.fillStyle = `rgba(156,255,122,${(0.45 * a).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.3, 0, 0, TAU); ctx.fill(); ctx.fillStyle = `rgba(233,228,209,${(0.3 * a).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.55, r * 0.18, 0, 0, TAU); ctx.fill(); } // the grave-glow it rises out of
+      ctx.scale(m.face, k); ctx.translate(0, -bob); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      const st = m.moving ? Math.sin(m.walk) : 0; // the stride
+      // legs: hip → knee → foot, the two opposite in phase, plus the foot
+      ctx.strokeStyle = BONE; ctx.lineWidth = r * 0.13;
+      for (const sgn of [1, -1]) { const hx = sgn * r * 0.15, fx = hx + st * sgn * r * 0.42; ctx.beginPath(); ctx.moveTo(hx, -r * 0.95); ctx.lineTo((hx + fx) / 2 + r * 0.1, -r * 0.45); ctx.lineTo(fx, -r * 0.04); ctx.stroke(); ctx.beginPath(); ctx.moveTo(fx - r * 0.02, -r * 0.04); ctx.lineTo(fx + r * 0.16, -r * 0.04); ctx.stroke(); }
+      // the ragged cloak, behind the body: shoulders → tattered hem
+      ctx.fillStyle = CLOAK; ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 1.52); ctx.lineTo(r * 0.5, -r * 1.52); ctx.lineTo(r * 0.62, -r * 0.4); ctx.lineTo(r * 0.45, -r * 0.2); ctx.lineTo(r * 0.28, -r * 0.42); ctx.lineTo(r * 0.08, -r * 0.14); ctx.lineTo(-r * 0.12, -r * 0.44); ctx.lineTo(-r * 0.32, -r * 0.18); ctx.lineTo(-r * 0.5, -r * 0.46); ctx.lineTo(-r * 0.6, -r * 0.3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = DARK; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = "#5a477f"; ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 1.52); ctx.lineTo(r * 0.5, -r * 1.52); ctx.stroke(); // the cloak's lit shoulder line
+      // pelvis, the dark chest with three rib bands and a sternum, shoulder knobs — outlined in the bone's own shade
+      ctx.fillStyle = BONE; this.rrect(ctx, -r * 0.3, -r * 1.0, r * 0.6, r * 0.15, r * 0.06); ctx.fill();
+      ctx.fillStyle = "#3a3548"; this.rrect(ctx, -r * 0.4, -r * 1.52, r * 0.8, r * 0.58, r * 0.12); ctx.fill();
+      ctx.fillStyle = BONE; for (let i = 0; i < 3; i++) { const w = r * (0.78 - i * 0.1), y = -r * (1.46 - i * 0.16); this.rrect(ctx, -w / 2, y, w, r * 0.11, r * 0.05); ctx.fill(); }
+      ctx.fillRect(-r * 0.03, -r * 1.5, r * 0.06, r * 0.5);
+      ctx.beginPath(); ctx.arc(-r * 0.42, -r * 1.48, r * 0.1, 0, TAU); ctx.arc(r * 0.42, -r * 1.48, r * 0.1, 0, TAU); ctx.fill();
+      ctx.strokeStyle = SHADE; ctx.lineWidth = 1; this.rrect(ctx, -r * 0.4, -r * 1.52, r * 0.8, r * 0.58, r * 0.12); ctx.stroke();
+      // rear arm: hangs — or holds the Grave Host's round shield
+      ctx.strokeStyle = BONE; ctx.lineWidth = r * 0.11; ctx.beginPath(); ctx.moveTo(-r * 0.42, -r * 1.46); ctx.lineTo(-r * 0.55, -r * 1.2); ctx.lineTo(-r * 0.46, -r * 0.95); ctx.stroke();
+      if (m.big) { ctx.fillStyle = "#6b5a4a"; ctx.beginPath(); ctx.arc(-r * 0.6, -r * 1.18, r * 0.42, 0, TAU); ctx.fill(); ctx.strokeStyle = STEEL; ctx.lineWidth = r * 0.08; ctx.stroke(); ctx.fillStyle = STEEL; ctx.beginPath(); ctx.arc(-r * 0.6, -r * 1.18, r * 0.1, 0, TAU); ctx.fill(); }
+      // front arm with the sword: raised at rest, thrust forward on the cut (squish), the blade swinging down with it
+      const thrust = sq * r * 0.35, hx = r * 0.62 + thrust, hy = -r * 1.12 - sq * r * 0.1, ang = -0.9 + sq * 1.4;
+      ctx.strokeStyle = BONE; ctx.lineWidth = r * 0.11; ctx.beginPath(); ctx.moveTo(r * 0.42, -r * 1.46); ctx.lineTo(r * 0.5 + thrust * 0.5, -r * 1.3); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(ang);
+      if (sq > 0.55 && !this.lite) { ctx.strokeStyle = `rgba(156,255,122,${((sq - 0.55) * 1.4).toFixed(3)})`; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(-r * 0.4, 0, r * 1.2, -0.9, 0.1); ctx.stroke(); } // the cut's green wake
+      ctx.fillStyle = "#4a2a1a"; ctx.fillRect(-r * 0.28, -r * 0.045, r * 0.3, r * 0.09); ctx.fillStyle = RUST; ctx.fillRect(0, -r * 0.2, r * 0.08, r * 0.4); ctx.beginPath(); ctx.arc(-r * 0.31, 0, r * 0.06, 0, TAU); ctx.fill(); // grip, crossguard, pommel
+      const bl = r * (m.big ? 1.4 : 1.2); ctx.fillStyle = "#d8dade"; ctx.beginPath(); ctx.moveTo(r * 0.08, -r * 0.1); ctx.lineTo(bl - r * 0.14, -r * 0.075); ctx.lineTo(bl, 0); ctx.lineTo(bl - r * 0.14, r * 0.075); ctx.lineTo(r * 0.08, r * 0.1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#8a8f96"; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.fillStyle = "#f4f4f6"; ctx.fillRect(r * 0.12, -r * 0.09, bl - r * 0.3, r * 0.04); // the lit upper facet
+      ctx.fillStyle = RUST; ctx.fillRect(r * 0.36, -r * 0.02, r * 0.22, r * 0.07); ctx.fillRect(r * 0.7, 0, r * 0.12, r * 0.05); // rust bloom on the blade
+      ctx.restore();
+      // the skull: cranium, jaw with teeth, two sockets with the Reaper's green in them, a nose pit — and the Grave Host's helm
+      const sy = -r * 1.9;
+      ctx.fillStyle = BONE; ctx.beginPath(); ctx.arc(0, sy, r * 0.36, 0, TAU); ctx.fill(); this.rrect(ctx, -r * 0.2, sy + r * 0.22, r * 0.4, r * 0.16, r * 0.05); ctx.fill();
+      ctx.strokeStyle = SHADE; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, sy, r * 0.36, 0.3, Math.PI + 0.3); ctx.stroke();
+      ctx.fillStyle = DARK; ctx.beginPath(); ctx.ellipse(-r * 0.14, sy - r * 0.02, r * 0.1, r * 0.11, 0, 0, TAU); ctx.ellipse(r * 0.14, sy - r * 0.02, r * 0.1, r * 0.11, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-r * 0.04, sy + r * 0.12); ctx.lineTo(r * 0.04, sy + r * 0.12); ctx.lineTo(0, sy + r * 0.2); ctx.closePath(); ctx.fill();
+      for (let i = -1; i <= 1; i++) ctx.fillRect(i * r * 0.1 - r * 0.015, sy + r * 0.26, r * 0.03, r * 0.1);
+      if (!this.lite) { ctx.fillStyle = "rgba(156,255,122,0.35)"; ctx.beginPath(); ctx.arc(-r * 0.14, sy - r * 0.02, r * 0.15, 0, TAU); ctx.arc(r * 0.14, sy - r * 0.02, r * 0.15, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = GLOW; ctx.beginPath(); ctx.arc(-r * 0.12, sy - r * 0.02, r * 0.055, 0, TAU); ctx.arc(r * 0.16, sy - r * 0.02, r * 0.055, 0, TAU); ctx.fill(); // the pupils lean forward
+      if (m.big) { ctx.fillStyle = STEEL; ctx.beginPath(); ctx.arc(0, sy, r * 0.41, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.fillRect(-r * 0.04, sy - r * 0.02, r * 0.08, r * 0.26); ctx.strokeStyle = "#5a6275"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, sy, r * 0.41, Math.PI, 0); ctx.stroke(); ctx.fillStyle = GLOW; ctx.beginPath(); ctx.moveTo(-r * 0.08, sy - r * 0.38); ctx.lineTo(0, sy - r * 0.62); ctx.lineTo(r * 0.08, sy - r * 0.38); ctx.closePath(); ctx.fill(); } // helm, nose guard, a green plume
+      ctx.restore();
     },
     drawEnemyProjs(ctx, G) {
       const t = this.t;
@@ -1930,11 +1982,6 @@
           ctx.strokeStyle = C1; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(pr.x - ux * 20, pr.y - uy * 20); ctx.lineTo(pr.x - ux * 15 + -uy * 4, pr.y - uy * 15 + ux * 4); ctx.moveTo(pr.x - ux * 20, pr.y - uy * 20); ctx.lineTo(pr.x - ux * 15 - -uy * 4, pr.y - uy * 15 - ux * 4); ctx.stroke();
           ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(pr.x + ux * 7, pr.y + uy * 7); ctx.lineTo(pr.x - uy * 3.5, pr.y + ux * 3.5); ctx.lineTo(pr.x + uy * 3.5, pr.y - ux * 3.5); ctx.closePath(); ctx.fill(); return true; }
-        case "sickle": { // reaper: spectral green crescent blades that spin as they fly
-          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(t * 14); ctx.shadowColor = C1; ctx.shadowBlur = 12;
-          ctx.strokeStyle = C1; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(0, 0, A * 1.1, -0.4, 1.9); ctx.stroke();
-          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, A * 1.1, 0.1, 1.5); ctx.stroke();
-          ctx.fillStyle = C2; ctx.beginPath(); ctx.arc(Math.cos(1.9) * A * 1.1, Math.sin(1.9) * A * 1.1, 2, 0, TAU); ctx.fill(); ctx.restore(); return true; }
         case "firebomb": { // pyromancer: iron bomb wrapped in flames, sparks trailing
           const h = Math.sin(Math.min(1, (4 - pr.life) / 4) * Math.PI) * 24;
           ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(pr.x, pr.y + 8, 8, 3, 0, 0, TAU); ctx.fill();

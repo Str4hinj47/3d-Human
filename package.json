@@ -6,6 +6,7 @@
   "scripts": {
     "serve": "python3 serve.py 8080",
     "heroes": "node tools/heroesheet.js",
+    "troops": "node tools/minionsheet.js",
     "test": "node tests/sim.js > /dev/null && echo 'sim: ok' && node tests/engagement.js | tail -1 && node tests/render_smoke.js && node tests/ui_smoke.js && node tests/audio_samples.js | tail -1 && node tests/music_engine.js | tail -1 && node tests/dom_flow.js | tail -1 && node tests/dom_pixels.js | tail -1 && node tests/boss_flow.js | tail -1 && node tests/death_screen.js | tail -1"
   },
   "devDependencies": {

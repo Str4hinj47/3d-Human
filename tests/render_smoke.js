@@ -103,7 +103,7 @@ for (const id of OMR.CHAR_ORDER) {
     if (!(tail.hp < tail.maxHp && Math.abs((c0.maxHp - c0.hp) - (tail.maxHp - tail.hp)) < 1e-6)) { sf++; console.log(`ATTACK SKIN ${id}: Chain Storm jumps must not lose damage (${(c0.maxHp - c0.hp).toFixed(1)} → ${(tail.maxHp - tail.hp).toFixed(1)})`); }
     if (side.hp < side.maxHp && !G.parts.some((q) => q.type === "bolt" && q.skin === "chain" && q.from && Math.hypot(q.from.x - c0.x, q.from.y - c0.y) < 1)) { sf++; console.log(`ATTACK SKIN ${id}: the fork must leap out of the first target`); }
     if (G.parts.filter((q) => q.type === "bolt" && q.skin === "chain").length < 3) { sf++; console.log(`ATTACK SKIN ${id}: Chain Storm drew fewer than three arcs`); }
-  } else if (kind !== "lightning" && sk.origin && !["vortex", "stasis", "beam", "flame"].includes(kind)) { // bolt / arrows / knives / bomb (and the choir's bolts) leave from the hero's origin
+  } else if (kind !== "lightning" && sk.origin && !["vortex", "stasis", "beam", "flame", "minion"].includes(kind)) { // bolt / arrows / knives / bomb (and the choir's bolts) leave from the hero's origin
     fireOnce(); const pr = spawned.find((q) => q.skin === sk.skin);
     if (!pr) { sf++; console.log(`ATTACK SKIN ${id}: no skinned projectile fired`); continue; }
     const d = Math.hypot(pr.x - G.player.x, pr.y - G.player.y);
@@ -141,31 +141,35 @@ for (const id of OMR.CHAR_ORDER) {
     // ...and half a second later it can turn the next one
     G.eprojs.length = 0; const hp1 = G.player.hp, late = fire(-0.8); for (let i = 0; i < 120; i++) G.step(1 / 60);
     if (late.life <= 0 || G.player.hp !== hp1) { sf++; console.log(`ATTACK SKIN ${id}: the ward did not turn the next shot after recovering`); }
-  } else if (kind === "minion") { // the Slime King's Royal Brood: loyal subjects that fight for him
-    if (sk.skin !== "royalBrood") { sf++; console.log(`ATTACK SKIN ${id}: a brood hero must carry the royalBrood skin (got ${sk.skin})`); }
+  } else if (kind === "minion") { // the summoners — the Slime King's Royal Brood (royalBrood) and the Reaper's Raise Dead (raiseDead): loyal troops that fight for their master
+    const skel = sk.skin === "raiseDead", troop = skel ? "skeleton" : "subject", evoId = skel ? "gravehost" : "legion";
+    if (sk.skin !== "royalBrood" && !skel) { sf++; console.log(`ATTACK SKIN ${id}: a summoner must carry the royalBrood or raiseDead skin (got ${sk.skin})`); }
     OMR.Input.dx = OMR.Input.dy = 0; G.player.x = 0; G.player.y = 0; G.enemies.length = 0;
     fireOnce(); // his cooldown is spent → a subject is spat out on the spot
-    if (G.minions.length !== 1) { sf++; console.log(`ATTACK SKIN ${id}: the king did not spit out a subject (${G.minions.length})`); continue; }
+    if (G.minions.length !== 1) { sf++; console.log(`ATTACK SKIN ${id}: the summoner raised no ${troop} (${G.minions.length})`); continue; }
+    if (G.minions[0].skin !== (skel ? "skeleton" : "slime")) { sf++; console.log(`ATTACK SKIN ${id}: the troop carries the wrong skin (${G.minions[0].skin})`); }
     const m0 = G.minions[0], dm = Math.hypot(m0.x - G.player.x, m0.y - (G.player.y + OMR.CONFIG.BODY_Y));
-    if (dm > 30) { sf++; console.log(`ATTACK SKIN ${id}: subjects must come from the king's body (d=${dm.toFixed(0)})`); }
+    if (dm > 30) { sf++; console.log(`ATTACK SKIN ${id}: troops must come from their master's body (d=${dm.toFixed(0)})`); }
     const cap = G.weapons[0].stats.count; for (let i = 0; i < 60 * 8; i++) G.step(1 / 60);
-    if (G.minions.length !== cap) { sf++; console.log(`ATTACK SKIN ${id}: the brood should settle at its cap (${cap}) — ${G.minions.length} alive`); }
-    // they fight: a parked enemy is battered — by the subjects alone, the king has no other weapon
+    if (G.minions.length !== cap) { sf++; console.log(`ATTACK SKIN ${id}: the troop should settle at its cap (${cap}) — ${G.minions.length} alive`); }
+    // they fight: a parked enemy is battered — by the troops alone; the king has no other weapon and the Reaper's cut is theirs
     const WAVES0 = OMR.WAVES, EV0 = OMR.EVENTS; OMR.WAVES = [{ until: 1e9, spawn: [] }]; OMR.EVENTS = []; G.waveIdx = 0; G.directorOff = true; // the brood fights alone: a bat walking in mid-fight would be a legitimate target
     G.enemies.length = 0; const e = G.spawnEnemy("brute", { at: { x: 0, y: 0 }, angle: 0, dist: 90, force: true }); e.hp = e.maxHp = 1e9; e.spawnT = 0; e.speed = 0; e.def = Object.assign({}, e.def, { atk: null });
     const dealt0 = G.damageDealt; for (let i = 0; i < 60 * 6; i++) G.step(1 / 60);
-    if (G.damageDealt - dealt0 < 40) { sf++; console.log(`ATTACK SKIN ${id}: the subjects did not fight (dealt ${(G.damageDealt - dealt0).toFixed(0)})`); }
-    if (!G.minions.every((q) => q.target === e || q.target === null)) { sf++; console.log(`ATTACK SKIN ${id}: a subject is chasing something that is not there`); }
-    // a legion subject that scores a kill splits in two — never past the cap
-    G.enemies.length = 0; G.minions.length = 0; G.weapons[0].id = "legion"; G.weapons[0].stats = G.weaponStats(G.weapons[0]); G.weapons[0].cd = 0;
+    if (G.damageDealt - dealt0 < 40) { sf++; console.log(`ATTACK SKIN ${id}: the troops did not fight (dealt ${(G.damageDealt - dealt0).toFixed(0)})`); }
+    if (!G.minions.every((q) => q.target === e || q.target === null)) { sf++; console.log(`ATTACK SKIN ${id}: a ${troop} is chasing something that is not there`); }
+    // the evolution: a legion subject that scores a kill splits in two, a Grave Host skeleton rises where the kill fell — never past the cap
+    G.enemies.length = 0; G.minions.length = 0; G.weapons[0].id = evoId; G.weapons[0].stats = G.weaponStats(G.weapons[0]); G.weapons[0].cd = 0;
+    if (skel && G.weapons[0].id !== G.startWeaponEvo) { sf++; console.log(`ATTACK SKIN ${id}: Raise Dead must evolve into the Grave Host (got ${G.startWeaponEvo})`); }
     for (let i = 0; i < 60 * 8; i++) G.step(1 / 60);
     const capL = G.weapons[0].stats.count, alive0 = Math.min(G.minions.length, capL - 1); G.minions.length = alive0; G.weapons[0].cd = 99; // no fresh spawn during the kill: the +1 must be the split
     const s = G.spawnEnemy("slime", { at: { x: G.minions[0].x + 8, y: G.minions[0].y }, angle: 0, dist: 0, force: true }); s.hp = 1; s.spawnT = 0;
     for (let i = 0; i < 180 && !s.dead; i++) G.step(1 / 60);
-    if (!s.dead) { sf++; console.log(`ATTACK SKIN ${id}: a legion subject could not kill a 1-hp slime next to it`); }
-    else if (G.minions.length !== alive0 + 1) { sf++; console.log(`ATTACK SKIN ${id}: a kill must split the subject in two (${alive0} → ${G.minions.length})`); }
+    if (!s.dead) { sf++; console.log(`ATTACK SKIN ${id}: an evolved ${troop} could not kill a 1-hp slime next to it`); }
+    else if (G.minions.length !== alive0 + 1) { sf++; console.log(`ATTACK SKIN ${id}: a kill must ${skel ? "raise one more skeleton" : "split the subject in two"} (${alive0} → ${G.minions.length})`); }
+    if (skel && !G.minions.every((q) => q.skin === "skeleton" && q.big)) { sf++; console.log(`ATTACK SKIN ${id}: the Grave Host must be helmed skeletons`); }
     G.weapons[0].cd = 0; for (let i = 0; i < 60 * 6; i++) G.step(1 / 60);
-    if (G.minions.length > capL) { sf++; console.log(`ATTACK SKIN ${id}: the legion grew past its cap (${G.minions.length} > ${capL})`); }
+    if (G.minions.length > capL) { sf++; console.log(`ATTACK SKIN ${id}: the troop grew past its cap (${G.minions.length} > ${capL})`); }
     OMR.WAVES = WAVES0; OMR.EVENTS = EV0;
   } else if (kind === "aura" || kind === "orbit") {
     if (!((sk.skin.endsWith("Aura") && kind === "aura") || (sk.skin === "stormOrb" && kind === "orbit"))) { sf++; console.log(`ATTACK SKIN ${id}: skin ${sk.skin} on a ${kind} weapon`); }
@@ -298,7 +302,7 @@ const KINDS8 = ["orbit", "knife", "arrow", "slash", "bolt", "bomb", "aura", "str
     if (!kitCalls.includes(id + ":" + need)) { hf++; console.log(`HERO KIT ${id}: picked-up ${wid} never used the hero's ${need} drawer (calls: ${[...new Set(kitCalls)].join(",") || "none"})`); }
     seen.add(id + ":" + need);
   }
-  if (seen.size < (OMR.CHAR_ORDER.length - 2) * 3 + (OMR.CHAR_ORDER.length - 3) * 2) { hf++; console.log(`HERO KIT: only ${seen.size} hero/kind pairs exercised`); } // every hero minus its main weapon (scout/reaper own arrows/knives)
+  if (seen.size < (OMR.CHAR_ORDER.length - 2) * 3 + (OMR.CHAR_ORDER.length - 3) * 2) { hf++; console.log(`HERO KIT: only ${seen.size} hero/kind pairs exercised`); } // every hero minus its main weapon (the scout owns arrows; the Reaper's Raise Dead is a minion weapon and is covered above)
   R.heroProj = origHeroProj;
 }
 console.log(hf ? `HERO KIT: ${hf} failures` : `HERO KIT: ${OMR.CHAR_ORDER.length} heroes × {orbit, daggers, arrows, sword, bolt, bomb, aura, lightning} themed per hero; every picked-up weapon and evolution routes through the kit; ctx stack balanced`);

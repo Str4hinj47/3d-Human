@@ -567,7 +567,9 @@
     killEnemy(e, src) {
       if (e.dead) return;
       e.dead = true; this.kills++;
-      if (src && src.healKill) this.heal(src.healKill); // Seraph: every cantor kill mends you a little this.combo++; this.comboT = 2.5;
+      const riser = this.weapons.find((w) => w.stats && w.stats.rise); if (riser) this.raiseMinion(riser, e.x, e.y); // Grave Host: the fallen stand up again
+      if (src && src.healKill) this.heal(src.healKill); // Seraph: every cantor kill mends you a little
+      this.combo++; this.comboT = 2.5; // (these two were swallowed by the comment above when the Seraph landed: the combo never ticked)
       if (OMR.Director) OMR.Director.onKill(this, e.x, e.y);
       if (this.firstKillAt === null) { this.firstKillAt = this.time; this.checkAchievements(false); }
       const boss = !!e.def.boss;
@@ -635,21 +637,34 @@
     // ---- Royal Brood: the Slime King does not fight — his subjects do. He spits out a loyal slime that hops at the nearest
     // enemy and batters it (hitCd per enemy), lives a while, then pops. Only `count` live at once; bosses squash them.
     broodTick(w, dt) {
-      const p = this.player, st = w.stats;
+      const p = this.player, st = w.stats, skel = st.skin === "skeleton";
       if (this.minions.length < st.count && w.cd <= 0) {
-        w.cd = Math.max(0.3, st.cd); const a = this.rng() * TAU, cy = p.y + C.BODY_Y + 6;
-        this.minions.push({ x: p.x + Math.cos(a) * 8, y: cy + Math.sin(a) * 4, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, r: st.area, speed: st.speed, life: st.life, maxLife: st.life, age: 0, phase: this.rng() * TAU, hopT: 0, target: null, retarget: 0, hitCds: new Map(), dmg: st.dmg, knock: st.knock, hitCd: st.hitCd || 0.5, split: !!st.split, w, squish: 0, face: 1 });
-        this.attackT = Math.max(this.attackT || 0, 0.45); // the king squishes as he spits one out
-        if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(p.x, cy, 4, "#6ff0c0", 80, 2);
-        OMR.Audio.play("blub");
+        w.cd = Math.max(0.3, st.cd); const a = this.rng() * TAU, cy = skel ? p.y - 5 : p.y + C.BODY_Y + 6; // skeletons climb out of the ground round his feet; subjects are spat from the king's body
+        this.makeMinion(w, p.x + Math.cos(a) * (skel ? 13 : 8), cy + Math.sin(a) * (skel ? 5 : 4), skel ? 40 : 110);
+        this.attackT = Math.max(this.attackT || 0, skel ? 0.3 : 0.45); // the king squishes as he spits one out; the apprentice's robe sways
+        const kit = OMR.kitFor(this.heroId, w); if (kit && kit.anim !== "idle") { const tg = this.nearestEnemy(p.x, p.y, 320); this.pulseHand(kit.hand, w, { cd: Math.max(0.3, st.cd) }, tg ? Math.atan2(tg.y - p.y, tg.x - p.x) : (p.face > 0 ? 0 : Math.PI)); } // he lifts the scythe
       }
+    },
+    // one loyal troop of a minion weapon (Royal Brood subjects / Raise Dead skeletons): it hunts the nearest enemy and bites,
+    // lives a while, then pops. `skin` picks the body and the gait (Render.drawMinions, updateMinions); `big` is the armoured evolution.
+    makeMinion(w, x, y, burst) {
+      const st = w.stats, skel = st.skin === "skeleton", a = this.rng() * TAU;
+      this.minions.push({ x, y, vx: Math.cos(a) * burst, vy: Math.sin(a) * burst, r: st.area, speed: st.speed, life: st.life, maxLife: st.life, age: 0, phase: this.rng() * TAU, hopT: 0, walk: this.rng() * TAU, moving: false, target: null, retarget: 0, hitCds: new Map(), dmg: st.dmg, knock: st.knock, hitCd: st.hitCd || 0.5, split: !!st.split, w, squish: 0, face: 1, skin: skel ? "skeleton" : "slime", big: !!st.big });
+      if (this.parts.length < C.MAX_PARTICLES) { this.spawnParts(x, y, skel ? 6 : 4, skel ? "#e9e4d1" : "#6ff0c0", 80, 2); if (skel) this.spawnParts(x, y, 4, "#9cff7a", 50, 2); }
+      OMR.Audio.play(skel ? "raise" : "blub");
+    },
+    // Grave Host (the Raise Dead's evolution): every enemy that falls — to anything — climbs back up under his banner, never past the cap
+    raiseMinion(w, x, y) {
+      const st = w.stats; if (this.minions.length >= st.count) return;
+      const a = this.rng() * TAU; this.makeMinion(w, x + Math.cos(a) * 5, y + 3, 30);
     },
     updateMinions(dt) {
       const p = this.player, t = this.time, list = this.minions; if (!list.length) return;
       const bosses = this.enemies.filter((e) => !e.dead && e.def.boss && e.spawnT <= 0);
-      let anyDead = false; const pop = (m, n) => { m.dead = true; anyDead = true; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(m.x, m.y, n, "#6ff0c0", 80, 2); };
+      let anyDead = false; const pop = (m, n) => { m.dead = true; anyDead = true; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(m.x, m.y, n, m.skin === "skeleton" ? "#e9e4d1" : "#6ff0c0", 80, 2); }; // bones or slime
       for (const m of list) {
         if (m.dead) { anyDead = true; continue; }
+        const skel = m.skin === "skeleton";
         m.life -= dt; m.age += dt; if (m.life <= 0) { pop(m, 5); continue; }
         for (const b of bosses) if (Math.hypot(b.x - m.x, b.y - m.y) < b.r - 4) { pop(m, 6); break; } // a boss squashes them
         if (m.dead) continue;
@@ -657,19 +672,20 @@
         if (m.dead) continue;
         m.squish = Math.max(0, m.squish - dt * 4);
         m.retarget -= dt;
-        if (m.retarget <= 0 || !m.target || m.target.dead) { m.retarget = 0.3; let best = null, bd = 1e9; this.queryGrid(m.x, m.y, 240, (e) => { if (e.dead || e.spawnT > 0 || e.type === "death") return; const q = (e.x - m.x) * (e.x - m.x) + (e.y - m.y) * (e.y - m.y); if (q < bd) { bd = q; best = e; } }); m.target = best; }
-        m.hopT = (m.hopT + dt) % 0.5; const burst = 0.3 + 1.4 * Math.abs(Math.sin(Math.PI * m.hopT / 0.5));
+        if (m.retarget <= 0 || !m.target || m.target.dead) { m.retarget = 0.3; let best = null, bd = 1e9; this.queryGrid(m.x, m.y, skel ? 320 : 240, (e) => { if (e.dead || e.spawnT > 0 || e.type === "death") return; const q = (e.x - m.x) * (e.x - m.x) + (e.y - m.y) * (e.y - m.y); if (q < bd) { bd = q; best = e; } }); m.target = best; }
+        m.hopT = (m.hopT + dt) % 0.5; const burst = skel ? 1 : 0.3 + 1.4 * Math.abs(Math.sin(Math.PI * m.hopT / 0.5)); // subjects hop; skeletons walk
         const tg = m.target; let dx, dy, want;
-        if (tg) { dx = tg.x - m.x; dy = tg.y - m.y; want = Math.min(1, Math.max(0, (Math.hypot(dx, dy) - m.r - tg.r + 4) / 30)); }
-        else { const a = m.phase + t * 0.6; dx = p.x + Math.cos(a) * 58 - m.x; dy = p.y + C.BODY_Y + 8 + Math.sin(a) * 42 - m.y; want = Math.min(1, Math.hypot(dx, dy) / 40); } // no enemy near: loiter round the king
+        if (tg) { dx = tg.x - m.x; dy = tg.y - m.y; want = Math.min(1, Math.max(0, (Math.hypot(dx, dy) - m.r - tg.r + (skel ? 12 : 4)) / 30)); }
+        else { const a = m.phase + t * 0.6; dx = p.x + Math.cos(a) * 58 - m.x; dy = p.y + C.BODY_Y + 8 + Math.sin(a) * 42 - m.y; want = Math.min(1, Math.hypot(dx, dy) / 40); } // no enemy near: loiter round their master
+        m.moving = want > 0.15; if (m.moving) m.walk += dt * (skel ? 9 : 0);
         const d = Math.hypot(dx, dy) || 1;
         m.x += ((dx / d) * m.speed * burst * want + m.vx) * dt; m.y += ((dy / d) * m.speed * burst * want + m.vy) * dt; m.vx *= 0.85; m.vy *= 0.85; if (Math.abs(dx) > 4) m.face = dx > 0 ? 1 : -1;
         if (tg) {
           const ex = tg.x - m.x, ey = tg.y - m.y, dd = Math.hypot(ex, ey) || 1;
-          if (dd < m.r + tg.r + 3) { const last = m.hitCds.get(tg); if (last === undefined || t - last >= m.hitCd) { // bite
+          if (dd < m.r + tg.r + (skel ? 8 : 3)) { const last = m.hitCds.get(tg); if (last === undefined || t - last >= m.hitCd) { // bite — or a sword cut
             m.hitCds.set(tg, t); const crit = this.rng() < this.stats.crit;
             this.hitEnemy(tg, m.dmg * (crit ? 2 : 1), (ex / dd) * m.knock * 0.3, (ey / dd) * m.knock * 0.3, crit, m.w);
-            m.squish = 1; m.vx -= (ex / dd) * 70; m.vy -= (ey / dd) * 70; OMR.Audio.play("hit", { soft: true });
+            m.squish = 1; if (skel) { m.vx += (ex / dd) * 60; m.vy += (ey / dd) * 60; OMR.Audio.play("hit", { metal: true }); } else { m.vx -= (ex / dd) * 70; m.vy -= (ey / dd) * 70; OMR.Audio.play("hit", { soft: true }); } // a skeleton lunges into the cut and clangs; a subject bounces off with a squish
             if (tg.dead && m.split && list.filter((q) => !q.dead).length < m.w.stats.count) { list.push(Object.assign({}, m, { hitCds: new Map(), target: null, retarget: 0, phase: this.rng() * TAU, vx: Math.cos(m.phase) * 120, vy: Math.sin(m.phase) * 120, squish: 1, age: 0 })); if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(m.x, m.y, 5, "#8fffd6", 70, 2); } // a kill splits it in two
           } }
         }
@@ -1099,7 +1115,7 @@
       return (OMR.STYLE_DESC[style] || {})[id] || def.desc;
     },
     describeOption(o) {
-      if (o.kind === "weapon") { const def = OMR.WEAPONS[o.id]; const isNew = o.level === 1; const mod = isNew ? null : def.levels[o.level - 2]; return { icon: def.icon, name: this.weaponName(o.id), tag: isNew ? "New weapon" : `Lv ${o.level - 1} → ${o.level}`, desc: isNew ? this.weaponDesc(o.id) : OMR.describeMods(mod || {}, def.kind), cls: "weapon" }; }
+      if (o.kind === "weapon") { const def = OMR.WEAPONS[o.id]; const isNew = o.level === 1; const mod = isNew ? null : def.levels[o.level - 2]; return { icon: def.icon, name: this.weaponName(o.id), tag: isNew ? "New weapon" : `Lv ${o.level - 1} → ${o.level}`, desc: isNew ? this.weaponDesc(o.id) : OMR.describeMods(mod || {}, def.kind, def.unit), cls: "weapon" }; }
       if (o.kind === "passive") { const def = OMR.PASSIVES[o.id]; const isNew = !(o.id in this.passives); return { icon: def.icon, name: def.name, tag: isNew ? "New passive" : `Lv ${o.level - 1} → ${o.level}`, desc: def.desc, cls: "passive" }; }
       if (o.kind === "evo") { const def = OMR.EVOLUTIONS[o.id]; return { icon: def.icon, name: this.weaponName(o.id), tag: "Evolution", desc: def.desc, cls: "evo" }; }
       if (o.kind === "heal") return { icon: "🍖", name: "Roast Chicken", tag: "Heal", desc: "Restore 40 HP", cls: "passive" };

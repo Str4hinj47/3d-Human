@@ -39,8 +39,8 @@
   };
 
   // Describe a level-up modifier for card text
-  function describe(mods, kind) {
-    const out = [], unit = kind === "minion" ? "subject" : "projectile";
+  function describe(mods, kind, unit) {
+    const out = []; unit = unit || (kind === "minion" ? "subject" : "projectile");
     for (const k in mods) {
       const v = mods[k];
       switch (k) {
@@ -197,6 +197,13 @@
       levels: [ { dmg: 3 }, { count: 1 }, { cd: -0.2 }, { dmg: 4 }, { life: 2 }, { count: 1 }, { dmg: 5 } ],
       evo: { id: "legion", with: "growth" },
     },
+    raisedead: {
+      name: "Raise Dead", icon: "💀", color: "#e9e4d1", kind: "minion", maxLevel: 8, exclusive: "reaper", unit: "skeleton",
+      desc: "Calls skeleton warriors out of the ground. They stalk the nearest enemy and cut it down with rusty blades; only a few stand at once. Reaper only.",
+      base: { cd: 2.4, dmg: 14, count: 3, area: 13, speed: 118, life: 12, knock: 40, hitCd: 0.7, skin: "skeleton" },
+      levels: [ { dmg: 4 }, { count: 1 }, { cd: -0.3 }, { dmg: 5 }, { life: 2 }, { count: 1 }, { dmg: 6 } ],
+      evo: { id: "gravehost", with: "might" },
+    },
     arclightning: {
       name: "Arc Lightning", icon: "⚡", color: "#9cc2ff", kind: "chain", maxLevel: 8, exclusive: "gambler",
       desc: "An arc leaps from your blade to the nearest enemy, then jumps to the next and the next. Stormcaller only.",
@@ -251,6 +258,10 @@
     legion: { name: "Slime Legion", icon: "🎖️", color: "#8fffd6", kind: "minion", from: "brood", with: "growth",
       desc: "Armoured subjects in greater numbers — and every one that scores a kill splits in two.", hint: "Max the Royal Brood and hold Growth.",
       base: { cd: 1.1, dmg: 15, count: 6, area: 14, speed: 165, life: 12, knock: 70, hitCd: 0.5, split: true } },
+    gravehost: { name: "Grave Host", icon: "⚔️", color: "#d8f5c8", kind: "minion", from: "raisedead", with: "might", unit: "skeleton",
+      desc: "Helmed skeletons with shields, more of them, and every enemy that falls anywhere on the field rises again under your banner.",
+      hint: "Max the Raise Dead and hold Might.",
+      base: { cd: 1.8, dmg: 24, count: 5, area: 14, speed: 130, life: 16, knock: 70, hitCd: 0.6, rise: true, big: true, skin: "skeleton" } },
     chainstorm: { name: "Chain Storm", icon: "🌩️", color: "#dfe9ff", kind: "chain", from: "arclightning", with: "luck",
       desc: "Every arc forks from its first target and leaps further — a web of lightning across the whole pack.", hint: "Max the Arc Lightning and hold Luck.",
       base: { cd: 1.2, dmg: 14, count: 1, area: 0, chain: 4, fork: 2, jump: 130, range: 300, falloff: 1, knock: 30 } },
@@ -360,10 +371,10 @@
       look: { style: "coat", skin: SKIN.p, hair: "#e9f2ff", hairStyle: "long", body: "#2a6fb0", body2: "#1b4a7c", accent: "#9fe8ff", hat: null, mouth: "flat", item: "staff", eyes: "glow", eyesColor: "#9fe8ff", cape: "#9fe8ff", cape: "#cfe3ff" },
     },
     reaper: {
-      id: "reaper", name: "Reaper's Apprentice", rarity: "epic", cost: 1800, req: "bosses3", weapon: "knives",
+      id: "reaper", name: "Reaper's Apprentice", rarity: "epic", cost: 1800, req: "bosses3", weapon: "raisedead",
       tagline: "Not yet the Reaper. Don't rush it.",
-      desc: "A scythe too big and a grin too wide. Devastating damage, paper defenses — bosses fall, mistakes don't forgive.",
-      perks: ["+20% damage", "−20% max HP", "Starts with Knives"],
+      desc: "Raises skeletons from the ground to fight at his side and hits hard himself — but his own defenses are paper. Bosses fall, mistakes don't forgive.",
+      perks: ["+20% damage", "−20% max HP", "Starts with Raise Dead"],
       mods: { dmgMul: 1.2, hpMul: 0.8 },
       look: { style: "robe", skin: "#9aa3b5", hair: null, body: "#2a1f3d", body2: "#1a1228", accent: "#9cff7a", hat: "hood", item: "scythe", eyes: "glow", eyesColor: "#9cff7a", cape: "#1a1228", skullFace: true, tatter: true },
     },
@@ -424,7 +435,7 @@
     warden:       { skin: "briarWard",  origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
     gambler:      { skin: "chainArc",   origin: "hand",  color: "#9cc2ff", trail: "#ffffff", sig: {} },
     tempest:      { skin: "cyclone",   origin: "staff", color: "#9fe8ff", trail: "#ffffff", sig: {} },
-    reaper:       { skin: "sickle",    origin: "scythe", color: "#9cff7a", trail: "#5ad46a", sig: { pierce: 1 } },
+    reaper:       { skin: "raiseDead", origin: "scythe", color: "#9cff7a", trail: "#5ad46a" }, // his minions wear it (Game.broodTick → Render.drawMinions)
     tinkerer:     { skin: "gearbomb",  origin: "hand",   color: "#e0b25a", trail: "#9fe8ff", sig: { count: 1 } },
     sunpriest:    { skin: "sunbeam",   origin: "book",   color: "#fff3c4", trail: "#ffb13d", sig: {} },
     dawnbringer:  { skin: "dawnSlash", origin: "sword",  color: "#ffd166", trail: "#ffffff", sig: { area: 1.18 } },
@@ -464,7 +475,7 @@
     warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), shield: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
     gambler:    { chain: M("sword", "cast"), lightning: M("sword", "skyward"), bolt: M("sword", "cast"), sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bomb: O("orb", "throw"), aura: O("orb", "bash") },
     tempest:    { vortex: M("staff", "cast"), orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
-    reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("skull", "throw"), aura: O("orb", "bash") },
+    reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("skull", "throw"), aura: O("orb", "bash"), minion: M("scythe", "cast") }, // the scythe rises when a skeleton does
     tinkerer:   { sword: M("wrench", "swing"), lightning: M("wrench", "cast"), bomb: O("bomb", "throw"), knives: O("gear", "fling"), arrows: O("daggers", "fling"), bolt: O("gear", "fling"), aura: O("none", "bash") },
     sunpriest:  { beam: M("book", "cast"), bolt: M("book", "cast"), sword: M("book", "cast"), lightning: M("book", "cast"), arrows: M("book", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     dawnbringer:{ sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("sun", "throw") },

@@ -79,6 +79,7 @@
       coin:     { files: ["coin_rpg_1", "coin_rpg_2", "coin_rpg_3", "coin_drop_1", "item_coins_1", "coin_3"], gain: 0.8, var: 0.06, ms: 50, prio: 1, rev: 0.2 },
       click:    { files: ["click_1", "click_2", "click_3"], gain: 0.8, var: 0.03, prio: 2 },
       blub:     { files: ["slime_1", "squish_2"], gain: 0.7, var: 0.08, ms: 120, prio: 2, rev: 0.2 }, // a subject is born
+      raise:    { files: ["bones_1", "rise_1", "rise_2", "skull_1"], gain: 0.85, var: 0.08, ms: 140, prio: 2, rev: 0.3 }, // a skeleton climbs out of the ground
       pick:     { files: ["rpg_book_1", "rpg_book_2"], gain: 0.8, var: 0.05, prio: 2, rev: 0.2 },
       equip:    { files: ["unsheathe_1", "unsheathe_3", "unsheathe_5"], with: ["armor_1", "chainmail_1", "cloth_1"], withGain: 0.6, gain: 0.85, var: 0.03, prio: 3, rev: 0.3 },
       error:    { files: ["error_1"], gain: 0.8, var: 0, prio: 2 },
@@ -240,6 +241,7 @@
         case "thunder": this.noise({ freq: 2400, dur: 0.05, vol: 0.12, type: "highpass", q: 0.5 }); this.tone({ type: "sine", f0: 120, f1: 40, dur: 0.5, vol: 0.14, attack: 0.004 }); break; // the crack + sub under the rumble
         case "zap": if (this.throttled("zap", 80)) return; this.tone({ type: "square", f0: 1400 + r() * 400, f1: 300, dur: 0.08, vol: 0.035, filter: 3000 }); break;
         case "whoosh": if (this.throttled("whoosh", 120)) return; this.noise({ freq: 700, dur: 0.12, vol: 0.04, type: "bandpass", q: 0.6 }); break;
+        case "raise": if (this.throttled("raise", 140)) return; this.noise({ freq: 1800, dur: 0.16, vol: 0.05, type: "bandpass", q: 0.8 }); [110, 165, 220].forEach((f, i) => this.tone({ type: "sawtooth", f0: f, f1: f * 1.5, dur: 0.32, vol: 0.045, delay: i * 0.05, filter: 900 })); break; // bones rattling + a low choir as the dead stand up
         case "fire": if (this.throttled("fire", 120)) return; this.noise({ freq: 1400, dur: 0.35, vol: 0.07, type: "bandpass", q: 0.5 }); this.noise({ freq: 260, dur: 0.6, vol: 0.08, type: "lowpass", q: 0.7, delay: 0.05 }); break;
         case "bossIntro": { // brass swell (detuned saws through a rising filter) + deep impact + a bell-like tone: the "something big is here" cue. A1 + C#4/E4 (the dominant of D minor)
           const c = this.ctx, t = c.currentTime;
