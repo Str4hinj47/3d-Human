@@ -58,7 +58,7 @@
       this.mode = mode; this.charId = charId; this.endless = false; this.won = false;
       this.time = 0; this.kills = 0; this.level = 1; this.xp = 0; this.xpNeed = C.xpNeed(1); this.coins = 0; this.bossKills = 0;
       this.chestsOpened = 0; this.damageDealt = 0;
-      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = [];
+      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.hazards = [];
       this.weapons = []; this.passives = {}; this.spawnT = {}; this.waveIdx = 0; this.eventIdx = 0; this.deathT = 30;
       this.shake = 0; this.flash = 0; this.hurtFlash = 0; this.hitStop = 0; this.slowT = 0; this.dyingT = 0;
       this.pendingLevels = 0; this.revivedThisRun = false; this.doubledThisRun = false; this.boss = null; this.combo = 0; this.comboT = 0;
@@ -152,6 +152,7 @@
       this.updateEnemies(g);
       this.updateProjectiles(g);
       this.updateEnemyProjs(g);
+      this.updateHazards(g);
       this.updateZones(g);
       this.updateGems(g);
       this.updateDrops(g);
@@ -308,8 +309,11 @@
         hp: def.hp * hpMul, maxHp: def.hp * hpMul, speed: def.speed * C.speedScale(m) * (opts.spdMul || 1), r: def.r * (opts.rMul || 1),
         dmg: def.dmg * C.dmgScale(m), xp: def.xp, flash: 0, slowT: 0, atkCd: 1 + this.rng() * 2, touchCd: 0, phase: this.rng() * TAU, walk: this.rng() * 10,
         elite: !!opts.elite, dead: false, knockMul: def.boss ? 0.04 : opts.elite ? 0.35 : 1, spawnCd: 5, spawnT: 0.45,
+        wind: 0, atkAnim: 0, diveT: 0, diveCd: 1 + this.rng() * 2, diveDx: 0, diveDy: 0,
       };
       if (opts.elite) { e.hp *= 8; e.maxHp = e.hp; e.r *= 1.35; e.xp *= 10; e.dmg *= 1.4; }
+      // Bosses get a brain: see OMR.BOSSES + updateBoss. First attacks are staggered so a boss never opens with everything.
+      if (def.boss && type !== "death" && OMR.BOSSES[type]) { const B = OMR.BOSSES[type]; e.ai = { state: "idle", t: 0, cast: 0, enraged: false, noMove: false, dirX: 0, dirY: 0, chargeT: 0, chargeLen: 0, doubled: false, volley: 0, cd: {} }; for (const k of ["fan", "volley", "ring", "charge", "slam", "meteor"]) if (B[k]) e.ai.cd[k] = (B[k].cd || 3) + 1 + this.rng() * 1.5; }
       this.enemies.push(e);
       if (def.boss && type !== "death") this.boss = e;
       return e;
@@ -355,26 +359,149 @@
         e.flash -= dt; if (e.slowT > 0) e.slowT -= dt; if (e.spawnT > 0) { e.spawnT -= dt; e.walk += dt; continue; }
         const def = e.def;
         let dx = p.x - e.x, dy = p.y - e.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-        if (def.wobble) { const s = Math.sin(t * 7 + e.phase) * 0.7; const nx = -dy, ny = dx; dx += nx * s; dy += ny * s; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; }
-        let sx = 0, sy = 0, n = 0;
-        if (!def.boss) this.queryGrid(e.x, e.y, e.r * 2, (o) => { if (o === e || o.dead || n >= 5) return; const ox = e.x - o.x, oy = e.y - o.y; const od = Math.hypot(ox, oy) || 1; const min = (e.r + o.r) * 0.9; if (od < min) { sx += (ox / od) * ((min - od) / min); sy += (oy / od) * ((min - od) / min); n++; } });
+        if (def.wobble && !(e.diveT > 0)) { const s = Math.sin(t * 7 + e.phase) * 0.7; const nx = -dy, ny = dx; dx += nx * s; dy += ny * s; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; }
+        if (e.atkAnim > 0) e.atkAnim -= dt;
         const spd = e.speed * (e.slowT > 0 ? 0.5 : 1);
-        e.x += (dx * spd + sx * 90) * dt; e.y += (dy * spd + sy * 90) * dt;
-        e.walk += dt;
-        if (def.ranged) { e.atkCd -= dt; if (e.atkCd <= 0 && d < def.ranged.range && d > 110) { e.atkCd = def.ranged.cd; this.eprojs.push({ x: e.x, y: e.y, vx: dx * def.ranged.speed, vy: dy * def.ranged.speed, dmg: def.ranged.dmg, life: 3, r: 7 }); } }
-        if (def.boss && e.type !== "death") {
-          e.spawnCd -= dt; if (e.spawnCd <= 0) { e.spawnCd = 7; for (let k = 0; k < 4; k++) this.spawnEnemy(this.minionFor(t), { dist: 70, angle: (k / 4) * TAU, at: e, force: true }); }
-          // Bosses can't be kited forever: a fan of projectiles when the player keeps distance.
-          e.atkCd -= dt;
-          if (e.atkCd <= 0 && d > 160) {
-            e.atkCd = 3.2; const n = e.type === "boss_doom" ? 9 : 6, spread = 0.9, a0 = Math.atan2(dy, dx);
-            for (let k = 0; k < n; k++) { const a = a0 + (k / (n - 1) - 0.5) * spread; this.eprojs.push({ x: e.x, y: e.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, dmg: e.dmg * 0.6, life: 4, r: 9, boss: true }); }
-            e.flash = 0.1; OMR.Audio.play("whoosh");
+        // ---- bosses: their own brain (may move the boss itself, e.g. a charge)
+        if (e.ai) { this.updateBoss(e, dt, d, dx, dy, spd); if (e.dead || e.ai.moved) { e.walk += dt; continue; } }
+        // ---- bats: a dive is a locked-direction burst toward where the player was
+        else if (def.dive) {
+          if (e.diveT > 0) {
+            e.diveT -= dt; const k = def.dive.speedMul * spd;
+            e.x += e.diveDx * k * dt; e.y += e.diveDy * k * dt; e.walk += dt * 2.5;
+            if (e.diveT <= 0) e.diveCd = def.dive.cd;
+            if (d < e.r + p.r + 2) this.hurtPlayer(e.dmg); // contact during the dive
+            continue;
           }
+          e.diveCd -= dt;
+          if (e.diveCd <= 0 && d > def.dive.minDist && d < def.dive.maxDist) { e.diveT = def.dive.time; e.diveDx = dx; e.diveDy = dy; e.atkAnim = 0.3; OMR.Audio.play("whoosh"); }
         }
+        // ---- telegraphed melee (skeleton slash, brute slam): raise → strike if still in reach → cooldown
+        else if (def.atk) {
+          const A = def.atk;
+          if (e.wind > 0) {
+            e.wind -= dt;
+            if (e.wind <= 0) { e.atkAnim = 0.32; e.touchCd = A.cd; if (d < e.r + p.r + A.reach) this.hurtPlayer(e.dmg); this.enemyStrikeFx(e, A.kind); }
+            // planted while winding up — step out of reach and the swing hits air
+            e.walk += dt; continue;
+          }
+          if (e.touchCd <= 0 && d < e.r + p.r + A.range) { e.wind = A.windup; e.walk += dt; continue; }
+        }
+        let sx = 0, sy = 0, n = 0;
+        if (!def.boss && def.shape !== "ghost") this.queryGrid(e.x, e.y, e.r * 2, (o) => { if (o === e || o.dead || n >= 5) return; const ox = e.x - o.x, oy = e.y - o.y; const od = Math.hypot(ox, oy) || 1; const min = (e.r + o.r) * 0.9; if (od < min) { sx += (ox / od) * ((min - od) / min); sy += (oy / od) * ((min - od) / min); n++; } });
+        const mul = e.ai && e.ai.noMove ? 0 : 1;
+        e.x += (dx * spd * mul + sx * 90) * dt; e.y += (dy * spd * mul + sy * 90) * dt;
+        e.walk += dt;
+        if (def.ranged) { e.atkCd -= dt; if (e.atkCd <= 0 && d < def.ranged.range && d > 110) { e.atkCd = def.ranged.cd; e.atkAnim = 0.35; this.eprojs.push({ x: e.x, y: e.y, vx: dx * def.ranged.speed, vy: dy * def.ranged.speed, dmg: def.ranged.dmg, life: 3, r: 7, kind: def.ranged.kind || "spit" }); OMR.Audio.play("shoot"); } }
         if (e.type === "death") { if (d < e.r + p.r) this.hurtPlayer(99999); }
-        else { e.touchCd -= dt; if (d < e.r + p.r + 2 && e.touchCd <= 0) { e.touchCd = 1.0; this.hurtPlayer(e.dmg); } }
+        else if (!def.atk && !e.ai) { e.touchCd -= dt; if (d < e.r + p.r + 2 && e.touchCd <= 0) { e.touchCd = 1.0; e.atkAnim = 0.3; this.hurtPlayer(e.dmg); if (def.hop) this.spawnParts(e.x, e.y + e.r * 0.6, 3, def.dark, 60, 2); } }
       }
+    },
+
+    // ------------------------------------------------------------------ bosses
+    // One brain per boss (OMR.BOSSES). Everything is telegraphed: a windup, an aim line or a ground circle the
+    // player can read and step out of. Bosses never one-shot: every number here is a multiple of e.dmg.
+    updateBoss(e, dt, d, dx, dy, spd) {
+      const B = OMR.BOSSES[e.type], ai = e.ai, p = this.player, t = this.time;
+      ai.t += dt; if (ai.cast > 0) ai.cast -= dt; ai.noMove = false; ai.moved = false;
+      if (!ai.enraged && e.hp < e.maxHp * 0.5) {
+        ai.enraged = true; ai.cast = 0.8; this.ring(e.x, e.y, 150, "#ff5d3b", 0.7); this.shake = 10;
+        OMR.Audio.play("boss"); OMR.UI.banner(e.def.name + " enraged"); this.addText(e.x, e.y - e.r - 30, "ENRAGED", "#ff5d3b", 1.2, 20);
+      }
+      const ph = (k) => (ai.enraged && B[k] && B[k].enraged ? Object.assign({}, B[k], B[k].enraged) : B[k]);
+      // minions (every boss summons; the type is its own)
+      e.spawnCd -= dt; if (e.spawnCd <= 0) { e.spawnCd = B.minionEvery; for (let k = 0; k < B.minionCount; k++) this.spawnEnemy(B.minion, { dist: 70, angle: (k / B.minionCount) * TAU + ai.t, at: e, force: true }); ai.cast = 0.5; this.spawnParts(e.x, e.y, 10, e.def.color, 120, 3); OMR.Audio.play("swarm"); }
+      const cd = (k, c) => { ai.cd[k] -= dt; if (ai.cd[k] <= 0) { ai.cd[k] = c; return true; } return false; };
+      if (B.ai === "slime") {
+        // The original boss attack, kept verbatim: spit a fan when the player keeps their distance.
+        const F = B.fan;
+        if (d > F.minDist && cd("fan", F.cd)) { this.bossFan(e, dx, dy, F.count, F.spread, F.speed, e.dmg * F.dmgMul, F.kind); ai.cast = 0.45; }
+        e.touchCd -= dt; if (d < e.r + p.r + 2 && e.touchCd <= 0) { e.touchCd = 1.0; ai.cast = 0.3; this.hurtPlayer(e.dmg); }
+      } else if (B.ai === "bone") {
+        // Caster: keeps its distance, volleys bones at you, and encircles you with a bone ring if you get close.
+        const V = ph("volley"), R = ph("ring");
+        if (d < B.keepDist) { ai.noMove = true; e.x -= dx * spd * 0.7 * dt; e.y -= dy * spd * 0.7 * dt; } // back off
+        else if (d <= B.keepDist + 160) ai.noMove = true;                                                           // hold and cast
+        // else: close in normally (generic movement)
+        // Caster tells: the staff flares for a moment BEFORE the bones fly (fairness: the windup is the tell).
+        if (ai.cast === undefined) ai.cast = 0;
+        if (ai.pending) { // a volley is winding up — fire it when the cast timer runs out
+          ai.pendingT -= dt; ai.cast = Math.max(ai.cast, 0.05);
+          if (ai.pendingT <= 0) { ai.pending = false; this.bossFan(e, dx, dy, ai.pendingN, V.spread, ai.pendingV, e.dmg * V.dmgMul, V.kind); ai.volley++; OMR.Audio.play("shoot"); ai.cast = 0.25; }
+        } else if (d < R.minDist && cd("ring", R.cd)) { this.bossRing(e, R.count, R.speed, e.dmg * R.dmgMul, R.kind, ai.t); ai.cast = 0.7; OMR.Audio.play("knife"); }
+        else if (cd("volley", V.cd)) { ai.pending = true; ai.pendingT = ai.enraged ? 0.3 : 0.38; ai.pendingN = V.count; ai.pendingV = V.speed; ai.cast = ai.pendingT; OMR.Audio.play("whoosh"); }
+        e.touchCd -= dt; if (d < e.r + p.r + 2 && e.touchCd <= 0) { e.touchCd = 1.0; this.hurtPlayer(e.dmg); }
+      } else if (B.ai === "doom") {
+        // Bruiser: charge (aim line → dash), ground slam (circle → shockwave), meteor rain (staggered fire circles).
+        const C = ph("charge"), S = ph("slam"), M = ph("meteor");
+        if (ai.state === "idle") {
+          // Attack choice: every attack whose range condition holds and whose cooldown is up is a candidate;
+          // the one used last is skipped when there is another candidate, so the pattern alternates
+          // (charge → meteors → charge → slam…) instead of the top-priority attack starving the others.
+          for (const k of ["charge", "slam", "meteor"]) ai.cd[k] = (ai.cd[k] ?? 0) - dt;
+          const can = { charge: C && d > C.minDist && d < C.maxDist && ai.cd.charge <= 0, slam: S && d < S.maxDist && ai.cd.slam <= 0, meteor: M && ai.cd.meteor <= 0 };
+          let pick = ["charge", "slam", "meteor"].find((k) => can[k] && k !== ai.last);
+          if (!pick) pick = ["charge", "slam", "meteor"].find((k) => can[k]);
+          if (pick === "charge") { ai.cd.charge = C.cd; ai.last = "charge"; ai.state = "windup"; ai.t2 = 0; ai.dirX = dx; ai.dirY = dy; ai.chargeLen = Math.min(d + 120, 520); ai.doubled = false; ai.cast = 0; OMR.Audio.play("boss"); }
+          else if (pick === "slam") { ai.cd.slam = S.cd; ai.last = "slam";
+            this.hazards.push({ kind: "slam", x: e.x, y: e.y, r: S.r, t: 0, delay: S.windup, life: 0.35, dmg: e.dmg * S.dmgMul, sparks: S.sparks, sparkDmg: e.dmg * S.sparkDmg, hit: false, owner: e });
+            ai.cast = S.windup; OMR.Audio.play("whoosh"); }
+          else if (pick === "meteor") { ai.cd.meteor = M.cd; ai.last = "meteor"; this.bossMeteors(e, M); ai.cast = 0.8; OMR.Audio.play("fire"); }
+          e.touchCd -= dt; if (d < e.r + p.r + 2 && e.touchCd <= 0) { e.touchCd = 1.0; this.hurtPlayer(e.dmg); }
+        } else if (ai.state === "windup") {
+          ai.t2 += dt; ai.noMove = true;
+          // jitter: the brute strains against the dash (renderer shakes it harder as the windup runs down)
+          if (ai.t2 >= C.windup) { ai.state = "charge"; ai.t2 = 0; ai.chargeT = 0; OMR.Audio.play("whoosh"); this.shake = Math.max(this.shake, 4); }
+        } else if (ai.state === "charge") {
+          ai.t2 += dt; const step = C.speed * dt; e.x += ai.dirX * step; e.y += ai.dirY * step; ai.chargeT += step; e.walk += dt * 3;
+          ai.moved = true;
+          if (this.parts.length < C.MAX_PARTICLES && this.rng() < 0.6) this.spawnParts(e.x - ai.dirX * e.r, e.y - ai.dirY * e.r + e.r * 0.6, 1, "#8a6a4a", 40, 2);
+          if (d < e.r + p.r + 4) this.hurtPlayer(e.dmg * C.dmgMul);
+          if (ai.chargeT >= ai.chargeLen || ai.t2 >= C.time * 1.6) {
+            ai.state = "recover"; ai.t2 = 0; this.shake = Math.max(this.shake, 9); this.ring(e.x, e.y, 90, "#cbb89a", 0.35); this.spawnParts(e.x, e.y + e.r * 0.5, 12, "#8a6a4a", 140, 3); OMR.Audio.play("explode");
+            if (ai.enraged && C.double && !ai.doubled) { ai.doubled = true; ai.state = "windup"; ai.t2 = C.windup * 0.55; ai.dirX = dx; ai.dirY = dy; ai.chargeLen = Math.min(d + 120, 520); }
+          }
+        } else if (ai.state === "recover") {
+          ai.t2 += dt; ai.noMove = true;
+          if (ai.t2 >= C.recover) { ai.state = "idle"; ai.t2 = 0; }
+        }
+      }
+    },
+    bossFan(e, dx, dy, n, spread, speed, dmg, kind) {
+      const a0 = Math.atan2(dy, dx);
+      for (let k = 0; k < n; k++) { const a = a0 + (n > 1 ? (k / (n - 1) - 0.5) : 0) * spread; this.eprojs.push({ x: e.x, y: e.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, dmg, life: 4, r: 9, boss: true, kind: kind || "slime", spin: this.rng() * TAU }); }
+      e.flash = 0.1; OMR.Audio.play("whoosh");
+    },
+    bossRing(e, n, speed, dmg, kind, t) {
+      for (let k = 0; k < n; k++) { const a = (k / n) * TAU + t; this.eprojs.push({ x: e.x, y: e.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, dmg, life: 5, r: 8, boss: true, kind: kind || "bone", spin: this.rng() * TAU }); }
+      this.ring(e.x, e.y, 60, "#9dff57", 0.4); e.flash = 0.1;
+    },
+    bossMeteors(e, M) {
+      const p = this.player;
+      const spots = [{ x: p.x, y: p.y, t: 0 }];
+      for (let k = 1; k < M.count; k++) { const a = (k / (M.count - 1)) * TAU + this.rng() * 0.8, r = M.spread * (0.7 + this.rng() * 0.5); spots.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, t: k * M.stagger }); }
+      for (const s of spots) this.hazards.push({ kind: "meteor", x: s.x, y: s.y, r: M.r, t: -s.t, delay: M.delay, life: 0.3, dmg: e.dmg * M.dmgMul, sparks: 0, hit: false, owner: e });
+    },
+    // Ground hazards: a telegraph circle fills, then erupts once (damage if the player is inside), then fades.
+    updateHazards(dt) {
+      const p = this.player;
+      for (const h of this.hazards) {
+        h.t += dt;
+        if (!h.hit && h.t >= h.delay) {
+          h.hit = true;
+          if (h.kind === "slam") { this.shake = Math.max(this.shake, 12); this.ring(h.x, h.y, h.r, "#ffb347", 0.45); this.spawnParts(h.x, h.y, 18, "#cbb89a", 180, 3); OMR.Audio.play("explode"); }
+          else { this.shake = Math.max(this.shake, 7); this.ring(h.x, h.y, h.r, "#ff6b3b", 0.4); this.spawnParts(h.x, h.y, 14, "#ff9f43", 160, 3, -60); OMR.Audio.play("thunder"); }
+          if (Math.hypot(p.x - h.x, p.y - h.y) < h.r + p.r * 0.5) this.hurtPlayer(h.dmg);
+          if (h.sparks) for (let k = 0; k < h.sparks; k++) { const a = (k / h.sparks) * TAU; this.eprojs.push({ x: h.x + Math.cos(a) * h.r * 0.3, y: h.y + Math.sin(a) * h.r * 0.3, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, dmg: h.sparkDmg, life: 1.6, r: 6, boss: true, kind: "fire" }); }
+        }
+      }
+      if (this.hazards.some((h) => h.t >= h.delay + h.life)) this.hazards = this.hazards.filter((h) => h.t < h.delay + h.life);
+    },
+    // Visible "I'm attacking" feedback for regular enemies (the damage itself is applied by the caller)
+    enemyStrikeFx(e, kind) {
+      if (this.parts.length >= C.MAX_PARTICLES) return;
+      if (kind === "slash") { const a = Math.atan2(this.player.y - e.y, this.player.x - e.x); this.parts.push({ type: "slash", x: e.x, y: e.y, life: 0.18, maxLife: 0.18, r: e.r + 14, a, color: "#f4f4ff" }); }
+      else if (kind === "slam") { this.ring(e.x, e.y + e.r * 0.5, e.r + 26, "#ffb347", 0.3); this.spawnParts(e.x, e.y + e.r * 0.6, 8, "#8a6a4a", 110, 3); this.shake = Math.max(this.shake, 3); OMR.Audio.play("explode"); }
     },
 
     hitEnemy(e, dmg, kx, ky, crit) {
@@ -647,8 +774,8 @@
     updateEnemyProjs(dt) {
       const p = this.player;
       for (const b of this.eprojs) {
-        b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
-        if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { this.hurtPlayer(b.dmg); b.life = 0; }
+        b.life -= dt; b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; if (b.spin !== undefined) b.spin += dt * 14;
+        if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { this.hurtPlayer(b.dmg); b.life = 0; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(b.x, b.y, 4, b.kind === "bone" ? "#f6f6f6" : b.kind === "fire" ? "#ff9f43" : "#9dff57", 90, 2); }
       }
       if (this.eprojs.some((b) => b.life <= 0)) this.eprojs = this.eprojs.filter((b) => b.life > 0);
     },
@@ -829,11 +956,11 @@
 
     // ------------------------------------------------------------------ fx
     addText(x, y, text, color, life, size) { this.texts.push({ x, y, text: String(text), color, life, maxLife: life, size: size || 14, vy: -42 }); },
-    spawnParts(x, y, n, color, speed, r) {
+    spawnParts(x, y, n, color, speed, r, up) {
       for (let i = 0; i < n; i++) {
         if (this.parts.length >= C.MAX_PARTICLES) return;
         const a = this.rng() * TAU, s = speed * (0.3 + this.rng());
-        this.parts.push({ type: "c", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35 + this.rng() * 0.35, maxLife: 0.7, r: (r || 3) * (0.6 + this.rng() * 0.8), color });
+        this.parts.push({ type: "c", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (up || 0), life: 0.35 + this.rng() * 0.35, maxLife: 0.7, r: (r || 3) * (0.6 + this.rng() * 0.8), color });
       }
     },
     ring(x, y, R, color, life) { if (this.parts.length >= C.MAX_PARTICLES) return; this.parts.push({ type: "ring", x, y, r: 0, R, life, maxLife: life, color }); },

@@ -93,7 +93,17 @@ Progression curve: a typical first week of play (≈300–900 coins/day) buys th
 Might (+dmg), Haste (−cooldown), Vitality (+max HP), Speed (+move), Area (+size), Magnet (+pickup), Growth (+XP), Luck (+crit, better chest odds).
 
 ### 4.4 Enemies
-Slime (basic) · Bat (fast, wobble) · Skeleton (medium) · Spitter (ranged) · Ghost (fast, translucent) · Brute (tank). **Elites** (gold ring, 12× HP, drop chest). **Bosses** at 3:00 Slime King, 6:00 Bone Lord, 9:00 Doom Brute (drop chest + heart + coins; spawn minions). **Death** arrives in Endless after dawn.
+Slime (basic; hops, contact) · Bat (fast, wobble; **dive** — locks a direction, dashes 2.1× for 0.42 s, 2.6 s cooldown) · Skeleton (medium; **slash** — 0.28 s wind-up with the sword raised, then a reach-26 arc) · Spitter (ranged; mouth glows as the spit charges, lobs acid globs) · Ghost (fast, translucent, reaches with little arms) · Brute (tank; **slam** — 0.45 s wind-up with both fists raised, then a ground strike + shock ring). **Elites** (gold ring, 12× HP, drop chest). **Death** arrives in Endless after dawn.
+
+**Bosses — one signature pattern each, harder the later it arrives; every attack is telegraphed, so dodging is a skill read, not luck.** All bosses enrage below 50 % HP (banner + shock ring + screen shake: faster cooldowns, more projectiles). Each spawns its own minions. Tunables live in `OMR.BOSSES` (`game/js/config.js`), behaviour in `Game.updateBoss` (`game/js/game.js`), art in `Render.bossSlime/bossBone/bossDoom` (`game/js/render.js`).
+
+| Time | Boss | Pattern | How you dodge it |
+|---|---|---|---|
+| 3:00 | **Slime King** (the original boss attack, kept) | Chases + touch damage; 4 slimes every 7 s; when kited beyond 160 px, spits a **6-way fan** (0.9 rad, 250 px/s) every 3.2 s | Sidestep the fan between the globs; keep moving so it never corners you |
+| 6:00 | **Bone Lord** (caster) | Keeps ~120–280 px: **5-bone volley** every 2.6 s — staff flares for 0.38 s, *then* the bones fly (7 bones, 2.0 s, faster when enraged); if you get inside 150 px, a **12-bone ring** (16 enraged) every 6.5 s; 3 skeletons every 8 s | Keep circling through the wind-up so the volley lands where you *were*; for the ring, walk into a gap |
+| 9:00 | **Doom Brute** (bruiser, three attacks that alternate — never the same one twice in a row) | **Charge**: at 150–420 px, a 0.7 s aim line locks (dashed lane + arrow), then a 540 px/s dash (dmg ×1.4); enraged → immediately charges again. **Ground slam**: inside 150 px, 0.65 s circle (r 115, 130 enraged) then eruption + 10 fire sparks when enraged. **Meteor rain**: every 9 s, 4 (6 enraged) staggered fire circles (r 50) — the first lands *on you*, the rest around; 2 brutes every 9 s | Step out of the lane *after* it locks (it can't turn); leave the slam circle before it fills; keep moving so the first meteor misses, then watch the ground |
+
+Ground hazards (`Game.updateHazards`, `Render.drawHazards`): a circle fills as the timer runs down, erupts once (damage if you are inside), then fades — the fill *is* the timer. Boss projectiles have their own art: spinning bones, acid globs with trails, fire.
 
 ### 4.5 Difficulty director
 - Continuous spawner phases (interval per type tightens every ~60 s), HP ×(1 + 0.25m + 0.02m²), spawn rate ×max(0.35, 1 − 0.07m).

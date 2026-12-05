@@ -433,13 +433,19 @@
   };
 
   // ----------------------------- ENEMIES -----------------------------
+  // `atk`  = a telegraphed melee strike: windup (s) → strike if the player is within r + player.r + reach → cooldown.
+  //          Reads as an attack (raise → hit) instead of "touch damage"; stepping out during the windup avoids it.
+  // `dive` = bats: a locked-direction speed burst toward where the player was.
   OMR.ENEMIES = {
-    slime:      { name: "Slime",      hp: 8,    speed: 56,  dmg: 5,  xp: 1,  r: 14, color: "#5ad35a", dark: "#1f6b1f", shape: "slime" },
-    bat:        { name: "Bat",        hp: 5,    speed: 118, dmg: 3,  xp: 1,  r: 10, color: "#a66bff", dark: "#4a2290", shape: "bat", wobble: true },
-    skeleton:   { name: "Skeleton",   hp: 18,   speed: 70,  dmg: 6,  xp: 2,  r: 15, color: "#eeeeee", dark: "#7a7a7a", shape: "skull" },
+    slime:      { name: "Slime",      hp: 8,    speed: 56,  dmg: 5,  xp: 1,  r: 14, color: "#5ad35a", dark: "#1f6b1f", shape: "slime", hop: true },
+    bat:        { name: "Bat",        hp: 5,    speed: 118, dmg: 3,  xp: 1,  r: 10, color: "#a66bff", dark: "#4a2290", shape: "bat", wobble: true,
+                  dive: { cd: 2.6, speedMul: 2.1, time: 0.42, minDist: 70, maxDist: 180 } },
+    skeleton:   { name: "Skeleton",   hp: 18,   speed: 70,  dmg: 6,  xp: 2,  r: 15, color: "#eeeeee", dark: "#7a7a7a", shape: "skull",
+                  atk: { kind: "slash", windup: 0.28, reach: 10, range: 26, cd: 1.0 } },
     spitter:    { name: "Spitter",    hp: 16,   speed: 52,  dmg: 5,  xp: 3,  r: 14, color: "#ff9f43", dark: "#9c4a08", shape: "spitter",
-                  ranged: { cd: 2.8, range: 380, speed: 200, dmg: 6 } },
-    brute:      { name: "Brute",      hp: 70,   speed: 44,  dmg: 14, xp: 6,  r: 24, color: "#e0503c", dark: "#6e160c", shape: "brute" },
+                  ranged: { cd: 2.8, range: 380, speed: 200, dmg: 6, kind: "spit" } },
+    brute:      { name: "Brute",      hp: 70,   speed: 44,  dmg: 14, xp: 6,  r: 24, color: "#e0503c", dark: "#6e160c", shape: "brute",
+                  atk: { kind: "slam", windup: 0.45, reach: 12, range: 30, cd: 1.3 } },
     ghost:      { name: "Ghost",      hp: 30,   speed: 84,  dmg: 7,  xp: 3,  r: 14, color: "#d6ecff", dark: "#6f9cc2", shape: "ghost" },
     boss_slime: { name: "Slime King", hp: 1500, speed: 42,  dmg: 20, xp: 120, r: 46, color: "#38b000", dark: "#154a00", shape: "slime", boss: true },
     boss_bone:  { name: "Bone Lord",  hp: 4500, speed: 48,  dmg: 25, xp: 220, r: 44, color: "#f6f6f6", dark: "#7a7a7a", shape: "skull", boss: true },
@@ -460,6 +466,28 @@
     { until: 540, spawn: [{ type: "bat", every: 0.62 }, { type: "skeleton", every: 1.2 }, { type: "ghost", every: 1.8 }, { type: "brute", every: 3.2 }, { type: "spitter", every: 2.6 }] },
     { until: 1e9, spawn: [{ type: "bat", every: 0.34 }, { type: "skeleton", every: 0.7 }, { type: "ghost", every: 1.0 }, { type: "brute", every: 1.7 }, { type: "spitter", every: 1.5 }] },
   ];
+
+  // ----------------------------- BOSSES -----------------------------
+  // One brain per boss (Game.updateBoss). Difficulty climbs with the slot: the Slime King is melee pressure with a
+  // ranged answer, the Bone Lord is a caster you weave through, the Doom Brute mixes three telegraphed attacks and
+  // enrages below 50 % HP. Everything is telegraphed (windup / aim line / ground circle) and dodgeable by movement.
+  OMR.BOSSES = {
+    boss_slime: {
+      ai: "slime", minion: "slime", minionEvery: 7, minionCount: 4,
+      fan: { cd: 3.2, minDist: 160, count: 6, spread: 0.9, speed: 250, dmgMul: 0.6, kind: "slime" },   // the original attack, unchanged
+    },
+    boss_bone: {
+      ai: "bone", minion: "skeleton", minionEvery: 8, minionCount: 3, keepDist: 120,
+      volley: { cd: 2.6, count: 5, spread: 0.85, speed: 230, dmgMul: 0.6, kind: "bone", enraged: { cd: 2.0, count: 7, spread: 1.15, speed: 265 } },
+      ring:   { cd: 6.5, minDist: 150, count: 12, speed: 165, dmgMul: 0.6, kind: "bone", enraged: { cd: 5.5, count: 16, speed: 185 } },
+    },
+    boss_doom: {
+      ai: "doom", minion: "brute", minionEvery: 9, minionCount: 2,
+      charge: { cd: 5.0, minDist: 150, maxDist: 420, windup: 0.7, speed: 540, time: 0.55, dmgMul: 1.4, recover: 0.7, enraged: { windup: 0.55, double: true } },
+      slam:   { cd: 3.6, maxDist: 150, windup: 0.65, r: 115, dmgMul: 1.0, sparks: 0, sparkDmg: 0.4, enraged: { r: 130, sparks: 10 } },
+      meteor: { cd: 9.0, count: 4, r: 50, delay: 0.9, stagger: 0.25, spread: 110, dmgMul: 0.8, enraged: { count: 6, delay: 0.8 } },
+    },
+  };
 
   // One-time set pieces.
   OMR.EVENTS = [

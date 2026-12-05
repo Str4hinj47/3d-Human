@@ -5,7 +5,7 @@
   "description": "One More Run \u2014 a 10-minute browser survivor game (vanilla JS + Canvas 2D). Tests need jsdom; the game itself has zero dependencies.",
   "scripts": {
     "serve": "python3 serve.py 8080",
-    "test": "node tests/sim.js > /dev/null && echo 'sim: ok' && node tests/engagement.js | tail -1 && node tests/render_smoke.js && node tests/ui_smoke.js && node tests/audio_samples.js | tail -1 && node tests/music_engine.js | tail -1 && node tests/dom_flow.js | tail -1 && node tests/dom_pixels.js | tail -1"
+    "test": "node tests/sim.js > /dev/null && echo 'sim: ok' && node tests/engagement.js | tail -1 && node tests/render_smoke.js && node tests/ui_smoke.js && node tests/audio_samples.js | tail -1 && node tests/music_engine.js | tail -1 && node tests/dom_flow.js | tail -1 && node tests/dom_pixels.js | tail -1 && node tests/boss_flow.js | tail -1"
   },
   "devDependencies": {
     "jsdom": "^24.0.0",
