@@ -160,6 +160,7 @@
       this.updateParticles(dt);
       this.compact();
       if (!this.endless && this.time >= C.RUN_LENGTH) { this.onDawn(); return; }
+      if (this.state !== "playing") return; // died during this frame: the death animation owns the screen now, not the level-up cards
       if (this.pendingLevels > 0) { this.openLevelUp(); return; }
       const bossUp = this.enemies.some((e) => e.boss || e.elite);
       OMR.Audio.setIntensity(bossUp || this.lowHp ? 3 : this.time < 110 ? 1 : this.time < 300 ? 2 : 3);
@@ -258,6 +259,10 @@
 
     finishRun(won) {
       this.state = "results"; OMR.SDK.gameplayStop();
+      // The results panel is translucent and the canvas stops ticking under it: clear every transient
+      // effect (floating damage numbers, particles, enemy projectiles, ground hazards) so a frozen
+      // "-38" or a half-filled slam circle can't sit behind the stats on the death screen.
+      this.texts.length = 0; this.parts.length = 0; this.eprojs.length = 0; this.hazards.length = 0; this.projs.length = 0; this.shake = 0; this.hurtFlash = 0; this.flash = 0;
       const S = OMR.Save, T = S.data.totals, time = this.time;
       const coins = C.coinsFor(this);
       // Engagement Director: evaluate "was this death inside the profitable window?" with the same state the

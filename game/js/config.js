@@ -438,7 +438,7 @@
   // `dive` = bats: a locked-direction speed burst toward where the player was.
   OMR.ENEMIES = {
     slime:      { name: "Slime",      hp: 8,    speed: 56,  dmg: 5,  xp: 1,  r: 14, color: "#5ad35a", dark: "#1f6b1f", shape: "slime", hop: true },
-    bat:        { name: "Bat",        hp: 5,    speed: 118, dmg: 3,  xp: 1,  r: 10, color: "#a66bff", dark: "#4a2290", shape: "bat", wobble: true,
+    bat:        { name: "Bat",        hp: 5,    speed: 118, dmg: 3,  xp: 1,  r: 11, color: "#a66bff", dark: "#4a2290", shape: "bat", wobble: true,
                   dive: { cd: 2.6, speedMul: 2.1, time: 0.42, minDist: 70, maxDist: 180 } },
     skeleton:   { name: "Skeleton",   hp: 18,   speed: 70,  dmg: 6,  xp: 2,  r: 15, color: "#eeeeee", dark: "#7a7a7a", shape: "skull",
                   atk: { kind: "slash", windup: 0.28, reach: 10, range: 26, cd: 1.0 } },
