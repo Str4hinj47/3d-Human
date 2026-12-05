@@ -331,10 +331,10 @@
       }
     },
     // eye: sclera + iris that tracks `look`
-    eyes(ctx, x1, x2, y, R, iris, lx, ly, glow) { // two symmetric eyes in one pass: one path per colour instead of one per eye
+    eyes(ctx, x1, x2, y, R, iris, lx, ly, glow, sclera) { // two symmetric eyes in one pass: one path per colour instead of one per eye
       const lite = this.scale < 1.2, two = (rad, ox, oy) => { ctx.beginPath(); ctx.arc(x1 + ox, y + oy, rad, 0, TAU); ctx.moveTo(x2 + ox + rad, y + oy); ctx.arc(x2 + ox, y + oy, rad, 0, TAU); };
       if (glow) { ctx.fillStyle = this.hexA(iris, 0.35); two(R * 1.9, lx, ly); ctx.fill(); }
-      ctx.fillStyle = "#ffffff"; two(R, 0, 0); ctx.fill();
+      ctx.fillStyle = sclera || "#ffffff"; two(R, 0, 0); ctx.fill();
       if (!lite) { ctx.strokeStyle = "rgba(20,20,30,0.55)"; ctx.lineWidth = Math.max(1, R * 0.14); ctx.stroke(); }
       ctx.fillStyle = iris; two(R * 0.5, lx, ly); ctx.fill();
       ctx.fillStyle = "#101018"; two(R * 0.26, lx, ly); ctx.fill();
@@ -358,10 +358,15 @@
       ctx.strokeStyle = e.def.dark; ctx.lineWidth = 2.4; ctx.stroke();
       if (!this.lite) { ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.arc(r * 0.35, r * 0.15, r * 0.18, 0, TAU); ctx.arc(-r * 0.1, r * 0.35, r * 0.12, 0, TAU); ctx.fill(); } // inner bubbles
       if (!this.lite) { ctx.fillStyle = "rgba(255,255,255,0.5)"; ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.5, r * 0.3, r * 0.16, -0.5, 0, TAU); ctx.fill(); } // specular
-      this.eyes(ctx, -r * 0.32, r * 0.32, -r * 0.12, r * 0.24, e.def.dark, lx * 1.4, ly * 1.4, 0);
-      ctx.fillStyle = e.def.dark; ctx.beginPath();
-      if (e.atkAnim > 0) ctx.ellipse(0, r * 0.28, r * 0.22, r * 0.16, 0, 0, TAU); else ctx.arc(0, r * 0.22, r * 0.2, 0.25, Math.PI - 0.25);
+      // an evil face: yellow eyes under heavy brows slanting into a V, a wide toothy grin that opens when it lunges
+      this.eyes(ctx, -r * 0.32, r * 0.32, -r * 0.1, r * 0.24, "#1a2a10", lx * 1.4, ly * 1.4, 0, "#ffe36b");
+      ctx.fillStyle = "#12200f"; ctx.beginPath(); // brows and mouth share one fill: two wedges slanting into a V, then the grin
+      ctx.moveTo(-r * 0.62, -r * 0.5); ctx.lineTo(-r * 0.1, -r * 0.26); ctx.lineTo(-r * 0.6, -r * 0.4); ctx.closePath(); ctx.moveTo(r * 0.62, -r * 0.5); ctx.lineTo(r * 0.1, -r * 0.26); ctx.lineTo(r * 0.6, -r * 0.4); ctx.closePath();
+      if (e.atkAnim > 0) ctx.ellipse(0, r * 0.3, r * 0.3, r * 0.2, 0, 0, TAU);
+      else { ctx.moveTo(-r * 0.36, r * 0.18); ctx.quadraticCurveTo(0, r * 0.24, r * 0.36, r * 0.18); ctx.quadraticCurveTo(0, r * 0.58, -r * 0.36, r * 0.18); ctx.closePath(); }
       ctx.fill();
+      if (!this.lite) { ctx.fillStyle = "#f4f6e8"; ctx.beginPath(); const ty = e.atkAnim > 0 ? r * 0.13 : r * 0.19;
+        for (let i = 0; i < 4; i++) { const tx = -r * 0.24 + i * r * 0.16; ctx.moveTo(tx - r * 0.055, ty); ctx.lineTo(tx + r * 0.055, ty); ctx.lineTo(tx, ty + r * 0.11); ctx.closePath(); } ctx.fill(); }
     },
     shapeBat(ctx, e, r, lx, ly, look) {
       const diving = e.diveT > 0, flap = Math.sin(e.walk * 22) * (diving ? 0.15 : 0.55);
@@ -727,7 +732,7 @@
       if (L.pauldrons) this.heroPauldrons(ctx, L, OUT); // over the shoulder joints, under the head
       this.heroHead(ctx, L, t, o, OUT, P.headX, P.headY, P);
       if (L.hat && L.hat !== "hood") this.heroHat(ctx, L, t, OUT, P.headX, P.headY);
-      if (L.sparks) { const fl = Math.floor(t * 24); if (this.lh(fl * 1.31 + 7.7) < 0.55) { const q = -2.4 + this.lh(fl * 2.7) * 1.6, ln = 6 + 8 * this.lh(fl * 3.9 + 1), tx = P.headX - 9, ty = P.headY - 25; this.pkLightning(ctx, tx, ty, tx + Math.cos(q) * ln, ty + Math.sin(q) * ln, { w: 0.8, seed: fl * 1.7, t, alpha: 0.9, c: L.sparks, c2: L.sparks, branches: 0, step: 5, jag: 1.4 }); } }
+      if (L.sparks) { const fl = Math.floor(t * 24); if (this.lh(fl * 1.31 + 7.7) < 0.55) { const q = -2.4 + this.lh(fl * 2.7) * 1.6, ln = 6 + 8 * this.lh(fl * 3.9 + 1), fz = L.hat === "fizz", tx = fz ? P.headX + (this.lh(fl * 2.1) - 0.5) * 16 : P.headX - 9, ty = fz ? P.headY - 14 : P.headY - 25; this.pkLightning(ctx, tx, ty, tx + Math.cos(q) * ln, ty + Math.sin(q) * ln, { w: 0.8, seed: fl * 1.7, t, alpha: 0.9, c: L.sparks, c2: L.sparks, branches: 0, step: 5, jag: 1.4 }); } }
       if (L.rim !== false) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= 0.35; ctx.strokeStyle = L.eyesColor || L.accent || "#ffffff"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(P.headX, P.headY, 9.6, -Math.PI * 0.45, Math.PI * 0.25); ctx.stroke(); ctx.restore(); } // rim light on the facing edge
       ctx.restore();
     },
@@ -1028,6 +1033,15 @@
           this.circ(ctx, hx + 1, hy - 6, 3.6, A, "#3e2723"); this.circ(ctx, hx + 8, hy - 6, 3.6, A, "#3e2723");
           ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(hx + 2, hy - 7.2, 1.1, 0, TAU); ctx.arc(hx + 9, hy - 7.2, 1.1, 0, TAU); ctx.fill();
           break;
+        case "fizz": { // electrified hair: a crown of jagged spikes standing on end, fizzing a little every few frames
+          const fl = Math.floor(t * 18), HC = L.hair || "#dff6ff", HC2 = this.mix(HC, A, 0.4);
+          for (let i = 0; i < 14; i++) {
+            const q = -Math.PI * 0.95 + (i / 13) * Math.PI * 0.9, len = 4 + 8 * this.lh(i * 3.1 + 0.5) + (i % 3 === 0 ? 3.5 : 0), jx = (this.lh(fl + i * 1.7) - 0.5) * 2.8, jy = (this.lh(fl * 1.3 + i * 2.3) - 0.5) * 2.8;
+            const bx = hx + Math.cos(q) * 7.2, by = hy - 1 + Math.sin(q) * 7.2, tx = hx + Math.cos(q) * (8.2 + len) + jx, ty = hy - 1 + Math.sin(q) * (8.2 + len) + jy, px = -Math.sin(q) * 2.3, py = Math.cos(q) * 2.3;
+            this.fs(ctx, i % 2 ? HC : HC2, OUT, () => { ctx.moveTo(bx - px, by - py); ctx.lineTo(tx, ty); ctx.lineTo(bx + px, by + py); ctx.closePath(); });
+          }
+          break;
+        }
         case "halo":
           ctx.save(); ctx.shadowColor = "#fff1b8"; ctx.shadowBlur = 12; ctx.strokeStyle = "#ffe9a8"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.ellipse(hx, hy - 15 + Math.sin(t * 2) * 1, 9, 3, 0, 0, TAU); ctx.stroke(); ctx.restore();

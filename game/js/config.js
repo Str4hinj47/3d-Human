@@ -358,8 +358,8 @@
       desc: "A warrior of the charged heavens. Arcs leap from his blade to the nearest foe — and from foe to foe.",
       perks: ["+10% area", "+8% move speed", "Starts with Arc Lightning"],
       mods: { areaMul: 1.1, speedMul: 1.08 },
-      look: { style: "coat", skin: SKIN.l, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "hood", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
-              cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", hoodRim: "#7cc4ff", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff" }, // the storm warrior: steel over a navy coat, a lightning emblem, a charged hood and blade
+      look: { style: "coat", skin: SKIN.l, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "fizz", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
+              cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff" }, // the storm warrior: electrified hair standing on end, steel over a navy coat, a lightning emblem, a charged blade
     },
     tempest: {
       id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "cyclone",
@@ -535,7 +535,7 @@
   //          Reads as an attack (raise → hit) instead of "touch damage"; stepping out during the windup avoids it.
   // `dive` = bats: a locked-direction speed burst toward where the player was.
   OMR.ENEMIES = {
-    slime:      { name: "Slime",      hp: 8,    speed: 56,  dmg: 5,  xp: 1,  r: 14, color: "#5ad35a", dark: "#1f6b1f", shape: "slime", hop: true },
+    slime:      { name: "Slime",      hp: 8,    speed: 56,  dmg: 5,  xp: 1,  r: 14, color: "#4fc44c", dark: "#164216", shape: "slime", hop: true },
     bat:        { name: "Bat",        hp: 5,    speed: 118, dmg: 3,  xp: 1,  r: 11, color: "#a66bff", dark: "#4a2290", shape: "bat", wobble: true,
                   dive: { cd: 2.6, speedMul: 2.1, time: 0.42, minDist: 70, maxDist: 180 } },
     skeleton:   { name: "Skeleton",   hp: 18,   speed: 70,  dmg: 6,  xp: 2,  r: 15, color: "#eeeeee", dark: "#7a7a7a", shape: "skull",

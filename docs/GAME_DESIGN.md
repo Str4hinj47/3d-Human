@@ -55,7 +55,7 @@ Meta loop (across runs): coins → permanent upgrades → deeper runs → codex/
 ## 4. Content
 
 ### 4.1 Heroes (14 skins / 4 rarities — Rookie is free, the rest are bought with coins or earned by feats)
-Every hero has its own procedurally drawn skin (`look` spec: body style, hat, held item, cape/wings/aura/trail — and for the Stormcaller steel `pauldrons`, a charged `hoodRim`, a lightning `emblem` on the chest, a `bladeGlow` fuller with a corona at the sword tip and `sparks` crawling off the hood, each an optional key any hero can take), a **starting weapon** and **perks** that apply every run. The HEROES screen is a shop: rarity-coloured cards with an animated portrait, price + coin progress bar, and the requirement + progress for gated heroes. Legendaries cannot be bought — they auto-unlock the moment the feat is met (announced on the results screen).
+Every hero has its own procedurally drawn skin (`look` spec: body style, hat, held item, cape/wings/aura/trail — and for the Stormcaller steel `pauldrons`, electrified hair standing on end (`hat: "fizz"`, fizzing a little every few frames), a lightning `emblem` on the chest, a `bladeGlow` fuller with a corona at the sword tip and `sparks` crawling off the hair — each an optional key any hero can take), a **starting weapon** and **perks** that apply every run. The HEROES screen is a shop: rarity-coloured cards with an animated portrait, price + coin progress bar, and the requirement + progress for gated heroes. Legendaries cannot be bought — they auto-unlock the moment the feat is met (announced on the results screen).
 
 | Rarity | Hero | Cost / Feat | Start | Perks |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ Progression curve: a typical first week of play (≈300–900 coins/day) buys th
 Might (+dmg), Haste (−cooldown), Vitality (+max HP), Speed (+move), Area (+size), Magnet (+pickup), Growth (+XP), Luck (+crit, better chest odds).
 
 ### 4.4 Enemies
-Slime (basic; hops, contact) · Bat (fast, wobble; **dive** — locks a direction, dashes 2.1× for 0.42 s, 2.6 s cooldown) · Skeleton (medium; **slash** — 0.28 s wind-up with the sword raised, then a reach-26 arc) · Spitter (ranged; mouth glows as the spit charges, lobs acid globs) · Ghost (fast, translucent, reaches with little arms) · Brute (tank; **slam** — 0.45 s wind-up with both fists raised, then a ground strike + shock ring). **Elites** (gold ring, 12× HP, drop chest). **Death** arrives in Endless after dawn.
+Slime (basic; hops, contact; an evil face — yellow eyes under a V of heavy brows, a wide toothy grin that opens when it lunges) · Bat (fast, wobble; **dive** — locks a direction, dashes 2.1× for 0.42 s, 2.6 s cooldown) · Skeleton (medium; **slash** — 0.28 s wind-up with the sword raised, then a reach-26 arc) · Spitter (ranged; mouth glows as the spit charges, lobs acid globs) · Ghost (fast, translucent, reaches with little arms) · Brute (tank; **slam** — 0.45 s wind-up with both fists raised, then a ground strike + shock ring). **Elites** (gold ring, 12× HP, drop chest). **Death** arrives in Endless after dawn.
 
 **Bosses — one signature pattern each, harder the later it arrives; every attack is telegraphed, so dodging is a skill read, not luck.** All bosses enrage below 50 % HP (banner + shock ring + screen shake: faster cooldowns, more projectiles). Each spawns its own minions. Tunables live in `OMR.BOSSES` (`game/js/config.js`), behaviour in `Game.updateBoss` (`game/js/game.js`), art in `Render.bossSlime/bossBone/bossDoom` (`game/js/render.js`).
 
