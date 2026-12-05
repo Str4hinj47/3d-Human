@@ -728,6 +728,7 @@
       this.heroLeg(ctx, L, P.farLeg, OUT, false); this.heroLeg(ctx, L, P.nearLeg, OUT, true);
       if (!farFront) drawHand(P.off);
       this.heroTorso(ctx, L, OUT);
+      if (L.shield) this.heroShield(ctx, L, P.off, OUT);
       drawHand(P.main);
       if (farFront) drawHand(P.off);
       if (L.pauldrons) this.heroPauldrons(ctx, L, OUT); // over the shoulder joints, under the head
@@ -914,8 +915,9 @@
           this.fs(ctx, dk, null, () => { ctx.moveTo(-12, -30); ctx.lineTo(-6, -32); ctx.quadraticCurveTo(-8, -22, -7, -13); ctx.lineTo(-10, -16); ctx.closePath(); });
           ctx.strokeStyle = this.mix(B, "#ffffff", 0.4); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-10, -29); ctx.quadraticCurveTo(0, -33.5, 10, -29); ctx.stroke();
           ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-1, -30); ctx.lineTo(-1.5, -14); ctx.stroke(); // cuirass seam
-          this.fs(ctx, A, null, () => { ctx.moveTo(-3, -22); ctx.lineTo(4, -22); ctx.lineTo(3, -9); ctx.lineTo(0.5, -6.5); ctx.lineTo(-2, -9); ctx.closePath(); });
-          ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.arc(0.5, -16, 1.6, 0, TAU); ctx.fill();
+          this.fs(ctx, L.tabard || A, null, () => { ctx.moveTo(-3, -22); ctx.lineTo(4, -22); ctx.lineTo(3, -9); ctx.lineTo(0.5, -6.5); ctx.lineTo(-2, -9); ctx.closePath(); });
+          if (L.cross) { ctx.fillStyle = L.cross; ctx.fillRect(-0.3, -20.5, 1.8, 11); ctx.fillRect(-2.2, -17, 5.6, 1.8); } // a heraldic cross on the surcoat
+          else { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.arc(0.5, -16, 1.6, 0, TAU); ctx.fill(); }
           ctx.fillStyle = this.mix(B, "#ffffff", 0.55); for (const [x, y] of [[-8, -27], [8, -27], [-7, -19], [7, -19]]) { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, TAU); ctx.fill(); }
           this.fs(ctx, B2, OUT, () => this.rrect(ctx, -5, -33.5, 11, 4, 2));
           ctx.fillStyle = "#2a1c12"; ctx.fillRect(-10, -14.5, 20, 2.4);
@@ -955,6 +957,7 @@
     },
     heroHead(ctx, L, t, o, OUT, hx, hy, P) {
       ctx.fillStyle = this.mix(L.skin, "#000000", 0.12); ctx.fillRect(hx - 2.5, hy + 7, 5, 5); // neck
+      if (L.head === "skull") { this.heroSkull(ctx, L, t, OUT, hx, hy); return; }
       if (L.hair && L.hairStyle === "long" && L.hat !== "hood") this.heroHairBack(ctx, L, t, OUT, hx, hy);
       if (L.hat === "hood") { // pointed cowl: outer shell, darker inner rim, face opening with a shaded left edge
         const g = ctx.createLinearGradient(hx - 12, hy - 12, hx + 12, hy + 8); g.addColorStop(0, this.mix(L.body, "#ffffff", 0.12)); g.addColorStop(1, this.mix(L.body, "#000000", 0.2));
@@ -985,6 +988,28 @@
       else if (P && P.mouth) { ctx.fillStyle = "#2a1414"; ctx.beginPath(); ctx.ellipse(hx + 6, hy + 4.6, 1.7, 1.3, 0, 0, TAU); ctx.fill(); }
       else if (L.mouth === "flat") { ctx.strokeStyle = "rgba(60,30,20,0.75)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(hx + 4.2, hy + 4.3); ctx.lineTo(hx + 7.8, hy + 4.1); ctx.stroke(); }
       else { ctx.strokeStyle = "rgba(60,30,20,0.7)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(hx + 5.6, hy + 3.8, 2.2, 0.25, Math.PI - 0.5); ctx.stroke(); }
+    },
+    heroSkull(ctx, L, t, OUT, hx, hy) { // a flaming skull: cranium and jaw in one outline, ember-lit sockets, a nasal cavity, a row of teeth, flames rising off the crown
+      const BONE = L.skin, DK = "#1c1210", EC = L.eyesColor || "#ffb347", fl = Math.floor(t * 12);
+      this.fs(ctx, BONE, OUT, () => { ctx.moveTo(hx - 9.6, hy - 1.5); ctx.arc(hx, hy - 1.5, 9.6, Math.PI, 0); ctx.quadraticCurveTo(hx + 9.8, hy + 3, hx + 7.5, hy + 5.5); ctx.quadraticCurveTo(hx + 7, hy + 9.2, hx + 3.5, hy + 9.6); ctx.lineTo(hx - 3, hy + 9.6); ctx.quadraticCurveTo(hx - 7.5, hy + 9, hx - 8.3, hy + 5); ctx.quadraticCurveTo(hx - 9.4, hy + 2, hx - 9.6, hy - 1.5); ctx.closePath(); });
+      ctx.fillStyle = "rgba(0,0,0,0.13)"; ctx.beginPath(); ctx.moveTo(hx - 9.6, hy - 1.5); ctx.arc(hx, hy - 1.5, 9.6, Math.PI, Math.PI * 1.5); ctx.lineTo(hx, hy + 9.6); ctx.lineTo(hx - 3, hy + 9.6); ctx.quadraticCurveTo(hx - 7.5, hy + 9, hx - 8.3, hy + 5); ctx.closePath(); ctx.fill(); // shaded back of the skull
+      ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(hx - 2.5, hy - 10.4); ctx.lineTo(hx - 1.2, hy - 8.2); ctx.lineTo(hx - 2.6, hy - 6.6); ctx.moveTo(hx + 6.2, hy - 8.6); ctx.lineTo(hx + 5.4, hy - 6.9); ctx.stroke(); // cracks
+      for (const ex of [hx + 2.2, hx + 7]) { this.fs(ctx, DK, null, () => ctx.ellipse(ex, hy - 0.3, 2.45, 2.85, 0, 0, TAU)); } // sockets
+      ctx.save(); ctx.shadowColor = EC; ctx.shadowBlur = 7; this.circ(ctx, hx + 2.5, hy - 0.2, 1.15, EC, null); this.circ(ctx, hx + 7.3, hy - 0.2, 1.15, EC, null); ctx.restore(); // embers in the sockets
+      this.fs(ctx, DK, null, () => { ctx.moveTo(hx + 4.6, hy + 2.2); ctx.lineTo(hx + 6.1, hy + 4.8); ctx.lineTo(hx + 3.7, hy + 4.8); ctx.closePath(); }); // nasal cavity
+      ctx.fillStyle = DK; ctx.fillRect(hx - 3.4, hy + 6.1, 9.8, 0.9); for (let i = 0; i < 5; i++) ctx.fillRect(hx - 3 + i * 2.05, hy + 6.4, 0.8, 2.9); // the teeth: a dark gap line and dark seams between them
+      const tongue = (bx, by, h, w, l, k) => { const hh = h * k, ww = w * k; this.fs(ctx, k > 0.9 ? "#ff5a1f" : k > 0.5 ? "#ffb03a" : "#fff1c4", null, () => { ctx.moveTo(bx - ww, by); ctx.quadraticCurveTo(bx - ww * 1.3, by - hh * 0.45, bx + l * k, by - hh); ctx.quadraticCurveTo(bx + ww * 1.3, by - hh * 0.45, bx + ww, by); ctx.closePath(); }); };
+      for (let i = 0; i < 5; i++) { // five tongues off the crown, each flickering on its own, leaning back as he moves
+        const q = -Math.PI * 0.9 + (i / 4) * Math.PI * 0.78, bx = hx + Math.cos(q) * 7.4, by = hy - 1.5 + Math.sin(q) * 7.4, h = (i === 2 ? 13 : 9) + 4 * this.lh(fl * 1.7 + i * 2.3), w = 2.7 + (i % 2) * 0.5, l = -2.5 - Math.sin(t * 3 + i) * 1.4;
+        tongue(bx, by, h, w, l, 1); tongue(bx, by, h, w, l, 0.6); if (i === 2) tongue(bx, by, h, w, l, 0.32);
+      }
+    },
+    heroShield(ctx, L, arm, OUT) { // a kite shield strapped to the off arm: heraldic field, an inner rim, a cross
+      const cx = arm.hx - 3, cy = arm.hy - 0.5, C = L.shield;
+      this.fs(ctx, C, OUT, () => { ctx.moveTo(cx, cy - 9); ctx.quadraticCurveTo(cx + 7.2, cy - 9, cx + 7.2, cy - 2.5); ctx.quadraticCurveTo(cx + 7.2, cy + 4.5, cx, cy + 10.5); ctx.quadraticCurveTo(cx - 7.2, cy + 4.5, cx - 7.2, cy - 2.5); ctx.quadraticCurveTo(cx - 7.2, cy - 9, cx, cy - 9); ctx.closePath(); });
+      ctx.strokeStyle = this.mix(C, "#000000", 0.22); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy - 7.4); ctx.quadraticCurveTo(cx + 5.8, cy - 7.4, cx + 5.8, cy - 2.5); ctx.quadraticCurveTo(cx + 5.8, cy + 3.6, cx, cy + 8.8); ctx.quadraticCurveTo(cx - 5.8, cy + 3.6, cx - 5.8, cy - 2.5); ctx.quadraticCurveTo(cx - 5.8, cy - 7.4, cx, cy - 7.4); ctx.stroke();
+      ctx.fillStyle = L.cross || L.accent; ctx.fillRect(cx - 1.1, cy - 6.5, 2.2, 12); ctx.fillRect(cx - 5, cy - 3.6, 10, 2.2);
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(cx - 6.2, cy - 8.2, 3, 1.2);
     },
     heroHair(ctx, L, t, OUT, hx, hy) { // the hair cap: hugs the skull, hairline above the brows, a tuft in front of the ear, a shine on the crown. Styles: short (default), messy (a jagged crown), long (+ locks in front of the ear and the far cheek; the back mass is heroHairBack)
       const HC = L.hair, st = L.hairStyle || "short";
@@ -1053,6 +1078,18 @@
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 10, hy - 4); ctx.lineTo(hx + 10, hy - 4); ctx.lineTo(hx + 10, hy - 1); ctx.lineTo(hx - 10, hy - 1); ctx.closePath(); });
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 9, hy - 3); ctx.lineTo(hx - 19, hy - 8 + Math.sin(t * 5) * 1.5); ctx.lineTo(hx - 15, hy + 1); ctx.closePath(); });
           break;
+        case "greathelm": { // a flat-topped great helm: a cross-shaped vision slit, breath holes, a crest ridge and a horsehair plume streaming back
+          const sw = Math.sin(t * 3) * 0.8, DK2 = this.mix(H, "#000000", 0.32), LT = this.mix(H, "#ffffff", 0.38);
+          this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 10.6, hy + 8.5); ctx.lineTo(hx - 10.6, hy - 7); ctx.quadraticCurveTo(hx - 10.6, hy - 11.6, hx - 6, hy - 11.6); ctx.lineTo(hx + 6, hy - 11.6); ctx.quadraticCurveTo(hx + 10.6, hy - 11.6, hx + 10.6, hy - 7); ctx.lineTo(hx + 10.6, hy + 8.5); ctx.quadraticCurveTo(hx + 10.6, hy + 10.4, hx + 8.6, hy + 10.4); ctx.lineTo(hx - 8.6, hy + 10.4); ctx.quadraticCurveTo(hx - 10.6, hy + 10.4, hx - 10.6, hy + 8.5); ctx.closePath(); });
+          ctx.fillStyle = "rgba(0,0,0,0.14)"; ctx.fillRect(hx + 5.6, hy - 11, 4.5, 21); // the shaded front face
+          ctx.strokeStyle = LT; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(hx - 9.2, hy + 7.5); ctx.lineTo(hx - 9.2, hy - 6); ctx.quadraticCurveTo(hx - 9.2, hy - 10.2, hx - 5.5, hy - 10.2); ctx.lineTo(hx + 3, hy - 10.2); ctx.stroke(); // lit edge
+          this.fs(ctx, "#1a1d28", null, () => this.rrect(ctx, hx - 0.5, hy - 2.6, 10, 2.1, 1)); // vision slit
+          this.fs(ctx, "#1a1d28", null, () => this.rrect(ctx, hx + 3.5, hy - 8.8, 2, 7.2, 0.8)); // the upright of the cross
+          ctx.fillStyle = "#1a1d28"; for (const [qx, qy] of [[3.4, 3.2], [5.6, 3.2], [7.8, 3.2], [4.5, 5.8], [6.7, 5.8]]) { ctx.beginPath(); ctx.arc(hx + qx, hy + qy, 0.6, 0, TAU); ctx.fill(); } // breath holes
+          ctx.fillStyle = DK2; ctx.fillRect(hx - 5, hy - 12.8, 10, 1.4); // crest ridge
+          this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 2, hy - 13.6); ctx.quadraticCurveTo(hx - 8, hy - 15.6, hx - 12.5 - sw, hy - 23); ctx.quadraticCurveTo(hx - 6.5, hy - 20.6, hx - 0.5, hy - 15.8); ctx.closePath(); }); // plume
+          break;
+        }
         case "helmet": { // open-faced steel helm: dome, brim over the brows, a crest ridge and a horsehair plume streaming back
           const sw = Math.sin(t * 3) * 0.8, R2 = this.mix(H, "#000000", 0.3);
           this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 5, 10, Math.PI, 0));
@@ -1095,15 +1132,18 @@
           break;
         }
         case "fizz": { // electrified hair: a wild cap with a zig-zag hairline above the brows, and a crown of spikes standing on end from the rim, fizzing a little every few frames
-          const fl = Math.floor(t * 18), HC = L.hair || "#dff6ff", HC2 = this.mix(HC, A, 0.45), CY = hy - 0.5;
+          const fl = Math.floor(t * 18), HC = L.hair || "#dff6ff", HC2 = this.mix(HC, A, 0.45), RT = L.hairRoot || HC, CY = hy - 0.5;
           for (let i = 0; i < 12; i++) { // spikes first, so the cap covers their roots
             const q = -Math.PI * 0.93 + (i / 11) * Math.PI * 0.86, len = 4 + 7 * this.lh(i * 3.1 + 0.5) + (i % 3 === 0 ? 2.5 : 0), jx = (this.lh(fl + i * 1.7) - 0.5) * 2.8, jy = (this.lh(fl * 1.3 + i * 2.3) - 0.5) * 2.8, cq = Math.cos(q), sq = Math.sin(q);
             const bx = hx + cq * 9.2, by = CY + sq * 9.2, tx = hx + cq * (9.2 + len) + jx, ty = CY + sq * (9.2 + len) + jy, px = -sq * 2.2, py = cq * 2.2;
             this.fs(ctx, i % 2 ? HC : HC2, OUT, () => { ctx.moveTo(bx - px, by - py); ctx.lineTo(tx, ty); ctx.lineTo(bx + px, by + py); ctx.closePath(); });
+            if (RT !== HC) { const k = 0.48 + 0.14 * this.lh(i * 5.3), mx = bx + (tx - bx) * k, my = by + (ty - by) * k; // dark roots: the lower half of every spike
+              this.fs(ctx, RT, null, () => { ctx.moveTo(bx - px, by - py); ctx.lineTo(mx - px * (1 - k), my - py * (1 - k)); ctx.lineTo(mx + px * (1 - k), my + py * (1 - k)); ctx.lineTo(bx + px, by + py); ctx.closePath(); }); }
           }
-          this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.3, hy + 0.5); ctx.arc(hx, CY, 10.3, Math.PI, Math.PI * 2); ctx.lineTo(hx + 9.6, hy - 5.4);
-            ctx.quadraticCurveTo(hx + 8, hy - 2.9, hx + 6.2, hy - 5.4); ctx.quadraticCurveTo(hx + 4.4, hy - 2.9, hx + 2.6, hy - 5.4); ctx.quadraticCurveTo(hx + 0.6, hy - 2.9, hx - 1.4, hy - 5.4); ctx.quadraticCurveTo(hx - 3.6, hy - 2.9, hx - 5.8, hy - 5.2); ctx.quadraticCurveTo(hx - 8, hy - 2.7, hx - 10.3, hy + 0.5); ctx.closePath(); }); // the cap
-          this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.3, hy - 0.5); ctx.lineTo(hx - 9.4, hy + 4.6); ctx.lineTo(hx - 6.6, hy + 0.6); ctx.closePath(); }); // tuft in front of the ear
+          this.fs(ctx, RT, OUT, () => { ctx.moveTo(hx - 10.3, hy + 0.5); ctx.arc(hx, CY, 10.3, Math.PI, Math.PI * 2); ctx.lineTo(hx + 9.6, hy - 5.4);
+            ctx.quadraticCurveTo(hx + 8, hy - 2.9, hx + 6.2, hy - 5.4); ctx.quadraticCurveTo(hx + 4.4, hy - 2.9, hx + 2.6, hy - 5.4); ctx.quadraticCurveTo(hx + 0.6, hy - 2.9, hx - 1.4, hy - 5.4); ctx.quadraticCurveTo(hx - 3.6, hy - 2.9, hx - 5.8, hy - 5.2); ctx.quadraticCurveTo(hx - 8, hy - 2.7, hx - 10.3, hy + 0.5); ctx.closePath(); }); // the cap, in the root colour
+          ctx.strokeStyle = this.mix(RT, "#ffffff", 0.2); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(hx - 6, hy - 8.6); ctx.quadraticCurveTo(hx - 1, hy - 10.4, hx + 4, hy - 9); ctx.stroke(); // shine on the cap
+          this.fs(ctx, RT, OUT, () => { ctx.moveTo(hx - 10.3, hy - 0.5); ctx.lineTo(hx - 9.4, hy + 4.6); ctx.lineTo(hx - 6.6, hy + 0.6); ctx.closePath(); }); // tuft in front of the ear
           break;
         }
         case "feathercap": { // ranger's cap: a soft crown whose point droops back, and one long feather that sways
@@ -1112,15 +1152,6 @@
           ctx.strokeStyle = this.mix(A, "#000000", 0.35); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(hx - 12, hy - 15.8); ctx.quadraticCurveTo(hx - 14.8, hy - 20, hx - 17.2 + sw, hy - 23.4); ctx.stroke(); // quill
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 10.6, hy - 3); ctx.quadraticCurveTo(hx - 11.2, hy - 10.5, hx - 5.5, hy - 13); ctx.quadraticCurveTo(hx - 10.5, hy - 13.5, hx - 14.5, hy - 17); ctx.quadraticCurveTo(hx - 7.5, hy - 16.5, hx - 1, hy - 14.2); ctx.quadraticCurveTo(hx + 7.5, hy - 13.5, hx + 10.6, hy - 4.5); ctx.lineTo(hx + 10.6, hy - 3); ctx.closePath(); }); // cap, point at the back
           this.fs(ctx, this.mix(H, "#000000", 0.3), OUT, () => { ctx.moveTo(hx - 10.6, hy - 3); ctx.lineTo(hx + 10.6, hy - 3); ctx.lineTo(hx + 10.6, hy - 5.6); ctx.quadraticCurveTo(hx, hy - 7, hx - 10.6, hy - 5.6); ctx.closePath(); }); // band
-          break;
-        }
-        case "topknot": { // hair pulled up into a knot with a tie, and a flame burning on the knot
-          const fl = Math.floor(t * 12), fh = 6.5 + 2.5 * this.lh(fl * 1.7), sw = (this.lh(fl * 2.3 + 1) - 0.5) * 2.4, HC = L.hair || "#2a1a12";
-          this.fs(ctx, HC, OUT, () => ctx.arc(hx - 1, hy - 13, 3.8, 0, TAU)); // knot
-          this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 4.4, hy - 10.2); ctx.lineTo(hx + 2.4, hy - 10.2); ctx.lineTo(hx + 1.8, hy - 12); ctx.lineTo(hx - 3.8, hy - 12); ctx.closePath(); }); // tie
-          this.fs(ctx, "#ff6a2f", null, () => { ctx.moveTo(hx - 5, hy - 13.6); ctx.quadraticCurveTo(hx - 6, hy - 18, hx - 1 + sw, hy - 15.5 - fh); ctx.quadraticCurveTo(hx + 4, hy - 18, hx + 3, hy - 13.6); ctx.closePath(); }); // outer flame, licking round the top of the knot
-          this.fs(ctx, "#ffc93c", null, () => { ctx.moveTo(hx - 2.6, hy - 13.8); ctx.quadraticCurveTo(hx - 3, hy - 16.5, hx - 1 + sw * 0.6, hy - 15.5 - fh * 0.58); ctx.quadraticCurveTo(hx + 1, hy - 16.5, hx + 0.8, hy - 13.8); ctx.closePath(); }); // inner flame
-          this.circ(ctx, hx - 1, hy - 15.5, 0.9, "#fff3c4", null); // core
           break;
         }
         case "voidcrest": { // a broken crown of void crystals floating above her brow, each drifting on its own; a third eye open on the forehead
@@ -1176,8 +1207,8 @@
           ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(1, -2); ctx.lineTo(13, -22); ctx.stroke();
           ctx.strokeStyle = "#e8ecff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1, -2); ctx.lineTo(13, -22); ctx.stroke();
           ctx.strokeStyle = "rgba(120,140,190,0.9)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(3, -5); ctx.lineTo(12.5, -21.5); ctx.stroke();
-          ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(5, 1); ctx.stroke();
-          ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0.2, -0.2); ctx.lineTo(3.4, -3.4); ctx.stroke();
+          ctx.strokeStyle = L.guard || "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(5, 1); ctx.stroke();
+          ctx.strokeStyle = L.grip || "#d9a441"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0.2, -0.2); ctx.lineTo(3.4, -3.4); ctx.stroke();
           if (L.bladeGlow) { const g1 = ctx.globalAlpha; ctx.strokeStyle = L.bladeGlow; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(2.2, -3.8); ctx.lineTo(12.6, -21.2); ctx.stroke(); ctx.globalAlpha = g1;
             ctx.strokeStyle = "#c9d3e6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(5, 1); ctx.stroke(); ctx.strokeStyle = L.bladeGlow; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0.2, -0.2); ctx.lineTo(3.4, -3.4); ctx.stroke(); // steel guard, charged pommel
             this.pkCorona(ctx, 13, -22, 5.5, t, 5, { n: 2, w: 0.7, alpha: 0.95, c: L.bladeGlow, c2: L.bladeGlow }); }

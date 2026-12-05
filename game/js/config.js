@@ -333,7 +333,7 @@
       desc: "Heavy plate, heavy blade. Trades a little speed for a lot of health — the forgiving pick for pushing deeper runs.",
       perks: ["+15% max HP", "−5% move speed", "Starts with Sword"],
       mods: { hpMul: 1.15, speedMul: 0.95 },
-      look: { style: "armor", skin: SKIN.m, hair: "#3a2a1a", body: "#8d9bb5", body2: "#5c6b85", accent: "#4fa3ff", hat: "helmet", hatColor: "#a9b6cc", pauldrons: "#b9c4d8", mouth: "flat", brow: "flat", item: "sword", eyes: "dot" },
+      look: { style: "armor", skin: SKIN.m, hair: null, body: "#8d9bb5", body2: "#5c6b85", accent: "#c8323a", hat: "greathelm", hatColor: "#a9b6cc", pauldrons: "#b9c4d8", tabard: "#f2f0e8", cross: "#c8323a", shield: "#f2f0e8", boots: "#7c8aa5", guard: "#d9a441", grip: "#4a3020", rim: false, item: "sword" }, // a crusader: great helm, white surcoat with a red cross, a kite shield on the off arm,
     },
     pyromancer: {
       id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "flamejet",
@@ -341,7 +341,7 @@
       desc: "A jet of flame from the ember in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
       perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: SKIN.t, hair: "#3b2217", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "topknot", mouth: "flat", brow: "angry", item: "ember", eyes: "glow", eyesColor: "#ffb347" },
+      look: { style: "robe", skin: "#efe6d0", hair: null, body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", head: "skull", eyesColor: "#ffb347", item: "ember" }, // a flaming skull on a charred skeleton in a red robe,
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
@@ -358,7 +358,7 @@
       desc: "A warrior of the charged heavens. Arcs leap from his blade to the nearest foe — and from foe to foe.",
       perks: ["+10% area", "+8% move speed", "Starts with Arc Lightning"],
       mods: { areaMul: 1.1, speedMul: 1.08 },
-      look: { style: "coat", skin: SKIN.m, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "fizz", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
+      look: { style: "coat", skin: SKIN.m, hair: "#dff6ff", hairRoot: "#15171f", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "fizz", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
               cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff", mouth: "flat", brow: "angry", browColor: "#8a9bb0" }, // the storm warrior: electrified hair standing on end, steel over a navy coat, a lightning emblem, a charged blade
     },
     tempest: {
