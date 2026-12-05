@@ -91,7 +91,7 @@
       this.mode = mode; this.charId = charId; this.endless = false; this.won = false;
       this.time = 0; this.kills = 0; this.level = 1; this.xp = 0; this.xpNeed = C.xpNeed(1); this.coins = 0; this.bossKills = 0;
       this.chestsOpened = 0; this.damageDealt = 0;
-      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.fields = []; this.hazards = [];
+      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.fields = []; this.hazards = []; this.ward = null;
       this.weapons = []; this.passives = {}; this.spawnT = {}; this.waveIdx = 0; this.eventIdx = 0; this.deathT = 30;
       this.shake = 0; this.flash = 0; this.hurtFlash = 0; this.hitStop = 0; this.slowT = 0; this.dyingT = 0;
       this.pendingLevels = 0; this.revivedThisRun = false; this.doubledThisRun = false; this.boss = null; this.combo = 0; this.comboT = 0;
@@ -110,6 +110,7 @@
       this.weapons.push(this.makeWeapon(ch.weapon));
       this.startWeaponId = ch.weapon; this.startWeaponEvo = (OMR.WEAPONS[ch.weapon].evo || {}).id || null; // evolved main weapon keeps the hero's attack skin
       OMR.Save.discover("weapons", ch.weapon);
+      if (ch.extra) { this.weapons.push(this.makeWeapon(ch.extra)); OMR.Save.discover("weapons", ch.extra); }
       this.computeStats();
       this.player.hp = this.player.maxHp;
       this.revives = this.stats.revival;
@@ -595,6 +596,7 @@
         w.cd -= dt;
         if (st.kind === "aura") { if (w.cd <= 0) { w.cd = st.cd; this.auraTick(w); } continue; }
         if (st.kind === "summon") { this.choirTick(w, dt); continue; }
+        if (st.kind === "shield") { this.wardTick(w, dt); continue; }
         if (w.cd <= 0) { w.cd = Math.max(0.05, st.cd); this.fire(w); }
       }
     },
@@ -621,6 +623,44 @@
       const p = this.player;
       for (const g of this.gems) { if (g.pull > 0) continue; for (const o of this.orbPositions(w)) { if (Math.hypot(g.x - o.x, g.y - o.y) < 160) { g.pull = 300; break; } } }
       void p;
+    },
+    // ---- Bulwark: a ward that harms nothing. Enemies crossing its rim are shoved back — hard at the edge, softer inside, weaker the
+    // more of them lean on it at once, bosses barely — and enemy shots pass through it but are bent around the body (wardSteer).
+    wardTick(w, dt) {
+      const p = this.player, st = w.stats, cy = p.y + C.BODY_Y, R = st.area;
+      if (st.pulse) { w.pulseT = (w.pulseT == null ? st.pulse * 0.6 : w.pulseT) - dt; if (w.pulseT <= 0) { w.pulseT = st.pulse; this.wardPulse(w, R * 1.9); } }
+      const list = this.wardList || (this.wardList = []); list.length = 0;
+      this.queryGrid(p.x, cy, R + 60, (e) => { if (e.dead || e.spawnT > 0) return; const dx = e.x - p.x, dy = e.y - cy, rr = R + e.r; if (dx * dx + dy * dy <= rr * rr) list.push(e); });
+      const n = list.length, ct = w.contacts || (w.contacts = []); ct.length = 0; w.press = 0;
+      this.ward = { r: R, steer: st.steer || 0 };
+      if (!n) return;
+      const K = st.knock / (1 + 0.12 * n);
+      for (const e of list) {
+        const dx = e.x - p.x, dy = e.y - cy, d = Math.hypot(dx, dy) || 1, q = 1 - d / (R + e.r); if (q <= 0) continue; const f = Math.sqrt(q); // strong right at the rim, so they lean on it rather than sinking in
+        const push = K * f * (e.def.boss ? 0.12 : e.elite ? 0.5 : 1);
+        e.x += (dx / d) * push * dt; e.y += (dy / d) * push * dt;
+        if (ct.length < 10) ct.push({ a: Math.atan2(dy, dx), f }); if (f > w.press) w.press = f;
+      }
+      if (this.time - (w.lastBash || -9) > 0.6) { w.lastBash = this.time; const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, { cd: 0.6 }, ct.length ? ct[0].a : undefined); } // he thrusts the shield at what leans on it
+    },
+    // Bastion: the ward lets go — everything leaning on it (and every shot inside) is thrown clear. Still no damage.
+    wardPulse(w, R) {
+      const p = this.player, cy = p.y + C.BODY_Y;
+      this.queryGrid(p.x, cy, R + 60, (e) => { if (e.dead || e.spawnT > 0) return; const dx = e.x - p.x, dy = e.y - cy, d = Math.hypot(dx, dy) || 1; if (d > R + e.r) return; const k = (1 - 0.5 * d / R) * (e.def.boss ? 0.15 : e.elite ? 0.5 : 1); e.x += (dx / d) * 70 * k; e.y += (dy / d) * 70 * k; });
+      for (const b of this.eprojs) { const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > R) continue; const sp = Math.hypot(b.vx, b.vy) || 1; b.vx += (dx / d) * 160; b.vy += (dy / d) * 160; const ns = Math.hypot(b.vx, b.vy) || 1; b.vx *= sp / ns; b.vy *= sp / ns; }
+      this.ring(p.x, cy, R, "#e8c170", 0.4); this.shake = Math.max(this.shake, 2.5); OMR.Audio.play("whoosh");
+      const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, { cd: 0.5 });
+    },
+    // A shot crossing the ward is not stopped: it is bent sideways, away from the body, until it is past. Speed is kept.
+    wardSteer(b, dt, p, W) {
+      const rx = b.x - p.x, ry = b.y - p.y, d = Math.hypot(rx, ry); if (d > W.r || d < 1) return;
+      const sp = Math.hypot(b.vx, b.vy) || 1, toward = -(rx * b.vx + ry * b.vy) / (d * sp); if (toward <= 0) return;
+      const px = -b.vy / sp, py = b.vx / sp, s = rx * px + ry * py;
+      if (Math.abs(s) > 1.5) b.wside = s > 0 ? 1 : -1; else if (!b.wside) b.wside = (b.x * 7 + b.y * 3) > 0 ? 1 : -1; // dead-on: pick a side and keep it
+      const k = W.steer * Math.sqrt(1 - d / W.r) * toward * dt;
+      b.vx += px * b.wside * k; b.vy += py * b.wside * k;
+      const ns = Math.hypot(b.vx, b.vy) || 1; b.vx *= sp / ns; b.vy *= sp / ns; b.warded = 0.1;
+      if (!b.inWard) { b.inWard = true; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(b.x, b.y, 3, "#e8c170", 60, 1); }
     },
     auraTick(w) {
       const p = this.player, st = w.stats, cy = p.y + C.BODY_Y; // the ring is centred on the hero's body (see Render)
@@ -871,9 +911,9 @@
     },
 
     updateEnemyProjs(dt) {
-      const p = this.player;
+      const p = this.player, W = this.ward;
       for (const b of this.eprojs) {
-        b.life -= dt; b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; if (b.spin !== undefined) b.spin += dt * 14;
+        b.life -= dt; b.px = b.x; b.py = b.y; if (W && !b.noward) this.wardSteer(b, dt, p, W); if (b.warded > 0) b.warded -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.spin !== undefined) b.spin += dt * 14;
         if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r) { this.hurtPlayer(b.dmg); b.life = 0; if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(b.x, b.y, 4, b.kind === "bone" ? "#f6f6f6" : b.kind === "fire" ? "#ff9f43" : "#9dff57", 90, 2); }
       }
       if (this.eprojs.some((b) => b.life <= 0)) this.eprojs = this.eprojs.filter((b) => b.life > 0);

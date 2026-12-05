@@ -52,6 +52,7 @@
         case "speed": out.push("+" + v + " projectile speed"); break;
         case "life": out.push("+" + v + "s duration"); break;
         case "knock": out.push("+" + v + " knockback"); break;
+        case "steer": out.push("+" + v + " shot deflection"); break;
         case "homing": out.push("Better homing"); break;
         case "slow": out.push("Slows enemies"); break;
         case "critBonus": out.push("+" + Math.round(v * 100) + "% crit"); break;
@@ -187,6 +188,13 @@
       levels: [ { dmg: 3 }, { life: 0.25 }, { len: 20 }, { cd: -0.3 }, { dmg: 6 }, { half: 0.08 }, { dmg: 6 } ],
       evo: { id: "inferno", with: "might" },
     },
+    bulwark: {
+      name: "Bulwark", icon: "🛡️", color: "#8fd17a", kind: "shield", maxLevel: 8, exclusive: "warden",
+      desc: "A ward around you that harms nothing: it shoves enemies back and bends their shots around your body. Warden only.",
+      base: { cd: 0, dmg: 0, area: 70, knock: 140, steer: 950 },
+      levels: [ { knock: 14 }, { area: 6 }, { steer: 100 }, { knock: 14 }, { area: 6 }, { steer: 100 }, { knock: 14 } ],
+      evo: { id: "bastion", with: "vitality" },
+    },
   };
 
   // --------------------------- EVOLUTIONS ---------------------------
@@ -231,6 +239,9 @@
     inferno: { name: "Inferno", icon: "🌋", color: "#ff9f43", kind: "flame", from: "flamejet", with: "might",
       desc: "A longer, wider jet that leaves the ground burning.", hint: "Max the Flame Jet and hold Might.",
       base: { cd: 2.6, dmg: 26, count: 1, area: 26, len: 210, half: 0.5, life: 1.8, knock: 3, tickEvery: 0.08, burn: true } },
+    bastion: { name: "Bastion", icon: "🏰", color: "#bfe8a8", kind: "shield", from: "bulwark", with: "vitality",
+      desc: "A wider, harder ward that every few seconds throws everything leaning on it — and their shots — clear of you.", hint: "Max the Bulwark and hold Vitality.",
+      base: { cd: 0, dmg: 0, area: 120, knock: 260, steer: 1500, pulse: 3.5 } },
   };
 
   // ---------------------------- PASSIVES ----------------------------
@@ -311,11 +322,11 @@
       look: { style: "robe", skin: SKIN.t, hair: "#1f1a1a", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "ember", eyes: "dot" },
     },
     warden: {
-      id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "aura",
+      id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
       tagline: "Nothing gets past. Nothing gets close.",
-      desc: "A walking fortress. The aura grinds whatever touches you, and armor shrugs off the hits that land.",
-      perks: ["+40% max HP", "+1 armor", "−10% move speed", "Starts with Aura"],
-      mods: { hpMul: 1.4, armor: 1, speedMul: 0.9 },
+      desc: "A walking fortress. His ward harms nothing — it shoves whatever comes at him back and bends their shots around his body. Armor shrugs off the rest.",
+      perks: ["+20% max HP", "+1 armor", "−10% move speed", "Starts with Bulwark + Shield Bash"],
+      mods: { hpMul: 1.2, armor: 1, speedMul: 0.9 },
       look: { style: "armor", skin: SKIN.m, hair: "#4a3222", body: "#4d7a4a", body2: "#2f5230", accent: "#e8c170", hat: "horns", hatColor: "#4d7a4a", item: "shield", eyes: "dot" },
     },
     gambler: {
@@ -396,7 +407,7 @@
     acolyte:      { skin: "choirWisp", origin: "staff",  color: "#ffd166", trail: "#fff3c4", sig: { homing: 2.2 } },
     knight:       { skin: "heavySlash", origin: "sword", color: "#c7d2e6", trail: "#4fa3ff", sig: { knock: 1.6, area: 1.12, speed: 0.92 } },
     pyromancer:   { skin: "flameJet", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: {} },
-    warden:       { skin: "stoneAura", origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
+    warden:       { skin: "briarWard",  origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
     gambler:      { skin: "luckyBolt", origin: "hand",  color: "#ffd166", trail: "#7dffb0", sig: { crit: 0.15 } },
     tempest:      { skin: "cyclone",   origin: "staff", color: "#9fe8ff", trail: "#ffffff", sig: {} },
     reaper:       { skin: "sickle",    origin: "scythe", color: "#9cff7a", trail: "#5ad46a", sig: { pierce: 1 } },
@@ -426,7 +437,7 @@
     sword: { item: "sword", anim: "swing", hand: "off" }, knives: { item: "daggers", anim: "fling", hand: "off" },
     arrows: { item: "bow", anim: "draw", hand: "off" }, bolt: { item: "wand", anim: "cast", hand: "off" },
     bomb: { item: "bomb", anim: "throw", hand: "off" }, aura: { item: "orb", anim: "bash", hand: "off" },
-    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null,
+    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null, shield: { item: "shield", anim: "bash", hand: "main" },
     summon: { item: "orb", anim: "cast", hand: "off" }, vortex: { item: "none", anim: "skyward", hand: "off" }, beam: { item: "none", anim: "cast", hand: "off" }, stasis: { item: "none", anim: "skyward", hand: "off" }, flame: { item: "none", anim: "cast", hand: "off" },
   };
   const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
@@ -436,7 +447,7 @@
     acolyte:    { bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: M("staff", "cast"), lightning: M("staff", "cast"), bomb: O("flask", "throw"), aura: O("orb", "bash"), summon: M("staff", "cast") }, // the Choir gathers round the staff bowl
     knight:     { sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
     pyromancer: { flame: M("ember", "cast"), bomb: O("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") }, // the ember in his fist is the jet's source; bombs are lobbed from the free hand
-    warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
+    warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), shield: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
     gambler:    { lightning: M("dice", "toss"), bolt: M("dice", "toss"), sword: O("cards", "fling"), knives: O("cards", "fling"), arrows: O("cards", "fling"), bomb: O("dice", "toss"), aura: O("orb", "bash") },
     tempest:    { vortex: M("staff", "cast"), orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("skull", "throw"), aura: O("orb", "bash") },
@@ -451,7 +462,7 @@
   OMR.OFF_PRIORITY = ["sword", "knives", "bomb", "arrows", "bolt", "aura", "lightning"];
   // weapons whose attack goes toward a target (the hero turns to face it and the arm motion aims at it); aura/orbit/lightning don't
   OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1, beam: 1, flame: 1 };
-  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame" };
+  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame", shield: "shield" };
   /** kit entry for a weapon object (by its base kind) and a hero */
   OMR.kitFor = (heroId, w) => { const kid = w && w.stats ? OMR.KIND_ID[w.stats.kind] : null; return kid ? ((OMR.KIT[heroId] || {})[kid] || OMR.KIT_DEFAULT[kid] || null) : null; };
 
