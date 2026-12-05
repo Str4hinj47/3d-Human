@@ -1347,11 +1347,13 @@
           const pos = G.orbPositions(w), WPO = this.weaponPal(G, w), oc = WPO.c1, P = { c1: WPO.c1, c2: WPO.c2, c3: "#ffffff" }, hero = G.heroId, n = pos.length;
           for (let i = 0; i < n; i++) {
             const o = pos[i], a = w.angle + (i / n) * TAU;
-            // trail: a short fading arc behind the orb along the orbit (drawn in world space, before the orb's transform)
-            const oy = p.y + OMR.CONFIG.BODY_Y; // the ring circles the body (Game.orbPositions uses the same centre)
-            const g0 = ctx.createLinearGradient(p.x + Math.cos(a - 0.5) * st.orbitR, oy + Math.sin(a - 0.5) * st.orbitR, p.x + Math.cos(a) * st.orbitR, oy + Math.sin(a) * st.orbitR);
-            g0.addColorStop(0, this.hexA(oc, 0)); g0.addColorStop(1, this.hexA(oc, 0.55));
-            ctx.save(); ctx.strokeStyle = g0; ctx.lineWidth = st.area * 1.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(p.x, oy, st.orbitR, a - 0.5, a - 0.02); ctx.stroke(); ctx.restore();
+            // trail: a short fading arc behind the orb along the orbit (drawn in world space, before the orb's transform).
+            // A hero may draw it in her own language instead: Render.HERO_KIT[hero].orbitTrail (the Stormcaller's orbs drag a crackling bolt, not a bar).
+            const oy = p.y + OMR.CONFIG.BODY_Y, TR = (this.HERO_KIT[hero] || {}).orbitTrail; // the ring circles the body (Game.orbPositions uses the same centre)
+            if (TR) TR(this, ctx, p.x, oy, st.orbitR, a, st.area, oc, t);
+            else { const g0 = ctx.createLinearGradient(p.x + Math.cos(a - 0.5) * st.orbitR, oy + Math.sin(a - 0.5) * st.orbitR, p.x + Math.cos(a) * st.orbitR, oy + Math.sin(a) * st.orbitR);
+              g0.addColorStop(0, this.hexA(oc, 0)); g0.addColorStop(1, this.hexA(oc, 0.55));
+              ctx.save(); ctx.strokeStyle = g0; ctx.lineWidth = st.area * 1.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(p.x, oy, st.orbitR, a - 0.5, a - 0.02); ctx.stroke(); ctx.restore(); }
             ctx.save(); ctx.translate(o.x, o.y);
             if (w.id === "bladesaw") { ctx.shadowColor = oc; ctx.shadowBlur = 12; this.pkSaw(ctx, st.area, "#dfe6f5", oc, "#aab4c8", t); ctx.shadowBlur = 0; }
             else if (w.id === "gravitywell") { ctx.fillStyle = "#1a1030"; ctx.shadowColor = oc; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(0, 0, st.area, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = oc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, st.area * 1.5, st.area * 0.55, t * 2 + i, 0, TAU); ctx.stroke(); ctx.fillStyle = oc; ctx.beginPath(); ctx.arc(-st.area * 0.3, -st.area * 0.3, st.area * 0.3, 0, TAU); ctx.fill(); }
@@ -1562,8 +1564,7 @@
           ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
           ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, 0, A * 0.55, 0, TAU); ctx.fill();
           ctx.strokeStyle = C2; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, A * 1.7, A * 0.6, -t * 2, 0, TAU); ctx.stroke(); ctx.restore(); return true; }
-        case "chainArc": { // Stormcaller: a ball-lightning mote trailing an ionised wake (his blade-arc itself is a "chain" bolt particle in drawParticles)
-          this.pkLightning(ctx, pr.x - ux * 28, pr.y - uy * 28, pr.x - ux * 6, pr.y - uy * 6, { w: 1, seed: 9, t, alpha: 0.7, c: C1, c2: C1, branches: 1, step: 6 });
+        case "chainArc": { // Stormcaller: a ball of lightning (his blade-arc itself is a "chain" bolt particle in drawParticles)
           this.pkPlasma(ctx, pr.x, pr.y, A * 0.7, t, 5, C1, "#8c7dff", 5); return true; }
         case "arrow": { // scout: slim shaft, green fletching, steel head
           ctx.strokeStyle = "#c9a46c"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
@@ -1847,13 +1848,16 @@
     },
     // Ball lightning: a white-hot core in a blue halo in a violet haze, streamers crawling over its surface.
     pkPlasma(ctx, x, y, r, t, seed, c, c2, n) {
-      const g0 = ctx.globalAlpha, br = 1 + 0.12 * Math.sin(t * 31 + seed) + 0.08 * this.lh(seed + Math.floor(t * 24));
-      ctx.fillStyle = c2; ctx.globalAlpha = g0 * 0.07; ctx.beginPath(); ctx.arc(x, y, r * 2.4 * br, 0, TAU); ctx.fill();
-      ctx.globalAlpha = g0 * 0.13; ctx.beginPath(); ctx.arc(x, y, r * 1.8 * br, 0, TAU); ctx.fill();
-      ctx.fillStyle = c; ctx.globalAlpha = g0 * 0.24; ctx.beginPath(); ctx.arc(x, y, r * 1.3 * br, 0, TAU); ctx.fill();
-      ctx.fillStyle = "#eaf2ff"; ctx.globalAlpha = g0 * 0.9; ctx.beginPath(); ctx.arc(x, y, r * 0.72 * br, 0, TAU); ctx.fill();
-      ctx.fillStyle = "#ffffff"; ctx.globalAlpha = g0; ctx.beginPath(); ctx.arc(x, y, r * 0.42 * br, 0, TAU); ctx.fill();
-      this.pkCorona(ctx, x, y, r * 1.6, t, seed, { n: n || 5, w: 0.8, alpha: 0.8, c, c2: c }); ctx.globalAlpha = g0;
+      const g0 = ctx.globalAlpha, fl = Math.floor(t * 24), lh = this.lh.bind(this), br = 1 + 0.12 * Math.sin(t * 31 + seed) + 0.08 * lh(seed + fl);
+      ctx.fillStyle = c2; ctx.globalAlpha = g0 * 0.06; ctx.beginPath(); ctx.arc(x, y, r * 2.4 * br, 0, TAU); ctx.fill(); // violet haze
+      ctx.globalAlpha = g0 * 0.11; ctx.beginPath(); ctx.arc(x, y, r * 1.8 * br, 0, TAU); ctx.fill();
+      ctx.fillStyle = c; ctx.globalAlpha = g0 * 0.2; ctx.beginPath(); ctx.arc(x, y, r * 1.3 * br, 0, TAU); ctx.fill(); // blue halo
+      ctx.globalAlpha = g0 * 0.5; ctx.beginPath(); ctx.arc(x, y, r * 0.8 * br, 0, TAU); ctx.fill(); // the glowing body
+      // the crackling core: a twelve-spike star whose spikes change length every flicker — never a plain disc
+      ctx.fillStyle = "#ffffff"; ctx.globalAlpha = g0 * 0.96; ctx.beginPath();
+      for (let i = 0; i < 24; i++) { const q = (i / 24) * TAU + fl * 0.07 + seed + (lh(seed * 1.7 + i * 3.1 + fl) - 0.5) * 0.3, rr = i % 2 ? r * 0.34 : r * (0.8 + 1.0 * lh(seed + i * 2.3 + fl * 1.7)); ctx.lineTo(x + Math.cos(q) * rr, y + Math.sin(q) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.globalAlpha = g0 * 0.85; ctx.stroke();
+      this.pkCorona(ctx, x, y, r * 1.9, t, seed, { n: n || 5, w: 0.8, alpha: 0.8, c, c2: c }); ctx.globalAlpha = g0;
     },
     // Where an arc lands (ctx at the strike point): a hot flash, a tight ring, radial streamers. k = 1 → 0 fades out.
     pkImpact(ctx, k, t, seed, c) {
@@ -2113,6 +2117,10 @@
       },
       gambler: {
         orbit: (R, ctx, A, t, P, i, n) => { R.pkPlasma(ctx, 0, 0, A * 0.75, t, 50 + i * 7, P.c1, "#8c7dff", 3); }, // Charged Orbs: little balls of lightning
+        orbitTrail: (R, ctx, px, py, R0, a, A, c, t) => { // a thin streak with a bolt crackling along it
+          const g = ctx.createLinearGradient(px + Math.cos(a - 0.6) * R0, py + Math.sin(a - 0.6) * R0, px + Math.cos(a) * R0, py + Math.sin(a) * R0); g.addColorStop(0, R.hexA(c, 0)); g.addColorStop(1, R.hexA(c, 0.6));
+          ctx.save(); ctx.strokeStyle = g; ctx.lineWidth = A * 0.4; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(px, py, R0, a - 0.45, a - 0.04); ctx.stroke(); ctx.restore();
+          for (let i = 0; i < 3; i++) { const q0 = a - 0.52 + (i / 3) * 0.4, q1 = q0 + 0.2; R.pkLightning(ctx, px + Math.cos(q0) * R0, py + Math.sin(q0) * R0, px + Math.cos(q1) * R0, py + Math.sin(q1) * R0, { w: 1, seed: 300 + i * 7, t, alpha: 0.3 + 0.55 * (i / 2), c, c2: c, branches: 0, step: 6, jag: 1.4 }); } },
         knife: (R, ctx, A, t, P) => { R.pkChargedBlade(ctx, A, t, P, 90); }, // Spark Knives: steel, with a corona on the edge
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 3, 2.2, "#c9d3e6"); R.pkHead(ctx, 3, 8, 3.5, "#e8eefc", "#5a6680"); R.pkCorona(ctx, 7, 0, A * 2.2, t, 130, { n: 3, w: 0.8, alpha: 0.9, c: P.c1, c2: P.c1 }); }, // Arc Darts: steel dart, corona at the tip
       },
@@ -2236,7 +2244,7 @@
           ctx.save(); ctx.rotate(0.5); R.pkCrescent(ctx, A * 0.9, 1.0, "#f4f8ff", P.c1, 1.3, 8);
           R.pkLightning(ctx, Math.cos(-0.88) * A * 0.8, Math.sin(-0.88) * A * 0.8, Math.cos(-0.12) * A * 0.84, Math.sin(-0.12) * A * 0.84, { w: 1.4, seed: 40, t, alpha: 0.95, c: P.c1, c2: P.c1, branches: 1, step: 7 }); // one arc running along the blade trail
           R.pkCorona(ctx, A * 0.95, 0, A * 0.75, t, 77, { n: 3, w: 0.8, alpha: 0.9, c: P.c1, c2: P.c1 }); ctx.restore(); },
-        bolt: (R, ctx, A, t, P) => { R.pkLightning(ctx, -A * 2.8, 0, -A * 0.6, 0, { w: 1, seed: 60, t, alpha: 0.7, c: P.c1, c2: P.c1, branches: 1, step: 6 }); R.pkPlasma(ctx, 0, 0, A * 0.6, t, 21, P.c1, "#8c7dff", 5); }, // Spark Bolt: ball lightning on an ionised wake
+        bolt: (R, ctx, A, t, P) => { R.pkPlasma(ctx, 0, 0, A * 0.65, t, 21, P.c1, "#8c7dff", 5); }, // Spark Bolt: a ball of lightning
         bomb: (R, ctx, A, t, P) => { R.pkPlasma(ctx, 0, 0, A * 0.8, t, 33, P.c1, "#8c7dff", 7); }, // Storm Sphere: a ball-lightning grenade
         aura: (R, ctx, r, t, P) => { // Static Field: the rim is where the field ends — ground streamers rise inside it, arcs crawl along it
           R.pkAuraBase(ctx, r, P.c1); const fl = Math.floor(t * 12);
