@@ -341,7 +341,7 @@
       desc: "A jet of flame from the ember in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
       perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: "#efe6d0", hair: null, body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", head: "skull", eyesColor: "#ffb347", item: "ember", fireCollar: true }, // a flaming skull on a charred skeleton in a red robe,
+      look: { style: "armor", skin: "#e9dfc6", hair: null, head: "skull", headScale: 1.1, eyesColor: "#ff8a2a", body: "#4a5160", body2: "#2b2f3a", accent: "#c96a2a", belt: "#5a3a22", pouch: "#4a3020", pants: "#2b2f3a", boots: "#2a2a31", bootStrap: "#8a4a22", pauldrons: "#7a8292", pauldronOne: true, tabard: false, cape: "#30333c", capeTatter: true, cowl: "#30333c", item: "ember", rim: false }, // a flaming skull under a black cowl and a tattered cloak, over dark steel: one big pauldron, a leather belt, heavy boots
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",

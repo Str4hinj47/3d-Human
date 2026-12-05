@@ -721,7 +721,8 @@
       const OUT = "rgba(8,10,20,0.85)", lw0 = this.lw; this.lw = 1.5; // the hero draws with a finer line than the mobs
       if (L.style === "slime") { this.heroSlime(ctx, L, t, o, OUT); this.lw = lw0; ctx.restore(); return; }
       if (L.wings) this.heroWings(ctx, L.wings, t);
-      if (L.cape) this.heroCape(ctx, L.cape, t, o);
+      if (L.cape) this.heroCape(ctx, L.cape, t, o, L.capeTatter);
+      if (L.cowl) this.heroCowl(ctx, L.cowl, t, o, P.headX, P.headY);
       if (L.quiver) this.heroQuiver(ctx, L, OUT);
       const drawHand = (arm) => { this.heroArm(ctx, L, arm, OUT); if (arm.item === "whip") this.heroWhip(ctx, L, arm, t, OUT); else this.heldItem(ctx, L, arm, t, OUT, o.hero); if (arm.trail > 0.05) this.heroTrail(ctx, arm, L.accent); };
       const farFront = P.off.hx > 2.5; // the far arm crosses in front of the torso when it reaches forward
@@ -895,6 +896,7 @@
       ctx.fillStyle = this.mix(boot, "#ffffff", 0.24); ctx.fillRect(fx - 3.4, fy - 5.1, 6.3, 1.3); // cuff
       ctx.fillStyle = this.mix(boot, "#000000", 0.3); ctx.fillRect(fx - 3.4, fy - 3.8, 6.3, 0.7); // under the cuff
       ctx.fillStyle = "rgba(255,255,255,0.24)"; ctx.fillRect(fx + 1, fy - 1.9, 2.6, 0.7); // toe light
+      if (L.bootStrap) { ctx.fillStyle = L.bootStrap; ctx.fillRect(fx - 3.3, fy - 2.3, 6.2, 1); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(fx - 3.3, fy - 1.4, 6.2, 0.4); ctx.fillStyle = "#c9c3b8"; ctx.fillRect(fx - 0.4, fy - 2.5, 1.2, 1.4); } // a buckled strap across the instep
     },
     heroArm(ctx, L, arm, OUT) {
       const armor = L.style === "armor", sleeved = L.style !== "tunic", near = arm.hand === "main", w = near ? 4.2 : 3.8;
@@ -963,12 +965,12 @@
             this.cel(ctx, () => { ctx.moveTo(-12.5, -30); ctx.quadraticCurveTo(-13.5, -26, -11, -25); ctx.quadraticCurveTo(-9, -23.5, -7, -26); ctx.quadraticCurveTo(-5, -23.5, -3, -26.5); ctx.quadraticCurveTo(0, -24, 3, -26.5); ctx.quadraticCurveTo(5, -23.5, 7, -26); ctx.quadraticCurveTo(9, -23.5, 11, -25); ctx.quadraticCurveTo(13.5, -26, 12.5, -30); ctx.quadraticCurveTo(0, -34, -12.5, -30); ctx.closePath(); }, -14, -35, 7, 12, 0.26);
             ctx.strokeStyle = FD; ctx.lineWidth = 0.8; ctx.beginPath(); for (const [x, y] of [[-9, -28.5], [-5, -27.5], [0, -28.5], [5, -27.5], [9, -28.5]]) { ctx.moveTo(x, y); ctx.lineTo(x + 1, y + 2.2); } ctx.stroke(); ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.beginPath(); ctx.ellipse(6, -30.6, 4, 1, -0.2, 0, TAU); ctx.fill(); }
           this.fs(ctx, B2, OUT, () => this.rrect(ctx, -5, -33.5, 11, 4, 2)); // gorget
-          this.fs(ctx, L.tabard || A, null, () => { ctx.moveTo(-3, -22); ctx.lineTo(4, -22); ctx.lineTo(3, -9); ctx.lineTo(0.5, -6.5); ctx.lineTo(-2, -9); ctx.closePath(); });
-          if (L.cross) { ctx.fillStyle = L.cross; ctx.fillRect(-0.3, -20.5, 1.8, 11); ctx.fillRect(-2.2, -17, 5.6, 1.8); } // a heraldic cross on the surcoat
+          if (L.tabard !== false) this.fs(ctx, L.tabard || A, null, () => { ctx.moveTo(-3, -22); ctx.lineTo(4, -22); ctx.lineTo(3, -9); ctx.lineTo(0.5, -6.5); ctx.lineTo(-2, -9); ctx.closePath(); });
+          if (L.tabard !== false && L.cross) { ctx.fillStyle = L.cross; ctx.fillRect(-0.3, -20.5, 1.8, 11); ctx.fillRect(-2.2, -17, 5.6, 1.8); } // a heraldic cross on the surcoat
           else { ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.arc(0.5, -16, 1.6, 0, TAU); ctx.fill(); }
           ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-2.4, -21); ctx.lineTo(-1.4, -9.4); ctx.moveTo(3.4, -21); ctx.lineTo(2.4, -9.4); ctx.stroke(); // the tabard's stitched edges
           ctx.fillStyle = this.mix(B, "#ffffff", 0.55); for (const [x, y] of [[-8, -27], [8, -27], [-7, -19], [7, -19]]) { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, TAU); ctx.fill(); }
-          ctx.fillStyle = "#2a1c12"; ctx.fillRect(-10, -14.5, 20, 2.4); ctx.fillStyle = this.mix(A, "#ffffff", 0.25); ctx.fillRect(-1.8, -14.9, 3.6, 3.2); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(-0.9, -14.2, 1.8, 1.8); // buckle
+          ctx.fillStyle = L.belt || "#2a1c12"; ctx.fillRect(-10, -14.5, 20, 2.4); ctx.fillStyle = this.mix(A, "#ffffff", 0.25); ctx.fillRect(-1.8, -14.9, 3.6, 3.2); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(-0.9, -14.2, 1.8, 1.8); // buckle
           break;
         }
         case "coat": { // inner shirt, lapels, a high collar, buttons, a belt with buckle, pocket flaps, a cel shadow and a lit edge
@@ -1018,7 +1020,7 @@
     },
     heroHead(ctx, L, t, o, OUT, hx, hy, P) {
       ctx.fillStyle = this.mix(L.skin, "#000000", 0.12); ctx.fillRect(hx - 2.5, hy + 7, 5, 5); // neck
-      if (L.head === "skull") { this.heroSkull(ctx, L, t, OUT, hx, hy); return; }
+      if (L.head === "skull") { const k = L.headScale || 1; ctx.save(); if (k !== 1) { ctx.translate(hx, hy); ctx.scale(k, k); ctx.translate(-hx, -hy); } this.heroSkull(ctx, L, t, OUT, hx, hy, o); ctx.restore(); return; }
       if (L.hair && L.hairStyle === "long" && L.hat !== "hood") this.heroHairBack(ctx, L, t, OUT, hx, hy);
       if (L.hat === "hood") { // pointed cowl: outer shell, darker inner rim, face opening with a shaded left edge
         const g = ctx.createLinearGradient(hx - 12, hy - 12, hx + 12, hy + 8); g.addColorStop(0, this.mix(L.body, "#ffffff", 0.12)); g.addColorStop(1, this.mix(L.body, "#000000", 0.2));
@@ -1067,20 +1069,30 @@
       else if (L.mouth === "flat") { ctx.strokeStyle = "rgba(60,30,20,0.75)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx + 4.2, hy + 4.3); ctx.lineTo(hx + 7.8, hy + 4.1); ctx.stroke(); }
       else { ctx.strokeStyle = "rgba(60,30,20,0.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx + 5.6, hy + 3.8, 2.2, 0.25, Math.PI - 0.5); ctx.stroke(); ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(hx + 5.6, hy + 4.6, 2.2, 0.4, Math.PI - 0.7); ctx.stroke(); } // the smile and its lit lower lip
     },
-    heroSkull(ctx, L, t, OUT, hx, hy) { // a flaming skull: cranium and jaw in one outline, ember-lit sockets, a nasal cavity, a row of teeth, flames rising off the crown
-      const BONE = L.skin, DK = "#1c1210", EC = L.eyesColor || "#ffb347", fl = Math.floor(t * 12);
-      this.fs(ctx, BONE, OUT, () => { ctx.moveTo(hx - 9.6, hy - 1.5); ctx.arc(hx, hy - 1.5, 9.6, Math.PI, 0); ctx.quadraticCurveTo(hx + 9.8, hy + 3, hx + 7.5, hy + 5.5); ctx.quadraticCurveTo(hx + 7, hy + 9.2, hx + 3.5, hy + 9.6); ctx.lineTo(hx - 3, hy + 9.6); ctx.quadraticCurveTo(hx - 7.5, hy + 9, hx - 8.3, hy + 5); ctx.quadraticCurveTo(hx - 9.4, hy + 2, hx - 9.6, hy - 1.5); ctx.closePath(); });
-      ctx.fillStyle = "rgba(0,0,0,0.13)"; ctx.beginPath(); ctx.moveTo(hx - 9.6, hy - 1.5); ctx.arc(hx, hy - 1.5, 9.6, Math.PI, Math.PI * 1.5); ctx.lineTo(hx, hy + 9.6); ctx.lineTo(hx - 3, hy + 9.6); ctx.quadraticCurveTo(hx - 7.5, hy + 9, hx - 8.3, hy + 5); ctx.closePath(); ctx.fill(); // shaded back of the skull
+    heroSkull(ctx, L, t, OUT, hx, hy, o) { // a flaming skull: cranium and jaw in one outline, ember-lit sockets, a nasal cavity, a row of teeth; a plume of fire streams back off the whole crown (white-hot core → yellow → orange → red tips) and sheds embers
+      const BONE = L.skin, DK = "#1c1210", EC = L.eyesColor || "#ffb347", fl = Math.floor(t * 12), mv = o && o.moving ? -1 : 0;
+      const skull = () => { ctx.moveTo(hx - 9.6, hy - 1.5); ctx.arc(hx, hy - 1.5, 9.6, Math.PI, 0); ctx.quadraticCurveTo(hx + 9.8, hy + 3, hx + 7.5, hy + 5.5); ctx.quadraticCurveTo(hx + 7, hy + 9.2, hx + 3.5, hy + 9.6); ctx.lineTo(hx - 3, hy + 9.6); ctx.quadraticCurveTo(hx - 7.5, hy + 9, hx - 8.3, hy + 5); ctx.quadraticCurveTo(hx - 9.4, hy + 2, hx - 9.6, hy - 1.5); ctx.closePath(); };
+      this.fs(ctx, BONE, OUT, skull);
+      this.cel(ctx, skull, hx - 10, hy + 1, 20, 10, 0.16, "20,12,10"); // the jaw in shadow
+      this.cel(ctx, skull, hx - 10, hy - 11, 4.5, 14, 0.18, "20,12,10"); // the back of the skull
+      this.cel(ctx, skull, hx - 10, hy - 11.5, 17, 7, 0.3, "255,150,70"); // the crown, lit warm from above by its own fire
       ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(hx - 2.5, hy - 10.4); ctx.lineTo(hx - 1.2, hy - 8.2); ctx.lineTo(hx - 2.6, hy - 6.6); ctx.moveTo(hx + 6.2, hy - 8.6); ctx.lineTo(hx + 5.4, hy - 6.9); ctx.stroke(); // cracks
+      ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(hx + 8.4, hy + 2.6); ctx.quadraticCurveTo(hx + 6, hy + 4, hx + 7.4, hy + 5.4); ctx.stroke(); // the cheekbone
       for (const ex of [hx + 2.2, hx + 7]) { this.fs(ctx, DK, null, () => ctx.ellipse(ex, hy - 0.3, 2.45, 2.85, 0, 0, TAU)); } // sockets
       ctx.save(); ctx.shadowColor = EC; ctx.shadowBlur = 7; this.circ(ctx, hx + 2.5, hy - 0.2, 1.15, EC, null); this.circ(ctx, hx + 7.3, hy - 0.2, 1.15, EC, null); ctx.restore(); // embers in the sockets
+      ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(hx + 2.8, hy - 0.5, 0.4, 0, TAU); ctx.fill(); // a catch-light in the near eye
       this.fs(ctx, DK, null, () => { ctx.moveTo(hx + 4.6, hy + 2.2); ctx.lineTo(hx + 6.1, hy + 4.8); ctx.lineTo(hx + 3.7, hy + 4.8); ctx.closePath(); }); // nasal cavity
       ctx.fillStyle = DK; ctx.fillRect(hx - 3.4, hy + 6.1, 9.8, 0.9); for (let i = 0; i < 5; i++) ctx.fillRect(hx - 3 + i * 2.05, hy + 6.4, 0.8, 2.9); // the teeth: a dark gap line and dark seams between them
-      const tongue = (bx, by, h, w, l, k) => { const hh = h * k, ww = w * k; this.fs(ctx, k > 0.9 ? "#ff5a1f" : k > 0.5 ? "#ffb03a" : "#fff1c4", null, () => { ctx.moveTo(bx - ww, by); ctx.quadraticCurveTo(bx - ww * 1.3, by - hh * 0.45, bx + l * k, by - hh); ctx.quadraticCurveTo(bx + ww * 1.3, by - hh * 0.45, bx + ww, by); ctx.closePath(); }); };
-      for (let i = 0; i < 5; i++) { // five tongues off the crown, each flickering on its own, leaning back as he moves
-        const q = -Math.PI * 0.9 + (i / 4) * Math.PI * 0.78, bx = hx + Math.cos(q) * 7.4, by = hy - 1.5 + Math.sin(q) * 7.4, h = (i === 2 ? 13 : 9) + 4 * this.lh(fl * 1.7 + i * 2.3), w = 2.7 + (i % 2) * 0.5, l = -2.5 - Math.sin(t * 3 + i) * 1.4;
-        tongue(bx, by, h, w, l, 1); tongue(bx, by, h, w, l, 0.6); if (i === 2) tongue(bx, by, h, w, l, 0.32);
-      }
+      // the plume: a soft glow behind, then tongues rooted round the crown from the brow to the nape, each leaning back, three layers each
+      const gg = this.grad("fireglow", () => { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(255,140,50,0.42)"); g.addColorStop(0.5, "rgba(255,110,40,0.16)"); g.addColorStop(1, "rgba(255,110,40,0)"); return g; });
+      ctx.save(); ctx.translate(hx - 5 + mv * 2, hy - 14); ctx.scale(21, 17); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore();
+      const tongue = (bx, by, h, w, l, col, k) => { const hh = h * k, ww = w * k; this.fs(ctx, col, null, () => { ctx.moveTo(bx - ww, by); ctx.quadraticCurveTo(bx - ww * 1.3, by - hh * 0.45, bx + l * k + (l < 0 ? -ww * 0.4 : 0), by - hh); ctx.quadraticCurveTo(bx + ww * 1.3, by - hh * 0.45, bx + ww, by); ctx.closePath(); }); };
+      const TG = [[-0.42, 7, 3, -3.5], [-0.72, 11, 3.6, -5.5], [-1.02, 14, 3.8, -7], [-1.3, 15, 4, -9], [-1.56, 14, 3.7, -11], [-1.8, 12, 3.3, -12], [-2.02, 9, 2.8, -11], [-2.22, 6.5, 2.4, -8], [-2.5, 5, 2.2, -6]]; // [angle from the crown centre, height, half-width, lean]: brow → crown → nape
+      for (let i = 0; i < TG.length; i++) { const [q, h0, w0, l0] = TG[i], h = h0 + 3 * this.lh(fl * 1.7 + i * 2.3), bx = hx + Math.cos(q) * 7.6 + mv * 1.2, by = hy - 1.5 + Math.sin(q) * 7.6, w = w0 + (i % 2) * 0.4, l = l0 - Math.sin(t * 3 + i) * 1.4 + mv * 2;
+        tongue(bx, by, h, w, l, "#ff4a14", 1); tongue(bx, by, h, w, l, "#ff9a2e", 0.84); tongue(bx, by, h, w, l, "#ffd23a", 0.66); tongue(bx, by, h, w, l, "#fff1c4", 0.44); }
+      for (let i = 0; i < 8; i++) { // embers shed off the plume, drifting up and back
+        const ph = (t * 0.9 + this.lh(i * 3.7)) % 1, ex = hx - 6 - ph * 20 - this.lh(i * 5.1) * 9 + Math.sin(t * 2 + i) * 1.2, ey = hy - 12 - ph * 18 + this.lh(i * 2.3) * 5, er = 0.5 + 0.6 * this.lh(i * 7.9) * (1 - ph);
+        ctx.fillStyle = i % 2 ? `rgba(255,176,58,${0.9 * (1 - ph)})` : `rgba(255,241,196,${0.8 * (1 - ph)})`; ctx.beginPath(); ctx.arc(ex, ey, er, 0, TAU); ctx.fill(); }
     },
     heroShield(ctx, L, arm, OUT) { // a kite shield strapped to the off arm: heraldic field, an inner rim, a cross
       const cx = arm.hx - 3, cy = arm.hy - 0.5, C = L.shield;
@@ -1521,7 +1533,7 @@
     },
     heroPauldrons(ctx, L, OUT) { // steel shoulder plates (look.pauldrons): a main plate with a rim highlight, a lower lame, an accent stud, the under-edge shadow; the far plate in shadow
       const P = L.pauldrons, PM = this.mix(P, "#000000", 0.18);
-      for (const sx of [-1, 1]) {
+      for (const sx of (L.pauldronOne ? [1] : [-1, 1])) { ctx.save(); if (L.pauldronOne) { ctx.translate(sx * 7, -30); ctx.scale(1.18, 1.18); ctx.translate(-sx * 7, 30); } // a single, larger plate on the near shoulder
         const plate = () => { ctx.moveTo(sx * 4, -31.5); ctx.quadraticCurveTo(sx * 12, -34, sx * 14.2, -28); ctx.quadraticCurveTo(sx * 11, -24.8, sx * 5, -27.2); ctx.closePath(); };
         this.fs(ctx, P, OUT, plate);
         if (sx < 0) this.cel(ctx, plate, -15, -35, 15, 12, 0.3);
@@ -1529,16 +1541,31 @@
         ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx * 6, -31.2); ctx.quadraticCurveTo(sx * 11.5, -32.4, sx * 13.2, -28.6); ctx.stroke();
         ctx.fillStyle = L.accent; ctx.beginPath(); ctx.arc(sx * 9.4, -29, 1.1, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.arc(sx * 9.1, -29.3, 0.4, 0, TAU); ctx.fill();
         ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(sx * 6, -25.8); ctx.quadraticCurveTo(sx * 10.5, -23.6, sx * 13.2, -26.2); ctx.stroke(); // the lame's light
-      }
+        ctx.restore(); }
     },
     L_pin(c) { return this.mix(c, "#000000", 0.3); }, // the cape's pin band: a darker shade of the cloak
-    heroCape(ctx, color, t, o) { // a cloak: pinned at the shoulders, flaring out behind (to the left = away from the facing), trailing when he runs; folds, a lit edge, the dark side
-      const sway = Math.sin(t * 4) * 2.5 + (o.moving ? -7 : 0), CD = this.mix(color, "#1a1030", 0.38);
-      const cloak = () => { ctx.moveTo(-9, -29.5); ctx.lineTo(9, -29.5); ctx.quadraticCurveTo(13, -18, 13.5, -1); ctx.quadraticCurveTo(2 + sway * 0.3, 3, -9 + sway * 0.5, 1.5); ctx.quadraticCurveTo(-16 + sway, 0, -17 + sway, -6); ctx.quadraticCurveTo(-14, -18, -9, -29.5); ctx.closePath(); };
+    heroCowl(ctx, color, t, o, hx, hy) { // a cowl draped behind the skull and over the shoulders, continuous with the cloak; ragged at the back, its top edge lit warm by the fire
+      const sw = Math.sin(t * 2.2) * 0.8 + (o && o.moving ? -2 : 0), CD = this.mix(color, "#000000", 0.35), CL = this.mix(color, "#9aa3b8", 0.3);
+      const cowl = () => { ctx.moveTo(hx - 12, hy + 10); ctx.quadraticCurveTo(hx - 17, hy + 1, hx - 15 + sw * 0.3, hy - 8); ctx.lineTo(hx - 13 + sw * 0.5, hy - 10.5); ctx.lineTo(hx - 14 + sw * 0.5, hy - 13); ctx.quadraticCurveTo(hx - 12, hy - 18.5, hx - 5, hy - 16.5); ctx.lineTo(hx - 3.5, hy - 15.2); ctx.quadraticCurveTo(hx + 2, hy - 16.5, hx + 6, hy - 12); ctx.lineTo(hx + 7, hy + 3); ctx.quadraticCurveTo(hx + 9, hy + 8, hx + 12, hy + 10); ctx.closePath(); };
+      this.fs(ctx, color, "rgba(8,10,20,0.7)", cowl);
+      this.cel(ctx, cowl, hx - 18, hy - 20, 12, 32, 0.35); // the back of the cowl in shadow
+      ctx.strokeStyle = CL; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 11 + sw * 0.4, hy - 7); ctx.quadraticCurveTo(hx - 11.5, hy - 13.5, hx - 6, hy - 15.6); ctx.quadraticCurveTo(hx, hy - 16.6, hx + 4.8, hy - 12.6); ctx.stroke(); // a cool rim along the hood's edge
+      ctx.strokeStyle = this.mix(color, "#c8d2e8", 0.22); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(hx - 12.5 + sw * 0.3, hy - 2); ctx.quadraticCurveTo(hx - 13 + sw * 0.3, hy + 4, hx - 11.5, hy + 9); ctx.stroke(); // a lit fold down the back
+      ctx.strokeStyle = "rgba(255,150,70,0.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 11.5 + sw * 0.4, hy - 11.5); ctx.quadraticCurveTo(hx - 11, hy - 17, hx - 5, hy - 15.9); ctx.stroke(); // the fire's light on the hood's edge
+      ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(hx - 9, hy - 4); ctx.quadraticCurveTo(hx - 10.5 + sw * 0.3, hy + 2, hx - 9, hy + 8); ctx.moveTo(hx - 4, hy - 2); ctx.quadraticCurveTo(hx - 5, hy + 3, hx - 3.5, hy + 8); ctx.stroke(); // folds
+      ctx.fillStyle = CD; ctx.beginPath(); ctx.moveTo(hx - 12, hy + 10); ctx.lineTo(hx - 14.5 + sw * 0.3, hy + 12.5); ctx.lineTo(hx - 10, hy + 11.5); ctx.lineTo(hx - 8, hy + 13.5); ctx.lineTo(hx - 5, hy + 10.5); ctx.closePath(); ctx.fill(); // ragged points where it meets the shoulders
+    },
+    heroCape(ctx, color, t, o, tatter) { // a cloak: pinned at the shoulders, flaring out behind (to the left = away from the facing), trailing when he runs; folds, a lit edge, the dark side
+      const sway = Math.sin(t * 4) * 2.5 + (o.moving ? -7 : 0), CD = this.mix(color, "#0c0a14", 0.45);
+      const cloak = () => { ctx.moveTo(-9, -29.5); ctx.lineTo(9, -29.5); ctx.quadraticCurveTo(13, -18, 13.5, -1);
+        if (tatter) { ctx.lineTo(11, 1.5); ctx.lineTo(9.2, -1.5); ctx.lineTo(6.5, 2.5); ctx.lineTo(4.2, -0.5); ctx.lineTo(1 + sway * 0.3, 3); ctx.lineTo(-1.5, -0.5); ctx.lineTo(-4.5 + sway * 0.3, 3); ctx.lineTo(-7 + sway * 0.4, -0.5); ctx.lineTo(-10 + sway * 0.5, 2.5); ctx.lineTo(-12.5 + sway * 0.7, -1); ctx.lineTo(-15 + sway, 1.5); ctx.lineTo(-17 + sway, -6); } // a hem in rags
+        else { ctx.quadraticCurveTo(2 + sway * 0.3, 3, -9 + sway * 0.5, 1.5); ctx.quadraticCurveTo(-16 + sway, 0, -17 + sway, -6); }
+        ctx.quadraticCurveTo(-14, -18, -9, -29.5); ctx.closePath(); };
       this.fs(ctx, color, "rgba(8,10,20,0.6)", cloak);
       this.cel(ctx, cloak, -18, -30, 9 + sway * 0.5, 34, 0.3); // the trailing side in shadow
       ctx.lineWidth = 0.8; ctx.strokeStyle = CD; ctx.beginPath(); ctx.moveTo(-3, -26); ctx.quadraticCurveTo(-3.6 + sway * 0.3, -14, -6 + sway * 0.6, -2); ctx.moveTo(3, -26); ctx.quadraticCurveTo(2.4 + sway * 0.3, -14, sway * 0.5, -1); ctx.moveTo(8.5, -24); ctx.quadraticCurveTo(9 + sway * 0.2, -12, 9.6, -2); ctx.stroke(); // folds
-      ctx.strokeStyle = this.mix(color, "#ffffff", 0.22); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(9.6, -28); ctx.quadraticCurveTo(12.8, -18, 13.1, -2); ctx.stroke(); // lit edge
+      ctx.strokeStyle = this.mix(color, "#c8d2e8", 0.42); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(9.6, -28); ctx.quadraticCurveTo(12.8, -18, 13.1, -2); ctx.stroke(); // lit edge
+      ctx.strokeStyle = this.mix(color, "#c8d2e8", 0.3); ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-13.5 + sway, -8); ctx.quadraticCurveTo(-11, -20, -9.2, -28); ctx.moveTo(-3, -25); ctx.quadraticCurveTo(-3.8 + sway * 0.3, -14, -6.5 + sway * 0.6, -3); ctx.stroke(); // lit folds on the trailing side
       this.fs(ctx, this.L_pin(color), "rgba(8,10,20,0.6)", () => this.rrect(ctx, -9.5, -30.5, 19, 2.6, 1.2)); ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(-8.5, -30.2, 17, 0.6); // the cape's pin band
     },
     heroWings(ctx, color, t) { // feathered wings: a tapered arm, a fan of six feathers (the primaries longer), each with a lit shaft
