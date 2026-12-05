@@ -163,6 +163,7 @@
       this.drawEnemyProjs(ctx, G);
       this.drawPlayer(ctx, G);
       this.drawWeapons(ctx, G, L, T, Rr, B);
+      this.drawFields(ctx, G);
       this.drawParticles(ctx, G);
       this.drawTexts(ctx, G);
       ctx.restore();
@@ -178,12 +179,33 @@
 
     // ------------------------------------------------------------ zones (burning ground)
     drawZones(ctx, G) {
+      const t = this.t;
       for (const z of G.zones) {
         const a = Math.min(1, z.life / 0.5);
-        const fl = 0.22 + Math.sin(this.t * 14 + z.x) * 0.06;
-        ctx.globalAlpha = a * fl; ctx.fillStyle = "#ff7b3c"; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, TAU); ctx.fill();
+        if (z.kind === "vortex") { // Cyclone / Hurricane: a tornado walking through the crowd
+          const grow = Math.min(1, (1 - z.life / z.maxLife) / 0.12), P = { c1: z.color, c2: z.trail || "#ffffff", c3: "#ffffff" };
+          ctx.save(); ctx.translate(z.x, z.y); ctx.globalAlpha = a; if (!this.heroProj(ctx, "vortex", z.hero, z.r * grow, t, P, z.seed, a)) this.pkVortex(ctx, z.r * grow, z.color, z.trail || "#ffffff", t, z.seed, a); ctx.restore(); continue;
+        }
+        if (z.kind === "stasis") { // Stasis / Event Horizon: a bubble of stopped time
+          const grow = Math.min(1, (1 - z.life / z.maxLife) / 0.1), P = { c1: z.color, c2: z.trail || "#ffffff", c3: "#ffffff" };
+          ctx.save(); ctx.translate(z.x, z.y); ctx.globalAlpha = a; if (!this.heroProj(ctx, "stasis", z.hero, z.r * grow, t, P, z.seed, a)) this.pkStasis(ctx, z.r * grow, z.color, z.trail || "#ffffff", t, z.seed, a); ctx.restore(); continue;
+        }
+        const fl = 0.22 + Math.sin(t * 14 + z.x) * 0.06, fc = z.color || "#ff7b3c";
+        ctx.globalAlpha = a * fl; ctx.fillStyle = fc; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, TAU); ctx.fill();
         ctx.globalAlpha = a * 0.5; ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 3; ctx.stroke();
         ctx.globalAlpha = 1;
+      }
+    },
+
+    // ------------------------------------------------------------ fields (Sunbeam · Flame Jet): sustained, anchored to the casting hand
+    drawFields(ctx, G) {
+      const t = this.t;
+      for (const f of G.fields) {
+        const u = 1 - f.life / f.maxLife, a = Math.max(0, Math.min(1, u / 0.08) * Math.min(1, f.life / 0.2)), P = { c1: f.color, c2: f.trail || "#ffffff", c3: "#ffffff" };
+        ctx.save(); ctx.translate(f.x, f.y); ctx.globalAlpha *= a;
+        const done = f.kind === "beam" ? this.heroProj(ctx, "beam", f.hero, f.width, t, P, f.seed, a, f) : this.heroProj(ctx, "flame", f.hero, f.width, t, P, f.seed, a, f);
+        if (!done) { if (f.kind === "beam") this.pkBeam(ctx, f.ang, f.len, f.width, f.color, f.trail || "#ffffff", t, f.seed, a); else this.pkJet(ctx, f.ang, f.len, f.half, f.color, f.trail || "#ffffff", t, f.seed, a); }
+        ctx.restore();
       }
     },
 
@@ -285,6 +307,11 @@
           ctx.globalAlpha = alpha;
         }
         if (e.slowT > 0) { ctx.strokeStyle = "rgba(157,255,106,0.7)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -hopH, r + 4, 0, TAU); ctx.stroke(); }
+        if (e.frozenT > 0) { // Stasis: stopped time — a violet glass sheen tight over the body with a bright rim and one glint (no halo)
+          ctx.globalAlpha = alpha * 0.4; ctx.fillStyle = "#b06cff"; ctx.beginPath(); ctx.arc(0, -hopH, r * 1.02, 0, TAU); ctx.fill();
+          ctx.globalAlpha = alpha * 0.9; ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, -hopH, r * 1.02, 0, TAU); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(r * 0.45, -hopH - r * 0.55, 1.6, 0, TAU); ctx.fill(); ctx.globalAlpha = alpha;
+        }
         if (e.elite && e.spawnT <= 0) { // elite marker: the gold rim above + a small crown — no ring drawn around the body
           ctx.save(); ctx.translate(0, -hopH - r * 1.1); ctx.rotate(Math.sin(t * 6) * 0.06); ctx.fillStyle = "#ffc93c"; ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 1.2; ctx.beginPath();
           ctx.moveTo(-r * 0.45, 0); ctx.lineTo(-r * 0.45, -r * 0.38); ctx.lineTo(-r * 0.18, -r * 0.16); ctx.lineTo(0, -r * 0.44); ctx.lineTo(r * 0.18, -r * 0.16); ctx.lineTo(r * 0.45, -r * 0.38); ctx.lineTo(r * 0.45, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -1299,6 +1326,10 @@
             ctx.restore();
           }
         }
+        if (st.kind === "summon") { // the Choir: cantors hover round the staff bowl, each flashing as it sings
+          const pos = G.wispPositions(w), WP = this.weaponPal(G, w), n = pos.length;
+          for (let i = 0; i < n; i++) { const q = pos[i], ws = w.wisps && w.wisps[i], fl = ws ? Math.max(0, Math.min(1, ws.flash / 0.22)) : 0; ctx.save(); ctx.translate(q.x, q.y); if (!this.heroProj(ctx, "summon", G.heroId, 11, t, { c1: WP.c1, c2: WP.c2, c3: "#ffffff" }, i, n, fl, w)) this.pkWisp(ctx, 8, WP.c1, WP.c2, t, i, fl); ctx.restore(); }
+        }
       }
       for (const pr of G.projs) {
         if (pr.x < L || pr.x > Rr || pr.y < T || pr.y > B) continue;
@@ -1464,6 +1495,15 @@
       const sp = Math.hypot(pr.vx, pr.vy) || 1, ux = pr.vx / sp, uy = pr.vy / sp, ang = Math.atan2(uy, ux), A = pr.area, C1 = pr.color, C2 = pr.trail || "#ffffff";
       switch (pr.skin) {
         case "slash": return false; // rookie: the plain steel crescent
+        case "choirWisp": { // acolyte's cantor bolt: a golden orb with its own little halo and a glittering trail
+          const a = Math.min(1, pr.life / 0.3), sp = Math.hypot(pr.vx, pr.vy) || 1, ux = pr.vx / sp, uy = pr.vy / sp;
+          ctx.save(); ctx.translate(pr.x, pr.y); ctx.globalAlpha *= a;
+          ctx.strokeStyle = this.hexA(C2, 0.5); ctx.lineWidth = A * 1.4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-ux * 16, -uy * 16); ctx.lineTo(0, 0); ctx.stroke();
+          ctx.fillStyle = this.hexA(C1, 0.35); ctx.beginPath(); ctx.arc(0, 0, A * 1.5, 0, TAU); ctx.fill();
+          ctx.fillStyle = C1; ctx.beginPath(); ctx.arc(0, 0, A * 1.1, 0, TAU); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, A * 0.5, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "#fff3c4"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(0, -A * 1.35, A * 0.8, A * 0.3, 0, 0, TAU); ctx.stroke();
+          ctx.restore(); return true; }
         case "heavySlash": { // knight: broad, heavy blade trail with a gold edge
           this.bladeTrail(ctx, pr.x, pr.y - 22, pr.angle, A * 0.78, 1.15, Math.min(1, pr.life / 0.12), C1, "#e8c170", 19); return true; }
         case "dawnSlash": { // dawnbringer: golden blade trail with a sun-flare at the leading edge
@@ -1851,6 +1891,75 @@
         ctx.globalAlpha = g0 * k; ctx.fillStyle = "#ffffff"; this.pkStar(ctx, 5 + 4 * Math.sin(t * 20), "#ffffff", 4, 0.3); }
       ctx.restore();
     },
+    // ---- signature powers: shared machinery (each caster's HERO_KIT drawer composes these) ---------------------
+    // Cyclone: the tornado. A dust ring where it meets the ground, a funnel of rings that narrow as they rise, three
+    // helix streaks spinning up it, and grit caught in the wind. Rings and streaks only — no filled disc.
+    pkVortex(ctx, r, c1, c2, t, seed, a) {
+      const g0 = ctx.globalAlpha; ctx.save(); ctx.lineCap = "round"; void a;
+      ctx.strokeStyle = this.hexA(c2, 0.55); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.42, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = this.hexA(c1, 0.35); ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.85, r * 0.36, 0, t * 3, t * 3 + 4.2); ctx.stroke();
+      const H = r * 2.2;
+      for (let k = 0; k <= 6; k++) { const f = k / 6, rr = r * (1 - 0.78 * f) + 3, wob = Math.sin(t * 9 + f * 5 + seed) * 3; ctx.strokeStyle = this.hexA(c1, 0.22 + 0.14 * (1 - f)); ctx.lineWidth = 2 + 3 * (1 - f); ctx.beginPath(); ctx.ellipse(wob, -f * H, rr, rr * 0.38, 0, 0, TAU); ctx.stroke(); }
+      ctx.strokeStyle = c2; ctx.lineWidth = 1.5; ctx.globalAlpha = g0 * 0.7;
+      for (let s = 0; s < 3; s++) { ctx.beginPath(); for (let k = 0; k <= 14; k++) { const f = k / 14, ang = t * 7 + f * 9 + s * (TAU / 3) + seed, rr = r * (1 - 0.78 * f) * 0.95, x = Math.cos(ang) * rr, y = -f * H + Math.sin(ang) * rr * 0.38; if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); }
+      ctx.fillStyle = c2; ctx.globalAlpha = g0 * 0.8;
+      for (let i = 0; i < 7; i++) { const f = (t * 0.9 + i * 0.143 + seed * 0.01) % 1, ang = t * 6 + i * 2.1 + seed, rr = r * (1 - 0.78 * f) * 0.9; ctx.beginPath(); ctx.arc(Math.cos(ang) * rr, -f * H + Math.sin(ang) * rr * 0.38, 1.4 + (i % 3) * 0.6, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    },
+    // Stasis: a bubble of stopped time. A rune seal on the ground, a glass dome (one cached sprite per size), a bright
+    // rim, a slowly turning band and stars caught mid-air. Nothing inside moves — not even the sparkles (they only twinkle).
+    pkStasis(ctx, r, c1, c2, t, seed, a) {
+      const g0 = ctx.globalAlpha; ctx.save(); void a;
+      ctx.strokeStyle = this.hexA(c1, 0.55); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.45, 0, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 1; ctx.globalAlpha = g0 * 0.5; ctx.beginPath(); for (let i = 0; i < 12; i++) { const q = (i / 12) * TAU + t * 0.3; ctx.moveTo(Math.cos(q) * r * 0.86, Math.sin(q) * r * 0.86 * 0.45); ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r * 0.45); } ctx.stroke();
+      ctx.globalAlpha = g0 * 0.9; const cy = -r * 0.3, spr = this.sprite("stasis:" + r.toFixed(0) + ":" + c1, Math.ceil(r * 2.2), Math.ceil(r * 2.2), (g) => { const gl = g.createRadialGradient(r * 1.1, r * 1.1, r * 0.2, r * 1.1, r * 1.1, r * 1.05); gl.addColorStop(0, this.hexA(c1, 0.14)); gl.addColorStop(0.75, this.hexA(c1, 0.22)); gl.addColorStop(0.93, this.hexA(c2, 0.6)); gl.addColorStop(1, this.hexA(c1, 0)); return gl; });
+      ctx.drawImage(spr, -r * 1.1, cy - r * 1.1, r * 2.2, r * 2.2);
+      ctx.strokeStyle = this.hexA("#ffffff", 0.75); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, cy, r * 0.98, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = this.hexA(c2, 0.8); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, cy, r * 0.98, r * 0.3, t * 0.5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; for (let i = 0; i < 9; i++) { const q = seed + i * 0.7, f = 0.3 + 0.6 * ((Math.sin(seed * 3 + i * 1.9) + 1) / 2); ctx.globalAlpha = g0 * (0.4 + 0.6 * ((Math.sin(t * 2 + i) + 1) / 2)); ctx.beginPath(); ctx.arc(Math.cos(q) * r * 0.7 * f, cy + Math.sin(q) * r * 0.6 * f, 1.3 + (i % 3) * 0.5, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    },
+    // Sunbeam: the beam itself (drawn along +x from the casting hand). A faint after-image trails the sweep, then the
+    // live beam: wide soft colour → body → hot core; a sun disc at the source and a flare where it lands.
+    beamBody(ctx, len, w, c1, c2) {
+      ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, 0);
+      ctx.strokeStyle = this.hexA(c1, 0.22); ctx.lineWidth = w * 2.4; ctx.stroke();
+      ctx.strokeStyle = this.hexA(c1, 0.6); ctx.lineWidth = w; ctx.stroke();
+      ctx.strokeStyle = this.hexA(c2, 0.95); ctx.lineWidth = w * 0.45; ctx.stroke();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1, w * 0.16); ctx.stroke();
+    },
+    pkBeam(ctx, ang, len, w, c1, c2, t, seed, a) {
+      const g0 = ctx.globalAlpha; ctx.save(); void a; ctx.rotate(ang); const fl = 0.85 + 0.15 * Math.sin(t * 40 + seed);
+      ctx.globalAlpha = g0 * 0.18; ctx.rotate(-0.07); this.beamBody(ctx, len, w * 0.8, c1, c2); ctx.rotate(0.07); // the sweep's ghost
+      ctx.globalAlpha = g0; this.beamBody(ctx, len, w * fl, c1, c2);
+      ctx.fillStyle = this.hexA(c1, 0.5); ctx.beginPath(); ctx.arc(0, 0, w * 1.1 * fl, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, w * 0.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(len, 0, w * 0.9, w * 0.5, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = this.hexA(c2, 0.7); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(len, 0, w * 1.6, w * 0.8, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
+    },
+    // Flame Jet: a cone of fire along +x from the fist. Five tongues (longest in the middle) each wobbling on their own,
+    // layered orange → deep → yellow-hot, white at the fist, embers flying down the cone.
+    pkJet(ctx, ang, len, half, c1, c2, t, seed, a) {
+      const g0 = ctx.globalAlpha; ctx.save(); void a; ctx.rotate(ang);
+      for (let i = -2; i <= 2; i++) { const f = 1 - Math.abs(i) * 0.18, L = len * f * (0.85 + 0.15 * Math.sin(t * 28 + i * 1.7 + seed)), spread = (i / 2) * len * 0.45 * Math.tan(half), wob = (k) => Math.sin(t * 26 + k * 7 + i * 2 + seed) * 5 * k;
+        const tongue = (wf, col, al) => { ctx.globalAlpha = g0 * al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -4 * wf); ctx.quadraticCurveTo(L * 0.3, spread * 0.4 - 9 * wf + wob(0.3), L, spread + wob(1)); ctx.quadraticCurveTo(L * 0.3, spread * 0.4 + 9 * wf + wob(0.3), 0, 4 * wf); ctx.closePath(); ctx.fill(); };
+        tongue(1.9, c1, 0.28); tongue(1.1, c1, 0.6); tongue(0.5, c2, 0.95); }
+      ctx.globalAlpha = g0; ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.ellipse(4, 0, 9, 7, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = c2; for (let i = 0; i < 6; i++) { const d = len * ((t * 1.7 + i * 0.17 + seed * 0.01) % 1), q = (i % 2 ? 1 : -1) * d * Math.tan(half) * 0.8; ctx.globalAlpha = g0 * (1 - d / len); ctx.beginPath(); ctx.arc(d, q + Math.sin(t * 12 + i) * 4, 1.5 + (i % 3) * 0.5, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    },
+    // A cantor of the Choir (generic form): a glowing orb with a halo and two little wings; `fl` = it has just sung
+    pkWisp(ctx, r, c1, c2, t, i, fl) {
+      const g0 = ctx.globalAlpha; ctx.save(); const flap = Math.sin(t * 14 + i) * 0.35;
+      ctx.strokeStyle = this.hexA(c2, 0.85); ctx.lineWidth = 1.6; ctx.lineCap = "round";
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.5, 0); ctx.quadraticCurveTo(s * r * 1.4, -r * (0.6 + flap), s * r * 1.9, r * 0.1); ctx.stroke(); }
+      ctx.fillStyle = this.hexA(c1, 0.35); ctx.beginPath(); ctx.arc(0, 0, r * (1.4 + fl * 0.6), 0, TAU); ctx.fill();
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, -r * 0.1, r * (0.5 + fl * 0.5), 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#fff3c4"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(0, -r * 1.35, r * 0.75, r * 0.26, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
+    },
     HERO_KIT: {
       rookie: {
         orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 9 + i * (TAU / n)); R.pkShaft(ctx, -A * 1.1, A * 0.2, 2.4, "#e8ecff"); R.pkHead(ctx, A * 0.2, A * 1.0, A * 0.45, P.c1, "#ffffff"); R.pkFletch(ctx, -A * 1.0, A * 0.5, 1.6, P.c2, 0.8); },
@@ -1863,6 +1972,12 @@
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -24, 5, 2.2, "#c9a46c"); R.pkHead(ctx, 5, 9, 3.5, "#ffffff"); R.pkFletch(ctx, -22, 8, 2.4, P.c2, 1.2); ctx.fillStyle = P.c1; ctx.beginPath(); ctx.ellipse(-17, -3, 3, 1.5, -0.5, 0, TAU); ctx.fill(); },
       },
       acolyte: {
+        summon: (R, ctx, A, t, P, i, n, fl) => { // the Choir: little golden cantors with halos, wings beating, flashing as they sing
+          const g0 = ctx.globalAlpha, r = A * 0.8, flap = Math.sin(t * 14 + i) * 0.35; ctx.save(); ctx.globalAlpha = g0 * (0.35 + 0.65 * fl); R.pkRays(ctx, r * (2.2 + fl * 1.5), P.c1, 6, 1.6, t * 2 + i, 1.6); ctx.globalAlpha = g0;
+          ctx.strokeStyle = "#fff3c4"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * r * 0.5, 0); ctx.quadraticCurveTo(sd * r * 1.5, -r * (0.7 + flap), sd * r * 2.0, r * 0.1); ctx.stroke(); }
+          R.pkCore(ctx, r, P.c1, P.c2, "#ffffff", 8);
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(0, -r * 1.35, r * 0.75, r * 0.26, 0, 0, TAU); ctx.stroke();
+          ctx.fillStyle = "#1a1030"; ctx.beginPath(); ctx.arc(-r * 0.28, r * 0.05, r * 0.1, 0, TAU); ctx.arc(r * 0.28, r * 0.05, r * 0.1, 0, TAU); ctx.fill(); ctx.restore(); void n; },
         orbit: (R, ctx, A, t, P, i, n) => { R.pkCore(ctx, A * 0.85, P.c1, P.c2, "#ffffff", 12); R.pkRing(ctx, A * 1.5, P.c2, 0.4 + 0.2 * Math.sin(t * 3 + i), 1.8); },
         knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 10; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 1.6, 0); ctx.lineTo(0, A * 0.6); ctx.lineTo(-A * 1.4, 0); ctx.lineTo(0, -A * 0.6); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.1, 0); ctx.lineTo(0, A * 0.25); ctx.lineTo(-A * 0.6, 0); ctx.lineTo(0, -A * 0.25); ctx.closePath(); ctx.fill(); },
         arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 2.6, 0); ctx.lineTo(0, A * 0.7); ctx.lineTo(-A * 1.6, 0); ctx.lineTo(0, -A * 0.7); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.5, 0); ctx.lineTo(-A * 0.2, A * 0.25); ctx.lineTo(-A * 0.2, -A * 0.25); ctx.closePath(); ctx.fill(); R.pkRing(ctx, A * 0.9, P.c2, 0.35, 1.4); },
@@ -1873,6 +1988,10 @@
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -16, 3, 3, "#8a94aa"); R.pkHead(ctx, 3, 7, 4.5, "#c7d2e6", "#ffffff"); ctx.fillStyle = P.c2 || "#4fa3ff"; ctx.fillRect(-16, -3, 4, 6); },
       },
       pyromancer: {
+        flame: (R, ctx, A, t, P, seed, a, f) => { // Flame Jet / Inferno: the cone from the ember in his fist, with heat shimmer and a white-hot source
+          f = f || { ang: 0.1, len: 150, half: 0.42 }; R.pkJet(ctx, f.ang, f.len, f.half, P.c1, P.c2, t, seed, a); const g0 = ctx.globalAlpha; ctx.save(); ctx.rotate(f.ang);
+          ctx.strokeStyle = R.hexA("#ffffff", 0.12); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 4; k++) { const x = 20 + k * f.len * 0.22, y = Math.sin(t * 18 + k * 2) * 6 - 12 - k * 3; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6, y - 8, x, y - 16); } ctx.stroke(); // heat shimmer
+          ctx.globalAlpha = g0; R.pkCore(ctx, 7, "#ffd166", "#ff7a2f", "#ffffff", 6); ctx.restore(); },
         orbit: (R, ctx, A, t, P, i, n) => { R.pkFlames(ctx, A, P.c1, P.c2, t, i * 2.1); R.pkCore(ctx, A * 0.7, P.c2, P.c1, "#ffffff", 14); },
         knife: (R, ctx, A, t, P) => { ctx.fillStyle = "#3b2a22"; ctx.beginPath(); ctx.moveTo(A * 1.3, 0); ctx.lineTo(A * 0.1, A * 0.45); ctx.lineTo(-A * 1.0, 0); ctx.lineTo(A * 0.1, -A * 0.45); ctx.closePath(); ctx.fill(); ctx.shadowColor = P.c1; ctx.shadowBlur = 12; R.pkFlames(ctx, A * 0.9, P.c1, P.c2, t, 1.3); ctx.shadowBlur = 0; },
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 2, 2.4, "#3b2a22"); ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(0, 4); ctx.lineTo(-4, 0); ctx.lineTo(0, -4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; R.pkFlames(ctx, A * 0.8, P.c1, P.c2, t, 0.4); ctx.fillStyle = "#5a3a2a"; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-14, -4); ctx.lineTo(-10, 0); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill(); },
@@ -1888,6 +2007,10 @@
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 3, 2.2, "#f6f1e6"); R.pkHead(ctx, 3, 8, 3.5, P.c1, "#8a5a12"); ctx.fillStyle = "#d7263d"; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-18, -4); ctx.lineTo(-22, 0); ctx.lineTo(-18, 4); ctx.closePath(); ctx.fill(); },
       },
       tempest: {
+        vortex: (R, ctx, A, t, P, seed, a) => { // Cyclone / Hurricane: the tornado, ringed with wind arcs and lashed with rain
+          R.pkVortex(ctx, A, P.c1, P.c2, t, seed, a); const g0 = ctx.globalAlpha; ctx.save(); ctx.globalAlpha = g0 * 0.8; ctx.strokeStyle = R.hexA("#cfefff", 0.7); ctx.lineWidth = 2; ctx.lineCap = "round";
+          for (let k = 0; k < 2; k++) { const q = t * 5 + k * Math.PI, rr = A * (1.25 + 0.1 * Math.sin(t * 3 + k)); ctx.beginPath(); ctx.ellipse(0, -A * 0.3, rr, rr * 0.45, 0, q, q + 1.6); ctx.stroke(); }
+          ctx.strokeStyle = R.hexA("#ffffff", 0.45); ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < 10; i++) { const rx = ((i * 37 + Math.floor(seed) * 13) % 100) - 50, ry = -((Math.floor(t * 260) + i * 53) % 220) - 10; ctx.moveTo(rx * 1.6, ry); ctx.lineTo(rx * 1.6 - 3, ry + 12); } ctx.stroke(); ctx.restore(); },
         orbit: (R, ctx, A, t, P, i, n) => { R.pkCore(ctx, A, P.c1, "#ffffff", "#ffffff", 16); R.pkRing(ctx, A * 1.35, "#ffffff", 1, 1.2); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.3; ctx.beginPath(); const q = t * 20 + i * 2; for (let k = 0; k < 4; k++) ctx.lineTo(Math.cos(q + k * 1.6) * A * (1.3 + 0.3 * Math.sin(t * 30 + k)), Math.sin(q + k * 1.6) * A * (1.3 + 0.3 * Math.cos(t * 27 + k))); ctx.stroke(); },
         knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.6, 0); ctx.lineTo(A * 0.4, A * 0.35); ctx.lineTo(0, A * 0.1); ctx.lineTo(-A * 0.6, A * 0.4); ctx.lineTo(-A * 1.5, 0); ctx.lineTo(-A * 0.6, -A * 0.4); ctx.lineTo(0, -A * 0.1); ctx.lineTo(A * 0.4, -A * 0.35); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = P.c1; ctx.lineWidth = 1; ctx.stroke(); },
         arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-12, -3); ctx.lineTo(-4, 2); ctx.lineTo(4, -2); ctx.lineTo(10, 0); ctx.stroke(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(7, -4); ctx.lineTo(7, 4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; },
@@ -1903,6 +2026,10 @@
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -18, 2, 3, P.c1); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 1.2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-16 + k * 4, -3); ctx.lineTo(-13 + k * 4, 3); ctx.stroke(); } R.pkHead(ctx, 2, 8, 4, "#c9ccd6", "#ffffff"); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(-18, 0, 2.4, 0, TAU); ctx.fill(); },
       },
       sunpriest: {
+        beam: (R, ctx, A, t, P, seed, a, f) => { // Sunbeam / Solar Flare: sunlight poured from the book — a sun disc at the source, light spilling off the beam
+          f = f || { ang: 0.2, len: 220 }; R.pkBeam(ctx, f.ang, f.len, A, P.c1, P.c2, t, seed, a); const g0 = ctx.globalAlpha; ctx.save();
+          ctx.save(); ctx.rotate(f.ang); ctx.strokeStyle = R.hexA(P.c2, 0.35); ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 1; k <= 3; k++) { const x = ((t * 420 + k * 70) % f.len); ctx.moveTo(x, -A * 1.3); ctx.lineTo(x + 10, -A * 2.0); ctx.moveTo(x, A * 1.3); ctx.lineTo(x + 10, A * 2.0); } ctx.stroke(); ctx.restore();
+          ctx.globalAlpha = g0; R.pkRays(ctx, A * 1.9, P.c2, 10, 2.0, t * 1.5 + seed, 2.4); R.pkStar(ctx, A * 1.1, "#ffffff", 4, 0.3); ctx.restore(); },
         orbit: (R, ctx, A, t, P, i, n) => { R.pkRays(ctx, A, P.c2, 8, 1.9, t * 2 + i, 2.2); R.pkCore(ctx, A * 0.9, P.c1, P.c2, "#ffffff", 14); },
         knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c2; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 1.8, 0); ctx.lineTo(A * 0.2, A * 0.4); ctx.lineTo(-A * 1.2, 0); ctx.lineTo(A * 0.2, -A * 0.4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; R.pkRays(ctx, A * 0.6, P.c2, 6, 1.6, t * 5, 1.2); },
         arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 2.8, 0); ctx.lineTo(0, A * 0.5); ctx.lineTo(-A * 1.2, 0); ctx.lineTo(0, -A * 0.5); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = P.c2; ctx.lineWidth = 1.4; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-A * 0.4, 0); ctx.lineTo(-A * 1.2, s * A * 0.9); ctx.stroke(); } },
@@ -1913,6 +2040,10 @@
         arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 3.0, 0); ctx.lineTo(A * 0.2, A * 0.45); ctx.lineTo(-A * 1.4, 0); ctx.lineTo(A * 0.2, -A * 0.45); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 2.0, 0); ctx.lineTo(A * 0.4, A * 0.15); ctx.lineTo(A * 0.4, -A * 0.15); ctx.closePath(); ctx.fill(); },
       },
       voidwalker: {
+        stasis: (R, ctx, A, t, P, seed, a) => { // Stasis / Event Horizon: the bubble, with a dark heart and a star that does not turn
+          R.pkStasis(ctx, A, P.c1, P.c2, t, seed, a); const g0 = ctx.globalAlpha; ctx.save(); ctx.globalAlpha = g0 * 0.9;
+          ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, -A * 0.3, A * 0.16, 0, TAU); ctx.fill(); ctx.strokeStyle = R.hexA(P.c2, 0.8); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, -A * 0.3, A * 0.16 + 3, 0, TAU); ctx.stroke();
+          ctx.fillStyle = "#ffffff"; R.pkStar(ctx, A * 0.14, "#ffffff", 4, 0.3); ctx.restore(); },
         orbit: (R, ctx, A, t, P, i, n) => { ctx.fillStyle = "#0b0618"; ctx.shadowColor = P.c1; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(0, 0, A, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; R.pkStar(ctx, A * 1.5, P.c1, 4, 0.4); ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, 0, A * 0.75, 0, TAU); ctx.fill(); R.pkRing(ctx, A * 1.5, P.c2, 0.3, 1.6); },
         knife: (R, ctx, A, t, P) => { R.pkStar(ctx, A * 1.4, P.c1, 4, 0.35); ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, 0, A * 0.45, 0, TAU); ctx.fill(); },
         arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.moveTo(A * 2.4, 0); ctx.lineTo(0, A * 0.7); ctx.lineTo(-A * 1.6, 0); ctx.lineTo(0, -A * 0.7); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = P.c1; ctx.lineWidth = 1.6; ctx.stroke(); R.pkRing(ctx, A * 0.9, P.c2, 0.35, 1.4); },

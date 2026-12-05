@@ -60,6 +60,13 @@
         case "orbitSpeed": out.push("Faster orbit"); break;
         case "burn": out.push("Leaves burning ground"); break;
         case "chain": out.push("Chains to " + v + " more"); break;
+        case "fireCd": out.push(v < 0 ? "Cantors sing " + Math.abs(v).toFixed(2) + "s sooner" : "Fire rate +" + v); break;
+        case "len": out.push("+" + v + " reach"); break;
+        case "half": out.push("Wider cone"); break;
+        case "pull": out.push("Stronger pull"); break;
+        case "sweep": out.push("Wider sweep"); break;
+        case "burst": out.push("Bursts when it ends"); break;
+        case "healKill": out.push("Kills heal " + v + " HP"); break;
         default: out.push("+" + v + " " + k);
       }
     }
@@ -142,6 +149,44 @@
       ],
       evo: { id: "thunderhead", with: "growth" },
     },
+    // ---- signature powers. Each belongs to ONE caster (`exclusive`: never offered to anyone else) and has a mechanic
+    // no other weapon has: summons that shoot (acolyte), a walking tornado that drags enemies in (tempest), a sweeping
+    // beam from the book (sunpriest), a bubble of stopped time (voidwalker), a sustained cone that shoves (pyromancer).
+    choir: {
+      name: "Choir", icon: "🔔", color: "#ffd166", kind: "summon", maxLevel: 8, exclusive: "acolyte",
+      desc: "Spectral cantors hover beside you and sing bolts at whatever comes near. Acolyte only.",
+      base: { cd: 0.5, dmg: 7, count: 2, area: 6, speed: 420, pierce: 0, life: 1.6, knock: 10, homing: 3, fireCd: 0.9 },
+      levels: [ { count: 1 }, { dmg: 3 }, { fireCd: -0.15 }, { count: 1 }, { dmg: 4 }, { fireCd: -0.15 }, { dmg: 5 } ],
+      evo: { id: "seraph", with: "vitality" },
+    },
+    cyclone: {
+      name: "Cyclone", icon: "🌬️", color: "#9fe8ff", kind: "vortex", maxLevel: 8, exclusive: "tempest",
+      desc: "A tornado walks out of your staff into the crowd, drags enemies in and shreds them. Tempest only.",
+      base: { cd: 4.0, dmg: 9, count: 1, area: 70, life: 4.5, speed: 95, pull: 150, knock: 0, tickEvery: 0.2 },
+      levels: [ { life: 1 }, { area: 12 }, { dmg: 4 }, { cd: -0.6 }, { count: 1 }, { area: 16 }, { dmg: 6 } ],
+      evo: { id: "hurricane", with: "area" },
+    },
+    sunbeam: {
+      name: "Sunbeam", icon: "☀️", color: "#fff3c4", kind: "beam", maxLevel: 8, exclusive: "sunpriest",
+      desc: "A searing beam from your book sweeps across the nearest enemy and the crowd behind it. Sun Priest only.",
+      base: { cd: 3.2, dmg: 12, count: 1, area: 18, len: 240, life: 1.6, knock: 1, sweep: 1.2, tickEvery: 0.1 },
+      levels: [ { dmg: 5 }, { life: 0.4 }, { area: 6 }, { cd: -0.4 }, { count: 1 }, { dmg: 8 }, { life: 0.5 } ],
+      evo: { id: "solarflare", with: "growth" },
+    },
+    stasis: {
+      name: "Stasis", icon: "⏳", color: "#c56cff", kind: "stasis", maxLevel: 8, exclusive: "voidwalker",
+      desc: "A bubble of stopped time drops on the crowd that is on you. Nothing inside can move or strike. Voidwalker only.",
+      base: { cd: 3.8, dmg: 12, count: 1, area: 95, life: 2.2, knock: 0, tickEvery: 0.3 },
+      levels: [ { area: 15 }, { life: 0.5 }, { cd: -0.6 }, { dmg: 6 }, { area: 20 }, { life: 0.6 }, { dmg: 10 } ],
+      evo: { id: "eventhorizon", with: "luck" },
+    },
+    flamejet: {
+      name: "Flame Jet", icon: "🔥", color: "#ff7a2f", kind: "flame", maxLevel: 8, exclusive: "pyromancer",
+      desc: "A cone of fire from the ember in your fist. Short reach, relentless, shoves them back. Pyromancer only.",
+      base: { cd: 2.4, dmg: 6, count: 1, area: 20, len: 150, half: 0.42, life: 1.0, knock: 2, tickEvery: 0.08 },
+      levels: [ { dmg: 3 }, { life: 0.25 }, { len: 20 }, { cd: -0.3 }, { dmg: 6 }, { half: 0.08 }, { dmg: 6 } ],
+      evo: { id: "inferno", with: "might" },
+    },
   };
 
   // --------------------------- EVOLUTIONS ---------------------------
@@ -171,6 +216,21 @@
     thunderhead: { name: "Thunderhead", icon: "🌩️", color: "#fff176", kind: "lightning", from: "lightning", with: "growth",
       desc: "Triple lightning strikes, endlessly.", hint: "Max the Lightning and hold Growth.",
       base: { cd: 1.0, dmg: 85, count: 3, area: 75, knock: 40 } },
+    seraph: { name: "Seraph", icon: "👼", color: "#fff3c4", kind: "summon", from: "choir", with: "vitality",
+      desc: "Four winged cantors sing piercing lances — and every kill they score heals you.", hint: "Max the Choir and hold Vitality.",
+      base: { cd: 0.3, dmg: 24, count: 4, area: 7, speed: 460, pierce: 1, life: 1.6, knock: 12, homing: 4, fireCd: 0.5, healKill: 1 } },
+    hurricane: { name: "Hurricane", icon: "🌪️", color: "#cfefff", kind: "vortex", from: "cyclone", with: "area",
+      desc: "One vast, long-lived tornado with a pull nothing escapes.", hint: "Max the Cyclone and hold Area.",
+      base: { cd: 4.5, dmg: 22, count: 1, area: 130, life: 7, speed: 80, pull: 240, knock: 0, tickEvery: 0.2, slow: true } },
+    solarflare: { name: "Solar Flare", icon: "🌠", color: "#ffd166", kind: "beam", from: "sunbeam", with: "growth",
+      desc: "Twin beams that sweep wider and set the ground burning where they pass.", hint: "Max the Sunbeam and hold Growth.",
+      base: { cd: 3.0, dmg: 30, count: 2, area: 26, len: 300, life: 2.2, knock: 1, sweep: 1.5, tickEvery: 0.1, burn: true } },
+    eventhorizon: { name: "Event Horizon", icon: "⌛", color: "#e0b3ff", kind: "stasis", from: "stasis", with: "luck",
+      desc: "A wider, longer bubble that bursts when it collapses.", hint: "Max the Stasis and hold Luck.",
+      base: { cd: 4.2, dmg: 40, count: 1, area: 120, life: 4.0, knock: 60, tickEvery: 0.3, burst: 110 } },
+    inferno: { name: "Inferno", icon: "🌋", color: "#ff9f43", kind: "flame", from: "flamejet", with: "might",
+      desc: "A longer, wider jet that leaves the ground burning.", hint: "Max the Flame Jet and hold Might.",
+      base: { cd: 2.6, dmg: 26, count: 1, area: 26, len: 210, half: 0.5, life: 1.8, knock: 3, tickEvery: 0.08, burn: true } },
   };
 
   // ---------------------------- PASSIVES ----------------------------
@@ -227,10 +287,10 @@
       look: { style: "tunic", skin: SKIN.m, hair: "#2f2a26", body: "#3f8f5a", body2: "#2c6a42", accent: "#d9ffd9", hat: "hood", item: "bow", eyes: "dot" },
     },
     acolyte: {
-      id: "acolyte", name: "Acolyte", rarity: "common", cost: 250, req: null, weapon: "bolt",
+      id: "acolyte", name: "Acolyte", rarity: "common", cost: 250, req: null, weapon: "choir",
       tagline: "Reads one page of the grimoire per day.",
-      desc: "Glass cannon in training. Bolts fire faster and you dodge better, but you cannot afford to get cornered.",
-      perks: ["−5% cooldowns", "+5% move speed", "−15% max HP", "Starts with Bolt"],
+      desc: "Glass cannon in training. A choir of spectral cantors hovers round his staff and sings bolts at whatever comes near — he just has to stay out of reach.",
+      perks: ["−5% cooldowns", "+5% move speed", "−15% max HP", "Starts with Choir"],
       mods: { cdMul: 0.95, speedMul: 1.05, hpMul: 0.85 },
       look: { style: "robe", skin: SKIN.l, hair: "#c9c1a8", body: "#6a4bb8", body2: "#4a3390", accent: "#ffd166", hat: "wizard", hatColor: "#4a3390", item: "staff", eyes: "dot" },
     },
@@ -243,12 +303,12 @@
       look: { style: "armor", skin: SKIN.m, hair: "#3a2a1a", body: "#8d9bb5", body2: "#5c6b85", accent: "#4fa3ff", hat: "helmet", hatColor: "#8d9bb5", item: "sword", eyes: "dot" },
     },
     pyromancer: {
-      id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "bomb",
+      id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "flamejet",
       tagline: "Fire solves most problems. The rest need more fire.",
-      desc: "Bigger explosions, thinner skin. Every blast covers a wider area — ideal for clearing the big waves.",
-      perks: ["+15% area", "−10% max HP", "Starts with Bomb"],
+      desc: "A jet of flame from the ember in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
+      perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: SKIN.t, hair: "#1f1a1a", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "bomb", eyes: "dot" },
+      look: { style: "robe", skin: SKIN.t, hair: "#1f1a1a", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "ember", eyes: "dot" },
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "aura",
@@ -267,10 +327,10 @@
       look: { style: "coat", skin: SKIN.l, hair: "#111111", body: "#2b6e5a", body2: "#1d4b3e", accent: "#ffc93c", hat: "tophat", hatColor: "#111111", item: "dice", eyes: "dot" },
     },
     tempest: {
-      id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "orbit",
+      id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "cyclone",
       tagline: "The storm doesn't walk. It arrives.",
-      desc: "Orbiting blades spin in a wide, fast ring. A tempo hero for players who have already seen level 20 once.",
-      perks: ["+15% move speed", "+10% area", "Starts with Orbit"],
+      desc: "Cyclones leave his staff, wander into the crowd and drag it in. A tempo hero for players who have already seen level 20 once.",
+      perks: ["+15% move speed", "+10% area", "Starts with Cyclone"],
       mods: { speedMul: 1.15, areaMul: 1.1 },
       look: { style: "coat", skin: SKIN.p, hair: "#e9f2ff", body: "#2a6fb0", body2: "#1b4a7c", accent: "#9fe8ff", hat: null, item: "staff", eyes: "glow", eyesColor: "#9fe8ff", cape: "#9fe8ff" },
     },
@@ -291,10 +351,10 @@
       look: { style: "coat", skin: SKIN.l, hair: "#b0452a", body: "#8a6b2f", body2: "#5e4820", accent: "#9fe8ff", hat: "goggles", hatColor: "#3e2723", item: "wrench", eyes: "dot" },
     },
     sunpriest: {
-      id: "sunpriest", name: "Sun Priest", rarity: "epic", cost: 2000, req: "streak5", weapon: "bolt",
+      id: "sunpriest", name: "Sun Priest", rarity: "epic", cost: 2000, req: "streak5", weapon: "sunbeam",
       tagline: "The sun rises because I show up.",
-      desc: "A disciple of the streak. Learns faster, lives longer — the reward for showing up five days straight.",
-      perks: ["+20% XP", "+10% max HP", "Starts with Bolt"],
+      desc: "A disciple of the streak. His book throws a beam of sunlight that sweeps the nearest crowd; he learns faster and lives longer.",
+      perks: ["+20% XP", "+10% max HP", "Starts with Sunbeam"],
       mods: { xpMul: 1.2, hpMul: 1.1 },
       look: { style: "robe", skin: SKIN.m, hair: "#f3e2a0", body: "#f0c04a", body2: "#c4902a", accent: "#fff3c4", hat: "halo", item: "book", eyes: "dot" },
     },
@@ -307,10 +367,10 @@
       look: { style: "armor", skin: SKIN.l, hair: "#fff1b8", body: "#f3e3b0", body2: "#c9a85a", accent: "#ffd166", hat: "crown", item: "sword", eyes: "glow", eyesColor: "#ffd166", cape: "#ffd166", wings: "#fff6d6", aura: "#ffc93c", trail: "#ffd166" },
     },
     voidwalker: {
-      id: "voidwalker", name: "Voidwalker", rarity: "legendary", cost: 0, req: "codexAll", weapon: "lightning",
+      id: "voidwalker", name: "Voidwalker", rarity: "legendary", cost: 0, req: "codexAll", weapon: "stasis",
       tagline: "I have read everything. It read me back.",
-      desc: "The codex is complete; the void noticed. Immense luck and reach, paid for in health.",
-      perks: ["+30% luck", "+15% area", "−10% max HP", "Void trail", "Starts with Lightning"],
+      desc: "The codex is complete; the void noticed. She stops time in a bubble round the thickest crowd. Immense luck and reach, paid for in health.",
+      perks: ["+30% luck", "+15% area", "−10% max HP", "Void trail", "Starts with Stasis"],
       mods: { luck: 0.3, areaMul: 1.15, hpMul: 0.9 },
       look: { style: "robe", skin: "#6c5a9c", hair: null, body: "#1b1530", body2: "#0f0b1e", accent: "#c56cff", hat: "hood", item: "staff", eyes: "glow", eyesColor: "#e0b3ff", cape: "#3a1f5e", aura: "#b06cff", trail: "#c56cff" },
     },
@@ -333,17 +393,17 @@
   OMR.ATTACK = {
     rookie:       { skin: "slash",    origin: "sword",  color: "#e9eefc", trail: "#c9d6ff", sig: {} },
     scout:        { skin: "arrow",    origin: "bow",    color: "#d9ffd9", trail: "#7fdc8a", sig: { speed: 1.12, area: 0.85, pierce: 1 } },
-    acolyte:      { skin: "holyOrb",  origin: "staff",  color: "#ffd166", trail: "#fff3c4", sig: { homing: 2.2 } },
+    acolyte:      { skin: "choirWisp", origin: "staff",  color: "#ffd166", trail: "#fff3c4", sig: { homing: 2.2 } },
     knight:       { skin: "heavySlash", origin: "sword", color: "#c7d2e6", trail: "#4fa3ff", sig: { knock: 1.6, area: 1.12, speed: 0.92 } },
-    pyromancer:   { skin: "firebomb", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: { burn: true } },
+    pyromancer:   { skin: "flameJet", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: {} },
     warden:       { skin: "stoneAura", origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
     gambler:      { skin: "luckyBolt", origin: "hand",  color: "#ffd166", trail: "#7dffb0", sig: { crit: 0.15 } },
-    tempest:      { skin: "stormOrb",  origin: null,    color: "#9fe8ff", trail: "#ffffff", sig: {} },
+    tempest:      { skin: "cyclone",   origin: "staff", color: "#9fe8ff", trail: "#ffffff", sig: {} },
     reaper:       { skin: "sickle",    origin: "scythe", color: "#9cff7a", trail: "#5ad46a", sig: { pierce: 1 } },
     tinkerer:     { skin: "gearbomb",  origin: "hand",   color: "#e0b25a", trail: "#9fe8ff", sig: { count: 1 } },
-    sunpriest:    { skin: "sunburst",  origin: "book",   color: "#fff3c4", trail: "#ffb13d", sig: { pierce: 1 } },
+    sunpriest:    { skin: "sunbeam",   origin: "book",   color: "#fff3c4", trail: "#ffb13d", sig: {} },
     dawnbringer:  { skin: "dawnSlash", origin: "sword",  color: "#ffd166", trail: "#ffffff", sig: { area: 1.18 } },
-    voidwalker:   { skin: "voidStar",  origin: "staff",  color: "#c56cff", trail: "#7a2fd6", sig: { chain: 1 } },
+    voidwalker:   { skin: "stasisBubble", origin: "staff", color: "#c56cff", trail: "#7a2fd6", sig: {} },
     slimeking:    { skin: "gooAura",   origin: null,     color: "#7ee081", trail: "#c8ff6a", sig: {} }
   };
   // hero-local anchor points (match drawHero/drawHeroBody geometry); x is mirrored by facing
@@ -366,31 +426,32 @@
     sword: { item: "sword", anim: "swing", hand: "off" }, knives: { item: "daggers", anim: "fling", hand: "off" },
     arrows: { item: "bow", anim: "draw", hand: "off" }, bolt: { item: "wand", anim: "cast", hand: "off" },
     bomb: { item: "bomb", anim: "throw", hand: "off" }, aura: { item: "orb", anim: "bash", hand: "off" },
-    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null
+    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null,
+    summon: { item: "orb", anim: "cast", hand: "off" }, vortex: { item: "none", anim: "skyward", hand: "off" }, beam: { item: "none", anim: "cast", hand: "off" }, stasis: { item: "none", anim: "skyward", hand: "off" }, flame: { item: "none", anim: "cast", hand: "off" },
   };
   const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
   OMR.KIT = {
     rookie:     { sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bolt: O("daggers", "fling"), bomb: O("rock", "throw"), aura: O("shield", "bash"), lightning: O("none", "skyward") }, // Rock, Steel Dart, Thrown Daggers: what he holds is what he throws
     scout:      { arrows: M("bow", "draw"), sword: M("bow", "swing"), knives: O("daggers", "fling"), bolt: O("bow", "draw"), bomb: O("bomb", "throw"), aura: O("orb", "bash"), lightning: O("none", "skyward") },
-    acolyte:    { bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: M("staff", "cast"), lightning: M("staff", "cast"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    acolyte:    { bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: M("staff", "cast"), lightning: M("staff", "cast"), bomb: O("flask", "throw"), aura: O("orb", "bash"), summon: M("staff", "cast") }, // the Choir gathers round the staff bowl
     knight:     { sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
-    pyromancer: { bomb: M("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") },
+    pyromancer: { flame: M("ember", "cast"), bomb: O("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") }, // the ember in his fist is the jet's source; bombs are lobbed from the free hand
     warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
     gambler:    { lightning: M("dice", "toss"), bolt: M("dice", "toss"), sword: O("cards", "fling"), knives: O("cards", "fling"), arrows: O("cards", "fling"), bomb: O("dice", "toss"), aura: O("orb", "bash") },
-    tempest:    { orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    tempest:    { vortex: M("staff", "cast"), orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("skull", "throw"), aura: O("orb", "bash") },
     tinkerer:   { sword: M("wrench", "swing"), lightning: M("wrench", "cast"), bomb: O("bomb", "throw"), knives: O("gear", "fling"), arrows: O("daggers", "fling"), bolt: O("gear", "fling"), aura: O("none", "bash") },
-    sunpriest:  { bolt: M("book", "cast"), sword: M("book", "cast"), lightning: M("book", "cast"), arrows: M("book", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    sunpriest:  { beam: M("book", "cast"), bolt: M("book", "cast"), sword: M("book", "cast"), lightning: M("book", "cast"), arrows: M("book", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     dawnbringer:{ sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("sun", "throw") },
-    voidwalker: { lightning: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
+    voidwalker: { stasis: M("staff", "cast"), lightning: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     slimeking:  { sword: M("none", "idle"), knives: M("none", "idle"), arrows: M("none", "idle"), bolt: M("none", "idle"), bomb: M("none", "idle"), aura: M("none", "idle"), lightning: M("none", "idle"), orbit: M("none", "idle") }
   };
   for (const kid in OMR.KIT) if (!OMR.KIT[kid].orbit) OMR.KIT[kid].orbit = { item: "none", anim: "idle", hand: "off" }; // orbit: nothing in hand, the orbs circle the hero
   // order in which the free hand picks up something to hold (first owned weapon whose kit says hand:"off")
   OMR.OFF_PRIORITY = ["sword", "knives", "bomb", "arrows", "bolt", "aura", "lightning"];
   // weapons whose attack goes toward a target (the hero turns to face it and the arm motion aims at it); aura/orbit/lightning don't
-  OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1 };
-  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning" };
+  OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1, beam: 1, flame: 1 };
+  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame" };
   /** kit entry for a weapon object (by its base kind) and a hero */
   OMR.kitFor = (heroId, w) => { const kid = w && w.stats ? OMR.KIND_ID[w.stats.kind] : null; return kid ? ((OMR.KIT[heroId] || {})[kid] || OMR.KIT_DEFAULT[kid] || null) : null; };
 

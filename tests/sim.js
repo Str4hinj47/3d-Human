@@ -46,7 +46,7 @@ for (const id in OMR.CHARACTERS) if (!OMR.WEAPONS[OMR.CHARACTERS[id].weapon]) pr
     const L = ch.look;
     if (!["tunic", "robe", "armor", "coat", "slime"].includes(L.style)) problems.push(`hero ${id}: style ${L.style}`);
     if (L.hat && !["bandana", "hood", "wizard", "helmet", "horns", "tophat", "antenna", "goggles", "halo", "crown", null].includes(L.hat)) problems.push(`hero ${id}: hat ${L.hat}`);
-    if (L.item && !["sword", "bow", "staff", "bomb", "shield", "dice", "wrench", "book", "scythe", "none"].includes(L.item)) problems.push(`hero ${id}: item ${L.item}`);
+    if (L.item && !["sword", "bow", "staff", "bomb", "shield", "dice", "wrench", "book", "scythe", "ember", "none"].includes(L.item)) problems.push(`hero ${id}: item ${L.item}`);
     for (const k in ch.mods) if (!["speedMul", "hpMul", "cdMul", "areaMul", "dmgMul", "luck", "xpMul", "armor"].includes(k)) problems.push(`hero ${id}: unknown mod ${k}`);
     for (const c of [L.skin, L.body, L.body2, L.accent, L.hatColor, L.hair, L.cape, L.wings, L.aura, L.trail, L.eyesColor].filter(Boolean)) if (!/^#[0-9a-fA-F]{6}$/.test(c)) problems.push(`hero ${id}: bad color ${c}`);
   }

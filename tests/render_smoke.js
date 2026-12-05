@@ -70,13 +70,19 @@ for (const id of OMR.CHAR_ORDER) {
   const o = G.attackOrigin(sk.origin), od = Math.hypot(o.x, o.y), kind = G.weapons[0].stats.kind;
   if (kind === "slash") { // ground-level arcs: just require the hero's skin + origin offset from centre
     fireOnce(); if (!spawned.some((q) => q.skin === sk.skin)) { sf++; console.log(`ATTACK SKIN ${id}: no skinned slash fired`); } else if (od < 30) { sf++; console.log(`ATTACK SKIN ${id}: slash origin at body centre`); }
-  } else if (kind !== "lightning" && sk.origin) { // bolt / arrows / knives / bomb leave from the hero's origin
+  } else if (kind !== "lightning" && sk.origin && !["vortex", "stasis", "beam", "flame"].includes(kind)) { // bolt / arrows / knives / bomb (and the choir's bolts) leave from the hero's origin
     fireOnce(); const pr = spawned.find((q) => q.skin === sk.skin);
     if (!pr) { sf++; console.log(`ATTACK SKIN ${id}: no skinned projectile fired`); continue; }
     const d = Math.hypot(pr.x - G.player.x, pr.y - G.player.y);
     if (Math.abs(d - od) > 30) { sf++; console.log(`ATTACK SKIN ${id}: projectile spawn d=${d.toFixed(0)} but origin d=${od.toFixed(0)}`); }
     if (pr.y > G.player.y - 20) { sf++; console.log(`ATTACK SKIN ${id}: projectile spawned below hand height (y=${pr.y.toFixed(0)})`); }
     if (sk.origin === "staff" && Math.abs(pr.y - OMR.STAFF_BOWL.y) > 6) { sf++; console.log(`ATTACK SKIN ${id}: bolt did not leave from the staff bowl (y=${pr.y.toFixed(0)} vs ${OMR.STAFF_BOWL.y})`); }
+  } else if (kind === "vortex" || kind === "stasis" || kind === "beam" || kind === "flame") { // the casters' signature powers: a zone (cyclone, stasis) or a sustained field (sunbeam, flame jet), skinned and placed right
+    fireOnce();
+    const ents = kind === "beam" || kind === "flame" ? G.fields : G.zones, ent = ents.find((q) => q.skin === sk.skin);
+    if (!ent) { sf++; console.log(`ATTACK SKIN ${id}: ${kind} power was not created with its skin ${sk.skin}`); continue; }
+    if (kind === "beam" || kind === "flame") { const d = Math.hypot(ent.x - G.player.x, ent.y - G.player.y); if (Math.abs(d - od) > 30 || ent.y > G.player.y - 20) { sf++; console.log(`ATTACK SKIN ${id}: ${kind} starts at (${ent.x.toFixed(0)},${ent.y.toFixed(0)}) not the ${sk.origin} (${o.x.toFixed(0)},${o.y.toFixed(0)})`); } }
+    else if (kind === "stasis" && Math.hypot(ent.x - e.x, ent.y - e.y) > 1) { sf++; console.log(`ATTACK SKIN ${id}: the stasis bubble did not land on the crowd`); }
   } else if (kind === "aura" || kind === "orbit") {
     if (!((sk.skin.endsWith("Aura") && kind === "aura") || (sk.skin === "stormOrb" && kind === "orbit"))) { sf++; console.log(`ATTACK SKIN ${id}: skin ${sk.skin} on a ${kind} weapon`); }
   } else { // lightning (gambler/voidwalker): strike() must theme the bolt particle
@@ -134,15 +140,19 @@ console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_
     if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.25, 1), item, anim, {}, 0, false, 0).hy < -21) { kf++; console.log(`ARM throw/bomb: hand does not dip to the belt pouch for the next bomb`); }
     if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.6, 1), item, anim, {}, 0, false, 0).show < 0.9) { kf++; console.log(`ARM throw/bomb: no new bomb pulled from the pouch`); }
   }
-  // in-run: pyromancer with bomb only → no off-hand item; + sword → whip in the off hand, bombs leave from the throwing hand
+  // in-run: a pyromancer with no weapons holds only his ember (nothing in the off hand); + bomb → the bomb is his free-hand
+  // weapon (the main hand keeps the ember his Flame Jet burns from) and leaves from the throwing (off) hand; + sword → whip in the off hand
   OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = "pyromancer";
   G.startRun("normal", "pyromancer"); G.view = { w: 960, h: 600 }; G.player.x = 0; G.player.y = 0; G.player.face = 1; G.enemies.length = 0; OMR.Input.dx = OMR.Input.dy = 0;
-  G.weapons.length = 0; G.weapons.push(G.makeWeapon("bomb")); G.computeStats();
-  if (G.offWeapon()) { kf++; console.log(`KIT pyromancer: off-hand weapon before any pickup (${G.offWeapon().id})`); }
+  G.weapons.length = 0; G.computeStats();
+  if (G.offWeapon()) { kf++; console.log(`KIT pyromancer: off-hand weapon with no weapons at all (${G.offWeapon().id})`); }
+  if (G.weapons.length === 0) {} // (the main hand always holds look.item — the ember)
+  G.weapons.push(G.makeWeapon("bomb")); G.computeStats();
+  const ob = G.offWeapon(); if (!ob || ob.id !== "bomb") { kf++; console.log(`KIT pyromancer: a picked-up bomb should sit in the off hand (${ob && ob.id})`); }
   const e2 = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: -0.2, dist: 120, force: true }); e2.hp = e2.maxHp = 1e9; e2.vx = e2.vy = 0;
-  spawned.length = 0; fireOnce(); const pr0 = spawned[0]; const rp = OMR.Render.releasePoint("bomb", "throw", true);
-  if (!pr0 || Math.abs(pr0.x - rp[0]) > 8 || Math.abs(pr0.y - rp[1]) > 8) { kf++; console.log(`KIT pyromancer: bomb did not leave from the hand (${pr0 ? pr0.x.toFixed(0) + "," + pr0.y.toFixed(0) : "none"} vs ${rp[0].toFixed(0)},${rp[1].toFixed(0)})`); }
-  if (!(G.hands.main.since < 0.05) || G.hands.main.w !== G.weapons[0]) { kf++; console.log(`KIT pyromancer: main hand did not start its motion on fire`); }
+  spawned.length = 0; fireOnce(); const pr0 = spawned[0]; const rp = OMR.Render.releasePoint("bomb", "throw", false);
+  if (!pr0 || Math.abs(pr0.x - rp[0]) > 8 || Math.abs(pr0.y - rp[1]) > 8) { kf++; console.log(`KIT pyromancer: bomb did not leave from the off hand (${pr0 ? pr0.x.toFixed(0) + "," + pr0.y.toFixed(0) : "none"} vs ${rp[0].toFixed(0)},${rp[1].toFixed(0)})`); }
+  if (!(G.hands.off.since < 0.05) || G.hands.off.w !== G.weapons[0]) { kf++; console.log(`KIT pyromancer: the off hand did not start its motion on fire`); }
   G.weapons.push(G.makeWeapon("sword")); G.computeStats();
   const ow = G.offWeapon(); if (!ow || ow.id !== "sword") { kf++; console.log(`KIT pyromancer: sword pickup did not go to the off hand (${ow && ow.id})`); }
   const ok = OMR.kitFor("pyromancer", ow); if (!ok || ok.item !== "whip" || ok.anim !== "whip" || ok.hand !== "off") { kf++; console.log(`KIT pyromancer: off-hand kit is ${JSON.stringify(ok)}`); }

@@ -62,17 +62,17 @@ Every hero has its own procedurally drawn skin (`look` spec: body style, hat, he
 |---|---|---|---|---|
 | Common | **Rookie** | free | Sword | balanced — the starter |
 | Common | **Scout** | 150 🪙 | Arrows | +10% speed, −10% HP |
-| Common | **Acolyte** | 250 🪙 | Bolt | −5% cooldown, +5% speed, −15% HP |
+| Common | **Acolyte** | 250 🪙 | Choir | −5% cooldown, +5% speed, −15% HP |
 | Rare | **Knight** | 500 🪙 | Sword | +15% HP, −5% speed |
-| Rare | **Pyromancer** | 600 🪙 | Bomb | +15% area, −10% HP |
+| Rare | **Pyromancer** | 600 🪙 | Flame Jet | +15% area, −10% HP |
 | Rare | **Warden** | 700 🪙 | Aura | +40% HP, +1 armor, −10% speed |
 | Rare | **Gambler** | 900 🪙 | Lightning | +25% luck, −10% damage |
-| Epic | **Tempest** | 1500 🪙 + reach Lv 20 | Orbit | +15% speed, +10% area |
+| Epic | **Tempest** | 1500 🪙 + reach Lv 20 | Cyclone | +15% speed, +10% area |
 | Epic | **Reaper's Apprentice** | 1800 🪙 + 3 bosses | Knives | +20% damage, −20% HP |
 | Epic | **Tinkerer** | 1500 🪙 + 10 chests | Bomb | −20% cooldown, −5% HP |
-| Epic | **Sun Priest** | 2000 🪙 + 5-day streak | Bolt | +20% XP, +10% HP |
+| Epic | **Sun Priest** | 2000 🪙 + 5-day streak | Sunbeam | +20% XP, +10% HP |
 | Legendary | **Dawnbringer** | survive until dawn | Sword | +10% dmg/speed/HP, golden trail, wings + aura |
-| Legendary | **Voidwalker** | complete the Codex | Lightning | +30% luck, +15% area, −10% HP, void trail |
+| Legendary | **Voidwalker** | complete the Codex | Stasis | +30% luck, +15% area, −10% HP, void trail |
 | Legendary | **Slime King** | 10 bosses (lifetime) | Aura | +30% HP, +1 armor, −10% speed — you *are* the slime |
 
 Progression curve: a typical first week of play (≈300–900 coins/day) buys the Commons quickly, Rars over a few days, Epics after a milestone, and Legendaries are stories ("I finally got Dawn"). Perks are deliberately small (≤20%) so the starter stays viable and skill dominates. Old saves (Knight/Mage/Ranger/Tank) migrate onto the new roster automatically.
@@ -88,6 +88,15 @@ Progression curve: a typical first week of play (≈300–900 coins/day) buys th
 | 🔪 Knives | Fast projectiles in move direction | 🌪️ **Thousand Cuts** (Speed) — knives in all directions, non-stop |
 | 🪐 Orbit | Orbs circling you | 🕳️ **Gravity Well** (Magnet) — orbs pull gems |
 | ⚡ Lightning | Strike a random enemy on screen | 🌩️ **Thunderhead** (Growth) — 3 strikes |
+
+**Signature powers** (max level 8; each belongs to one caster and is never offered to anyone else — `exclusive` in `OMR.WEAPONS`). Every one is a mechanic the eight generic weapons don't have, so no two casters play alike:
+| Power | Caster | What is mechanically new | Evolution |
+|---|---|---|---|
+| 🔔 Choir | Acolyte | Persistent summons: 2–4 cantors hover round the staff bowl and each sings a homing bolt on its own clock | 👼 **Seraph** (Vitality) — piercing lances; every cantor kill heals 1 HP |
+| 🌬️ Cyclone | Tempest | A tornado *walks* into the crowd, drags enemies into its funnel (bosses resist) and shreds them for ~4.5 s | 🌪️ **Hurricane** (Area) — vast, 7 s, nothing escapes the pull, slows |
+| ☀️ Sunbeam | Sun Priest | A beam from the book that *sweeps* across the target and the crowd behind it; stays in the casting hand | 🌠 **Solar Flare** (Growth) — twin beams, wider sweep, sets the ground burning |
+| ⏳ Stasis | Voidwalker | A bubble of stopped time on the crowd nearest the hero: enemies inside cannot move or strike (bosses are only slowed) | ⌛ **Event Horizon** (Luck) — wider, longer, bursts when it collapses |
+| 🔥 Flame Jet | Pyromancer | A sustained cone from the ember in his fist: short reach, re-aims at the nearest enemy, shoves them back | 🌋 **Inferno** (Might) — longer, wider, leaves burning ground |
 
 ### 4.3 Passives (8, max level 5, 6 slots)
 Might (+dmg), Haste (−cooldown), Vitality (+max HP), Speed (+move), Area (+size), Magnet (+pickup), Growth (+XP), Luck (+crit, better chest odds).

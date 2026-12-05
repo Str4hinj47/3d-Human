@@ -47,6 +47,39 @@
       for (const e of this.enemies) { if (e.dead) continue; if (Math.abs(e.x - p.x) < hw && Math.abs(e.y - p.y) < hh) list.push(e); }
       return list.length ? list[(this.rng() * list.length) | 0] : null;
     },
+    // the on-screen enemy (within `maxD` of the hero) with the most neighbours within `rad` (elites count triple), ties
+    // going to the nearer one: where a Stasis bubble or a Cyclone belongs — the crowd that is actually on you, not a
+    // fresh spawn group at the screen edge
+    crowdPoint(rad, maxD) {
+      const p = this.player, hw = this.view.w / 2, hh = this.view.h / 2, list = [], md2 = (maxD || 1e9) * (maxD || 1e9);
+      for (const e of this.enemies) if (!e.dead && Math.abs(e.x - p.x) < hw && Math.abs(e.y - p.y) < hh) { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy < md2) list.push(e); }
+      if (!list.length) return null;
+      const r2 = rad * rad; let best = list[0], bn = -1e9;
+      for (const e of list) { let n = 0; for (const o of list) { if (o === e) continue; const dx = o.x - e.x, dy = o.y - e.y; if (dx * dx + dy * dy < r2) n += o.elite ? 3 : 1; } const score = n - Math.hypot(e.x - p.x, e.y - p.y) / 400; if (score > bn) { bn = score; best = e; } }
+      return best;
+    },
+    // Choir: the cantors hover round the staff bowl (hero-local ring, so they read as "his" wherever he walks)
+    wispPositions(w) {
+      const p = this.player, st = w.stats, n = st.count, out = [], t = this.time * 1.3;
+      for (let i = 0; i < n; i++) { const a = t + (i / n) * TAU; out.push({ x: p.x + Math.cos(a) * 30, y: p.y - 54 + Math.sin(a) * 4 }); }
+      return out;
+    },
+    choirTick(w, dt) {
+      const st = w.stats;
+      if (!w.wisps || w.wisps.length !== st.count) { const old = w.wisps || []; w.wisps = Array.from({ length: st.count }, (_, i) => old[i] || { cd: i * 0.3, flash: 0 }); } // new cantors join staggered
+      for (const ws of w.wisps) ws.flash -= dt;
+      if (w.cd > 0) return; // the choir gathers (and re-gathers when it grows) after a beat
+      const fireCd = Math.max(0.2, (st.fireCd || 0.9) * this.stats.cdMul), pos = this.wispPositions(w), sk = this.isMainWeapon(w) ? this.attackSkin : null, HS = this.heroStyle();
+      for (let i = 0; i < w.wisps.length; i++) {
+        const ws = w.wisps[i]; ws.cd -= dt; if (ws.cd > 0) continue;
+        const q = pos[i], tgt = this.nearestEnemy(q.x, q.y, 520); if (!tgt) { ws.cd = 0.15; continue; }
+        ws.cd = fireCd * (0.85 + 0.3 * this.rng()); ws.flash = 0.22;
+        const ang = Math.atan2(tgt.y - q.y, tgt.x - q.x) + (this.rng() - 0.5) * 0.25;
+        this.mkProj({ type: "bolt", skin: sk ? sk.skin : "g_summon", style: HS.style, pal: HS.pal, motif: HS.motif, wcol: st.color, x: q.x, y: q.y, vx: Math.cos(ang) * st.speed, vy: Math.sin(ang) * st.speed,
+          dmg: st.dmg, area: st.area, pierce: st.pierce, life: st.life, knock: st.knock, color: HS.pal[0], trail: HS.pal[1], homing: st.homing, healKill: st.healKill || 0, wisp: true });
+        if (i === 0) { const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, { cd: fireCd }, Math.atan2(tgt.y - this.player.y, tgt.x - this.player.x)); OMR.Audio.play("zap", { soft: true }); }
+      }
+    },
 
     // ------------------------------------------------------------------ run lifecycle
     startRun(mode, charId) {
@@ -58,7 +91,7 @@
       this.mode = mode; this.charId = charId; this.endless = false; this.won = false;
       this.time = 0; this.kills = 0; this.level = 1; this.xp = 0; this.xpNeed = C.xpNeed(1); this.coins = 0; this.bossKills = 0;
       this.chestsOpened = 0; this.damageDealt = 0;
-      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.hazards = [];
+      this.enemies = []; this.projs = []; this.eprojs = []; this.gems = []; this.drops = []; this.parts = []; this.texts = []; this.zones = []; this.fields = []; this.hazards = [];
       this.weapons = []; this.passives = {}; this.spawnT = {}; this.waveIdx = 0; this.eventIdx = 0; this.deathT = 30;
       this.shake = 0; this.flash = 0; this.hurtFlash = 0; this.hitStop = 0; this.slowT = 0; this.dyingT = 0;
       this.pendingLevels = 0; this.revivedThisRun = false; this.doubledThisRun = false; this.boss = null; this.combo = 0; this.comboT = 0;
@@ -126,6 +159,7 @@
       const s = this.stats;
       st.dmg = st.dmg * s.dmgMul; st.cd = (st.cd || 0) * s.cdMul; st.area = (st.area || 0) * s.areaMul;
       if (st.orbitR) st.orbitR *= s.areaMul;
+      if (st.len) st.len *= s.areaMul; // reach of the beam / jet
       st.pierce = st.pierce || 0; st.count = st.count || 1; st.life = st.life || 2; st.speed = st.speed || 0; st.knock = st.knock || 0;
       st.color = def.color; st.name = def.name; st.icon = def.icon; st.kind = def.kind;
       return st;
@@ -154,6 +188,7 @@
       this.updateEnemyProjs(g);
       this.updateHazards(g);
       this.updateZones(g);
+      this.updateFields(g);
       this.updateGems(g);
       this.updateDrops(g);
       this.updateFx(dt);
@@ -362,6 +397,7 @@
       for (const e of this.enemies) {
         if (e.dead) continue;
         e.flash -= dt; if (e.slowT > 0) e.slowT -= dt; if (e.spawnT > 0) { e.spawnT -= dt; e.walk += dt; continue; }
+        if (e.frozenT > 0) { e.frozenT -= dt; e.walk += dt * 0.2; continue; } // Stasis: time has stopped for this one
         const def = e.def;
         let dx = p.x - e.x, dy = p.y - e.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
         if (def.wobble && !(e.diveT > 0)) { const s = Math.sin(t * 7 + e.phase) * 0.7; const nx = -dy, ny = dx; dx += nx * s; dy += ny * s; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; }
@@ -509,7 +545,7 @@
       else if (kind === "slam") { this.ring(e.x, e.y + e.r * 0.5, e.r + 26, "#ffb347", 0.3); this.spawnParts(e.x, e.y + e.r * 0.6, 8, "#8a6a4a", 110, 3); this.shake = Math.max(this.shake, 3); OMR.Audio.play("explode"); }
     },
 
-    hitEnemy(e, dmg, kx, ky, crit) {
+    hitEnemy(e, dmg, kx, ky, crit, src) {
       if (e.dead) return;
       e.hp -= dmg; e.flash = 0.07; this.damageDealt += dmg;
       if ((kx || ky) && e.knockMul > 0) { const k = 4 * (crit ? 1.5 : 1) * e.knockMul; e.x += kx * k; e.y += ky * k; }
@@ -517,12 +553,13 @@
       if (this.texts.length < C.MAX_TEXTS && (crit || dmg >= (q === 0 ? 40 : 25) || (q > 0 && this.rng() < 0.3))) this.addText(e.x + (this.rng() - 0.5) * 14, e.y - e.r - 4, Math.round(dmg) + (crit ? "!" : ""), crit ? "#ffd166" : "#ffffff", 0.55, crit ? 17 : 12);
       if (this.parts.length < C.MAX_PARTICLES) this.spawnParts(e.x, e.y, 2, e.def.color, 90, 2);
       OMR.Audio.play("hit", { soft: /slime|bat|ghost|spitter/.test(e.type), metal: /skeleton/.test(e.type) });
-      if (e.hp <= 0) this.killEnemy(e);
+      if (e.hp <= 0) this.killEnemy(e, src);
     },
 
-    killEnemy(e) {
+    killEnemy(e, src) {
       if (e.dead) return;
-      e.dead = true; this.kills++; this.combo++; this.comboT = 2.5;
+      e.dead = true; this.kills++;
+      if (src && src.healKill) this.heal(src.healKill); // Seraph: every cantor kill mends you a little this.combo++; this.comboT = 2.5;
       if (OMR.Director) OMR.Director.onKill(this, e.x, e.y);
       if (this.firstKillAt === null) { this.firstKillAt = this.time; this.checkAchievements(false); }
       const boss = !!e.def.boss;
@@ -557,6 +594,7 @@
           if (this.time - (w.lastPulse || -9) > Math.max(0.5, 2 * Math.PI / Math.max(1, st.count || 1) / Math.max(0.2, st.orbitSpeed || 1))) { w.lastPulse = this.time; const k = OMR.kitFor(this.heroId, w); if (k) this.pulseHand(k.hand, w, { cd: 0 }, null); } continue; }
         w.cd -= dt;
         if (st.kind === "aura") { if (w.cd <= 0) { w.cd = st.cd; this.auraTick(w); } continue; }
+        if (st.kind === "summon") { this.choirTick(w, dt); continue; }
         if (w.cd <= 0) { w.cd = Math.max(0.05, st.cd); this.fire(w); }
       }
     },
@@ -698,6 +736,34 @@
           }
           OMR.Audio.play(sk && sk.skin === "luckyBolt" ? "dice" : "thunder"); break;
         }
+        case "vortex": { // Cyclone: walks out of the staff toward the thickest crowd, dragging enemies with it
+          const c = this.crowdPoint(110, 420), tgt = c || this.nearestEnemy(p.x, p.y, 900);
+          for (let i = 0; i < st.count; i++) {
+            const ox = i ? Math.cos(w.angle + i * 2.1) * 70 : 0, oy = i ? Math.sin(w.angle + i * 2.1) * 70 : 0;
+            this.zones.push({ kind: "vortex", skin, hero: this.heroId, color: st.color, trail: pal[1], pal, motif, x: o0.x, y: o0.y, tx: (tgt ? tgt.x : p.x) + ox, ty: (tgt ? tgt.y : p.y) + oy, r: st.area, life: st.life, maxLife: st.life,
+              dmg: st.dmg, tick: 0, tickEvery: st.tickEvery || 0.2, pull: st.pull || 150, speed: st.speed || 95, slow: !!st.slow, retarget: 0, seed: this.rng() * 100 });
+          }
+          w.angle += 1.7; this.ring(o0.x, o0.y, 28, st.color, 0.3); OMR.Audio.play("whoosh"); break;
+        }
+        case "stasis": { // Stasis: a bubble of stopped time on the thickest crowd
+          const c = this.crowdPoint(120, 340), tgt = c || this.nearestEnemy(p.x, p.y, 900); if (!tgt) { w.cd = 0.4; return; }
+          this.zones.push({ kind: "stasis", skin, hero: this.heroId, color: st.color, trail: pal[1], pal, x: tgt.x, y: tgt.y, r: st.area, life: st.life, maxLife: st.life, dmg: st.dmg, tick: 0, tickEvery: st.tickEvery || 0.3, burst: st.burst || 0, seed: this.rng() * 100 });
+          this.flash = Math.max(this.flash, 0.08); this.flashColor = pal[1]; OMR.Audio.play("magnet"); break;
+        }
+        case "beam": { // Sunbeam: a beam from the book that sweeps across the target (count > 1: a wider, crossing sweep)
+          const sweep = st.sweep || 1.2;
+          for (let i = 0; i < st.count; i++) {
+            const a0 = base + (st.count > 1 ? (i - (st.count - 1) / 2) * 0.9 : 0), dir = i % 2 ? -1 : 1, a1 = a0 - sweep * 0.5 * dir;
+            this.fields.push({ kind: "beam", skin, hero: this.heroId, w, originKey, color: st.color, trail: pal[1], pal, motif, x: o0.x, y: o0.y, ang: a1, ang0: a1, ang1: a0 + sweep * 0.5 * dir,
+              len: st.len || 240, width: st.area, dmg: st.dmg, tick: 0, tickEvery: st.tickEvery || 0.1, life: st.life, maxLife: st.life, burn: !!st.burn, burnT: 0, knock: st.knock || 1, seed: this.rng() * 100 });
+          }
+          OMR.Audio.play("zap"); break;
+        }
+        case "flame": { // Flame Jet: a sustained cone from the ember in the fist, aimed and re-aimed at the nearest enemy
+          this.fields.push({ kind: "jet", skin, hero: this.heroId, w, originKey, color: st.color, trail: pal[1], pal, motif, x: o0.x, y: o0.y, ang: base, len: st.len || 150, half: st.half || 0.42, width: st.area,
+            dmg: st.dmg, tick: 0, tickEvery: st.tickEvery || 0.08, life: st.life, maxLife: st.life, burn: !!st.burn, burnT: 0, knock: st.knock || 2, seed: this.rng() * 100 });
+          OMR.Audio.play("fire"); break;
+        }
       }
     },
     strike(x, y, st, skin, trail, motif, wid) {
@@ -769,12 +835,39 @@
           if (pr.hit && pr.hit.has(e.id)) return;
           const crit = this.rng() < this.stats.crit + (pr.critBonus || 0);
           const kl = Math.hypot(pr.vx, pr.vy) || 1;
-          this.hitEnemy(e, pr.dmg * (crit ? 2 : 1), pr.vx / kl, pr.vy / kl, crit);
+          this.hitEnemy(e, pr.dmg * (crit ? 2 : 1), pr.vx / kl, pr.vy / kl, crit, pr);
           if (pr.chain) { if (!pr.chained) pr.chained = new Set(); pr.chained.add(e.id); this.chainFrom(e, pr); }
           if (pr.pierce > 0) { if (!pr.hit) pr.hit = new Set(); pr.hit.add(e.id); pr.pierce--; } else pr.dead = true;
         });
       }
       if (this.projs.some((p) => p.dead)) this.projs = this.projs.filter((p) => !p.dead);
+    },
+
+    // Sustained directional powers: the Sunbeam (sweeps from the book) and the Flame Jet (aimed cone from the fist).
+    // Both stay anchored to the hand that casts them, tick damage along their reach, and may leave burning ground.
+    updateFields(dt) {
+      for (const f of this.fields) {
+        f.life -= dt; f.tick -= dt;
+        const o = this.attackOrigin(f.originKey, f.w, f.ang); f.x = o.x; f.y = o.y;
+        if (f.kind === "beam") { const u = Math.min(1, Math.max(0, 1 - f.life / f.maxLife)); f.ang = f.ang0 + (f.ang1 - f.ang0) * (u * u * (3 - 2 * u)); } // smoothstep sweep
+        else { // the jet re-aims at the nearest enemy, and the hero keeps facing where it goes
+          const tgt = this.nearestEnemy(f.x, f.y, 320); if (tgt) { let d = Math.atan2(tgt.y - f.y, tgt.x - f.x) - f.ang; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; f.ang += Math.max(-6 * dt, Math.min(6 * dt, d)); }
+          const cx = Math.cos(f.ang); if (cx > 0.2) this.player.face = 1; else if (cx < -0.2) this.player.face = -1; this.faceHold = Math.max(this.faceHold || 0, 0.2);
+        }
+        if (f.tick > 0) continue;
+        f.tick = f.tickEvery;
+        const ux = Math.cos(f.ang), uy = Math.sin(f.ang), hw = f.width * 0.5, tanH = Math.tan(f.half || 0.4);
+        for (const e of this.enemies) {
+          if (e.dead) continue;
+          const dx = e.x - f.x, dy = e.y - f.y, along = dx * ux + dy * uy; if (along < -e.r || along > f.len) continue;
+          const perp = Math.abs(dy * ux - dx * uy), reach = f.kind === "beam" ? hw + e.r * 0.8 : tanH * Math.max(0, along) + 10 + e.r * 0.8; if (perp > reach) continue;
+          const crit = this.rng() < this.stats.crit;
+          this.hitEnemy(e, f.dmg * (crit ? 2 : 1), ux * f.knock, uy * f.knock, crit); // the jet's knock shoves them back out of the flame
+          if (this.parts.length < C.MAX_PARTICLES * 0.5 && this.rng() < 0.3) this.spawnParts(e.x, e.y - 6, 1, f.kind === "beam" ? "#ffffff" : f.trail, 60, 2, true);
+        }
+        if (f.burn) { f.burnT -= f.tickEvery; if (f.burnT <= 0 && this.zones.length < 24) { f.burnT = 0.22; const d = f.len * (0.35 + 0.6 * this.rng()); this.zones.push({ x: f.x + ux * d, y: f.y + uy * d, r: f.kind === "beam" ? 26 : 30, life: 2.2, maxLife: 2.2, dps: f.dmg * 0.9, tick: 0, color: f.kind === "beam" ? "#ffb13d" : "#ff7a2f" }); } }
+      }
+      if (this.fields.some((f) => f.life <= 0)) this.fields = this.fields.filter((f) => f.life > 0);
     },
 
     updateEnemyProjs(dt) {
@@ -789,9 +882,33 @@
     updateZones(dt) {
       for (const z of this.zones) {
         z.life -= dt; z.tick -= dt;
+        if (z.kind === "vortex") { // the tornado walks toward the nearest enemy, dragging everything near into its funnel
+          z.retarget -= dt; if (z.retarget <= 0) { z.retarget = 0.6; const c = this.nearestEnemy(z.x, z.y, 420); if (c) { z.tx = c.x; z.ty = c.y; } }
+          const ddx = z.tx - z.x, ddy = z.ty - z.y, dd = Math.hypot(ddx, ddy); if (dd > 6) { z.x += (ddx / dd) * z.speed * dt; z.y += (ddy / dd) * z.speed * dt; }
+          this.queryGrid(z.x, z.y, z.r * 1.8 + 60, (e) => {
+            if (e.dead || e.def.boss || e.frozenT > 0) return; const ex = z.x - e.x, ey = z.y - e.y, l = Math.hypot(ex, ey) || 1; if (l > z.r * 1.8 + e.r) return;
+            const k = (z.pull * (e.elite ? 0.4 : 1) * dt) / l; e.x += ex * k; e.y += ey * k; if (z.slow) e.slowT = Math.max(e.slowT, 0.3);
+          });
+          if (z.tick <= 0) { z.tick = z.tickEvery; this.queryGrid(z.x, z.y, z.r + 60, (e) => { if (e.dead) return; const ex = e.x - z.x, ey = e.y - z.y, rr = z.r + e.r; if (ex * ex + ey * ey > rr * rr) return; const crit = this.rng() < this.stats.crit, q = this.rng() * TAU; this.hitEnemy(e, z.dmg * (crit ? 2 : 1), Math.cos(q) * 0.4, Math.sin(q) * 0.4 - 0.3, crit); }); }
+          continue;
+        }
+        if (z.kind === "stasis") { // time stops inside; bosses only slow; Event Horizon bursts when it collapses
+          const tickNow = z.tick <= 0;
+          this.queryGrid(z.x, z.y, z.r + 60, (e) => {
+            if (e.dead) return; const ex = e.x - z.x, ey = e.y - z.y, rr = z.r + e.r; if (ex * ex + ey * ey > rr * rr) return;
+            if (e.def.boss) e.slowT = Math.max(e.slowT, 0.25); else e.frozenT = Math.max(e.frozenT || 0, 0.12);
+            if (tickNow) { const crit = this.rng() < this.stats.crit; this.hitEnemy(e, z.dmg * (crit ? 2 : 1), 0, 0, crit); }
+          });
+          if (tickNow) z.tick = z.tickEvery;
+          if (z.life <= 0 && z.burst) {
+            this.ring(z.x, z.y, z.r, z.color, 0.45); this.shake = Math.max(this.shake, 6); OMR.Audio.play("explode");
+            this.queryGrid(z.x, z.y, z.r + 60, (e) => { if (e.dead) return; const ex = e.x - z.x, ey = e.y - z.y, rr = z.r + e.r; if (ex * ex + ey * ey > rr * rr) return; const l = Math.hypot(ex, ey) || 1; this.hitEnemy(e, z.burst, ex / l, ey / l, false); });
+          }
+          continue;
+        }
         if (z.tick <= 0) {
           z.tick = 0.5;
-          this.queryGrid(z.x, z.y, z.r + 60, (e) => { if (e.dead) return; if (Math.hypot(e.x - z.x, e.y - z.y) < z.r + e.r) this.hitEnemy(e, z.dps * 0.5, 0, 0, false); });
+          this.queryGrid(z.x, z.y, z.r + 60, (e) => { if (e.dead) return; if (Math.hypot(e.x - z.x, e.y - z.y) < z.r + e.r) this.hitEnemy(e, z.dps * 0.5, 0, 0, false, z); });
         }
       }
       if (this.zones.some((z) => z.life <= 0)) this.zones = this.zones.filter((z) => z.life > 0);
@@ -838,7 +955,7 @@
         if (def.maxLevel > 1 && w.level < def.maxLevel) push({ kind: "weapon", id: w.id, level: w.level + 1 }, 10);
         if (!noEvo && def.evo && w.level >= def.maxLevel && !this.hasWeapon(def.evo.id) && this.passives[def.evo.with]) push({ kind: "evo", id: def.evo.id, from: w.id }, 1000);
       }
-      if (this.weapons.length < C.WEAPON_SLOTS) for (const id in OMR.WEAPONS) if (!this.hasWeapon(id)) push({ kind: "weapon", id, level: 1 }, 7);
+      if (this.weapons.length < C.WEAPON_SLOTS) for (const id in OMR.WEAPONS) if (!this.hasWeapon(id) && (!OMR.WEAPONS[id].exclusive || OMR.WEAPONS[id].exclusive === this.heroId)) push({ kind: "weapon", id, level: 1 }, 7);
       const pCount = Object.keys(this.passives).length;
       for (const id in this.passives) if (this.passives[id] < OMR.PASSIVES[id].maxLevel) push({ kind: "passive", id, level: this.passives[id] + 1 }, 9);
       if (pCount < C.PASSIVE_SLOTS) for (const id in OMR.PASSIVES) if (!(id in this.passives)) push({ kind: "passive", id, level: 1 }, 6);
