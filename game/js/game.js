@@ -23,9 +23,9 @@
     // ------------------------------------------------------------------ helpers
     defOf(id) { return OMR.WEAPONS[id] || OMR.EVOLUTIONS[id]; },
     hasWeapon(id) { return this.weapons.some((w) => w.id === id); },
-    hand0() { return { since: 9, cd: 0, cdT: 1, alt: 0, w: null }; },
-    // a weapon fired → its hand restarts its motion (which hand / which motion comes from the hero's kit, see OMR.KIT)
-    pulseHand(hand, w, st) { const h = this.hands && this.hands[hand]; if (!h) return; h.since = 0; h.alt ^= 1; h.w = w; h.cdT = (st && st.cd) || 1; },
+    hand0() { return { since: 9, cd: 0, cdT: 1, alt: 0, w: null, aim: 0 }; },
+    // a weapon fired → its hand restarts its motion toward `aim` (which hand / which motion comes from the hero's kit, see OMR.KIT)
+    pulseHand(hand, w, st, aim) { const h = this.hands && this.hands[hand]; if (!h) return; h.since = 0; h.alt ^= 1; h.w = w; h.cdT = (st && st.cd) || 1; if (Number.isFinite(aim)) h.aim = aim; },
     mainWeapon() { return this.weapons.find((w) => w.id === this.startWeaponId || (this.startWeaponEvo && w.id === this.startWeaponEvo)) || null; },
     // the weapon currently carried in the free hand: the hero's starting weapon if its kit says hand:"off" (it keeps its hand),
     // otherwise the first owned weapon (by OMR.OFF_PRIORITY) whose kit entry is hand:"off"
@@ -68,7 +68,8 @@
       this.prevBest = S.best.time || 0;
       const ch = OMR.CHARACTERS[charId];
       this.look = ch.look; this.attackT = 0; this.attackAim = 0; this.attackSkin = OMR.ATTACK[charId] || OMR.ATTACK.rookie; this.heroId = charId;
-      this.hands = { main: this.hand0(), off: this.hand0() }; // per-hand motion clocks (see Render.armPose): since = s since that hand's weapon fired, cd = s until it can fire again
+      this.hands = { main: this.hand0(), off: this.hand0() }; // per-hand motion clocks (see Render.armPose): since = s since that hand's weapon fired, cd = s until it can fire again, aim = where its last attack went
+      this.faceHold = 0; // directional attacks turn the hero toward the target; movement only re-steers facing once this runs out
       this.player = { x: 0, y: 0, r: C.PLAYER.radius, hp: 100, maxHp: 100, dirX: 1, dirY: 0, face: 1, walk: 0, moving: false, hurtT: 0, invuln: 0, iframes: 0 };
       this.weapons.push(this.makeWeapon(ch.weapon));
       this.startWeaponId = ch.weapon; this.startWeaponEvo = (OMR.WEAPONS[ch.weapon].evo || {}).id || null; // evolved main weapon keeps the hero's attack skin
@@ -164,9 +165,10 @@
       let dx = inp.dx, dy = inp.dy; const len = Math.hypot(dx, dy);
       if (len > 0.01) {
         dx /= len; dy /= len; p.dirX = dx; p.dirY = dy; p.moving = true;
-        if (dx > 0.15) p.face = 1; else if (dx < -0.15) p.face = -1;
+        if (this.faceHold <= 0) { if (dx > 0.15) p.face = 1; else if (dx < -0.15) p.face = -1; } // while a directional attack is steering, the hero keeps facing its target
         p.walk += dt * 11;
       } else p.moving = false;
+      if (this.faceHold > 0) this.faceHold -= dt;
       if (this.attackT > 0) this.attackT = Math.max(0, this.attackT - dt * 3.4); // ~0.3s swing
       if (this.hands) for (const k of ["main", "off"]) { const h = this.hands[k]; h.since = Math.min(9, h.since + dt); h.cd = h.w ? Math.max(0, h.w.cd) : 0; if (h.w && h.w.stats) h.cdT = h.w.stats.cd || 1; }
       const sp = C.PLAYER.speed * this.stats.speedMul;
@@ -396,7 +398,8 @@
       const p = this.player;
       for (const w of this.weapons) {
         const st = w.stats;
-        if (st.kind === "orbit") { w.angle += st.orbitSpeed * dt; this.orbitHits(w); if (st.pull) this.pullGems(w); continue; }
+        if (st.kind === "orbit") { w.angle += st.orbitSpeed * dt; this.orbitHits(w); if (st.pull) this.pullGems(w); // the hero twirls the focus each time the orbs come round
+          if (this.time - (w.lastPulse || -9) > Math.max(0.5, 2 * Math.PI / Math.max(1, st.count || 1) / Math.max(0.2, st.orbitSpeed || 1))) { w.lastPulse = this.time; const k = OMR.kitFor(this.heroId, w); if (k) this.pulseHand(k.hand, w, { cd: 0 }, null); } continue; }
         w.cd -= dt;
         if (st.kind === "aura") { if (w.cd <= 0) { w.cd = st.cd; this.auraTick(w); } continue; }
         if (w.cd <= 0) { w.cd = Math.max(0.05, st.cd); this.fire(w); }
@@ -441,16 +444,16 @@
     mkProj(o) { o.hit = null; o.dead = false; o.retarget = 0; o.target = null; o.chained = null; this.projs.push(o); return o; },
 
     // Where a projectile leaves the hero: skin origin (hero-local px) → world, mirrored by facing, scaled by look.scale.
-    attackOrigin(kind, w) {
+    attackOrigin(kind, w, aim) {
       const p = this.player, sk = this.attackSkin || OMR.ATTACK.rookie;
       const o = (kind && OMR.ATTACK_ORIGIN[kind]) || (sk.origin && OMR.ATTACK_ORIGIN[sk.origin]) || [0, -20];
       const S = (this.look && this.look.scale) || 1, f = p.face || 1;
       let x = o[0], y = o[1];
-      // thrown / flung / cast items leave from the hand that performs the motion (see Render.armPose), so the projectile
-      // visibly departs the fist at release; blades/bows/staves keep their bespoke focal points.
+      // thrown / flung / cast items leave from the hand that performs the motion (see Render.armPose), at the point it
+      // reaches when swinging toward `aim`, so the projectile visibly departs the fist toward the target; blades/bows/staves keep their focal points.
       const kit = w ? OMR.kitFor(this.heroId, w) : null;
       if (kit && ["throw", "fling", "toss", "skyward", "cast", "bash", "whip"].includes(kit.anim) && OMR.Render && OMR.Render.releasePoint) {
-        const hp = OMR.Render.releasePoint(kit.item, kit.anim, kit.hand === "main");
+        const hp = OMR.Render.releasePoint(kit.item, kit.anim, kit.hand === "main", aim || 0);
         if (hp) { x = hp[0]; y = hp[1]; }
       }
       return { x: p.x + x * S * f, y: p.y + y * S };
@@ -472,15 +475,21 @@
         knock: this.sig("knock", st0.knock), homing: this.sig("homing", st0.homing), chain: this.sig("chain", st0.chain),
         count: this.sig("count", st0.count), burn: this.sig("burn", st0.burn), critBonus: this.sig("crit", st0.critBonus || 0)
       });
-      const o0 = this.attackOrigin(isMain && sk.origin ? sk.origin : HS.origin, w);
+      const originKey = isMain && sk.origin ? sk.origin : HS.origin;
       const skin = sk ? sk.skin : "g_" + st.kind; // "g_<kind>" → Render.drawGenericProj (style-shaped)
       const pal = HS.pal, motif = HS.motif, wcol = st0.color;
-      // Auto-aim: directional weapons target the nearest enemy; fall back to movement direction.
-      const aim = this.nearestEnemy(p.x, p.y, 560);
-      const base = aim ? Math.atan2(aim.y - o0.y, aim.x - o0.x) : Math.atan2(p.dirY, p.dirX);
+      // Auto-aim: directional weapons target the nearest enemy (bombs: the enemy they will actually be lobbed at); fall back to movement direction.
+      let bombTarget = null;
+      if (st.kind === "bomb") { bombTarget = this.randomEnemyOnScreen() || this.nearestEnemy(p.x, p.y, 900); if (!bombTarget) { w.cd = 0.3; return; } }
+      const oAim = this.attackOrigin(originKey, w, 0), tgt = bombTarget || this.nearestEnemy(p.x, p.y, st.kind === "bolt" ? 800 : 560);
+      const base = tgt ? Math.atan2(tgt.y - oAim.y, tgt.x - oAim.x) : Math.atan2(p.dirY, p.dirX);
+      // The hero turns toward what they are attacking (unless it is straight above/below), and keeps facing it for a while,
+      // so the arm swings the way the attack goes. Auras, orbits and sky-lightning are not directional.
+      if (OMR.DIRECTIONAL[st.kind]) { this.faceHold = 1.5; const cx = Math.cos(base); if (cx > 0.2) p.face = 1; else if (cx < -0.2) p.face = -1; }
+      const o0 = this.attackOrigin(originKey, w, base);
       // Attack animation: let the current swing finish before re-triggering, so many weapons don't strobe.
       if ((this.attackT || 0) < 0.55) { this.attackT = 1; this.attackAim = base; this.attackFlip = !this.attackFlip; } // alternate cuts for the sword combo
-      const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, st); // the hand holding this weapon starts its motion
+      const kit = OMR.kitFor(this.heroId, w); if (kit) this.pulseHand(kit.hand, w, st, base); // the hand holding this weapon starts its motion toward the target
       switch (st.kind) {
         case "slash": {
           for (let i = 0; i < st.count; i++) {
@@ -515,8 +524,7 @@
           OMR.Audio.play("knife"); break;
         }
         case "bomb": {
-          const target = this.randomEnemyOnScreen() || this.nearestEnemy(p.x, p.y, 900);
-          if (!target) { w.cd = 0.3; break; }
+          const target = bombTarget;
           for (let i = 0; i < st.count; i++) {
             const ang = w.angle + i * 2.1; w.angle += 1.3;
             const tx = target.x + Math.cos(ang) * (i ? 60 : 0), ty = target.y + Math.sin(ang) * (i ? 60 : 0);

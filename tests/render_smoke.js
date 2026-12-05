@@ -146,6 +146,28 @@ console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_
   const ok = OMR.kitFor("pyromancer", ow); if (!ok || ok.item !== "whip" || ok.anim !== "whip" || ok.hand !== "off") { kf++; console.log(`KIT pyromancer: off-hand kit is ${JSON.stringify(ok)}`); }
   for (let i = 0; i < 120; i++) G.step(1 / 60);
   if (!(G.hands.off.w)) { kf++; console.log(`KIT pyromancer: the whip hand never fired`); }
+  // the swing goes where the damage goes: the hero turns to the target's side, the projectile leaves that way, and the
+  // strike/lash follow the aim's vertical part (up target → higher cut end / leash angled up)
+  {
+    const strikeHy = (aim) => OMR.Render.armPose("main", { since: 0.16, cd: 1, cdT: 1, alt: 0, w: { cd: 1 }, aim }, "sword", "swing", {}, 0, false, 0).hy;
+    if (!(strikeHy(-Math.PI / 2) < strikeHy(0) - 4 && strikeHy(0) < strikeHy(Math.PI / 2) - 4)) { kf++; console.log(`AIM: the cut does not follow the target up/down (${strikeHy(-Math.PI / 2)}, ${strikeHy(0)}, ${strikeHy(Math.PI / 2)})`); }
+    const wtilt = (aim) => OMR.Render.armPose("off", { since: 0.03, cd: 1, cdT: 1, alt: 0, w: { cd: 1 }, aim }, "whip", "whip", {}, 0, false, 0).whip.tilt;
+    if (!(wtilt(-Math.PI / 2) < -0.9 && wtilt(Math.PI / 2) > 0.9)) { kf++; console.log(`AIM: the whip lash does not follow the target up/down`); }
+    for (const [hero, ids, wid] of [["knight", ["sword"], "sword"], ["pyromancer", ["bomb", "sword"], "sword"], ["reaper", ["knives"], "knives"], ["acolyte", ["bolt"], "bolt"], ["scout", ["arrows"], "arrows"], ["tinkerer", ["bomb"], "bomb"]]) {
+      OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = hero; G.startRun("normal", hero); G.view = { w: 960, h: 600 }; G.player.x = 0; G.player.y = 0; G.enemies.length = 0; OMR.Input.dx = OMR.Input.dy = 0;
+      G.weapons.length = 0; for (const id of ids) G.weapons.push(G.makeWeapon(id)); G.computeStats();
+      for (const side of [-1, 1]) { // target on the left, then on the right
+        G.enemies.length = 0; G.player.face = -side; G.faceHold = 0; G.projs.length = 0; spawned.length = 0; for (const w of G.weapons) w.cd = 0;
+        const e = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: side < 0 ? Math.PI - 0.3 : 0.3, dist: 120, force: true }); e.hp = e.maxHp = 1e9; e.vx = e.vy = 0;
+        for (let i = 0; i < 4; i++) G.step(1 / 60);
+        const pr = spawned.find((q) => q.type !== "c") || G.projs.find((q) => q.vx === undefined || Math.hypot(q.vx, q.vy) > 0);
+        if (G.player.face !== side) { kf++; console.log(`AIM ${hero}/${wid}: target on the ${side < 0 ? "left" : "right"} but the hero faces ${G.player.face}`); }
+        if (!pr) { kf++; console.log(`AIM ${hero}/${wid}: nothing fired toward the ${side < 0 ? "left" : "right"}`); continue; }
+        const goes = pr.vx !== undefined ? Math.sign(pr.vx) || 1 : Math.sign(pr.tx - G.player.x) || 1;
+        if (goes !== side) { kf++; console.log(`AIM ${hero}/${wid}: the attack goes ${goes < 0 ? "left" : "right"} while the target is on the ${side < 0 ? "left" : "right"}`); }
+      }
+    }
+  }
   global.__kf = kf; console.log(kf ? `ARTICULATED HEROES: ${kf} failures` : `ARTICULATED HEROES: ${OMR.CHAR_ORDER.length} heroes × ${KINDS.length} weapons have a kit; every motion anticipates → releases → reloads; thrown items leave from the hand; off-hand pickup works (pyromancer + sword → flaming whip)`);
 }
 

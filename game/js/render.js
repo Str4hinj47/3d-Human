@@ -395,12 +395,12 @@
     },
     // Where a projectile leaves the hero: the hand position at the release frame of the item's motion (hero-local units, facing +x).
     // Staff/book/bow keep their classic focal points via OMR.ATTACK_ORIGIN (tests assert the staff bowl).
-    releasePoint(item, anim, near) {
-      if (item === "staff") return [OMR.STAFF_BOWL.x, OMR.STAFF_BOWL.y]; // the bolt leaves the bowl, not the fist
+    releasePoint(item, anim, near, aim) {
+      if (item === "staff") { const t = Math.max(-1, Math.min(1, Math.sin(aim || 0))); return [OMR.STAFF_BOWL.x, OMR.STAFF_BOWL.y + 6 * t]; } // the bolt leaves the bowl, not the fist
       if (item === "book") return [14, -30];
-      if (item === "bow") return [14, -22];
+      if (item === "bow") return [14, -22 + 6 * Math.max(-1, Math.min(1, Math.sin(aim || 0)))];
       if (item === "whip") return null; // the whip strike is drawn from the hand, its hit circle from the hero (OMR.ATTACK_ORIGIN.sword)
-      const hand = this.armPose(near ? "main" : "off", { since: anim === "throw" ? 0.03 : anim === "fling" || anim === "toss" ? 0.05 : anim === "whip" ? 0.1 : 0.08, cd: 0, cdT: 1, alt: 0, w: null }, item || "none", anim, {}, 0, false, 0);
+      const hand = this.armPose(near ? "main" : "off", { since: anim === "throw" ? 0.03 : anim === "fling" || anim === "toss" ? 0.05 : anim === "whip" ? 0.1 : 0.08, cd: 0, cdT: 1, alt: 0, w: null, aim: aim || 0 }, item || "none", anim, {}, 0, false, 0);
       const hx = hand.hx + Math.cos(hand.rot) * 6, hy = hand.hy + Math.sin(hand.rot) * 6 - (anim === "skyward" ? 4 : 0);
       return [hx, hy];
     },
@@ -414,54 +414,64 @@
       if (mv) { tx += Math.sin(walk + (near ? 0 : Math.PI)) * 2.4; ty += Math.abs(Math.cos(walk)) * 0.4; }
       tx += Math.sin(t * 3 + (near ? 0 : 1.3)) * 0.5; // idle sway
       const since = h ? h.since : 9, cd = h ? h.cd : 0, cdT = h && h.cdT > 0 ? h.cdT : 1, alt = h ? h.alt : 0;
+      // Where this hand's attack goes: the vertical part of its aim (world angle). sin() is the same in mirrored space, so
+      // -1 = straight up … +1 = straight down; the hero faces the target horizontally (Game.faceHold), so the swing and the
+      // projectile leave the same way. Falls back to the last attack aim, then level.
+      const aimA = h && Number.isFinite(h.aim) ? h.aim : (Number.isFinite(o.aim) ? o.aim : 0);
+      const tilt = Math.max(-1, Math.min(1, Math.sin(aimA)));
       // anticipation: ramps up over the last `w` seconds before the weapon is ready — only while a weapon is actually reloading, never during the previous follow-through
       const A = (w) => (h && h.w && cd > 0 ? c01(1 - cd / Math.max(0.05, Math.min(w, cdT * 0.6))) * c01((since - 0.12) / 0.15) : 0); // only while the weapon is actually reloading
       switch (anim) {
         case "throw": { // release → follow-through → hand dips to the belt pouch → the next one appears → raise → cock back behind the head → fire
           const D = Math.max(0.3, Math.min(0.8, cdT * 0.55)), r = since / D;
-          if (since < 0.07) { const k = eo(since / 0.07); tx = Lp(-2, 15, k); ty = Lp(-45, -40, k); rot = Lp(-0.9, 0.5, k); show = 0; bend = k < 0.5 ? -1 : 1; strike = 1 - 0.5 * k; open = true; }
-          else if (r < 0.45) { const k = ss(c01((since - 0.07) / (D * 0.45 - 0.07))); tx = Lp(15, -4, k); ty = Lp(-40, -18, k); rot = Lp(0.5, 0.2, k); show = 0; }
+          if (since < 0.07) { const k = eo(since / 0.07); tx = Lp(-2, 15, k); ty = Lp(-45 + 4 * tilt, -40 + 8 * tilt, k); rot = Lp(-0.9 + 0.3 * tilt, 0.5 + 0.6 * tilt, k); show = 0; bend = k < 0.5 ? -1 : 1; strike = 1 - 0.5 * k; open = true; }
+          else if (r < 0.45) { const k = ss(c01((since - 0.07) / (D * 0.45 - 0.07))); tx = Lp(15, -4, k); ty = Lp(-40 + 8 * tilt, -18, k); rot = Lp(0.5 + 0.6 * tilt, 0.2, k); show = 0; }
           else if (r < 0.62) { const k = ss((r - 0.45) / 0.17); tx = -4; ty = -18 - Math.sin(k * Math.PI) * 1.5; rot = 0.2; show = c01((r - 0.52) / 0.1); } // rummaging in the pouch
           else if (r < 1) { const k = ss((r - 0.62) / 0.38); tx = Lp(-4, 10, k); ty = Lp(-18, -27, k); rot = Lp(0.2, -0.15, k); }
           else { tx = 10; ty = -27; rot = -0.15; }
-          const a = A(0.35); if (a > 0 && r > 0.9) { const k = eo(a); tx = Lp(tx, -2, k); ty = Lp(ty, -45, k); rot = Lp(rot, -0.9, k); bend = Lp(1, -1, a); }
+          const a = A(0.35); if (a > 0 && r > 0.9) { const k = eo(a); tx = Lp(tx, -2, k); ty = Lp(ty, -45 + 4 * tilt, k); rot = Lp(rot, -0.9 + 0.3 * tilt, k); bend = Lp(1, -1, a); }
           break;
         }
         case "swing": { // blades: cocked back over the shoulder (anticipation) → whip forward-down through ~150° (strike) → settle to guard
           const s = c01(since / 0.45);
-          if (s < 0.3) { const k = ei(s / 0.3); tx = Lp(-2, 14, k); ty = Lp(-43, -30, k) + (alt ? 6 : 0); rot = (-1.1 + 2.65 * k) * (alt ? 0.85 : 1); strike = Math.sin(k * Math.PI); bend = k < 0.5 ? -1 : 1; open = k > 0.2 && k < 0.9; }
-          else if (s < 1) { const k = ss((s - 0.3) / 0.7); tx = Lp(14, rest[0], k); ty = Lp(-30 + (alt ? 6 : 0), rest[1], k); rot = (alt ? 1.3 : 1.55) * (1 - k); strike = 0.3 * (1 - k); }
-          else { const a = A(0.35); if (a > 0) { const k = eo(a); tx = Lp(rest[0], -2, k); ty = Lp(rest[1], -43 + (alt ? 7 : 0), k); rot = Lp(this.restRot(item, near), alt ? -0.9 : -1.1, k); bend = Lp(1, -1, a); } }
+          // the cut ends where the target is: the blade's end direction follows the aim (positive rot = clockwise = tip down),
+          // so a target above ends with the blade pointing forward-up, one below with a low sweep; the wind-up mirrors it
+          const ry = 7 * tilt, rr = 0.75 * Math.asin(tilt);
+          if (s < 0.3) { const k = ei(s / 0.3); tx = Lp(-2, 14, k); ty = Lp(-43 + 5 * tilt, -30 + ry, k) + (alt ? 6 : 0); rot = (-1.1 + 0.3 * tilt + 2.65 * k) * (alt ? 0.85 : 1) + rr * k; strike = Math.sin(k * Math.PI); bend = k < 0.5 ? -1 : 1; open = k > 0.2 && k < 0.9; }
+          else if (s < 1) { const k = ss((s - 0.3) / 0.7); tx = Lp(14, rest[0], k); ty = Lp(-30 + ry + (alt ? 6 : 0), rest[1], k); rot = ((alt ? 1.3 : 1.55) + rr) * (1 - k); strike = 0.3 * (1 - k); }
+          else { const a = A(0.35); if (a > 0) { const k = eo(a); tx = Lp(rest[0], -2, k); ty = Lp(rest[1], -43 + 5 * tilt + (alt ? 7 : 0), k); rot = Lp(this.restRot(item, near), (alt ? -0.9 : -1.1) + 0.3 * tilt, k); bend = Lp(1, -1, a); } }
           trail = ["sword", "scythe", "wrench", "bow", "javelin"].includes(item) ? strike : 0;
           break;
         }
         case "whip": { // lash: the arm whips forward, the crack travels down the whip (see heroWhip)
           const q = c01(since / 0.12), f = c01((since - 0.12) / 0.45), a = since > 0.4 ? A(0.35) : 0;
-          if (since < 0.12) { const k = ei(q); tx = Lp(-10, 16, k); ty = Lp(-38, -31, k); strike = Math.sin(k * Math.PI * 0.8); bend = -1; open = true; }
-          else if (f < 1) { const k = ss(f); tx = Lp(16, rest[0], k); ty = Lp(-31, rest[1], k); strike = 0.3 * (1 - k); }
+          if (since < 0.12) { const k = ei(q); tx = Lp(-10, 16, k); ty = Lp(-38, -31 + 7 * tilt, k); strike = Math.sin(k * Math.PI * 0.8); bend = -1; open = true; }
+          else if (f < 1) { const k = ss(f); tx = Lp(16, rest[0], k); ty = Lp(-31 + 7 * tilt, rest[1], k); strike = 0.3 * (1 - k); }
           if (a > 0) { const k = eo(a); tx = Lp(tx, -10, k); ty = Lp(ty, -38, k); bend = -1; }
-          whip = { a, q, f };
+          whip = { a, q, f, tilt };
           break;
         }
         case "draw": { // bow: held out toward the target; the string is drawn during anticipation and snaps on release
-          const a = A(0.4); tx = 14 + (mv ? Math.sin(walk) * 1.5 : 0); ty = -24 - 2 * a; rot = 0; pull = a;
+          const a = A(0.4); tx = 14 + (mv ? Math.sin(walk) * 1.5 : 0); ty = -24 + 6 * tilt - 2 * a; rot = 0.55 * tilt; pull = a; // the bow tilts toward the target
           if (since < 0.14) { const k = since / 0.14; tx += 2 * (1 - k); pull = 0; strike = 1 - k; open = true; }
           break;
         }
         case "cast": { // staff / book / wand / raised blade: drawn back and up as the cooldown runs down, thrusts forward on release with a flash at the focus
-          const a = A(0.35); tx -= 2.5 * a; ty -= 4 * a; rot -= 0.4 * a;
-          if (since < 0.28) { const k = Math.sin(c01(since / 0.28) * Math.PI); tx += 5 * k; ty -= 4 * k; rot -= 0.35 * k; flash = k; strike = k; open = k > 0.5; }
+          const ca = 0.5 * Math.asin(tilt); // the focus leans toward the target (up → tip forward-up)
+          const a = A(0.35); tx -= 2.5 * a; ty += (-4 + 5 * tilt) * a; rot -= 0.4 * a - ca * a;
+          if (since < 0.28) { const k = Math.sin(c01(since / 0.28) * Math.PI); tx += 5 * k; ty += (-4 + 7 * tilt) * k; rot -= 0.35 * k - ca * k; flash = k; strike = k; open = k > 0.5; }
           break;
         }
         case "bash": { // shield / orb: held up in guard, pushed forward on the pulse
           if (item === "shield") { tx = 9; ty = -25; rot = -0.15; }
-          if (since < 0.3) { const k = Math.sin(c01(since / 0.3) * Math.PI); tx += 6 * k; ty -= 2 * k; strike = k; }
-          const a = A(0.3); tx -= 3.5 * a; ty -= 1 * a; break;
+          if (since < 0.3) { const k = Math.sin(c01(since / 0.3) * Math.PI); tx += 6 * k; ty += (-2 + 7 * tilt) * k; strike = k; }
+          const a = A(0.3); tx -= 3.5 * a; ty += (-1 + 4 * tilt) * a; break;
         }
         case "fling": case "toss": { // cards / daggers / dice: cocked by the ear, flicked forward, another one is ready right after
-          const a = A(0.3); if (a > 0 && since > 0.25) { const k = eo(a); tx = Lp(tx, -1, k); ty = Lp(ty, -37, k); rot = Lp(this.restRot(item, near), -0.8, k); bend = Lp(1, -1, a); }
-          if (since < 0.1) { const k = eo(since / 0.1); tx = Lp(-1, 14, k); ty = Lp(-37, -30, k); rot = Lp(-0.8, 0.5, k); show = 0; bend = 1; strike = 1 - k; }
-          else if (since < 0.35) { const k = ss((since - 0.1) / 0.25); tx = Lp(14, rest[0], k); ty = Lp(-30, rest[1], k); rot = Lp(0.5, this.restRot(item, near), k); show = c01((since - 0.22) / 0.12); }
+          const fa = 0.7 * Math.asin(tilt); // flung items point where they go: up → the blades/cards tilt up
+          const a = A(0.3); if (a > 0 && since > 0.25) { const k = eo(a); tx = Lp(tx, -1, k); ty = Lp(ty, -37 + 3 * tilt, k); rot = Lp(this.restRot(item, near), -0.8 - 0.3 * tilt, k); bend = Lp(1, -1, a); }
+          if (since < 0.1) { const k = eo(since / 0.1); tx = Lp(-1, 14, k); ty = Lp(-37 + 3 * tilt, -30 + 7 * tilt, k); rot = Lp(-0.8 - 0.3 * tilt, 0.5 + fa, k); show = 0; bend = 1; strike = 1 - k; }
+          else if (since < 0.35) { const k = ss((since - 0.1) / 0.25); tx = Lp(14, rest[0], k); ty = Lp(-30 + 7 * tilt, rest[1], k); rot = Lp(0.5 + fa, this.restRot(item, near), k); show = c01((since - 0.22) / 0.12); }
           break;
         }
         case "skyward": { // lightning: the free hand rises to the sky, a spark jumps from the palm, the arm drops
@@ -687,11 +697,11 @@
           glow(13, -22, 3, s);
           break;
         case "bow":
-          ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(2, 0, 13, -Math.PI / 2.1, Math.PI / 2.1); ctx.stroke();
-          ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(2, 0, 13, -Math.PI / 2.1, Math.PI / 2.1); ctx.stroke();
-          ctx.strokeStyle = "rgba(255,220,160,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(2, 0, 14.2, -Math.PI / 2.4, Math.PI / 2.4); ctx.stroke();
-          { const px = 5 - 9 * pull; ctx.strokeStyle = "#e8ecff"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, -12.5); ctx.lineTo(px, 0); ctx.lineTo(5, 12.5); ctx.stroke(); // string bends toward the body while drawn
-            if (pull > 0.05) { ctx.strokeStyle = "#c9a063"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(16, 0); ctx.stroke(); ctx.fillStyle = "#dfe6f5"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(12.5, -1.8); ctx.lineTo(12.5, 1.8); ctx.closePath(); ctx.fill(); } } // nocked arrow
+          ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(-11, 0, 13, -Math.PI / 2.1, Math.PI / 2.1); ctx.stroke(); // limbs centred on the grip (the hand)
+          ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-11, 0, 13, -Math.PI / 2.1, Math.PI / 2.1); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,220,160,0.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-11, 0, 14.2, -Math.PI / 2.4, Math.PI / 2.4); ctx.stroke();
+          { const px = -10 - 9 * pull; ctx.strokeStyle = "#e8ecff"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-10, -12.5); ctx.lineTo(px, 0); ctx.lineTo(-10, 12.5); ctx.stroke(); // string bends toward the body while drawn
+            if (pull > 0.05) { ctx.strokeStyle = "#c9a063"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(14, 0); ctx.stroke(); ctx.fillStyle = "#dfe6f5"; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(10.5, -1.8); ctx.lineTo(10.5, 1.8); ctx.closePath(); ctx.fill(); } } // nocked arrow, pointing where the bow points
           break;
         case "staff":
           // taller shaft so the bowl clears the wizard hat; the hero's bolt spawns from the bowl (see OMR.ATTACK_ORIGIN.staff)
@@ -795,7 +805,7 @@
     // Flaming whip (held in the off hand). 13 braided segments hang from the fist; during the lash a wave travels down the
     // leash and the tip cracks with a flash. ph = { a: anticipation, q: crack progress, f: settle progress }.
     heroWhip(ctx, L, arm, t, OUT) {
-      const ph = arm.whip || { a: 0, q: 0, f: 1 }, N = 13, seg = 3.4, pts = [[arm.hx, arm.hy]];
+      const ph = arm.whip || { a: 0, q: 0, f: 1 }, N = 13, seg = 3.4, pts = [[arm.hx, arm.hy]], tilt = Math.max(-1, Math.min(1, ph.tilt || 0));
       let x = arm.hx, y = arm.hy;
       const lash = ph.q > 0 && ph.q < 1 ? ph.q : 0, settle = ph.q >= 1 ? ph.f : 1;
       for (let i = 0; i < N; i++) {
@@ -805,7 +815,7 @@
         // raised behind the shoulder while cocking, trailing back
         const ant = Math.PI * 0.95 + Math.sin(t * 6) * 0.05 * u;
         // lash: a wave travelling outward — segments snap toward the target ahead, the un-reached tail still trails back
-        const fwd = -0.25 + u * 0.5 + Math.sin(u * Math.PI * 2 - lash * 7) * 0.18 * (1 - lash);
+        const fwd = -0.25 + 0.95 * tilt + u * 0.5 * (1 - Math.abs(tilt) * 0.45) + Math.sin(u * Math.PI * 2 - lash * 7) * 0.18 * (1 - lash); // the lash points at the target
         let ang;
         if (lash > 0) ang = u < lash * 1.1 ? fwd : ant;
         else if (settle < 1) { const k = settle * settle * (3 - 2 * settle); ang = fwd + (rest - fwd) * k + Math.sin(settle * Math.PI * 3) * (1 - settle) * 0.4 * Math.sin(u * Math.PI); }

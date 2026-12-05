@@ -386,6 +386,8 @@
   for (const kid in OMR.KIT) if (!OMR.KIT[kid].orbit) OMR.KIT[kid].orbit = { item: "none", anim: "idle", hand: "off" }; // orbit: nothing in hand, the orbs circle the hero
   // order in which the free hand picks up something to hold (first owned weapon whose kit says hand:"off")
   OMR.OFF_PRIORITY = ["sword", "knives", "bomb", "arrows", "bolt", "aura", "lightning"];
+  // weapons whose attack goes toward a target (the hero turns to face it and the arm motion aims at it); aura/orbit/lightning don't
+  OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1 };
   OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning" };
   /** kit entry for a weapon object (by its base kind) and a hero */
   OMR.kitFor = (heroId, w) => { const kid = w && w.stats ? OMR.KIND_ID[w.stats.kind] : null; return kid ? ((OMR.KIT[heroId] || {})[kid] || OMR.KIT_DEFAULT[kid] || null) : null; };
