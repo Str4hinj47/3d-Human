@@ -205,7 +205,7 @@
       evo: { id: "legion", with: "growth" },
     },
     arclightning: {
-      name: "Arc Lightning", icon: "⚡", color: "#6cc4ff", kind: "chain", maxLevel: 8, exclusive: "gambler",
+      name: "Arc Lightning", icon: "⚡", color: "#9cc2ff", kind: "chain", maxLevel: 8, exclusive: "gambler",
       desc: "An arc leaps from your blade to the nearest enemy, then jumps to the next and the next. Stormcaller only.",
       base: { cd: 1.5, dmg: 12, count: 1, area: 0, chain: 3, jump: 110, range: 260, falloff: 0.8, knock: 20 },
       levels: [ { chain: 1 }, { dmg: 4 }, { cd: -0.15 }, { jump: 15 }, { dmg: 5 }, { chain: 1 }, { dmg: 6 } ],
@@ -261,7 +261,7 @@
     legion: { name: "Slime Legion", icon: "🎖️", color: "#8fffd6", kind: "minion", from: "brood", with: "growth",
       desc: "Armoured subjects in greater numbers — and every one that scores a kill splits in two.", hint: "Max the Royal Brood and hold Growth.",
       base: { cd: 1.1, dmg: 15, count: 6, area: 14, speed: 165, life: 12, knock: 70, hitCd: 0.5, split: true } },
-    chainstorm: { name: "Chain Storm", icon: "🌩️", color: "#bfe9ff", kind: "chain", from: "arclightning", with: "luck",
+    chainstorm: { name: "Chain Storm", icon: "🌩️", color: "#dfe9ff", kind: "chain", from: "arclightning", with: "luck",
       desc: "Every arc forks from its first target and leaps further — a web of lightning across the whole pack.", hint: "Max the Arc Lightning and hold Luck.",
       base: { cd: 1.2, dmg: 14, count: 1, area: 0, chain: 4, fork: 2, jump: 130, range: 300, falloff: 1, knock: 30 } },
   };
@@ -431,7 +431,7 @@
     knight:       { skin: "heavySlash", origin: "sword", color: "#c7d2e6", trail: "#4fa3ff", sig: { knock: 1.6, area: 1.12, speed: 0.92 } },
     pyromancer:   { skin: "flameJet", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: {} },
     warden:       { skin: "briarWard",  origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
-    gambler:      { skin: "chainArc",   origin: "hand",  color: "#6cc4ff", trail: "#ffffff", sig: {} },
+    gambler:      { skin: "chainArc",   origin: "hand",  color: "#9cc2ff", trail: "#ffffff", sig: {} },
     tempest:      { skin: "cyclone",   origin: "staff", color: "#9fe8ff", trail: "#ffffff", sig: {} },
     reaper:       { skin: "sickle",    origin: "scythe", color: "#9cff7a", trail: "#5ad46a", sig: { pierce: 1 } },
     tinkerer:     { skin: "gearbomb",  origin: "hand",   color: "#e0b25a", trail: "#9fe8ff", sig: { count: 1 } },
