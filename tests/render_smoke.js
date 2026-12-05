@@ -6,9 +6,11 @@ global.performance = { now: () => Date.now() };
 // STRICT stub: only real CanvasRenderingContext2D members are allowed → typos throw like a browser would
 const CTX_METHODS = new Set(["arc","arcTo","beginPath","bezierCurveTo","clearRect","clip","closePath","createConicGradient","createImageData","createLinearGradient","createPattern","createRadialGradient","drawFocusIfNeeded","drawImage","ellipse","fill","fillRect","fillText","getImageData","getLineDash","getTransform","isPointInPath","isPointInStroke","lineTo","measureText","moveTo","putImageData","quadraticCurveTo","rect","reset","resetTransform","restore","rotate","save","scale","setLineDash","setTransform","stroke","strokeRect","strokeText","transform","translate"]);
 const CTX_PROPS = new Set(["canvas","direction","fillStyle","filter","font","fontKerning","fontStretch","fontVariantCaps","globalAlpha","globalCompositeOperation","imageSmoothingEnabled","imageSmoothingQuality","letterSpacing","lineCap","lineDashOffset","lineJoin","lineWidth","miterLimit","shadowBlur","shadowColor","shadowOffsetX","shadowOffsetY","strokeStyle","textAlign","textBaseline","textRendering","wordSpacing"]);
-const _bad = []; let ops = 0; // ops = fill/stroke calls made through the stub (proves a drawer actually paints)
+const _bad = []; let ops = 0, ctxDepth = 0; // ops = fill/stroke calls made through the stub (proves a drawer actually paints); ctxDepth = open save()s (a drawer must not leak a transform)
 const ctxStub = () => new Proxy({}, { get: (t, k) => {
   if (k === "fill" || k === "stroke") return () => { ops++; };
+  if (k === "save") return () => { ctxDepth++; };
+  if (k === "restore") return () => { ctxDepth--; };
   if (typeof k === "symbol") return undefined;
   if (k === "canvas") return { width: 300, height: 300, clientWidth: 76, clientHeight: 76, getAttribute: () => 76 };
   if (k === "createRadialGradient" || k === "createLinearGradient" || k === "createConicGradient") return () => ({ addColorStop() {} });
@@ -171,39 +173,41 @@ console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_
   global.__kf = kf; console.log(kf ? `ARTICULATED HEROES: ${kf} failures` : `ARTICULATED HEROES: ${OMR.CHAR_ORDER.length} heroes × ${KINDS.length} weapons have a kit; every motion anticipates → releases → reloads; thrown items leave from the hand; off-hand pickup works (pyromancer + sword → flaming whip)`);
 }
 
-// 4c) per-hero projectile kit: every hero has themed orbit orbs, daggers and arrows (Render.HERO_KIT) — each drawer
-//     draws through the strict ctx stub, and in-game the picked-up orbit / knives / arrows (and both orbit evolutions)
-//     route through the kit for every hero, so nobody falls back to the generic ball / stick.
+// 4c) per-hero projectile kit: every hero has themed drawers for ALL eight weapon kinds (Render.HERO_KIT: orbit orbs,
+//     daggers, arrows, sword swings, bolts, bombs, auras, lightning strikes) — each paints through the strict ctx stub,
+//     and in-game every picked-up weapon (and every evolution) routes through the kit for every hero, so nobody falls back
+//     to the generic ball / stick / arc. The ctx save/restore stack must balance after every draw call.
 let hf = 0; const kitCalls = [];
+const KINDS8 = ["orbit", "knife", "arrow", "slash", "bolt", "bomb", "aura", "strike"], DRAW_A = { orbit: 12, knife: 5, arrow: 6, slash: 80, bolt: 9, bomb: 10, aura: 72, strike: 60 };
 {
-  const origHeroProj = R.heroProj.bind(R); R.heroProj = (ctx, kind, hero) => { const r = origHeroProj(ctx, kind, hero, 6, 1.3, { c1: "#ffffff", c2: "#ffd166", c3: "#ffffff" }, 0, 3); kitCalls.push(hero + ":" + kind); return r; };
+  const origHeroProj = R.heroProj.bind(R); R.heroProj = (ctx, kind, hero) => { const r = origHeroProj(ctx, kind, hero, DRAW_A[kind], 1.3, { c1: "#ffffff", c2: "#ffd166", c3: "#ffffff" }, 0, 3, 0.4, 7.7, 0.6); kitCalls.push(hero + ":" + kind); return r; };
   for (const id of OMR.CHAR_ORDER) {
     const K = R.HERO_KIT[id];
-    for (const kind of ["orbit", "knife", "arrow"]) {
+    for (const kind of KINDS8) {
       if (!K || typeof K[kind] !== "function") { hf++; console.log(`HERO KIT ${id}: no ${kind} drawer`); continue; }
-      const ctx = ctxStub(); ops = 0; try { K[kind](R, ctx, 6, 1.3, { c1: "#ffffff", c2: "#ffd166", c3: "#ffffff" }, 0, 3); } catch (err) { hf++; console.log(`HERO KIT ${id}: ${kind} threw ${err.message}`); continue; }
+      const ctx = ctxStub(); ops = 0; ctxDepth = 0; try { K[kind](R, ctx, DRAW_A[kind], 1.3, { c1: "#ffffff", c2: "#ffd166", c3: "#ffffff" }, 0, 3, 0.4, 7.7, 0.6); } catch (err) { hf++; console.log(`HERO KIT ${id}: ${kind} threw ${err.message}`); continue; }
       if (ops < 2) { hf++; console.log(`HERO KIT ${id}: ${kind} draws nothing`); }
+      if (ctxDepth !== 0) { hf++; console.log(`HERO KIT ${id}: ${kind} leaks ${ctxDepth} ctx.save()`); }
     }
   }
-  const seen = new Set();
-  for (const id of OMR.CHAR_ORDER) for (const wid of ["orbit", "knives", "arrows", "bladesaw", "gravitywell"]) {
+  const ROUTE = { slash: "slash", bolt: "bolt", aura: "aura", bomb: "bomb", lightning: "strike", orbit: "orbit", knives: "knife", arrows: "arrow" }, seen = new Set();
+  for (const id of OMR.CHAR_ORDER) for (const wid of ["sword", "bolt", "aura", "bomb", "lightning", "orbit", "knives", "arrows", "storm", "plague", "meteor", "thunderhead", "bladesaw", "gravitywell"]) {
     OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = id;
     G.startRun("normal", id); G.view = { w: 960, h: 600 }; G.player.x = 0; G.player.y = 0; G.player.face = 1; G.enemies.length = 0;
     G.weapons.length = 0; G.weapons.push(G.makeWeapon(wid)); G.computeStats();
     const e = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: 0, dist: 130, force: true }); e.hp = e.maxHp = 1e9; e.vx = e.vy = 0;
-    kitCalls.length = 0; R.t = 1.3; ops = 0;
-    for (let f = 0; f < 40; f++) { G.weapons[0].cd = 0; G.step(1 / 60); R.drawWeapons(ctxStub(), G, -1e4, -1e4, 1e4, 1e4); }
-    const kind = G.weapons[0].stats.kind, evo = wid === "bladesaw" || wid === "gravitywell";
-    if (G.isMainWeapon(G.weapons[0])) continue; // scout/reaper: their own kind (and its evolution) fires the bespoke attack skin, verified by ATTACK SKINS above
-    if (evo) { if (ops < 2) { hf++; console.log(`HERO KIT ${id}: evolution ${wid} draws nothing`); } continue; } // evolutions keep their own identity (saw disc / gravity orb), not the kit
-    const need = kind === "orbit" ? "orbit" : kind === "knives" ? "knife" : "arrow";
+    if (G.isMainWeapon(G.weapons[0])) continue; // a hero's own kind (and its evolution) uses the bespoke attack skin, verified by ATTACK SKINS above
+    kitCalls.length = 0; R.t = 1.3; ctxDepth = 0;
+    for (let f = 0; f < 60; f++) { G.weapons[0].cd = 0; G.step(1 / 60); R.drawWeapons(ctxStub(), G, -1e4, -1e4, 1e4, 1e4); R.drawParticles(ctxStub(), G); if (ctxDepth !== 0) { hf++; console.log(`HERO KIT ${id}: ${wid} leaks ${ctxDepth} ctx.save() after a frame`); ctxDepth = 0; break; } }
+    if (wid === "bladesaw" || wid === "gravitywell") continue; // orbit evolutions keep their own identity (saw discs / gravity orbs in the hero's colour), not the kit
+    const need = ROUTE[G.weapons[0].stats.kind]; if (!need) { hf++; console.log(`HERO KIT ${id}: ${wid} has kind ${G.weapons[0].stats.kind} with no kit route`); continue; }
     if (!kitCalls.includes(id + ":" + need)) { hf++; console.log(`HERO KIT ${id}: picked-up ${wid} never used the hero's ${need} drawer (calls: ${[...new Set(kitCalls)].join(",") || "none"})`); }
     seen.add(id + ":" + need);
   }
-  if (seen.size < (OMR.CHAR_ORDER.length - 2) * 3) { hf++; console.log(`HERO KIT: only ${seen.size} hero/kind pairs exercised`); } // scout + reaper use bespoke skins for their own kind
+  if (seen.size < (OMR.CHAR_ORDER.length - 2) * 3 + (OMR.CHAR_ORDER.length - 3) * 2) { hf++; console.log(`HERO KIT: only ${seen.size} hero/kind pairs exercised`); } // every hero minus its main weapon (scout/reaper own arrows/knives)
   R.heroProj = origHeroProj;
 }
-console.log(hf ? `HERO KIT: ${hf} failures` : `HERO KIT: ${OMR.CHAR_ORDER.length} heroes × {orbit orbs, daggers, arrows} themed per hero; picked-up orbit/knives/arrows + Bladesaw/Gravity Well route through the kit`);
+console.log(hf ? `HERO KIT: ${hf} failures` : `HERO KIT: ${OMR.CHAR_ORDER.length} heroes × {orbit, daggers, arrows, sword, bolt, bomb, aura, lightning} themed per hero; every picked-up weapon and evolution routes through the kit; ctx stack balanced`);
 global.__hf = hf;
 
 // 5) ambient grade: continuous across the night (no snapping), boss wash eases in/out, dawn differs from night

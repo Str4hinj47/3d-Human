@@ -700,7 +700,7 @@
       }
     },
     strike(x, y, st, skin, trail, motif) {
-      this.bolt(x, y, st.color, skin, trail, motif); this.ring(x, y, st.area, st.color, 0.25); this.flash = Math.max(this.flash, 0.12); this.flashColor = trail || "#fff8c4";
+      this.bolt(x, y, st.color, skin, trail, motif, this.heroId, st.area); this.ring(x, y, st.area, st.color, 0.25); this.flash = Math.max(this.flash, 0.12); this.flashColor = trail || "#fff8c4";
       const cb = (st.critBonus || 0);
       this.queryGrid(x, y, st.area + 60, (e) => {
         if (e.dead) return; const dx = e.x - x, dy = e.y - y, rr = st.area + e.r; if (dx * dx + dy * dy > rr * rr) return;
@@ -969,7 +969,7 @@
       }
     },
     ring(x, y, R, color, life) { if (this.parts.length >= C.MAX_PARTICLES) return; this.parts.push({ type: "ring", x, y, r: 0, R, life, maxLife: life, color }); },
-    bolt(x, y, color, skin, trail, motif) { if (this.parts.length >= C.MAX_PARTICLES + 40) return; this.parts.push({ type: "bolt", x, y, life: 0.2, maxLife: 0.2, color: color || "#fff176", skin: skin || null, trail: trail || null, motif: motif || null, seed: this.rng() * 1000 }); },
+    bolt(x, y, color, skin, trail, motif, hero, area) { if (this.parts.length >= C.MAX_PARTICLES + 40) return; this.parts.push({ type: "bolt", x, y, life: 0.2, maxLife: 0.2, color: color || "#fff176", skin: skin || null, trail: trail || null, motif: motif || null, hero: hero || null, area: area || 60, seed: this.rng() * 1000 }); },
     updateParticles(dt) {
       for (const p of this.parts) {
         p.life -= dt;
