@@ -1,0 +1,30 @@
+{
+  "name": "one-more-run-desktop",
+  "productName": "One More Run",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One More Run — Electron shell that packages the web build for the Epic Games Store (and other app stores)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --dir",
+    "dist:mac": "electron-builder --mac --zip"
+  },
+  "author": "<studio name> <support@example.com>",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yourstudio.onemorerun",
+    "productName": "One More Run",
+    "copyright": "Copyright © 2026 <studio name>",
+    "directories": { "output": "release" },
+    "files": ["main.js", "app/**/*", "package.json"],
+    "asar": false,
+    "npmRebuild": false,
+    "win": { "target": [{ "target": "dir", "arch": ["x64"] }], "icon": "icon.ico" },
+    "mac": { "target": ["zip"], "icon": "icon.png", "category": "public.app-category.games", "identity": null }
+  }
+}

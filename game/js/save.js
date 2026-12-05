@@ -68,7 +68,9 @@
     // Everything unlocked + maxed, so the whole game can be tried without grinding. On when CONFIG.UNLOCK_ALL is set,
     // on the Arena preview host, or with ?unlock=all in the URL. Never on in the normal release paths.
     testBuild() {
-      if (OMR.CONFIG && OMR.CONFIG.UNLOCK_ALL) return true;
+      const C = OMR.CONFIG || {};
+      if (C.UNLOCK_ALL) return true;
+      if (!C.DEV) return false; // release builds (tools/build.js): no URL or preview-host cheats
       try { if (/(^|\.)e2b\.app$/i.test(location.hostname || "")) return true; } catch (e) {}
       try { return /[?&]unlock=all\b/.test(location.search || ""); } catch (e) { return false; }
     },

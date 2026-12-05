@@ -16,7 +16,9 @@
       const kdown = (e) => {
         if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
         this.keys[e.code] = true;
-        if (e.code === "KeyP" || e.code === "Escape") { /* Escape is reserved by portals; P pauses */ if (e.code === "KeyP") OMR.UI.togglePause(); }
+        // P pauses; Space pauses/resumes while playing (Poki asks for Esc or Space); Escape too, but not on CrazyGames (they reserve it)
+        const st = OMR.Game.state, pauseKey = e.code === "KeyP" || (e.code === "Escape" && (!OMR.SDK || OMR.SDK.kind !== "crazygames")) || (e.code === "Space" && (st === "playing" || st === "paused"));
+        if (pauseKey && !e.repeat && !(OMR.SDK && OMR.SDK.adBusy)) OMR.UI.togglePause();
         if (["Digit1", "Digit2", "Digit3"].includes(e.code)) OMR.UI.pickByKey(parseInt(e.code.slice(5)) - 1);
         this.gesture();
       };

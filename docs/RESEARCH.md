@@ -159,7 +159,7 @@ A spoiler-free result format makes sharing *socially safe* and turns every playe
 - Never bind **Esc**; no custom fullscreen button; respect safe-area insets; iOS audio unlock on gesture; `user-select:none`.
 - Initial download ≤ 50 MB (≤ 20 MB for mobile homepage); no external links, no external ads/logins, no other portal's branding or "more games" buttons.
 
-**Poki (SDK v2)** — [sdk.poki.com/html5](https://sdk.poki.com/html5), [requirements](https://https://sdk.poki.com/new-requirements.html):
+**Poki (SDK v2)** — [sdk.poki.com/html5](https://sdk.poki.com/html5), [requirements](https://sdk.poki.com/new-requirements.html):
 - Load `https://game-cdn.poki.com/scripts/v2/poki-sdk.js`; `PokiSDK.init()`.
 - `gameplayStart()` on the player's first input (not on load); `gameplayStop()` on any interruption (pause, menu, level end, cutscene); never twice in succession; nothing fires during ads.
 - `commercialBreak()` **only when exiting a pause / starting a new run** before `gameplayStart()`; `rewardedBreak()` opt-in, one video per reward, mute + disable input during ads.

@@ -1,10 +1,11 @@
-# ONE MORE RUN — browser survivor-like for CrazyGames / Poki
+# ONE MORE RUN — browser survivor-like for Poki / CrazyGames (+ Epic via the desktop wrapper)
 
 > *Survive until dawn. You won't. Try anyway.*
 
 A 10-minute, one-thumb **roguelite survivor game** ("bullet heaven") built with vanilla JavaScript + Canvas 2D — no build step, no external assets, portal-SDK compliant. You only move; your weapons fire themselves. Every level-up is a random 3-way build choice, elites drop chests that explode into upgrades, bosses arrive every 3 minutes, and at **10:00 the sun comes up**. Coins from every run buy permanent upgrades; a Codex tracks undiscovered weapons/passives/evolutions; a seeded **Daily Run** is the same for everyone and shares a spoiler-free result.
 
 ## Documents
+- [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — **the store submission guide**: build targets, Poki compliance checklist + Inspector flow, Epic's native-build path (Electron wrapper / BuildPatchTool), every store asset with its spec, the store copy, the to-do list that only the publisher can do.
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — who plays browser games (CrazyGames / Poki audience data), what portals measure, and the psychology of games people can't put down (variable rewards, near-miss, loss aversion, goal-gradient, Zeigarnik, flow, SDT, peak-end), with sources and case studies (Wordle, Vampire Survivors, Suika).
 - [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) — the design that research produced: pillars, second-by-second hook schedule, content tables, meta-progression, Daily & sharing, a **psychology → mechanic map**, game-feel spec, screens, architecture, portal compliance checklist, ethical guardrails, KPI targets and roadmap.
 - [`docs/ADDICTIVENESS.md`](docs/ADDICTIVENESS.md) — the final engagement pass: research (L4D AI Director, near-miss, endowed progress / goal-gradient, DDA & the 85 % rule, peak-end, dark-pattern regulation), the **Engagement Director** (intensity → pacing cycle, the "most profitable death window", the near-miss generator), the **hook score** (0–100 "addictiveness factor" from player behaviour), every tuning constant and why, verification numbers and the ethics guardrails.
@@ -15,13 +16,18 @@ python3 serve.py 8080        # static server for game/ with Cache-Control: no-st
 # open http://localhost:8080
 ```
 No install, no bundler. Opening `index.html` via `file://` is not supported (use a server).
+
+**Store builds** (`docs/SUBMISSION.md`): `npm run build` → `dist/poki/`, `dist/crazygames/`, `dist/desktop/`, `dist/web/` + one zip per target
+(minified, the portal SDK `<script>` injected first in `<head>`, debug cheats off); `npm run store` → `store/` thumbnails, capsules, screenshots,
+logo, icon and the animated thumbnail, all rendered by the game itself (`tools/storeart.js`).
+`cd desktop && npm install && npm run dist:win` packages the desktop target into the Windows app the Epic Games Store needs.
 Use `serve.py` (or any server that sends `no-store`) rather than `python3 -m http.server`: browsers only
 re-validate the HTML on a normal reload, so a heuristically-cached old `ui.js` + new `index.html` would
 crash boot on a missing element id. Asset URLs are also versioned (`?v=N` in `index.html`) as a second guard;
 bump `v` when shipping a breaking change to the DOM contract.
 
 ## Controls
-WASD / arrow keys, hold the mouse, or drag anywhere on touch (virtual joystick appears under your finger). `P` pauses. `1`/`2`/`3` pick level-up cards. `Space`/`Enter` = "One more run" on the results screen.
+WASD / arrow keys, hold the mouse, or drag anywhere on touch (virtual joystick appears under your finger). `P` / `Space` / `Esc` pause (Esc except on CrazyGames, which reserves it). `1`/`2`/`3` pick level-up cards. `Space`/`Enter` = "One more run" on the results screen. `F11` / `Alt+Enter` = fullscreen in the desktop build.
 
 ## Project layout
 ```
@@ -50,10 +56,11 @@ tests/sim.js          headless Node harness: data-consistency check + bot runs (
 - **Type.** System font stack; 11px uppercase letter-spaced `.label`s for hierarchy; `font-variant-numeric: tabular-nums` on all numbers.
 - Layout references consulted: `ricardo-foundry/canvas-vampire-survivors` scene mockups (card = type label + name + level delta + one effect line; results = 4 stat tiles + build row + 2 buttons). Icons: Lucide (`lucide-icons/lucide`, ISC).
 
-## Portals
-- Zip the **contents of `game/`** (index.html at the root of the archive).
-- The SDK is chosen at runtime from the hosting domain / referrer (`?portal=crazygames|poki|none` overrides). Only one SDK script is ever loaded; without a portal everything is a safe no-op.
-- Implemented per portal rules: `loadingStart/Stop`, deduped `gameplayStart/Stop` (first input / pause / menus / death / tab hidden), midgame ads only between runs, rewarded ads opt-in (Revive, ×2 coins) with reward granted only on success, audio muted + input disabled during ads, no Esc binding, no custom fullscreen, no external links, pause on blur, iOS audio unlock, safe-area insets.
+## Portals and stores
+- **Build, don't zip** — `node tools/build.js [poki|crazygames|desktop|web]` writes `dist/<target>/` and `dist/one-more-run-<target>.zip` (index.html at the root): minified JS/CSS, the portal SDK `<script>` first in `<head>`, `window.OMR_BUILD` flags, no `?v=` busters, data: favicon, both audio formats. It throws on an external URL or an unlisted script. `tests/portal_build.js` builds all four targets and plays each one against a fake SDK (events, ad breaks, rewarded rules, input lock, release hygiene, size budget).
+- In the source the SDK is still chosen at runtime from the hosting domain / referrer (`?portal=crazygames|poki|none` overrides). Only one SDK script is ever loaded; without a portal everything is a safe no-op.
+- Implemented per portal rules: `loadingStart/Stop`, deduped `gameplayStart/Stop` (first input / pause / menus / death / tab hidden), `commercialBreak()` only when the player heads back into gameplay (resume, "one more run") and never on a timer, rewarded ads opt-in (Revive, ×2 coins) with the reward granted only on success, audio muted + input disabled during ads, Esc **and** Space pause (Poki), no custom fullscreen, no external links, pause on blur, iOS audio unlock, safe-area insets, incognito-safe storage.
+- Release builds (`CONFIG.DEV === false`): no `?unlock=all`, no preview-host unlock. Desktop (`desktop/`, Electron): no SDK, no ads, free revive — the native app for the Epic Games Store. Everything store-related: [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
 ## Tuning
 Every number lives in `game/js/config.js` (XP curve, HP/damage/speed scaling, spawn phases, events, weapon/passive/meta tables, **Engagement Director** `OMR.DIRECTOR`). `node tests/sim.js` validates data references and prints bot-run stats (first kill / first level-up / peak enemies / time of death) so balance changes can be compared; `node tests/engagement.js` verifies the Director (death window, pacing cycle, near-miss odds, hook score) with unit checks and Monte-Carlo bot runs.
@@ -101,7 +108,10 @@ node tests/audio_samples.js # sample manifest ↔ folder (Ogg + MP3 twins), deco
 node tests/music_engine.js # scheduler lookahead/step timing, level switches at bar lines (+crash), instrument buffers, routing, degraded-browser fallbacks, NOTE()
 npm install && node tests/dom_flow.js   # real-DOM (jsdom) end-to-end: boot → play → level-ups → chest → pause → death → results (comeback meter, near-miss line, endowed bars, Death's door) → heroes/upgrades/codex → share
 npm install && node tests/dom_pixels.js  # real page + real rasterizer (Skia): asserts every portrait and the game canvas actually has painted pixels
+node tests/portal_build.js # builds all 4 store targets, boots each in jsdom against a fake Poki / CrazyGames SDK: event order, ad breaks, rewarded rules, input lock, release hygiene, size budget
+node tests/desktop_shell.js # the Electron shell against a mock electron: app:// serving, sandbox, navigation lock, fullscreen, crash reload
 npm test                  # all of the above
+npm run store             # store/ — Poki thumbnail + animated thumbnail, Epic logo/capsules/screenshots, desktop icon (game-rendered)
 ```
 
 ## Character sheet (look before you ship)

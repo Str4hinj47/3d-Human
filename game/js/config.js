@@ -4,7 +4,7 @@
    ===================================================================== */
 (function () {
   const OMR = (window.OMR = window.OMR || {});
-  OMR.VERSION = "0.1.0";
+  OMR.VERSION = "1.0.0";
   OMR.TITLE = "ONE MORE RUN";
 
   const TAU = Math.PI * 2;
@@ -12,6 +12,12 @@
   OMR.CONFIG = {
     RUN_LENGTH: 600, // seconds until dawn
     UNLOCK_ALL: false, // TEST BUILD: every hero unlocked, every meta upgrade at max, all feats met, full codex (see Save.testBuild). Keep false for release.
+    // Build / portal flags — tools/build.js writes window.OMR_BUILD into <head> before this file. DEV (the unpacked sources):
+    // the ?unlock=all and preview-host cheats work. PORTAL: the SDK this build talks to ("poki" | "crazygames" | null).
+    // DESKTOP: the Electron build for the app stores — no ads anywhere: the revive is free, the 2× coins button is hidden.
+    DEV: !(window.OMR_BUILD && (window.OMR_BUILD.portal || window.OMR_BUILD.desktop)),
+    PORTAL: (window.OMR_BUILD && window.OMR_BUILD.portal) || null,
+    DESKTOP: !!(window.OMR_BUILD && window.OMR_BUILD.desktop),
     STEP: 1 / 60,
     PLAYER: { hp: 100, speed: 195, radius: 13, pickup: 72 },
     MAX_ENEMIES: 320,

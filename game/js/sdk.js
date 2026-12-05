@@ -1,14 +1,22 @@
-/* sdk.js — portal adapter. Detects CrazyGames / Poki from host, referrer or ?portal=.
-   Every method is a safe no-op when no SDK is present (local preview, other hosts). */
+/* sdk.js — portal adapter (Poki SDK v2 / CrazyGames SDK v3 / none).
+   Which portal a build talks to is fixed at build time (window.OMR_BUILD.portal, written by tools/build.js and set
+   before this file); the unpacked sources fall back to ?portal=, the host or the referrer. Every method is a safe
+   no-op when no SDK is present (local preview, the desktop build for the stores, other hosts), and nothing here ever
+   blocks the game: every call is wrapped and the SDK load times out.
+   Portal rules this file implements (Poki "Requirements", CrazyGames "SDK compliance"):
+   - events never fire twice in succession, and nothing fires while an ad is showing (adBusy → the UI refuses input)
+   - Poki: gameLoadingFinished() when the loading ends, commercialBreak() only when the player shows intent to go back
+     to play (one more run / resume), NO internal ad timer (their system paces ads), rewardedBreak() opt-in only,
+     audio suspended for the whole break, happytime() sparingly */
 (function () {
   const OMR = window.OMR;
 
   function detect() {
     try {
+      const b = window.OMR_BUILD; if (b && (b.portal || b.desktop)) return b.portal || "none";
       const q = new URLSearchParams(location.search).get("portal");
       if (q === "crazygames" || q === "poki" || q === "none") return q;
-      const host = location.hostname || "";
-      const ref = document.referrer || "";
+      const host = location.hostname || "", ref = document.referrer || "";
       if (/crazygames/i.test(host) || /crazygames/i.test(ref)) return "crazygames";
       if (/poki/i.test(host) || /poki\.com/i.test(ref)) return "poki";
     } catch (e) { /* ignore */ }
@@ -28,24 +36,29 @@
 
   const SDK = (OMR.SDK = {
     kind: "none", cg: null, poki: null, ready: false,
-    _playing: false, _adBusy: false, _lastMid: 0,
+    _playing: false, _adBusy: false, _loading: false,
+    get adBusy() { return this._adBusy; }, // the UI checks this: no key or click may reach the game during an ad
 
     async init(timeoutMs) {
       timeoutMs = timeoutMs || 4000;
       const kind = detect();
+      try { document.documentElement.setAttribute("data-portal", kind); } catch (e) {} // CSS keys off it (ad button labels)
       try {
         if (kind === "crazygames") {
-          await withTimeout(loadScript("https://sdk.crazygames.com/crazygames-sdk-v3.js"), timeoutMs);
+          if (!(window.CrazyGames && window.CrazyGames.SDK)) await withTimeout(loadScript("https://sdk.crazygames.com/crazygames-sdk-v3.js"), timeoutMs);
           const CG = window.CrazyGames && window.CrazyGames.SDK;
           if (CG) {
             await withTimeout(CG.init(), timeoutMs);
             this.cg = CG;
+            if (this._loading) { try { CG.game.loadingStart(); } catch (e) {} } // main.js asks for loadingStart() before the SDK exists
             // environment: 'crazygames' | 'local' | 'disabled'
-            const env = await Promise.race([CG.environment, new Promise(r => setTimeout(() => r("local"), 1500))]);
+            const env = await Promise.race([CG.environment, new Promise((r) => setTimeout(() => r("local"), 1500))]);
             this.kind = env === "disabled" ? "none" : "crazygames";
           }
         } else if (kind === "poki") {
-          await withTimeout(loadScript("https://game-cdn.poki.com/scripts/v2/poki-sdk.js"), timeoutMs);
+          // Poki's build has <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"> in <head> (Poki serves it);
+          // the dynamic load is the fallback for the unpacked sources previewed with ?portal=poki
+          if (!window.PokiSDK) await withTimeout(loadScript("https://game-cdn.poki.com/scripts/v2/poki-sdk.js"), timeoutMs);
           if (window.PokiSDK) {
             await withTimeout(window.PokiSDK.init(), timeoutMs);
             this.poki = window.PokiSDK;
@@ -60,8 +73,8 @@
       return this.kind;
     },
 
-    loadingStart() { try { this.cg && this.cg.game.loadingStart(); } catch (e) {} },
-    loadingStop()  { try { this.cg && this.cg.game.loadingStop(); } catch (e) {} },
+    loadingStart() { this._loading = true; try { this.cg && this.cg.game.loadingStart(); } catch (e) {} }, // called before init(): replayed to the SDK once it is up
+    loadingStop()  { this._loading = false; try { this.cg && this.cg.game.loadingStop(); } catch (e) {} try { this.poki && this.poki.gameLoadingFinished(); } catch (e) {} }, // Poki measures conversion-to-play from this
 
     gameplayStart() {
       if (this._playing || this._adBusy) return;
@@ -75,14 +88,13 @@
       try { this.cg && this.cg.game.gameplayStop(); } catch (e) {}
       try { this.poki && this.poki.gameplayStop(); } catch (e) {}
     },
-    happytime() { try { this.cg && this.cg.game.happytime(); } catch (e) {} },
+    happytime() { try { this.cg && this.cg.game.happytime(); } catch (e) {} try { this.poki && this.poki.happytime(); } catch (e) {} },
 
-    // Midgame ad at a natural break (between runs). Returns true if an ad probably played.
+    // A commercial break at a natural break — only ever called when the player has just shown intent to go back to play
+    // ("one more run", "resume"). Poki's system decides whether an ad plays, so this is called every time (no internal
+    // timer, their rule); CrazyGames' SDK paces its midgame ads the same way. Resolves true if an ad probably played.
     async midgame() {
       if (this._adBusy || this.kind === "none") return false;
-      const now = Date.now();
-      if (now - this._lastMid < 90000) return false;
-      this._lastMid = now;
       this.gameplayStop();
       this._adBusy = true;
       OMR.Audio && OMR.Audio.suspendForAd();
@@ -109,8 +121,8 @@
       return shown;
     },
 
-    // Rewarded ad (opt-in). Resolves true only if the video was actually shown.
-    async rewarded() {
+    // Rewarded ad (opt-in: the button says so). Resolves true only if the video was actually shown — never on a guess.
+    async rewarded(size) {
       if (this._adBusy || this.kind === "none") return false;
       this.gameplayStop();
       this._adBusy = true;
@@ -129,7 +141,7 @@
             });
           });
         } else if (this.poki) {
-          success = !!(await this.poki.rewardedBreak(() => {}));
+          success = !!(await this.poki.rewardedBreak(size ? { size } : undefined));
         }
       } catch (e) { console.warn("[SDK] rewarded error", e); success = false; }
       this._adBusy = false;

@@ -48,6 +48,8 @@ b,strong{font-weight:800}
 .btn-ad{background:rgba(143,208,255,.08);border:1px solid rgba(143,208,255,.35);color:var(--ad)}
 .btn-ad:hover{background:rgba(143,208,255,.14)}
 .btn-ad .ic{color:var(--ad)}
+.ad-note{display:none;font-size:.78em;opacity:.85;margin-left:.25em}html[data-portal="poki"] .ad-note,html[data-portal="crazygames"] .ad-note{display:inline} /* the rewarded buttons say "watch an ad" wherever ads exist */
+html[data-portal="none"] .btn-ad{background:rgba(255,201,60,.12);border-color:rgba(255,201,60,.45);color:#ffc93c}html[data-portal="none"] .btn-ad .ic{color:#ffc93c} /* standalone / desktop: a plain revive, no ad to watch */
 .btn-xl{min-height:58px;padding:0 44px;font-size:19px;border-radius:16px;letter-spacing:.02em}
 .btn-icon{width:40px;height:40px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--soft);
   display:inline-flex;align-items:center;justify-content:center;font-size:18px;transition:background .15s,transform .08s}

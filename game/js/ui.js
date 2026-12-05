@@ -102,6 +102,8 @@
     // ---------------------------------------------------------------- run flow
     async startRunFlow(mode, skipAd) {
       const G = OMR.Game;
+      if (OMR.SDK && OMR.SDK.adBusy) return; // an ad is showing: nothing may restart the game under it
+      // "One more run" is the player's intent to keep playing → the portal's commercial break goes right here, before the new run
       if (!skipAd && (G.state === "results" || G.state === "dawn")) { this.show("results"); await OMR.SDK.midgame(); }
       this.hideAll();
       if (G.state === "results" && G.lastResult && !G.lastResult.won && OMR.Engagement) OMR.Engagement.recordRestart();
@@ -116,7 +118,8 @@
     togglePause() { const G = OMR.Game; if (G.state === "playing" || G.state === "levelup") this.pause(); else if (G.state === "paused") this.resumeFlow(); },
     async resumeFlow() {
       const G = OMR.Game; if (G.state !== "paused") return;
-      await OMR.SDK.midgame();
+      if (OMR.SDK && OMR.SDK.adBusy) return;
+      await OMR.SDK.midgame(); // leaving the pause menu back into play: exactly where Poki wants the commercial break
       G.resumeFromPause();
       if (G.state === "levelup") this.show("levelup"); else this.hideAll();
     },
@@ -238,22 +241,34 @@
       this.renderHook(res);
       E["res-ach"].innerHTML = res.ach.map((a, i) => `<div style="animation-delay:${0.4 + i * 0.2}s">${OMR.icon(a.icon)}<span>${a.name} · +${a.coins}</span></div>`).join("");
       E["btn-res-revive"].classList.toggle("hidden", !res.canRevive);
-      E["btn-res-double"].classList.toggle("hidden", !res.canDouble);
+      E["btn-res-double"].classList.toggle("hidden", !res.canDouble || !!(OMR.CONFIG && OMR.CONFIG.DESKTOP)); // the store build has no ads to watch
       E["btn-res-revive"].disabled = false; E["btn-res-double"].disabled = false;
       this.show("results");
       void G;
     },
+    // A rewarded reward is granted ONLY for a shown video. Without a portal SDK: the desktop build gives the revive
+    // (it has no ads), the unpacked preview says so in a toast, a release build on the web grants nothing (an ad blocker
+    // must never pay out — Poki's rule).
+    async _rewarded(size) {
+      if (OMR.SDK && OMR.SDK.adBusy) return false;
+      if (OMR.SDK.kind !== "none") return OMR.SDK.rewarded(size);
+      if (OMR.CONFIG && OMR.CONFIG.DESKTOP) return true;
+      if (OMR.CONFIG && OMR.CONFIG.DEV) { this.toast("No portal SDK — reward granted (dev mode)", true); return true; }
+      return false;
+    },
     async rewardedRevive() {
       const G = OMR.Game, res = G.lastResult; if (!res || !res.canRevive) return;
+      if (OMR.SDK && OMR.SDK.adBusy) return;
       this.el["btn-res-revive"].disabled = true;
-      const ok = OMR.SDK.kind === "none" ? (this.toast("No portal SDK — reward granted (dev mode)", true), true) : await OMR.SDK.rewarded();
+      const ok = await this._rewarded("large");
       if (!ok) { this.toast("Ad not available right now", true); this.el["btn-res-revive"].disabled = false; return; }
       this.hideAll(); this.showHUD(true); G.revive(); this.updateBuildBar(G);
     },
     async rewardedDouble() {
       const G = OMR.Game, res = G.lastResult; if (!res || !res.canDouble) return;
+      if (OMR.SDK && OMR.SDK.adBusy) return;
       this.el["btn-res-double"].disabled = true;
-      const ok = OMR.SDK.kind === "none" ? (this.toast("No portal SDK — reward granted (dev mode)", true), true) : await OMR.SDK.rewarded();
+      const ok = await this._rewarded("small");
       if (!ok) { this.toast("Ad not available right now", true); this.el["btn-res-double"].disabled = false; return; }
       G.doubledThisRun = true; res.canDouble = false; res.coins += res.baseCoins; res.coinsDoubled = true;
       OMR.Save.addCoins(res.baseCoins); OMR.Save.save();
