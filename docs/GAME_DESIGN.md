@@ -171,10 +171,16 @@ One More Run · Daily #204
 | Compounding (C10) | All of the above in one system | Hard to leave |
 | Juice (C11) | Full section 7 | Felt pleasure |
 | Shareability (C12) | Spoiler-free result text | Posting it |
-| Endowed progress | Coins after first run buy 3–4 upgrades | Immediate meta progress |
+| Endowed progress (Nunes & Drèze 2006) | Coins after first run buy 3–4 upgrades; next hero's bar starts at 40 % with a stated "Night-watch bonus" instead of empty | Immediate meta progress |
+| Pacing / AI Director (L4D, Booth 2009) | Engagement Director: intensity → build/peak/fade/relax cycle modulating spawn density; bosses exempt | Fights breathe; peaks land harder |
+| Death window + near-miss (Clark 2009; Kassinove & Schare 2001) | Deaths are nudged toward "late in a goal, ≥ ⅔ of best, meaningful payout, mid-fight"; 30 % of in-window lethal hits → once-per-run Death's door at 1 HP | "I *almost* had it" → one more run |
+| Hook score (portal KPIs) | Comeback meter on results: 0–100 from restarts, runs/session, deaths-in-window, minutes, streak | Seeing the loop work |
+| Opt-out (SDT autonomy; dark-pattern literature) | Pause → Pacing toggle (fixed spawn rate, no near-miss) | Trust |
 | Fairness (VS lesson) | No energy/forced ads/punishing streaks | Trust → return |
 
 ---
+
+Full research, formulas and tuning for the Director: [`ADDICTIVENESS.md`](ADDICTIVENESS.md).
 
 ## 9. Screens & flow
 

@@ -13,7 +13,7 @@ global.document = { createElement: () => ({}), addEventListener() {}, getElement
 global.location = { search: "", hostname: "localhost", referrer: "" };
 
 const load = (f) => (0, eval)(fs.readFileSync(path.join(__dirname, "..", "game", "js", f), "utf8"));
-["config.js", "rng.js", "sdk.js", "audio.js", "save.js", "game.js"].forEach(load);
+["config.js", "rng.js", "sdk.js", "audio.js", "save.js", "director.js", "game.js"].forEach(load);
 
 const OMR = global.OMR, C = OMR.CONFIG, G = OMR.Game;
 const ORIG = { hurtPlayer: G.hurtPlayer, speed: C.PLAYER.speed };

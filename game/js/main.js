@@ -10,6 +10,7 @@
     OMR.UI.init();
     OMR.Render.init(canvas);
     OMR.Save.load();
+    if (OMR.Engagement) OMR.Engagement.load();
     OMR.Audio.sfxOn = !!OMR.Save.data.settings.sfx;
     OMR.Audio.musicOn = !!OMR.Save.data.settings.music;
     OMR.Input.init(canvas, () => OMR.Audio.unlock());

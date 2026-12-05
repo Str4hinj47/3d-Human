@@ -6,7 +6,7 @@
 <meta name="description" content="One More Run — survive until dawn. A 10-minute roguelite survivor game. Move, auto-attack, level up, evolve weapons. Play free in your browser.">
 <meta name="theme-color" content="#0a0d14">
 <title>One More Run — Survive until dawn</title>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -17,7 +17,7 @@
     <div id="xpbar"><div id="xpfill"></div><span id="lvltext">1</span></div>
     <div id="hud-row">
       <div id="hpwrap"><div id="hpfill"></div><span id="hptext">100</span></div>
-      <div id="timer">0:00</div>
+      <div class="timer-wrap"><div id="timer">0:00</div><div id="night" aria-hidden="true"><div id="night-fill"></div><i style="left:30%"></i><i style="left:60%"></i><i style="left:90%"></i></div></div>
       <div id="stats">
         <span class="stat" data-icon="skull"><b id="kills">0</b></span>
         <span class="stat" data-icon="coins"><b id="coins">0</b></span>
@@ -79,6 +79,7 @@
     <div class="toggles">
       <button id="btn-p-sfx" class="toggle" aria-pressed="true"><span class="toggle-ic" data-icon="volume-2"></span><span class="toggle-label">Sound</span><span class="switch"></span></button>
       <button id="btn-p-music" class="toggle" aria-pressed="true"><span class="toggle-ic" data-icon="audio-lines"></span><span class="toggle-label">Music</span><span class="switch"></span></button>
+      <button id="btn-p-pacing" class="toggle" aria-pressed="true" title="Adaptive pacing: the game breathes between fights. Off = fixed spawn rate."><span class="toggle-ic" data-icon="wind"></span><span class="toggle-label">Pacing</span><span class="switch"></span></button>
     </div>
     <div class="row">
       <button id="btn-restart" class="btn btn-ghost" data-icon="rotate-ccw"><span>Restart</span></button>
@@ -102,6 +103,7 @@
     <div id="res-build" class="res-build"></div>
     <div id="res-coins" class="res-coins"></div>
     <div id="res-next" class="res-next"></div>
+    <div id="res-hook" class="res-hook hidden"><div class="hook-head"><span id="hook-label">Comeback meter</span><b id="hook-value">0</b></div><div class="hook-bar"><div id="hook-fill"></div></div><small id="hook-hint"></small></div>
     <div id="res-ach" class="res-ach"></div>
     <button id="btn-again" class="btn btn-primary btn-xl" data-icon="play"><span>One more run</span></button>
     <div class="row">
@@ -168,17 +170,18 @@
 
 <div id="loading"><div class="spinner"></div></div>
 
-<script src="js/config.js?v=15"></script>
-<script src="js/icons.js?v=15"></script>
-<script src="js/rng.js?v=15"></script>
-<script src="js/sdk.js?v=15"></script>
-<script src="js/audio.js?v=15"></script>
-<script src="js/input.js?v=15"></script>
-<script src="js/save.js?v=15"></script>
-<script src="js/game.js?v=15"></script>
-<script src="js/render.js?v=15"></script>
+<script src="js/config.js?v=16"></script>
+<script src="js/icons.js?v=16"></script>
+<script src="js/rng.js?v=16"></script>
+<script src="js/sdk.js?v=16"></script>
+<script src="js/audio.js?v=16"></script>
+<script src="js/input.js?v=16"></script>
+<script src="js/save.js?v=16"></script>
+<script src="js/director.js?v=16"></script>
+<script src="js/game.js?v=16"></script>
+<script src="js/render.js?v=16"></script>
 
-<script src="js/ui.js?v=15"></script>
-<script src="js/main.js?v=15"></script>
+<script src="js/ui.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
 </body>
 </html>

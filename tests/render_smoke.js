@@ -21,7 +21,7 @@ global.document = { createElement: (tag) => ({ tagName: String(tag).toUpperCase(
 global.location = { search: "", hostname: "localhost", referrer: "" };
 global.requestAnimationFrame = () => 0; global.cancelAnimationFrame = () => {};
 const load = (f) => (0, eval)(fs.readFileSync(path.join(__dirname, "..", "game", "js", f), "utf8"));
-["config.js", "rng.js", "sdk.js", "audio.js", "input.js", "save.js", "game.js", "render.js", "ui.js"].forEach(load);
+["config.js", "rng.js", "sdk.js", "audio.js", "input.js", "save.js", "director.js", "game.js", "render.js", "ui.js"].forEach(load);
 const OMR = global.OMR, G = OMR.Game, R = OMR.Render;
 OMR.UI = Object.assign(OMR.UI || {}, { banner() {}, toast() {}, showLevelUp() {}, hideLevelUp() {}, showChest() {}, showResults() {}, showDawn() {}, onRunStart() {}, updateBuildBar() {}, hideAll() {}, init() {}, show() {}, showHUD() {}, tick() {}, resetInput() {}, el: {} });
 OMR.SDK = { gameplayStart() {}, gameplayStop() {}, happytime() {}, midgame: async () => false, rewarded: async () => false, ready: false };

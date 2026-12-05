@@ -11,7 +11,7 @@
       best: { time: 0, kills: 0, level: 0, dawn: false },
       totals: { kills: 0, runs: 0, playtime: 0, chests: 0, bosses: 0, evolutions: 0 },
       daily: { lastKey: null, streak: 0, bestStreak: 0, best: {} }, // best[YYYYMMDD] = { time, kills, level }
-      settings: { sfx: true, music: true },
+      settings: { sfx: true, music: true, pacing: true }, // pacing = Engagement Director (density-only; see docs/ADDICTIVENESS.md)
       notified: {}, // heroes whose milestone was reached (so we toast once)
     };
   }
@@ -80,5 +80,51 @@
       return Object.keys(OMR.WEAPONS).length + Object.keys(OMR.PASSIVES).length + Object.keys(OMR.EVOLUTIONS).length;
     },
     addCoins(n) { this.data.coins = Math.max(0, (this.data.coins || 0) + n); },
+  });
+
+  // ====================================================================== ENGAGEMENT (hook score)
+  // Session-level bookkeeping for the hook ("addictiveness factor") score. Everything is derived from
+  // what the player did: restarts, runs per session, where deaths landed, time played, daily streak.
+  // It is shown to the player as a "Comeback meter" on the results screen — there is no dev panel.
+  const SESSION_IDLE_MS = 30 * 60 * 1000; // a gap longer than this starts a new session
+  const E = (OMR.Engagement = {
+    sessionStart: Date.now(), lastRunEnd: Date.now(), runsThisSession: 0, restarts: 0, deaths: 0, deathsInWindow: 0,
+    nearMisses: 0, playMs: 0, lastHook: 0, lastInputs: null,
+    // Endowed progress: the hero/upgrade bar starts partially filled on the first session (with a reason).
+    endowment: { fraction: 0.4, reason: "Night-watch bonus" },
+    load() {
+      const S = OMR.Save.data, now = Date.now();
+      const st = S.engagement || (S.engagement = {});
+      if (!st.sessionStart || now - (st.lastRunEnd || 0) > SESSION_IDLE_MS) { st.sessionStart = now; st.runsThisSession = 0; st.restarts = 0; st.deaths = 0; st.deathsInWindow = 0; st.nearMisses = 0; st.playMs = 0; }
+      Object.assign(this, st);
+      this.lastInputs = null;
+      return this;
+    },
+    restartRate() { return this.deaths > 0 ? this.restarts / this.deaths : (this.runsThisSession > 1 ? 1 : 0); },
+    inputs() {
+      const streak = (OMR.Save.data.daily && OMR.Save.data.daily.streak) || 0;
+      return { restartRate: this.restartRate(), runsPerSession: this.runsThisSession, deathsInWindow: this.deaths > 0 ? this.deathsInWindow / this.deaths : 0, sessionMinutes: this.playMs / 60000, streak };
+    },
+    hook() { const i = this.inputs(); this.lastInputs = i; this.lastHook = OMR.Director ? OMR.Director.hook(i) : 0; return this.lastHook; },
+    // Called from Game.finishRun
+    recordRun(r) {
+      this.load();
+      this._snapshot = { runsThisSession: this.runsThisSession, deaths: this.deaths, deathsInWindow: this.deathsInWindow, nearMisses: this.nearMisses, playMs: this.playMs };
+      this.runsThisSession++; this.playMs += (r.time || 0) * 1000;
+      if (!r.won) { this.deaths++; if (r.deathWindow) this.deathsInWindow++; }
+      if (r.nearMiss) this.nearMisses++;
+      this.lastRunEnd = Date.now();
+      this.hook();
+      this.persist();
+    },
+    // Called when the player starts another run after a death (results → Play again / Restart)
+    recordRestart() { this.restarts++; this.persist(); },
+    // A rewarded revive continues the same run: take the last recordRun back off the books (Game.revive)
+    undoLastRun() { if (!this._snapshot) return; Object.assign(this, this._snapshot); this._snapshot = null; this.persist(); },
+    persist() {
+      const st = (OMR.Save.data.engagement = OMR.Save.data.engagement || {});
+      Object.assign(st, { sessionStart: this.sessionStart, lastRunEnd: this.lastRunEnd, runsThisSession: this.runsThisSession, restarts: this.restarts, deaths: this.deaths, deathsInWindow: this.deathsInWindow, nearMisses: this.nearMisses, playMs: this.playMs });
+      OMR.Save.save();
+    },
   });
 })();

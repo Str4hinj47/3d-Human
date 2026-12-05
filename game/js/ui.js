@@ -12,12 +12,13 @@
   const fmtN = (n) => (n >= 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(Math.round(n)));
   const SCREENS = ["title", "levelup", "pause", "results", "dawn", "upgrades", "codex", "chars"];
   const IDS = [
-    "hud", "xpfill", "lvltext", "hpfill", "hptext", "timer", "kills", "coins", "bossbar", "bossname", "bossfill", "banner", "buildbar",
+    "hud", "xpfill", "lvltext", "hpfill", "hptext", "timer", "night", "night-fill", "kills", "coins", "bossbar", "bossname", "bossfill", "banner", "buildbar",
     "btn-play", "btn-daily", "btn-upgrades", "btn-codex", "btn-chars", "btn-sfx", "btn-music", "btn-mute", "btn-pause",
     "t-coins", "t-best", "t-streak", "t-char-name", "t-portrait", "daily-badge", "up-badge", "codex-badge",
     "lu-cards", "btn-reroll", "reroll-n", "btn-skip",
-    "btn-resume", "btn-p-sfx", "btn-p-music", "btn-restart", "btn-quit",
+    "btn-resume", "btn-p-sfx", "btn-p-music", "btn-p-pacing", "btn-restart", "btn-quit",
     "res-title", "res-time", "res-near", "res-level", "res-kills", "res-boss", "res-chests", "res-build", "res-coins", "res-ach", "res-next",
+    "res-hook", "hook-label", "hook-value", "hook-fill", "hook-hint",
     "btn-again", "btn-res-revive", "btn-res-double", "btn-res-chars", "btn-res-upgrades", "btn-res-share", "btn-res-menu",
     "btn-endless", "btn-dawn-results", "up-coins", "up-grid", "codex-tabs", "codex-grid", "codex-count", "char-grid", "char-detail", "char-coins",
     "chest-reveal", "chest-lines", "toasts", "loading",
@@ -43,6 +44,7 @@
       on("btn-p-sfx", () => this.toggleSfx());
       on("btn-music", () => this.toggleMusic());
       on("btn-p-music", () => this.toggleMusic());
+      on("btn-p-pacing", () => this.togglePacing());
       on("btn-mute", () => this.toggleAll());
       on("btn-pause", () => this.pause());
       on("btn-resume", () => this.resumeFlow());
@@ -89,11 +91,12 @@
       const st = OMR.Save.data.settings, E = this.el, on = (el, v) => { el.classList.toggle("off", !v); el.setAttribute("aria-pressed", v ? "true" : "false"); };
       E["btn-sfx"].innerHTML = OMR.icon(st.sfx ? "volume-2" : "volume-x"); on(E["btn-sfx"], st.sfx);
       E["btn-music"].innerHTML = OMR.icon(st.music ? "audio-lines" : "audio-lines-off"); on(E["btn-music"], st.music);
-      on(E["btn-p-sfx"], st.sfx); on(E["btn-p-music"], st.music);
+      on(E["btn-p-sfx"], st.sfx); on(E["btn-p-music"], st.music); on(E["btn-p-pacing"], st.pacing !== false);
       E["btn-mute"].innerHTML = OMR.icon(st.sfx || st.music ? "volume-2" : "volume-x"); on(E["btn-mute"], st.sfx || st.music);
     },
     toggleSfx() { const st = OMR.Save.data.settings; st.sfx = !st.sfx; OMR.Audio.setSfx(st.sfx); OMR.Save.save(); this.refreshSettings(); },
     toggleMusic() { const st = OMR.Save.data.settings; st.music = !st.music; OMR.Audio.setMusic(st.music); OMR.Save.save(); this.refreshSettings(); },
+    togglePacing() { const st = OMR.Save.data.settings; st.pacing = st.pacing === false; OMR.Save.save(); this.refreshSettings(); this.toast(st.pacing ? "Adaptive pacing on" : "Fixed pacing", { plain: true }); },
     toggleAll() { const st = OMR.Save.data.settings; const v = !(st.sfx || st.music); st.sfx = v; st.music = v; OMR.Audio.setSfx(v); OMR.Audio.setMusic(v); OMR.Save.save(); this.refreshSettings(); },
 
     // ---------------------------------------------------------------- run flow
@@ -101,6 +104,7 @@
       const G = OMR.Game;
       if (!skipAd && (G.state === "results" || G.state === "dawn")) { this.show("results"); await OMR.SDK.midgame(); }
       this.hideAll();
+      if (G.state === "results" && G.lastResult && !G.lastResult.won && OMR.Engagement) OMR.Engagement.recordRestart();
       G.startRun(mode || "normal", OMR.Save.data.char);
     },
     onRunStart(G) {
@@ -129,6 +133,14 @@
       const xpF = Math.round((G.xp / G.xpNeed) * 100);
       if (L.xp !== xpF || L.lvl !== G.level) { L.xp = xpF; L.lvl = G.level; E.xpfill.style.width = xpF + "%"; E.lvltext.textContent = String(G.level); }
       const t = C.fmtTime(G.time); if (L.t !== t) { L.t = t; E.timer.textContent = t; }
+      // Night track: the whole run at a glance — fill = elapsed, ticks = the bosses. Past the midpoint of the
+      // current goal the fill turns gold (goal-gradient: switch from "progress made" to "remaining").
+      if (E["night-fill"]) {
+        const pct = Math.min(100, Math.round((G.time / C.RUN_LENGTH) * 100));
+        if (L.n !== pct) { L.n = pct; E["night-fill"].style.width = pct + "%"; }
+        const goal = OMR.Director ? OMR.Director.goalAt(G.time, G) : null, late = !!(goal && goal.frac >= 0.5) && !G.endless;
+        if (L.late !== late) { L.late = late; E.night.classList.toggle("late", late); }
+      }
       if (L.k !== G.kills) { L.k = G.kills; E.kills.textContent = fmtN(G.kills); }
       if (L.c !== G.coins) { L.c = G.coins; E.coins.textContent = fmtN(G.coins); }
       const b = G.boss && !G.boss.dead ? G.boss : null;
@@ -202,10 +214,12 @@
       if (res.daily) near = `Daily ${res.daily.number} · ${res.daily.streak}-day streak`;
       else if (res.won) near = res.time > 600 ? "Beyond dawn" : "You made it";
       else {
-        const next = [[180, "3:00"], [300, "5:00"], [600, "dawn"]].find(([t]) => res.time < t);
-        if (!res.newBestTime && res.prevBest > res.time) near = `${fmt(res.prevBest - res.time)} from your best`;
-        else if (next) near = `${fmt(next[0] - res.time)} to ${next[1]}`;
+        const next = [[180, "the Slime King"], [360, "the Bone Lord"], [540, "the Doom Brute"], [600, "dawn"]].find(([t]) => res.time < t);
+        // Near-miss framing (peak-end): lead with the record when it was close, else with the goal
+        if (!res.newBestTime && res.prevBest > res.time && res.prevBest - res.time <= 60) near = `${fmt(res.prevBest - res.time)} from your best`;
+        else if (next) near = `${fmt(next[0] - res.time)} from ${next[1]}`;
         else near = "Beyond dawn";
+        if (res.nearMiss) near = `Death's door saved you once · ${near}`;
       }
       E["res-near"].textContent = near;
       E["res-level"].textContent = res.level; E["res-kills"].textContent = fmtN(res.kills); E["res-boss"].textContent = res.bossKills; E["res-chests"].textContent = res.chests;
@@ -221,6 +235,7 @@
       else if (nxt && nxt.cost > 0) line = `${OMR.icon("coins")}<span>${fmtN(Math.max(0, nxt.cost - S.coins))} to <b>${nxt.name}</b></span><span class="rarity" style="color:${OMR.RARITY[nxt.rarity].color}">${OMR.RARITY[nxt.rarity].name}</span>`;
       else if (nxt) line = `${OMR.icon("crown")}<span><b>${nxt.name}</b> · ${OMR.REQ[nxt.req].text}</span>`;
       E["res-next"].innerHTML = line;
+      this.renderHook(res);
       E["res-ach"].innerHTML = res.ach.map((a, i) => `<div style="animation-delay:${0.4 + i * 0.2}s">${OMR.icon(a.icon)}<span>${a.name} · +${a.coins}</span></div>`).join("");
       E["btn-res-revive"].classList.toggle("hidden", !res.canRevive);
       E["btn-res-double"].classList.toggle("hidden", !res.canDouble);
@@ -278,8 +293,10 @@
       for (const m of OMR.META) {
         const lvl = S.upgrades[m.id] || 0, maxed = lvl >= m.max, cost = maxed ? 0 : C.metaCost(lvl);
         const item = document.createElement("div"); item.className = "up-item" + (maxed ? " maxed" : "");
-        let pips = ""; for (let i = 0; i < m.max; i++) pips += `<span class="pip${i < lvl ? " on" : ""}"></span>`;
-        item.innerHTML = `<div class="up-ic">${OMR.icon(m.icon)}</div><div><div class="up-nm">${m.name}</div><div class="up-ds">${m.desc}</div><div class="pips">${pips}</div></div>`;
+        // Endowed progress on the pip row: level-0 tracks show the first pip half-lit with the reason
+        const endowed = OMR.Engagement && OMR.Engagement.endowment, showEndow = endowed && lvl === 0 && S.coins < cost;
+        let pips = ""; for (let i = 0; i < m.max; i++) pips += `<span class="pip${i < lvl ? " on" : (showEndow && i === 0 ? " endowed" : "")}"></span>`;
+        item.innerHTML = `<div class="up-ic">${OMR.icon(m.icon)}</div><div><div class="up-nm">${m.name}</div><div class="up-ds">${m.desc}</div><div class="pips">${pips}</div>${showEndow ? `<small class="endowed">${endowed.reason}</small>` : ""}</div>`;
         const btn = document.createElement("button"); btn.className = "btn btn-primary up-buy";
         btn.innerHTML = maxed ? `${OMR.icon("check")}<span>Max</span>` : `${OMR.icon("coins")}<span>${fmtN(cost)}</span>`; btn.disabled = maxed || S.coins < cost;
         btn.addEventListener("click", () => {
@@ -297,6 +314,22 @@
       this.stopPortraitLoop();
       if (this._overlayFrom === "results" && G.state === "results") { this.show("results"); this.refreshResultsCoins(); }
       else this.showTitle();
+    },
+    // "Comeback meter": the player-facing hook score (0–100) built only from what the player did.
+    renderHook(res) {
+      const E = this.el, Eng = OMR.Engagement; if (!E["res-hook"] || !Eng) return;
+      const score = Eng.lastHook || 0, i = Eng.lastInputs || {};
+      E["hook-value"].textContent = score;
+      E["hook-fill"].style.width = Math.max(4, score) + "%";
+      E["hook-fill"].className = score >= 70 ? "hot" : score >= 40 ? "warm" : "";
+      // One short hint naming the next, closest lever — never a judgement of the player.
+      const levers = [];
+      if ((i.deathsInWindow || 0) < 0.3 && Eng.deaths > 0) levers.push("push past the next boss");
+      if ((i.runsPerSession || 0) < 3) levers.push("one more run raises it");
+      if (((OMR.Save.data.daily && OMR.Save.data.daily.streak) || 0) < 3) levers.push("daily streak ×3");
+      E["hook-hint"].textContent = levers.length ? levers[0] : "on a roll";
+      E["res-hook"].classList.remove("hidden");
+      void res;
     },
     refreshResultsCoins() {
       const G = OMR.Game, res = G.lastResult; if (!res) return;
@@ -392,8 +425,13 @@
       let action = "";
       if (unlocked) action = S.char === id ? `<span class="cd-equipped">${OMR.icon("check")}Equipped</span>` : `<button class="btn btn-primary" data-hero="equip">${OMR.icon("check")}<span>Equip</span></button>`;
       else if (ch.cost > 0) {
-        const have = Math.min(S.coins, ch.cost), pct = Math.round((have / ch.cost) * 100), gated = ch.req && !canReq;
-        action = `<div class="cd-progress"><div class="bar"><div style="width:${pct}%"></div></div><small><b>${fmtN(have)}</b> / ${fmtN(ch.cost)}${gated ? ` · ${OMR.REQ[ch.req].text}` : ""}</small></div>
+        const have = Math.min(S.coins, ch.cost), gated = ch.req && !canReq;
+        // Endowed progress (Nunes & Drèze 2006): a saving bar that would read as "empty" starts
+        // partially filled — but only with the reason stated, or the effect disappears.
+        const nxt = this.nextHero(), isNext = !!(nxt && nxt.id === id); // only the goal the results screen names
+        const endow = OMR.Engagement && OMR.Engagement.endowment, base = Math.round((have / ch.cost) * 100);
+        const bonus = endow && isNext && base < endow.fraction * 100 ? Math.round(endow.fraction * 100 * (1 - base / (endow.fraction * 100))) : 0;
+        action = `<div class="cd-progress"><div class="bar"><div style="width:${base}%"></div>${bonus ? `<div class="bar-endowed" style="left:${base}%;width:${bonus}%"></div>` : ""}</div><small><b>${fmtN(have)}</b> / ${fmtN(ch.cost)}${bonus ? ` · <span class="endowed">${endow.reason} +${bonus}%</span>` : ""}${gated ? ` · ${OMR.REQ[ch.req].text}` : ""}</small></div>
           <button class="btn btn-primary" data-hero="buy" ${S.coins >= ch.cost && !gated ? "" : "disabled"}>${OMR.icon(gated ? "lock" : "coins")}<span>${gated ? "Locked" : "Buy"}</span></button>`;
       } else {
         action = canReq ? `<button class="btn btn-primary" data-hero="claim">${OMR.icon("gift")}<span>Claim</span></button>`

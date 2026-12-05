@@ -137,7 +137,7 @@ function makeAudio() {
     if (G().state === "playing") {
       // kite in a circle so the run lasts long enough to see several level-ups, then stand still to die
       const t = G().time; if (picks < 6) { OMR().Input.dx = Math.cos(t * 0.9); OMR().Input.dy = Math.sin(t * 0.9); } else { OMR().Input.dx = 0; OMR().Input.dy = 0; }
-      if (!paused && picks >= 2) { paused = true; UI().pause(); ok(visible("screen-pause"), "pause screen visible"); noBadText("#screen-pause", "pause"); click("#btn-p-music"); click("#btn-p-music"); click("#btn-resume"); await sleep(50); ok(G().state === "playing", "resumed"); }
+      if (!paused && picks >= 2) { paused = true; UI().pause(); ok(visible("screen-pause"), "pause screen visible"); noBadText("#screen-pause", "pause"); click("#btn-p-music"); click("#btn-p-music"); click("#btn-p-pacing"); ok(OMR().Save.data.settings.pacing === false && d.getElementById("btn-p-pacing").getAttribute("aria-pressed") === "false", "pacing toggle → off"); click("#btn-p-pacing"); ok(OMR().Save.data.settings.pacing === true, "pacing toggle → on"); click("#btn-resume"); await sleep(50); ok(G().state === "playing", "resumed"); }
       G().step(1 / 60);
     }
   }
@@ -149,6 +149,33 @@ function makeAudio() {
   ok(d.getElementById("res-next").textContent.trim().length > 0, "results next-goal line: " + d.getElementById("res-next").textContent.trim());
   ok(d.getElementById("res-coins").querySelector("svg") && /\d/.test(d.getElementById("res-coins").textContent), "results coins: " + d.getElementById("res-coins").textContent.trim());
   console.log("run ok ·", d.getElementById("res-title").textContent, d.getElementById("res-time").textContent.trim(), "·", d.getElementById("res-near").textContent, "· next:", d.getElementById("res-next").textContent.trim());
+  // ---- engagement pass: near-miss framing, comeback meter, endowed progress ----
+  ok(/from|Death's door|Beyond dawn|from your best/.test(d.getElementById("res-near").textContent), "near-miss line frames a goal: " + d.getElementById("res-near").textContent);
+  ok(visible("res-hook"), "comeback meter visible on results");
+  const hookVal = parseInt(d.getElementById("hook-value").textContent, 10);
+  ok(hookVal >= 0 && hookVal <= 100, "comeback meter value 0–100: " + hookVal);
+  ok(/%$/.test(d.getElementById("hook-fill").style.width), "comeback meter fill width: " + d.getElementById("hook-fill").style.width);
+  ok(d.getElementById("hook-hint").textContent.trim().length > 0, "comeback hint: " + d.getElementById("hook-hint").textContent);
+  ok(OMR().Engagement.runsThisSession >= 1 && typeof OMR().Save.data.engagement === "object", "engagement bookkeeping written (runs this session: " + OMR().Engagement.runsThisSession + ")");
+  // endowed progress: the NEXT hero's saving bar starts partly filled when it would read as empty, with the reason stated (Nunes & Drèze 2006)
+  const banked = OMR().Save.data.coins; OMR().Save.data.coins = 0; UI().refreshResultsCoins();
+  click("#btn-res-chars"); await sleep(50);
+  const nextName = UI().nextHero().name;
+  const lockedCard = Array.from(d.querySelectorAll(".char-card.locked")).find((c) => c.querySelector(".nm").textContent === nextName); click(lockedCard); await sleep(30);
+  const endowedBar = d.querySelector("#char-detail .bar-endowed"), endowedText = d.querySelector("#char-detail .endowed");
+  ok(endowedBar !== null, "locked hero bar is endowed (not empty): width " + (endowedBar && endowedBar.style.width));
+  ok(endowedText && /Night-watch bonus/.test(endowedText.textContent), "endowment reason stated: " + (endowedText && endowedText.textContent.trim()));
+  const earnedW = parseInt(d.querySelector("#char-detail .bar > div:first-child").style.width, 10), bonusW = parseInt(endowedBar.style.width, 10);
+  ok(earnedW + bonusW >= 40 && earnedW + bonusW < 100, `bar reads earned ${earnedW}% + bonus ${bonusW}% (never empty, never complete)`);
+  // a hero that is not the next goal gets no endowment (no trick bars on far-away goals)
+  const farCard = Array.from(d.querySelectorAll(".char-card.locked")).find((c) => /\d/.test(c.textContent) && c.querySelector(".nm").textContent !== nextName); click(farCard); await sleep(30);
+  ok(d.querySelector("#char-detail .bar-endowed") === null, "non-next hero bar is not endowed (" + (farCard && farCard.querySelector(".nm").textContent) + ")");
+  click("#screen-chars [data-close]"); await sleep(50);
+  // upgrades: level-0 track shows the endowed pip + reason
+  click("#btn-res-upgrades"); await sleep(50);
+  ok(d.querySelector("#up-grid .pip.endowed") !== null && /Night-watch bonus/.test(d.querySelector("#up-grid small.endowed").textContent), "upgrade pips endowed with reason: " + d.querySelector("#up-grid small.endowed").textContent);
+  click("#screen-upgrades [data-close]"); await sleep(50);
+  OMR().Save.data.coins = banked; UI().refreshResultsCoins();
 
   // ---- results → heroes (buy/equip) → upgrades (buy) → share ----
   OMR().Save.data.coins = 5000; UI().refreshResultsCoins();
@@ -165,7 +192,24 @@ function makeAudio() {
   click("#btn-res-share"); await sleep(50); const share = UI().shareText(G().lastResult); ok(share.split("\n").length >= 3 && !/\p{Extended_Pictographic}/u.test(share), "share text clean:\n" + share.split("\n").map((l) => "      | " + l).join("\n"));
 
   // ---- one more run → quit to menu ----
+  const restartsBefore = OMR().Engagement.restarts;
   click("#btn-again"); await sleep(150); ok(G().state === "playing" || G().state === "levelup", "one more run restarts");
+  ok(OMR().Engagement.restarts === restartsBefore + 1, "restart recorded for the hook score (" + restartsBefore + " → " + OMR().Engagement.restarts + ")");
+  // Death's door: a lethal hit inside the window leaves 1 HP, flashes the banner, and never fires twice
+  {
+    const D = OMR().Director, keepScore = D.windowScore, keepChance = D.D.nearMiss.chance, keepMin = D.D.nearMiss.minTime;
+    D.windowScore = () => 1; D.D.nearMiss.chance = 1; D.D.nearMiss.minTime = 0; D.reset({ runIndex: 3, prevBest: 300 });
+    G().player.invuln = 0; G().player.iframes = 0; G().hurtPlayer(99999); await sleep(30);
+    ok(G().state === "playing" && G().player.hp === 1, "Death's door: lethal hit inside the window → 1 HP, still playing (hp=" + G().player.hp + ")");
+    ok(/Death/.test(d.getElementById("banner").textContent), "banner: " + d.getElementById("banner").textContent);
+    G().player.invuln = 0; G().player.iframes = 0; G().hurtPlayer(99999); await sleep(30);
+    ok(G().state === "dying" || G().state === "results", "second lethal hit kills (no second save)");
+    D.windowScore = keepScore; D.D.nearMiss.chance = keepChance; D.D.nearMiss.minTime = keepMin;
+    if (G().state === "dying") { let g2 = 0; while (G().state === "dying" && g2++ < 600) G().step(1 / 60); }
+    ok(G().state === "results" && /Death's door/.test(d.getElementById("res-near").textContent), "results frame the save: " + d.getElementById("res-near").textContent);
+    ok(visible("screen-results"), "back on results after the Death's-door run");
+  }
+  click("#btn-again"); await sleep(150);
   UI().pause(); click("#btn-quit"); await sleep(50); ok(visible("screen-title"), "quit returns to title");
   ok(d.getElementById("t-char-name").textContent === "Scout", "title shows equipped hero: " + d.getElementById("t-char-name").textContent);
 

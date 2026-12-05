@@ -7,6 +7,7 @@ A 10-minute, one-thumb **roguelite survivor game** ("bullet heaven") built with 
 ## Documents
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — who plays browser games (CrazyGames / Poki audience data), what portals measure, and the psychology of games people can't put down (variable rewards, near-miss, loss aversion, goal-gradient, Zeigarnik, flow, SDT, peak-end), with sources and case studies (Wordle, Vampire Survivors, Suika).
 - [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) — the design that research produced: pillars, second-by-second hook schedule, content tables, meta-progression, Daily & sharing, a **psychology → mechanic map**, game-feel spec, screens, architecture, portal compliance checklist, ethical guardrails, KPI targets and roadmap.
+- [`docs/ADDICTIVENESS.md`](docs/ADDICTIVENESS.md) — the final engagement pass: research (L4D AI Director, near-miss, endowed progress / goal-gradient, DDA & the 85 % rule, peak-end, dark-pattern regulation), the **Engagement Director** (intensity → pacing cycle, the "most profitable death window", the near-miss generator), the **hook score** (0–100 "addictiveness factor" from player behaviour), every tuning constant and why, verification numbers and the ethics guardrails.
 
 ## Run it
 ```bash
@@ -32,7 +33,8 @@ game/
   js/sdk.js           portal adapter: CrazyGames SDK v3 / Poki SDK v2 / no-op (auto-detected; ?portal= override)
   js/audio.js         SFX sampler (122 recorded stems) + synth fallbacks, mix bus, music sequencer/sampler (Web Audio)
   js/input.js         keyboard / mouse / touch joystick
-  js/save.js          localStorage save (+ CrazyGames data module sync)
+  js/save.js          localStorage save (+ CrazyGames data module sync) + OMR.Engagement (session bookkeeping for the hook score)
+  js/director.js      Engagement Director: intensity, pacing cycle, death-window score, near-miss generator, hook score (density-only; see docs/ADDICTIVENESS.md)
   js/game.js          run state, weapons, enemies, spawner, spatial-hash collisions, level-ups, chests, results
   js/render.js        procedural Canvas 2D renderer
   js/icons.js         inline SVG icon set (Lucide paths + 2 custom glyphs) — `OMR.icon("sword")`
@@ -54,7 +56,10 @@ tests/sim.js          headless Node harness: data-consistency check + bot runs (
 - Implemented per portal rules: `loadingStart/Stop`, deduped `gameplayStart/Stop` (first input / pause / menus / death / tab hidden), midgame ads only between runs, rewarded ads opt-in (Revive, ×2 coins) with reward granted only on success, audio muted + input disabled during ads, no Esc binding, no custom fullscreen, no external links, pause on blur, iOS audio unlock, safe-area insets.
 
 ## Tuning
-Every number lives in `game/js/config.js` (XP curve, HP/damage/speed scaling, spawn phases, events, weapon/passive/meta tables). `node tests/sim.js` validates data references and prints bot-run stats (first kill / first level-up / peak enemies / time of death) so balance changes can be compared.
+Every number lives in `game/js/config.js` (XP curve, HP/damage/speed scaling, spawn phases, events, weapon/passive/meta tables, **Engagement Director** `OMR.DIRECTOR`). `node tests/sim.js` validates data references and prints bot-run stats (first kill / first level-up / peak enemies / time of death) so balance changes can be compared; `node tests/engagement.js` verifies the Director (death window, pacing cycle, near-miss odds, hook score) with unit checks and Monte-Carlo bot runs.
+
+## Engagement Director (retention pass)
+A hidden pacing system modelled on Left 4 Dead's AI Director: an **intensity** float (damage taken + nearby kills) drives a build → peak → fade → relax cycle that modulates **spawn density only** (never stats, drops or prices; bosses and endless are exempt). A **death-window score** answers "where is it most profitable to kill the player": past the midpoint of the visible goal, ≥ ~65 % of the previous best, a payout that matters vs the next price, in the thick of a fight — when it is open the spawner leans in (+25 %) and a lethal hit may become a once-per-run **"Death's door"** save at 1 HP (~30 % of in-window deaths; Clark 2009 / Kassinove & Schare 2001). The **hook score** (0–100, the "addictiveness factor") is computed from what the player did — restart rate, runs per session, share of deaths in the window, session length, daily streak — and shown as the **Comeback meter** on the results screen. Endowed progress (Nunes & Drèze 2006) gives the next hero's bar a stated "Night-watch bonus" instead of an empty bar; the night track under the timer and the results line switch from "progress made" to "remaining" at the goal midpoint (Koo & Fishbach 2012). Pause → **Pacing** turns it off. Research, formulas, tuning and guardrails: [`docs/ADDICTIVENESS.md`](docs/ADDICTIVENESS.md).
 
 ## v0.1 scope (this build)
 8 weapons + 8 evolutions, 8 passives, 6 enemy types, elites, 3 bosses + Death (endless), ring/swarm events, **14 heroes across 4 rarities** (Rookie free; Commons/Rares bought with coins; Epics need coins + a milestone; Legendaries earned by feats only — each with its own procedural skin, starting weapon and perks), 10 permanent upgrades, Codex, 14 achievements, Daily Run + streak + share, pause/results/dawn/endless, mobile joystick, synthesized audio/music, portal SDK adapter, save system with migration.
@@ -87,11 +92,12 @@ The backdrop is graded along the run and never snaps (`Render.updateGrade`, keys
 ```
 node tests/sim.js          # headless balance sim: data checks, hero/save migration, 14-hero sweep, immortal/mortal/meta runs
 HERO_SWEEP=1 node tests/sim.js   # 3-run average survival per hero (circle bot)
+node tests/engagement.js  # Engagement Director: death window, pacing cycle, near-miss odds, hook score, opt-out + Monte-Carlo bot runs
 node tests/render_smoke.js # draws every hero skin in-run + as a portrait against a strict Canvas2D stub
 node tests/ui_smoke.js     # DOM-stub flow test: hero shop buy/equip/claim gating, legendary auto-grant, results nudge
 node tests/audio_samples.js # sample manifest ↔ folder (Ogg + MP3 twins), decode-all, routing/variants/layering/throttle/priority voice cap, synth fallback
 node tests/music_engine.js # scheduler lookahead/step timing, level switches at bar lines (+crash), instrument buffers, routing, degraded-browser fallbacks, NOTE()
-npm install && node tests/dom_flow.js   # real-DOM (jsdom) end-to-end: boot → play → level-ups → chest → pause → death → results → heroes/upgrades/codex → share
+npm install && node tests/dom_flow.js   # real-DOM (jsdom) end-to-end: boot → play → level-ups → chest → pause → death → results (comeback meter, near-miss line, endowed bars, Death's door) → heroes/upgrades/codex → share
 npm install && node tests/dom_pixels.js  # real page + real rasterizer (Skia): asserts every portrait and the game canvas actually has painted pixels
 npm test                  # all of the above
 ```

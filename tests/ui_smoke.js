@@ -48,7 +48,7 @@ global.document = { createElement: el, addEventListener() {}, getElementById: (i
 global.location = { search: "", hostname: "localhost", referrer: "" };
 global.requestAnimationFrame = (fn) => { setTimeout(() => fn(Date.now()), 0); return 1; }; global.cancelAnimationFrame = () => {};
 const load = (f) => (0, eval)(fs.readFileSync(path.join(__dirname, "..", "game", "js", f), "utf8"));
-["config.js", "icons.js", "rng.js", "sdk.js", "audio.js", "input.js", "save.js", "game.js", "render.js", "ui.js"].forEach(load);
+["config.js", "icons.js", "rng.js", "sdk.js", "audio.js", "input.js", "save.js", "director.js", "game.js", "render.js", "ui.js"].forEach(load);
 const OMR = global.OMR, G = OMR.Game, S = OMR.Save, UI = OMR.UI;
 OMR.SDK = { gameplayStart() {}, gameplayStop() {}, happytime() {}, midgame: async () => false, rewarded: async () => false, ready: false, kind: "none" };
 OMR.Input = { dx: 0, dy: 0, touch: null, mouse: { down: false }, keys: {} };

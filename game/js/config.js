@@ -512,6 +512,52 @@
     { id: "runs10",      name: "Persistent", icon: "repeat", desc: "Play 10 runs",                  coins: 50 },
   ];
 
+  // ------------------------- ENGAGEMENT DIRECTOR -------------------------
+  // Hidden pacing system (see docs/ADDICTIVENESS.md). Modulates spawn *density* only — never enemy
+  // stats, drops or prices. Everything here is bounded and deterministic; the Director cannot
+  // one-shot anyone, and every lever it touches is one the player can outplay with skill.
+  OMR.DIRECTOR = {
+    // Survivor intensity (Left 4 Dead). Rises with damage taken + kills near the player, decays
+    // when nothing is happening. Feeds the pacing state machine; never shown to the player.
+    intensity: {
+      damageGain: 0.018,     // per 1% maxHp lost (a 10 % hit ≈ +0.18)
+      killGain: 0.05,        // per kill at point-blank, falling linearly to 0 at `killRadius`
+      killRadius: 150,       //   → sustained combat (≥ 1.2 kills/s nearby) out-paces decay and builds a peak
+      decay: 0.04,           // per second, always
+      decayRelax: 0.16,      // extra per second while in a relax phase
+      eliteSpike: 0.3,       // one-time jump when an elite appears (a "special" — L4D)
+      max: 1,
+    },
+    // Pacing cycle (L4D): build-up → sustain peak → peak fade → relax. Spawn rate multiplier per phase.
+    pacing: {
+      buildTarget: 0.35,     // intensity at which a peak is triggered
+      sustain: [3, 5],       // seconds the peak holds
+      fade: 1.6,
+      relax: [30, 45],       // seconds of light pressure (L4D uses 3–5 s peaks / 30–45 s relax)
+      spawnRate: { build: 1.0, peak: 1.6, fade: 1.15, fade0: 1.0, relax: 0.55 },
+      minRelaxGap: 20,       // never start a relax right after another one
+      firstPeakAt: 40,       // no peak before this (first session must feel like a win — see docs)
+    },
+    // "Most profitable" death window: when a death would land best for retention, scored 0..1.
+    window: {
+      minTime: 90,           // never before this on any run (time-to-first-fun; first-win rule)
+      firstRunGrace: 25,     // extra grace on the very first run (T.runs === 0)
+      runVsBest: 0.65,       // run length must reach this fraction of the previous best
+      coinLow: 0.6,          // full pull once the run's payout ≥ 60 % of the next visible price
+      goalMid: 0.5,          // hard gate: never before the midpoint of the current goal (goal-gradient)
+      flowLow: 0.25,         // full "in the thick of it" credit at this intensity
+    },
+    // Near-miss generator. A death inside the window is replaced by a one-per-run "Death's door"
+    // save (1 HP) with ~30% probability (Clark 2009 / Kassinove & Schare 2001: 30% is the
+    // persistence sweet spot; more than that reads as pity or as rigging).
+    nearMiss: { chance: 0.30, minGap: 60, minTime: 60 },
+    // Hook ("addictiveness") score, 0..100. Computed from observable behaviour only.
+    hook: {
+      restartWeight: 0.35, runsWeight: 0.20, windowWeight: 0.25, sessionWeight: 0.10, streakWeight: 0.10,
+      targetRestarts: 1.0, targetRuns: 6, targetWindow: 0.30, targetSessionMin: 10, targetStreak: 7,
+    },
+  };
+
   OMR.TAU = TAU;
   OMR.CODEX_TOTAL = Object.keys(OMR.WEAPONS).length + Object.keys(OMR.PASSIVES).length + Object.keys(OMR.EVOLUTIONS).length;
 })();

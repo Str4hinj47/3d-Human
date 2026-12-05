@@ -67,6 +67,8 @@
       this.seed = mode === "daily" ? OMR.dailySeed() : OMR.randomSeed();
       this.rng = OMR.RNG(this.seed);
       this.prevBest = S.best.time || 0;
+      if (OMR.Director) OMR.Director.reset({ runIndex: S.totals.runs || 0, prevBest: this.prevBest });
+      this.deathNearMiss = false; this.deathWindow = false;
       const ch = OMR.CHARACTERS[charId];
       this.look = ch.look; this.attackT = 0; this.attackAim = 0; this.attackSkin = OMR.ATTACK[charId] || OMR.ATTACK.rookie; this.heroId = charId;
       this.hands = { main: this.hand0(), off: this.hand0() }; // per-hand motion clocks (see Render.armPose): since = s since that hand's weapon fired, cd = s until it can fire again, aim = where its last attack went
@@ -144,6 +146,7 @@
       this.time += g;
       this.updatePlayer(g);
       this.updateWeapons(g);
+      this.spawnRate = OMR.Director && OMR.Director.enabled() ? OMR.Director.update(this, g) : 1;
       this.updateSpawner(g);
       this.buildGrid();
       this.updateEnemies(g);
@@ -193,10 +196,20 @@
       if (this.state !== "playing") return;
       if ((p.invuln > 0 || p.iframes > 0) && dmg < 1000) return;
       const d = Math.max(1, dmg - this.stats.armor);
+      const hpBefore = p.hp;
       p.hp -= d; p.hurtT = 0.18; p.iframes = 0.35; this.hurtFlash = Math.min(1, this.hurtFlash + 0.45);
+      if (OMR.Director) OMR.Director.onDamage(this, Math.min(1, d / Math.max(1, p.maxHp)));
       this.shake = Math.max(this.shake, 5); OMR.Audio.play("hurt");
       if (this.texts.length < C.MAX_TEXTS) this.addText(p.x, p.y - 30, "-" + Math.round(d), "#ff5d73", 0.7, 14);
       if (p.hp <= 0) {
+        // Engagement Director: "Death's door" — a lethal hit inside the death window may leave the
+        // player at 1 HP instead (once per run, ~30 % of in-window deaths). Agency preserved: the
+        // player still has to get out; nothing about the enemies changes.
+        if (OMR.Director && OMR.Director.enabled() && !this.revivedThisRun && hpBefore > 0 && OMR.Director.rollNearMiss(this)) {
+          p.hp = 1; p.invuln = 1.6; this.deathNearMiss = true; this.flash = 0.5; this.flashColor = "#ffd166"; this.shake = 10;
+          this.addText(p.x, p.y - 60, "DEATH'S DOOR", "#ffd166", 1.4, 24); this.ring(p.x, p.y, 180, "#ffd166", 0.5);
+          OMR.Audio.play("revive"); OMR.UI.banner("Death's door · 1 HP"); return;
+        }
         if (this.revives > 0) {
           this.revives--; p.hp = Math.ceil(p.maxHp * 0.5); p.invuln = 2.5;
           this.flash = 0.7; this.flashColor = "#ffffff"; this.shake = 12; OMR.Audio.play("revive");
@@ -237,6 +250,7 @@
       // undo the bookkeeping done in finishRun for this run
       const S = OMR.Save, T = S.data.totals; const r = this.lastResult;
       T.runs--; T.kills -= r.kills; T.playtime -= r.time; T.bosses -= r.bossKills; S.addCoins(-r.coins);
+      if (OMR.Engagement) OMR.Engagement.undoLastRun(); // the same run will be recorded again when it really ends
       S.save(); OMR.SDK.gameplayStart(); OMR.UI.hideAll();
       return true;
     },
@@ -245,6 +259,11 @@
       this.state = "results"; OMR.SDK.gameplayStop();
       const S = OMR.Save, T = S.data.totals, time = this.time;
       const coins = C.coinsFor(this);
+      // Engagement Director: evaluate "was this death inside the profitable window?" with the same state the
+      // last played frame saw (bank before this run's payout is credited, payout projected) — a measurement,
+      // computed whether or not pacing is on; it never changes anything about the run.
+      this.deathWindow = !won && !!OMR.Director && OMR.Director.windowScore(this) >= 0.55;
+      if (OMR.Engagement) OMR.Engagement.recordRun({ won, time, deathWindow: this.deathWindow, nearMiss: this.deathNearMiss });
       T.kills += this.kills; T.runs++; T.playtime += time; T.bosses += this.bossKills;
       const newBestTime = time > (S.data.best.time || 0);
       if (newBestTime) S.data.best.time = time;
@@ -266,7 +285,7 @@
       const heroes = this.grantHeroes();
       S.save();
       this.lastResult = {
-        won, time, kills: this.kills, level: this.level, bossKills: this.bossKills, chests: this.chestsOpened,
+        won, time, kills: this.kills, deathWindow: this.deathWindow, nearMiss: this.deathNearMiss, level: this.level, bossKills: this.bossKills, chests: this.chestsOpened,
         coins, baseCoins: coins, ach, heroes, newBestTime, prevBest: this.prevBest, mode: this.mode, daily, seed: this.seed,
         canRevive: !won && !this.revivedThisRun, canDouble: !this.doubledThisRun,
         build: this.weapons.map((w) => { const d = this.defOf(w.id); return { id: w.id, icon: d.icon, name: this.weaponName(w.id), level: w.level, evo: !!OMR.EVOLUTIONS[w.id] }; }),
@@ -302,7 +321,7 @@
       const phase = OMR.WAVES[this.waveIdx], rate = C.rateScale(t / 60);
       for (const s of phase.spawn) {
         this.spawnT[s.type] = (this.spawnT[s.type] || 0.5) - dt;
-        if (this.spawnT[s.type] <= 0) { this.spawnT[s.type] = s.every * rate; this.spawnEnemy(s.type); }
+        if (this.spawnT[s.type] <= 0) { this.spawnT[s.type] = s.every * rate / (this.spawnRate || 1); this.spawnEnemy(s.type); }
       }
       while (this.eventIdx < OMR.EVENTS.length && t >= OMR.EVENTS[this.eventIdx].t) this.runEvent(OMR.EVENTS[this.eventIdx++]);
       if (this.endless) { this.deathT -= dt; if (this.deathT <= 0) { this.deathT = 22; const d = this.spawnEnemy("death", { force: true }); if (d) d.speed += (this.time - C.RUN_LENGTH) * 0.25; } }
@@ -371,6 +390,7 @@
     killEnemy(e) {
       if (e.dead) return;
       e.dead = true; this.kills++; this.combo++; this.comboT = 2.5;
+      if (OMR.Director) OMR.Director.onKill(this, e.x, e.y);
       if (this.firstKillAt === null) { this.firstKillAt = this.time; this.checkAchievements(false); }
       const boss = !!e.def.boss;
       this.spawnParts(e.x, e.y, boss ? 40 : e.elite ? 18 : 7, e.def.color, boss ? 320 : 130, boss ? 5 : 3);

@@ -4,6 +4,8 @@ Purpose: ground the design of our portal game (working title **One More Run**) i
 
 ---
 
+> **Engagement pass:** the retention research behind the shipped Engagement Director (L4D AI Director pacing, near-miss, endowed progress / goal-gradient, DDA & the 85 % rule, peak-end, the "continue" fail moment, dark-pattern regulation) plus the model, tuning and verification lives in [`ADDICTIVENESS.md`](ADDICTIVENESS.md).
+
 ## 1. Executive summary (TL;DR)
 
 1. **The audience is enormous and bored-in-short-bursts.** Poki reports 100M+ monthly players; CrazyGames 50–60M+ and 3B+ gameplays/year. 37% of web gamers play *multiple times per day*, 86% weekly or more. Sessions on CrazyGames average ~30 min, split across 2–3 titles.
