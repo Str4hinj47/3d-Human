@@ -880,11 +880,6 @@
           }
           OMR.Audio.play("zap"); break;
         }
-        case "flame": { // Flame Jet: a sustained cone from the ember in the fist, aimed and re-aimed at the nearest enemy
-          this.fields.push({ kind: "jet", skin, hero: this.heroId, w, originKey, color: st.color, trail: pal[1], pal, motif, x: o0.x, y: o0.y, ang: base, len: st.len || 150, half: st.half || 0.42, width: st.area,
-            dmg: st.dmg, tick: 0, tickEvery: st.tickEvery || 0.08, life: st.life, maxLife: st.life, burn: !!st.burn, burnT: 0, knock: st.knock || 2, seed: this.rng() * 100 });
-          OMR.Audio.play("fire"); break;
-        }
       }
     },
     strike(x, y, st, skin, trail, motif, wid) {
@@ -964,7 +959,7 @@
       if (this.projs.some((p) => p.dead)) this.projs = this.projs.filter((p) => !p.dead);
     },
 
-    // Sustained directional powers: the Sunbeam (sweeps from the book) and the Flame Jet (aimed cone from the fist).
+    // Sustained directional powers: the Sunbeam (sweeps from the book).
     // Both stay anchored to the hand that casts them, tick damage along their reach, and may leave burning ground.
     updateFields(dt) {
       for (const f of this.fields) {

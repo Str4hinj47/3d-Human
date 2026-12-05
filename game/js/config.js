@@ -183,13 +183,6 @@
       levels: [ { area: 15 }, { life: 0.5 }, { cd: -0.6 }, { dmg: 6 }, { area: 20 }, { life: 0.6 }, { dmg: 10 } ],
       evo: { id: "eventhorizon", with: "luck" },
     },
-    flamejet: {
-      name: "Flame Jet", icon: "🔥", color: "#ff7a2f", kind: "flame", maxLevel: 8, exclusive: "pyromancer",
-      desc: "A cone of fire from the firebomb in your fist. Short reach, relentless, shoves them back. Pyromancer only.",
-      base: { cd: 2.4, dmg: 6, count: 1, area: 20, len: 150, half: 0.42, life: 1.0, knock: 2, tickEvery: 0.08 },
-      levels: [ { dmg: 3 }, { life: 0.25 }, { len: 20 }, { cd: -0.3 }, { dmg: 6 }, { half: 0.08 }, { dmg: 6 } ],
-      evo: { id: "inferno", with: "might" },
-    },
     bulwark: {
       name: "Bulwark", icon: "🛡️", color: "#8fd17a", kind: "shield", maxLevel: 8, exclusive: "warden",
       desc: "A ward around you that harms nothing: it shoves enemies back and turns one shot at a time around your body. Warden only.",
@@ -252,9 +245,6 @@
     eventhorizon: { name: "Event Horizon", icon: "⌛", color: "#e0b3ff", kind: "stasis", from: "stasis", with: "luck",
       desc: "A wider, longer bubble that bursts when it collapses.", hint: "Max the Stasis and hold Luck.",
       base: { cd: 4.2, dmg: 40, count: 1, area: 120, life: 4.0, knock: 60, tickEvery: 0.3, burst: 110 } },
-    inferno: { name: "Inferno", icon: "🌋", color: "#ff9f43", kind: "flame", from: "flamejet", with: "might",
-      desc: "A longer, wider jet that leaves the ground burning.", hint: "Max the Flame Jet and hold Might.",
-      base: { cd: 2.6, dmg: 26, count: 1, area: 26, len: 210, half: 0.5, life: 1.8, knock: 3, tickEvery: 0.08, burn: true } },
     bastion: { name: "Bastion", icon: "🏰", color: "#bfe8a8", kind: "shield", from: "bulwark", with: "vitality",
       desc: "A wider, harder ward that every few seconds throws everything leaning on it — and the shots inside — clear of you.", hint: "Max the Bulwark and hold Vitality.",
       base: { cd: 0, dmg: 0, area: 120, knock: 150, steer: 3000, pulse: 3.5 } },
@@ -336,12 +326,12 @@
       look: { style: "armor", skin: SKIN.m, hair: null, body: "#8d9bb5", body2: "#5c6b85", accent: "#c8323a", hat: "greathelm", hatColor: "#a9b6cc", pauldrons: "#b9c4d8", tabard: "#f2f0e8", cross: "#c8323a", shield: "#f2f0e8", boots: "#7c8aa5", guard: "#d9a441", grip: "#4a3020", rim: false, item: "sword", cape: "#a8282f" }, // a crusader: great helm, white surcoat with a red cross, a kite shield on the off arm,
     },
     pyromancer: {
-      id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "flamejet",
+      id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "bomb",
       tagline: "Fire solves most problems. The rest need more fire.",
-      desc: "A jet of flame from the firebomb in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
-      perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
+      desc: "Bigger explosions, thinner skin. Every blast covers a wider area — ideal for clearing the big waves.",
+      perks: ["+15% area", "−10% max HP", "Starts with Bomb"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: "#efe6d0", hair: null, head: "skull", eyesColor: "#ffb347", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "bomb", rim: false }, // the original: a red-robed, hooded fire-mage with a bomb in his fist — and under the hood, a flaming skull
+      look: { style: "robe", skin: SKIN.t, hair: "#1f1a1a", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "bomb", eyes: "dot" }, // exactly the original: a red-robed hooded fire-mage with a bomb in his fist
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
@@ -430,7 +420,7 @@
     scout:        { skin: "arrow",    origin: "bow",    color: "#d9ffd9", trail: "#7fdc8a", sig: { speed: 1.12, area: 0.85, pierce: 1 } },
     acolyte:      { skin: "choirWisp", origin: "staff",  color: "#ffd166", trail: "#fff3c4", sig: { homing: 2.2 } },
     knight:       { skin: "heavySlash", origin: "sword", color: "#c7d2e6", trail: "#4fa3ff", sig: { knock: 1.6, area: 1.12, speed: 0.92 } },
-    pyromancer:   { skin: "flameJet", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: {} },
+    pyromancer:   { skin: "firebomb", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: {} },
     warden:       { skin: "briarWard",  origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
     gambler:      { skin: "chainArc",   origin: "hand",  color: "#9cc2ff", trail: "#ffffff", sig: {} },
     tempest:      { skin: "cyclone",   origin: "staff", color: "#9fe8ff", trail: "#ffffff", sig: {} },
@@ -462,7 +452,7 @@
     arrows: { item: "bow", anim: "draw", hand: "off" }, bolt: { item: "wand", anim: "cast", hand: "off" },
     bomb: { item: "bomb", anim: "throw", hand: "off" }, aura: { item: "orb", anim: "bash", hand: "off" },
     lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null, shield: { item: "shield", anim: "bash", hand: "main" }, minion: { item: "none", anim: "idle", hand: "main" }, chain: { item: "sword", anim: "cast", hand: "main" },
-    summon: { item: "orb", anim: "cast", hand: "off" }, vortex: { item: "none", anim: "skyward", hand: "off" }, beam: { item: "none", anim: "cast", hand: "off" }, stasis: { item: "none", anim: "skyward", hand: "off" }, flame: { item: "none", anim: "cast", hand: "off" },
+    summon: { item: "orb", anim: "cast", hand: "off" }, vortex: { item: "none", anim: "skyward", hand: "off" }, beam: { item: "none", anim: "cast", hand: "off" }, stasis: { item: "none", anim: "skyward", hand: "off" },
   };
   const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
   OMR.KIT = {
@@ -470,7 +460,7 @@
     scout:      { arrows: M("bow", "draw"), sword: M("bow", "swing"), knives: O("daggers", "fling"), bolt: O("bow", "draw"), bomb: O("bomb", "throw"), aura: O("orb", "bash"), lightning: O("none", "skyward") },
     acolyte:    { bolt: M("staff", "cast"), sword: M("staff", "cast"), arrows: M("staff", "cast"), knives: M("staff", "cast"), lightning: M("staff", "cast"), bomb: O("flask", "throw"), aura: O("orb", "bash"), summon: M("staff", "cast") }, // the Choir gathers round the staff bowl
     knight:     { sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
-    pyromancer: { flame: M("ember", "cast"), bomb: O("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") }, // the ember in his fist is the jet's source; bombs are lobbed from the free hand
+    pyromancer: { bomb: M("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") }, // the bomb in his fist is what he throws; bolts become embers from the same hand
     warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), shield: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
     gambler:    { chain: M("sword", "cast"), lightning: M("sword", "skyward"), bolt: M("sword", "cast"), sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bomb: O("orb", "throw"), aura: O("orb", "bash") },
     tempest:    { vortex: M("staff", "cast"), orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },

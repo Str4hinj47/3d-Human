@@ -1163,7 +1163,7 @@
         else if (L.eyes === "glow") {
           ctx.save(); ctx.shadowColor = L.eyesColor || L.accent; ctx.shadowBlur = 8; ctx.fillStyle = L.eyesColor || L.accent;
           ctx.beginPath(); ctx.arc(x, ey, 1.9, 0, TAU); ctx.fill(); ctx.restore();
-        } else if (blink) {
+        } else if (L.eyes === "dot") { ctx.fillStyle = "#1a1a2a"; ctx.beginPath(); ctx.arc(x + 0.3, ey + 0.2, 0.9, 0, TAU); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x + 0.6, ey - 0.15, 0.32, 0, TAU); ctx.fill(); } else if (blink) { // (dot eyes: dark beads with a glint — the original Pyromancer)
           ctx.strokeStyle = "#1a1a2a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 1.8, ey); ctx.lineTo(x + 1.8, ey); ctx.stroke();
         } else {
           const IC = L.eyesColor || "#3a2a3c", ig = this.grad("iris:" + IC + ":" + ey, () => { const g = ctx.createLinearGradient(0, ey - 2.3, 0, ey + 2.3); g.addColorStop(0, this.mix(IC, "#000000", 0.5)); g.addColorStop(0.55, IC); g.addColorStop(1, this.mix(IC, "#ffffff", 0.35)); return g; });
@@ -2463,10 +2463,6 @@
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -16, 3, 3, "#8a94aa"); R.pkHead(ctx, 3, 7, 4.5, "#c7d2e6", "#ffffff"); ctx.fillStyle = P.c2 || "#4fa3ff"; ctx.fillRect(-16, -3, 4, 6); },
       },
       pyromancer: {
-        flame: (R, ctx, A, t, P, seed, a, f) => { // Flame Jet / Inferno: the cone from the ember in his fist, with heat shimmer and a white-hot source
-          f = f || { ang: 0.1, len: 150, half: 0.42 }; R.pkJet(ctx, f.ang, f.len, f.half, P.c1, P.c2, t, seed, a); const g0 = ctx.globalAlpha; ctx.save(); ctx.rotate(f.ang);
-          ctx.strokeStyle = R.hexA("#ffffff", 0.12); ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 4; k++) { const x = 20 + k * f.len * 0.22, y = Math.sin(t * 18 + k * 2) * 6 - 12 - k * 3; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6, y - 8, x, y - 16); } ctx.stroke(); // heat shimmer
-          ctx.globalAlpha = g0; R.pkCore(ctx, 7, "#ffd166", "#ff7a2f", "#ffffff", 6); ctx.restore(); },
         orbit: (R, ctx, A, t, P, i, n) => { R.pkFlames(ctx, A, P.c1, P.c2, t, i * 2.1); R.pkCore(ctx, A * 0.7, P.c2, P.c1, "#ffffff", 14); },
         knife: (R, ctx, A, t, P) => { ctx.fillStyle = "#3b2a22"; ctx.beginPath(); ctx.moveTo(A * 1.3, 0); ctx.lineTo(A * 0.1, A * 0.45); ctx.lineTo(-A * 1.0, 0); ctx.lineTo(A * 0.1, -A * 0.45); ctx.closePath(); ctx.fill(); ctx.shadowColor = P.c1; ctx.shadowBlur = 12; R.pkFlames(ctx, A * 0.9, P.c1, P.c2, t, 1.3); ctx.shadowBlur = 0; },
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 2, 2.4, "#3b2a22"); ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(0, 4); ctx.lineTo(-4, 0); ctx.lineTo(0, -4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; R.pkFlames(ctx, A * 0.8, P.c1, P.c2, t, 0.4); ctx.fillStyle = "#5a3a2a"; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-14, -4); ctx.lineTo(-10, 0); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill(); },

@@ -224,19 +224,19 @@ console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_
     if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.25, 1), item, anim, {}, 0, false, 0).hy < -21) { kf++; console.log(`ARM throw/bomb: hand does not dip to the belt pouch for the next bomb`); }
     if (item === "bomb" && anim === "throw" && OMR.Render.armPose("main", h(0.6, 1), item, anim, {}, 0, false, 0).show < 0.9) { kf++; console.log(`ARM throw/bomb: no new bomb pulled from the pouch`); }
   }
-  // in-run: a pyromancer with no weapons holds only his ember (nothing in the off hand); + bomb → the bomb is his free-hand
-  // weapon (the main hand keeps the ember his Flame Jet burns from) and leaves from the throwing (off) hand; + sword → whip in the off hand
+  // in-run: the pyromancer throws his bombs from the main hand — the hand that holds the bomb (kit bomb → main); nothing sits in the
+  // off hand until he picks something up; + sword → whip in the off hand
   OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = "pyromancer";
   G.startRun("normal", "pyromancer"); G.view = { w: 960, h: 600 }; G.player.x = 0; G.player.y = 0; G.player.face = 1; G.enemies.length = 0; OMR.Input.dx = OMR.Input.dy = 0;
   G.weapons.length = 0; G.computeStats();
   if (G.offWeapon()) { kf++; console.log(`KIT pyromancer: off-hand weapon with no weapons at all (${G.offWeapon().id})`); }
-  if (G.weapons.length === 0) {} // (the main hand always holds look.item — the ember)
   G.weapons.push(G.makeWeapon("bomb")); G.computeStats();
-  const ob = G.offWeapon(); if (!ob || ob.id !== "bomb") { kf++; console.log(`KIT pyromancer: a picked-up bomb should sit in the off hand (${ob && ob.id})`); }
+  const kb = OMR.kitFor("pyromancer", G.weapons[0]); if (!kb || kb.item !== "bomb" || kb.anim !== "throw" || kb.hand !== "main") { kf++; console.log(`KIT pyromancer: his bomb must be thrown from the main hand (${JSON.stringify(kb)})`); }
+  if (G.offWeapon()) { kf++; console.log(`KIT pyromancer: his own bomb must not sit in the off hand (${G.offWeapon().id})`); }
   const e2 = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: -0.2, dist: 120, force: true }); e2.hp = e2.maxHp = 1e9; e2.vx = e2.vy = 0;
-  spawned.length = 0; fireOnce(); const pr0 = spawned[0]; const rp = OMR.Render.releasePoint("bomb", "throw", false);
-  if (!pr0 || Math.abs(pr0.x - rp[0]) > 8 || Math.abs(pr0.y - rp[1]) > 8) { kf++; console.log(`KIT pyromancer: bomb did not leave from the off hand (${pr0 ? pr0.x.toFixed(0) + "," + pr0.y.toFixed(0) : "none"} vs ${rp[0].toFixed(0)},${rp[1].toFixed(0)})`); }
-  if (!(G.hands.off.since < 0.05) || G.hands.off.w !== G.weapons[0]) { kf++; console.log(`KIT pyromancer: the off hand did not start its motion on fire`); }
+  spawned.length = 0; fireOnce(); const pr0 = spawned[0]; const rp = OMR.Render.releasePoint("bomb", "throw", true);
+  if (!pr0 || Math.abs(pr0.x - rp[0]) > 8 || Math.abs(pr0.y - rp[1]) > 8) { kf++; console.log(`KIT pyromancer: bomb did not leave from the main hand (${pr0 ? pr0.x.toFixed(0) + "," + pr0.y.toFixed(0) : "none"} vs ${rp[0].toFixed(0)},${rp[1].toFixed(0)})`); }
+  if (!(G.hands.main.since < 0.05) || G.hands.main.w !== G.weapons[0]) { kf++; console.log(`KIT pyromancer: the main hand did not start its motion on fire`); }
   G.weapons.push(G.makeWeapon("sword")); G.computeStats();
   const ow = G.offWeapon(); if (!ow || ow.id !== "sword") { kf++; console.log(`KIT pyromancer: sword pickup did not go to the off hand (${ow && ow.id})`); }
   const ok = OMR.kitFor("pyromancer", ow); if (!ok || ok.item !== "whip" || ok.anim !== "whip" || ok.hand !== "off") { kf++; console.log(`KIT pyromancer: off-hand kit is ${JSON.stringify(ok)}`); }
