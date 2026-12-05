@@ -358,7 +358,8 @@
       desc: "A warrior of the charged heavens. Arcs leap from his blade to the nearest foe — and from foe to foe.",
       perks: ["+10% area", "+8% move speed", "Starts with Arc Lightning"],
       mods: { areaMul: 1.1, speedMul: 1.08 },
-      look: { style: "coat", skin: SKIN.l, hair: "#dff6ff", body: "#2a3f8f", body2: "#182a66", accent: "#7cc4ff", hat: "hood", hatColor: "#182a66", item: "sword", eyes: "glow", eyesColor: "#9ff1ff" },
+      look: { style: "coat", skin: SKIN.l, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "hood", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
+              cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", hoodRim: "#7cc4ff", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff" }, // the storm warrior: steel over a navy coat, a lightning emblem, a charged hood and blade
     },
     tempest: {
       id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "cyclone",

@@ -724,8 +724,10 @@
       this.heroTorso(ctx, L, OUT);
       drawHand(P.main);
       if (farFront) drawHand(P.off);
+      if (L.pauldrons) this.heroPauldrons(ctx, L, OUT); // over the shoulder joints, under the head
       this.heroHead(ctx, L, t, o, OUT, P.headX, P.headY, P);
       if (L.hat && L.hat !== "hood") this.heroHat(ctx, L, t, OUT, P.headX, P.headY);
+      if (L.sparks) { const fl = Math.floor(t * 24); if (this.lh(fl * 1.31 + 7.7) < 0.55) { const q = -2.4 + this.lh(fl * 2.7) * 1.6, ln = 6 + 8 * this.lh(fl * 3.9 + 1), tx = P.headX - 9, ty = P.headY - 25; this.pkLightning(ctx, tx, ty, tx + Math.cos(q) * ln, ty + Math.sin(q) * ln, { w: 0.8, seed: fl * 1.7, t, alpha: 0.9, c: L.sparks, c2: L.sparks, branches: 0, step: 5, jag: 1.4 }); } }
       if (L.rim !== false) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha *= 0.35; ctx.strokeStyle = L.eyesColor || L.accent || "#ffffff"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(P.headX, P.headY, 9.6, -Math.PI * 0.45, Math.PI * 0.25); ctx.stroke(); ctx.restore(); } // rim light on the facing edge
       ctx.restore();
     },
@@ -919,6 +921,9 @@
           this.fs(ctx, shirt, null, () => { ctx.moveTo(-4.5, -31); ctx.lineTo(6.5, -31); ctx.lineTo(3, -12); ctx.lineTo(-1.5, -12); ctx.closePath(); });
           this.fs(ctx, lt, OUT, () => { ctx.moveTo(-4.5, -31); ctx.lineTo(-9, -24); ctx.lineTo(-3.5, -19); ctx.lineTo(-1.5, -28); ctx.closePath(); });
           this.fs(ctx, lt, OUT, () => { ctx.moveTo(6.5, -31); ctx.lineTo(9, -23); ctx.lineTo(3.5, -18.5); ctx.lineTo(3, -28); ctx.closePath(); });
+          if (L.emblem) { // a lightning bolt on the chest
+            ctx.fillStyle = this.hexA(L.emblem, 0.35); ctx.beginPath(); ctx.moveTo(2.2, -25); ctx.lineTo(-3, -18.6); ctx.lineTo(-0.4, -18.6); ctx.lineTo(-2.2, -14); ctx.lineTo(3.4, -20.6); ctx.lineTo(0.8, -20.6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = L.emblem; ctx.beginPath(); ctx.moveTo(1.2, -24); ctx.lineTo(-1.6, -19.2); ctx.lineTo(0.2, -19.2); ctx.lineTo(-1.2, -15.2); ctx.lineTo(2.4, -20.4); ctx.lineTo(0.6, -20.4); ctx.closePath(); ctx.fill(); }
           ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-9, -5); ctx.quadraticCurveTo(-10, -2, -9.5, 0); ctx.moveTo(9, -5); ctx.quadraticCurveTo(10, -2, 9.5, 0); ctx.stroke();
           ctx.fillStyle = A; for (const y of [-18, -15]) { ctx.beginPath(); ctx.arc(0.8, y, 0.9, 0, TAU); ctx.fill(); }
           ctx.fillStyle = "#2a1c12"; ctx.fillRect(-11, -12, 22, 2.6); ctx.fillStyle = A; ctx.fillRect(-1.6, -12.3, 3.2, 3.2);
@@ -942,6 +947,7 @@
       if (L.hat === "hood") { // pointed cowl: outer shell, darker inner rim, face opening with a shaded left edge
         const g = ctx.createLinearGradient(hx - 12, hy - 12, hx + 12, hy + 8); g.addColorStop(0, this.mix(L.body, "#ffffff", 0.12)); g.addColorStop(1, this.mix(L.body, "#000000", 0.2));
         this.fs(ctx, g, OUT, () => { ctx.moveTo(hx - 12, hy + 9); ctx.quadraticCurveTo(hx - 15, hy - 6, hx - 7, hy - 13); ctx.quadraticCurveTo(hx - 1, hy - 19, hx - 9, hy - 25); ctx.quadraticCurveTo(hx + 6, hy - 19, hx + 12, hy - 9); ctx.quadraticCurveTo(hx + 14, hy - 1, hx + 12, hy + 9); ctx.closePath(); });
+        if (L.hoodRim) { ctx.save(); ctx.strokeStyle = L.hoodRim; ctx.lineWidth = 1.1; ctx.globalAlpha *= 0.85; ctx.beginPath(); ctx.moveTo(hx - 12, hy + 9); ctx.quadraticCurveTo(hx - 15, hy - 6, hx - 7, hy - 13); ctx.quadraticCurveTo(hx - 1, hy - 19, hx - 9, hy - 25); ctx.quadraticCurveTo(hx + 6, hy - 19, hx + 12, hy - 9); ctx.quadraticCurveTo(hx + 14, hy - 1, hx + 12, hy + 9); ctx.stroke(); ctx.restore(); }
         this.fs(ctx, this.mix(L.body, "#000000", 0.35), null, () => ctx.ellipse(hx + 2, hy + 1, 9.2, 9.8, 0, 0, TAU)); // inner rim
         this.fs(ctx, this.mix(L.skin, "#000000", 0.1), OUT, () => ctx.ellipse(hx + 2.5, hy + 1.5, 7.2, 8.2, 0, 0, TAU));
         const g2 = ctx.createLinearGradient(hx - 5, hy, hx + 6, hy); g2.addColorStop(0, "rgba(0,0,0,0.55)"); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(hx + 2.5, hy + 1.5, 7.2, 8.2, 0, 0, TAU); ctx.fill();
@@ -1062,6 +1068,9 @@
           ctx.strokeStyle = "rgba(120,140,190,0.9)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(3, -5); ctx.lineTo(12.5, -21.5); ctx.stroke();
           ctx.strokeStyle = "#8b5a2b"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(5, 1); ctx.stroke();
           ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0.2, -0.2); ctx.lineTo(3.4, -3.4); ctx.stroke();
+          if (L.bladeGlow) { const g1 = ctx.globalAlpha; ctx.strokeStyle = L.bladeGlow; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(2.2, -3.8); ctx.lineTo(12.6, -21.2); ctx.stroke(); ctx.globalAlpha = g1;
+            ctx.strokeStyle = "#c9d3e6"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-2, -6); ctx.lineTo(5, 1); ctx.stroke(); ctx.strokeStyle = L.bladeGlow; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0.2, -0.2); ctx.lineTo(3.4, -3.4); ctx.stroke(); // steel guard, charged pommel
+            this.pkCorona(ctx, 13, -22, 5.5, t, 5, { n: 2, w: 0.7, alpha: 0.95, c: L.bladeGlow, c2: L.bladeGlow }); }
           this.circ(ctx, -2.6, -6.6, 1.4, A, null);
           glow(13, -22, 3, s);
           break;
@@ -1219,6 +1228,13 @@
       const tip = pts[N]; ctx.save(); ctx.shadowColor = "#fff1b8"; ctx.shadowBlur = 10; this.circ(ctx, tip[0], tip[1], 1.6, "#fff1b8", null); ctx.restore();
       if (lash > 0.7) { const k = (lash - 0.7) / 0.3; ctx.save(); ctx.globalAlpha *= k; ctx.shadowColor = "#ffc93c"; ctx.shadowBlur = 18; this.circ(ctx, tip[0], tip[1], 3 + 6 * k, "#ffc93c", null); this.circ(ctx, tip[0], tip[1], 1.5 + 2.5 * k, "#ffffff", null); ctx.restore(); } // the crack
       void OUT;
+    },
+    heroPauldrons(ctx, L, OUT) { // steel shoulder plates (look.pauldrons): a rim highlight and an accent stud each
+      for (const sx of [-1, 1]) {
+        this.fs(ctx, L.pauldrons, OUT, () => { ctx.moveTo(sx * 4, -31.5); ctx.quadraticCurveTo(sx * 12, -34, sx * 14.2, -28); ctx.quadraticCurveTo(sx * 11, -24.8, sx * 5, -27.2); ctx.closePath(); });
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx * 6, -31.2); ctx.quadraticCurveTo(sx * 11.5, -32.4, sx * 13.2, -28.6); ctx.stroke();
+        ctx.fillStyle = L.accent; ctx.beginPath(); ctx.arc(sx * 9.4, -29, 1.1, 0, TAU); ctx.fill();
+      }
     },
     heroCape(ctx, color, t, o) {
       const sway = Math.sin(t * 4) * 2.5 + (o.moving ? -7 : 0);
@@ -1867,11 +1883,14 @@
       this.pkCorona(ctx, 0, 0, 10 + 8 * (1 - k), t, seed, { n: 4, w: 0.9, alpha: k * 0.9, c, c2: c });
     },
     // A steel blade with a corona discharge crawling off its edge and tip (Spark Knives / Arc Darts).
-    pkChargedBlade(ctx, A, t, P, seed) {
-      ctx.fillStyle = "#dfe7f5"; ctx.strokeStyle = "#3e4a66"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A * 2.6, 0); ctx.lineTo(-A * 0.6, -A * 0.7); ctx.lineTo(-A * 1.5, -A * 0.35); ctx.lineTo(-A * 1.5, A * 0.35); ctx.lineTo(-A * 0.6, A * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#9aa7c2"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(A * 2.2, 0); ctx.lineTo(-A * 1.2, 0); ctx.stroke(); // the fuller
-      ctx.strokeStyle = P.c1; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(A * 2.4, -0.4); ctx.lineTo(-A * 0.6, -A * 0.6); ctx.stroke(); // the charged edge
-      this.pkCorona(ctx, A * 1.8, 0, A * 1.7, t, seed, { n: 3, w: 0.8, alpha: 0.9, c: P.c1, c2: P.c1 });
+    pkChargedBlade(ctx, A, t, P, seed) { // a real throwing knife: a wrapped dark handle, a gunmetal blade with one bright edge — and the charge crawling off the point
+      ctx.lineCap = "round"; ctx.strokeStyle = "#2b3040"; ctx.lineWidth = A * 0.8; ctx.beginPath(); ctx.moveTo(-A * 1.55, 0); ctx.lineTo(-A * 0.4, 0); ctx.stroke(); // handle
+      ctx.strokeStyle = "#5c6478"; ctx.lineWidth = A * 0.8; for (const x of [-1.3, -0.95, -0.6]) { ctx.beginPath(); ctx.moveTo(x * A, 0); ctx.lineTo((x - 0.1) * A, 0); ctx.stroke(); } // wraps
+      ctx.fillStyle = "#8a94a8"; ctx.beginPath(); ctx.arc(-A * 1.6, 0, A * 0.3, 0, TAU); ctx.fill(); // pommel
+      ctx.fillStyle = "#aab4c8"; ctx.strokeStyle = "#3e4a66"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-A * 0.4, -A * 0.42); ctx.lineTo(A * 1.6, -A * 0.42); ctx.lineTo(A * 2.5, 0); ctx.lineTo(A * 1.6, A * 0.42); ctx.lineTo(-A * 0.4, A * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke(); // blade
+      ctx.strokeStyle = "#eef3ff"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-A * 0.3, -A * 0.3); ctx.lineTo(A * 1.6, -A * 0.3); ctx.lineTo(A * 2.3, -A * 0.05); ctx.stroke(); // the sharp edge
+      ctx.strokeStyle = "rgba(40,50,80,0.35)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-A * 0.3, A * 0.12); ctx.lineTo(A * 1.5, A * 0.12); ctx.stroke(); // the bevel
+      this.pkCorona(ctx, A * 2.2, 0, A * 1.5, t, seed, { n: 3, w: 0.8, alpha: 0.9, c: P.c1, c2: P.c1 });
     },
     pkZig(ctx, x0, y0, x1, y1, c, w, jag, seed) { // zigzag spark between two points
       ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, y0);

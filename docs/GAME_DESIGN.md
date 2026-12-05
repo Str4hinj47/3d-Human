@@ -55,7 +55,7 @@ Meta loop (across runs): coins → permanent upgrades → deeper runs → codex/
 ## 4. Content
 
 ### 4.1 Heroes (14 skins / 4 rarities — Rookie is free, the rest are bought with coins or earned by feats)
-Every hero has its own procedurally drawn skin (`look` spec: body style, hat, held item, cape/wings/aura/trail), a **starting weapon** and **perks** that apply every run. The HEROES screen is a shop: rarity-coloured cards with an animated portrait, price + coin progress bar, and the requirement + progress for gated heroes. Legendaries cannot be bought — they auto-unlock the moment the feat is met (announced on the results screen).
+Every hero has its own procedurally drawn skin (`look` spec: body style, hat, held item, cape/wings/aura/trail — and for the Stormcaller steel `pauldrons`, a charged `hoodRim`, a lightning `emblem` on the chest, a `bladeGlow` fuller with a corona at the sword tip and `sparks` crawling off the hood, each an optional key any hero can take), a **starting weapon** and **perks** that apply every run. The HEROES screen is a shop: rarity-coloured cards with an animated portrait, price + coin progress bar, and the requirement + progress for gated heroes. Legendaries cannot be bought — they auto-unlock the moment the feat is met (announced on the results screen).
 
 | Rarity | Hero | Cost / Feat | Start | Perks |
 |---|---|---|---|---|
