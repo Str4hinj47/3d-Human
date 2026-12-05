@@ -1,8 +1,11 @@
 # Sound effects — credits & license
 
-All sound effects in this folder are real recordings from open-licensed packs, pulled from GitHub. Every file was trimmed,
-high-passed, peak-normalized and re-encoded offline (mono 44.1 kHz; an Ogg Vorbis file plus an MP3 twin for Safari/iOS). Audio content is otherwise unmodified.
-Files are named `purpose_n.*` (see `SAMPLES` in `js/audio.js` for which game event plays which pool).
+All sound effects in this folder are real recordings from open-licensed packs, pulled from GitHub. Every file was processed offline:
+high-passed (40 Hz, before trimming, so transients stay clean), trimmed at the −50 dB onset with a short tail, given mid-range
+presence (a soft exciter) where the recording was sub-only, **loudness-normalised per category** (BS.1770: big −17 / stinger −19 /
+impact −21 / weapon −23.5 / UI −23 / pickup −25.5 LUFS), peak-limited to −2 dBFS, faded in 1 ms / out 6 ms and re-encoded
+(mono 44.1 kHz; an Ogg Vorbis file plus an MP3 twin for Safari/iOS). Files are named `purpose_n.*` (see `SAMPLES` in `js/audio.js`
+for which game event plays which pool). 122 stems.
 
 ## Sources & licenses
 
@@ -20,7 +23,8 @@ Files are named `purpose_n.*` (see `SAMPLES` in `js/audio.js` for which game eve
 5. **Kenney** game asset packs — *Impact Sounds*, *Sci-Fi Sounds*, *Digital Audio*, *UI Audio*, *Casino Audio*, *RPG Audio*, *Jingle Sounds* — **CC0 1.0**
    (https://www.kenney.nl, via https://github.com/ismetcabbar9-oss/kenney-audio-assets and https://github.com/Boyquotes/kenney-*-sounds-for-godot).
 
-Still synthesized at runtime (`js/audio.js`, no license concerns): low-HP heartbeat, the music loop, and the fallback/under-layer synth for every event.
+Still synthesized at runtime (`js/audio.js`, no license concerns — all original code): the whole music score (drums, bass, lute, pads, lead,
+boss stinger), the low-HP heartbeat, and the fallback/under-layer synth for every event.
 
 ## File → source
 
@@ -34,9 +38,6 @@ Still synthesized at runtime (`js/audio.js`, no license concerns): low-HP heartb
 | clash_1 | `WEAPSwrd_SwordClash_OS_01.ogg` |
 | coin_drop_1 | `OBJCoin_CoinDrop_OS_01.ogg` |
 | drawer_1 | `DRWRWood_DrawerOpen_OS_01.ogg` |
-| kick_1 | `FGHTImpt_Kick_OS_01.ogg` |
-| kick_2 | `FGHTImpt_Kick_OS_02.ogg` |
-| laser_1 | `LASRGun_LaserShootUI_OS_01.ogg` |
 | loss_1 | `MUSCStngr_LossOrchestral_OS_01.ogg` |
 | lvl_mallet_1 | `MUSCStngr_LevelUpMallet_OS_01.ogg` |
 | lvl_orch_1 | `MUSCStngr_LevelUpOrchestral_OS_01.ogg` |
@@ -46,10 +47,6 @@ Still synthesized at runtime (`js/audio.js`, no license concerns): low-HP heartb
 | metal_hit_5 | `METLImpt_MetalHitSurface_OS_05.ogg` |
 | powerup_1 | `UIMisc_Powerup_OS_01.ogg` |
 | powerup_2 | `UIMisc_Powerup_OS_02.ogg` |
-| punch_1 | `FGHTImpt_PunchRegular_OS_01.ogg` |
-| punch_2 | `FGHTImpt_PunchRegular_OS_02.ogg` |
-| punch_3 | `FGHTImpt_PunchRegular_OS_03.ogg` |
-| punch_4 | `FGHTImpt_PunchRegular_OS_04.ogg` |
 | punch_hard_1 | `FGHTImpt_PunchHarder_OS_01.ogg` |
 | punch_hard_2 | `FGHTImpt_PunchHarder_OS_02.ogg` |
 | punch_hardst_1 | `FGHTImpt_PunchHardest_OS_01.ogg` |
@@ -162,16 +159,13 @@ Still synthesized at runtime (`js/audio.js`, no license concerns): low-HP heartb
 | hit_2 | Impact Sounds | `impact_soft_*` |
 | hit_metal_1 | Impact Sounds | `impact_bell_heavy_000` |
 | hit_metal_2 | Impact Sounds | `impact_bell_heavy_000` |
-| hit_soft_1 | Impact Sounds | `impact_plate_heavy_000` |
 | hurt_1 | Impact Sounds | `impact_bell_heavy_000` |
 | jump_1 | Digital Audio | `phaseJump1` |
 | kill_1 | Impact Sounds | `impact_bell_heavy_000` |
 | kill_2 | Impact Sounds | `impact_bell_heavy_000` |
-| kill_soft_1 | Impact Sounds | `impact_bell_heavy_000` |
 | knife_1 | RPG Audio | `knifeSlice/2` |
 | knife_2 | RPG Audio | `chop` |
 | pep_1 | Digital Audio | `phaseJump1` |
-| pew_1 | Sci-Fi Sounds | `laser_small_000..002` |
 | rise_1 | Digital Audio | `lowDown` |
 | rise_2 | Digital Audio | `phaseJump1` |
 | stinger_steel_1 | Jingle Sounds | `jingles_NES03` |

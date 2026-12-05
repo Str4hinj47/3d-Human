@@ -31,7 +31,7 @@ global.fetch = (url) => { const f = path.join(ROOT, url); if (!fs.existsSync(f))
   const onDisk = new Set(fs.readdirSync(AUDIO_DIR).filter((f) => f.endsWith(".ogg")).map((f) => f.replace(/\.ogg$/, "")));
   for (const s of stems) ok(onDisk.has(s), `sample "${s}" listed in SAMPLES but missing from game/audio`);
   for (const f of onDisk) ok(stems.has(f), `file ${f}.ogg in game/audio is not used by any sound`);
-  for (const [name, d] of Object.entries(A.SAMPLES)) ok(d.files.length > 0 && d.gain > 0 && d.gain <= 1, `sound "${name}" has files and sane gain`);
+  for (const [name, d] of Object.entries(A.SAMPLES)) ok(d.synth || (d.files.length > 0 && d.gain > 0 && d.gain <= 1), `sound "${name}" has files and sane gain (or is synth-only)`);
   const mp3s = new Set(fs.readdirSync(AUDIO_DIR).filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\.mp3$/, "")));
   ok(mp3s.size === onDisk.size && [...onDisk].every((f) => mp3s.has(f)), "every Ogg has an MP3 twin (Safari/iOS fallback; a browser fetches only one set)");
   const totalKB = [...onDisk].reduce((n, f) => n + fs.statSync(path.join(AUDIO_DIR, f + ".ogg")).size + fs.statSync(path.join(AUDIO_DIR, f + ".mp3")).size, 0) / 1024;
@@ -78,12 +78,15 @@ global.fetch = (url) => { const f = path.join(ROOT, url); if (!fs.existsSync(f))
   A._last = {}; started.length = 0; A.play("kill", { metal: true }); await new Promise((r) => setTimeout(r, 10));
   ok(started.length === 1 && A.SAMPLES.kill.variants.metal.map((n) => A.buf[n]).includes(started[0].buffer), "skeleton kills crunch bones");
 
-  // 6) polyphony cap: ≤ 12 simultaneous sample voices
-  await new Promise((r) => setTimeout(r, 30)); started.length = 0; A._voices = 0;
+  // 6) voice cap with priority: prio-1 ambience/pickups are dropped first, prio-2 at a higher cap, prio-3 stingers always play
+  await new Promise((r) => setTimeout(r, 30)); A._last = {};
+  const voicesWith = async (count, names) => { await new Promise((r) => setTimeout(r, 30)); started.length = 0; A._voices = count; names.forEach((n) => A.play(n)); const v = started.filter((n) => n.isSample).length; await new Promise((r) => setTimeout(r, 2)); return v; };
+  ok((await voicesWith(14, ["fire", "cards", "knife", "gem", "coin"])) === 0, "prio-1 sounds are dropped first once 14 voices are up");
+  ok((await voicesWith(13, ["hit", "click"])) === 2, "prio-2 sounds still play up to 20 voices");
+  ok((await voicesWith(40, ["levelup", "hurt"])) === 2, "prio-3 stingers always play regardless of the cap");
+  A._voices = 0; started.length = 0;
   for (const n of ["click", "pick", "equip", "levelup", "chest", "heart", "magnet", "dawn", "coin", "revive", "evolve", "dice", "cards", "boss"]) A.play(n);
   await new Promise((r) => setTimeout(r, 5));
-  const v = started.filter((n) => n.isSample).length;
-  ok(v === 12, `polyphony capped at 12 simultaneous sample voices (${v} started of 15 requested)`);
   ok(A._voices >= 0, "voice counter stays sane");
 
   // 7) unknown sound → synth only, no crash

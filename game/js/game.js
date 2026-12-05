@@ -51,6 +51,7 @@
     // ------------------------------------------------------------------ run lifecycle
     startRun(mode, charId) {
       mode = mode || "normal";
+      OMR.Audio.resumeMusic(); OMR.Audio.setIntensity(1); OMR.Audio.setDucked(false); // a fresh run: score back, night-watch level
       const S = OMR.Save.data;
       charId = charId || S.char || "rookie";
       if (!OMR.CHARACTERS[charId] || !S.unlocked.includes(charId)) charId = "rookie";
@@ -87,10 +88,10 @@
 
     pause() {
       if (this.state !== "playing" && this.state !== "levelup") return;
-      this._pausedFrom = this.state; this.state = "paused"; OMR.SDK.gameplayStop();
+      this._pausedFrom = this.state; this.state = "paused"; OMR.SDK.gameplayStop(); OMR.Audio.setDucked(true);
     },
-    resumeFromPause() { if (this.state !== "paused") return; this.state = this._pausedFrom || "playing"; if (this.state === "playing") OMR.SDK.gameplayStart(); },
-    abort() { this.state = "idle"; OMR.SDK.gameplayStop(); },
+    resumeFromPause() { if (this.state !== "paused") return; this.state = this._pausedFrom || "playing"; if (this.state === "playing") { OMR.SDK.gameplayStart(); OMR.Audio.setDucked(false); } },
+    abort() { this.state = "idle"; OMR.SDK.gameplayStop(); OMR.Audio.resumeMusic(); },
 
     computeStats() {
       const s = { dmgMul: 1, cdMul: 1, maxHp: C.PLAYER.hp, speedMul: 1, areaMul: 1, pickupMul: 1, xpMul: 1, luck: 0, armor: 0, revival: 0 };
@@ -156,7 +157,8 @@
       this.compact();
       if (!this.endless && this.time >= C.RUN_LENGTH) { this.onDawn(); return; }
       if (this.pendingLevels > 0) { this.openLevelUp(); return; }
-      OMR.Audio.setIntensity(this.time < 110 ? 1 : this.time < 300 ? 2 : 3);
+      const bossUp = this.enemies.some((e) => e.boss || e.elite);
+      OMR.Audio.setIntensity(bossUp || this.lowHp ? 3 : this.time < 110 ? 1 : this.time < 300 ? 2 : 3);
     },
 
     // ------------------------------------------------------------------ player
@@ -206,14 +208,14 @@
     },
 
     die() {
-      this.state = "dying"; this.dyingT = 1.0; this.slowT = 0; OMR.SDK.gameplayStop();
+      this.state = "dying"; this.dyingT = 1.0; this.slowT = 0; OMR.SDK.gameplayStop(); OMR.Audio.endMusic(0.9);
       OMR.Audio.play("death"); this.shake = 10; this.flash = 0.5; this.flashColor = "#ff3030";
       const p = this.player; this.ring(p.x, p.y, 200, "#ff5d73", 0.7); this.spawnParts(p.x, p.y, 26, "#ff5d73", 220, 4);
       p.hp = 0;
     },
 
     onDawn() {
-      this.won = true; this.state = "dawn"; OMR.SDK.gameplayStop(); OMR.SDK.happytime();
+      this.won = true; this.state = "dawn"; OMR.SDK.gameplayStop(); OMR.SDK.happytime(); OMR.Audio.endMusic(2.5);
       OMR.Audio.play("dawn"); this.flash = 1; this.flashColor = "#fff1b8"; this.shake = 6;
       this.checkAchievements(false);
       OMR.UI.showDawn(this);
@@ -314,7 +316,7 @@
       } else if (ev.type === "elite") {
         this.spawnEnemy(ev.enemy, { elite: true, force: true }); OMR.UI.banner("Elite incoming"); OMR.Audio.play("boss");
       } else if (ev.type === "boss") {
-        this.spawnEnemy(ev.enemy, { force: true }); OMR.UI.banner(ev.msg || "BOSS"); OMR.Audio.play("boss"); this.shake = 8;
+        this.spawnEnemy(ev.enemy, { force: true }); OMR.UI.banner(ev.msg || "BOSS"); OMR.Audio.play("boss"); OMR.Audio.play("bossIntro"); this.shake = 8;
       }
     },
 
@@ -712,7 +714,7 @@
       return { icon: "🪙", name: "Coins", tag: "Bonus", desc: "+15 coins", cls: "passive" };
     },
     openLevelUp() {
-      this.state = "levelup"; OMR.SDK.gameplayStop(); OMR.Audio.play("levelup");
+      this.state = "levelup"; OMR.SDK.gameplayStop(); OMR.Audio.play("levelup"); OMR.Audio.duckMusic(0.55);
       this.currentOptions = this.rollOptions(3);
       OMR.UI.showLevelUp(this.currentOptions, this);
     },

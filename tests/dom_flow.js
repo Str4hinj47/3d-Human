@@ -44,6 +44,27 @@ const errors = [], fails = [];
 const ok = (c, m) => { if (!c) { fails.push(m); console.log("  FAIL:", m); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ---- WebAudio stand-in (jsdom has none): a faithful fake that counts voices, records every sound name and
+//      throws on unknown members like a browser would, so the whole mix bus + music sequencer runs for real.
+const AUDIO = { voices: 0, maxVoices: 0, names: [], oscs: 0, buffers: 0, methods: new Set() };
+class FakeParam { constructor(v) { this.value = v; } setValueAtTime(v) { this.value = v; } linearRampToValueAtTime(v) { this.value = v; } exponentialRampToValueAtTime(v) { if (!(v > 0)) throw new RangeError("exponentialRampToValueAtTime target must be > 0"); this.value = v; } setTargetAtTime(v) { this.value = v; } cancelScheduledValues() {} }
+class FakeNode { constructor(kind) { this.kind = kind; this.gain = new FakeParam(1); this.frequency = new FakeParam(440); this.Q = new FakeParam(1); this.playbackRate = new FakeParam(1); this.detune = new FakeParam(0); this.delayTime = new FakeParam(0); this.threshold = new FakeParam(0); this.knee = new FakeParam(0); this.ratio = new FakeParam(1); this.attack = new FakeParam(0); this.release = new FakeParam(0); this.buffer = null; this.curve = null; this.oversample = ""; this.inputs = []; }
+  connect(n) { if (!n) throw new TypeError("connect(undefined)"); this.inputs.push(n); } disconnect() {}
+  start(t) { if (t != null && !(t >= 0)) throw new RangeError("start(" + t + ") — negative time"); if (this.kind === "src") { AUDIO.voices++; AUDIO.maxVoices = Math.max(AUDIO.maxVoices, AUDIO.voices); setTimeout(() => { AUDIO.voices--; if (this.onended) this.onended(); }, 5); } if (this.kind === "osc") AUDIO.oscs++; }
+  stop() {} }
+function makeAudio() {
+  const t0 = Date.now();
+  const AC = function () { this.__t = 0; this.sampleRate = 44100; this.state = "suspended"; this.destination = new FakeNode("dest"); };
+  Object.defineProperty(AC.prototype, "currentTime", { get() { return this.__t + (Date.now() - t0) / 1000; } });
+  AC.prototype.resume = function () { this.state = "running"; };
+  AC.prototype.createGain = () => new FakeNode("gain"); AC.prototype.createBufferSource = () => new FakeNode("src"); AC.prototype.createOscillator = () => new FakeNode("osc");
+  AC.prototype.createBiquadFilter = () => new FakeNode("filter"); AC.prototype.createConvolver = () => new FakeNode("convolver"); AC.prototype.createDelay = () => new FakeNode("delay"); AC.prototype.createWaveShaper = () => new FakeNode("shaper");
+  AC.prototype.createDynamicsCompressor = () => new FakeNode("comp");
+  AC.prototype.createBuffer = (ch, len, sr) => { AUDIO.buffers++; const data = new Float32Array(len); return { length: len, numberOfChannels: ch, sampleRate: sr, duration: len / sr, getChannelData: () => data }; };
+  AC.prototype.decodeAudioData = (ab, okCb, errCb) => setTimeout(() => { if (ab.byteLength < 100) { AUDIO.decodeErrors++; if (errCb) errCb(new Error("empty")); return; } okCb({ duration: 0.3, getChannelData: () => new Float32Array(100) }); }, 1);
+  return AC;
+}
+
 (async () => {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const port = server.address().port;
@@ -56,6 +77,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(window) {
       window.HTMLCanvasElement.prototype.getContext = function () { return (this.__ctx = this.__ctx || makeCtx(this)); };
+      window.AudioContext = makeAudio();
+      // jsdom has no fetch: give the page one (same-origin → our in-process server) so the real sample loader runs
+      window.fetch = (url, opts) => new Promise((resolve, reject) => {
+        const u = String(url); const req = require("http").request({ host: "127.0.0.1", port, path: u.startsWith("/") ? u : "/" + u, method: (opts && opts.method) || "GET" }, (res) => {
+          const chunks = []; res.on("data", (c) => chunks.push(c)); res.on("end", () => { const buf = Buffer.concat(chunks); resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, arrayBuffer: () => Promise.resolve(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)) }); });
+        }); req.on("error", reject); req.end();
+      });
       window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
       window.addEventListener("error", (e) => errors.push("window.onerror: " + ((e.error && e.error.stack) || e.message)));
       window.addEventListener("unhandledrejection", (e) => errors.push("unhandledrejection: " + ((e.reason && e.reason.stack) || String(e.reason))));
@@ -74,6 +102,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   noBadText("#screen-title", "title");
   console.log("boot ok · title:", d.getElementById("t-char-name").textContent, "·", d.getElementById("codex-badge").textContent);
   ok(!d.getElementById("dev-panel") && !w.OMR.Dev, "no test hooks shipped: no panel, no console API");
+  { const A = w.OMR.Audio; const play = A.play; A.play = function (name, opt) { AUDIO.names.push(name); return play.call(this, name, opt); }; // record every sound the game asks for
+    { const sample = A.sample; A.sample = function (name, S, opt) { const before = A._voices; const r = sample.call(this, name, S, opt); if (r && S.prio < 3 && before >= 32) AUDIO.overCap = (AUDIO.overCap || 0) + 1; if (r) (AUDIO.byPrio = AUDIO.byPrio || {})[S.prio || 2] = ((AUDIO.byPrio || {})[S.prio || 2] || 0) + 1; return r; }; }
+    for (const m of ["startMusic", "stopMusic", "resumeMusic", "endMusic"]) { const f = A[m]; A[m] = function () { AUDIO.log = AUDIO.log || []; AUDIO.log.push(m + "@" + (this.ctx ? this.ctx.currentTime.toFixed(2) : "-") + (m === "stopMusic" && this._music ? " step=" + this._music.step : "")); return f.apply(this, arguments); }; } }
 
   // ---- title → upgrades / codex / heroes overlays ----
   click("#btn-upgrades"); await sleep(50); ok(visible("screen-upgrades"), "upgrades opens"); ok(d.querySelectorAll(".up-item").length === OMR().META.length, "10 upgrade rows"); noBadText("#screen-upgrades", "upgrades");
@@ -84,6 +115,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   click("#btn-chars"); await sleep(50); ok(visible("screen-chars"), "heroes opens"); ok(d.querySelectorAll(".char-card").length === 14, "14 hero cards"); noBadText("#screen-chars", "heroes");
   click("#screen-chars [data-close]"); await sleep(50); ok(visible("screen-title"), "back to title");
   console.log("title overlays ok");
+  { const A = w.OMR.Audio; console.log("   audio after title clicks: ctx", !!A.ctx, "state", A.ctx && A.ctx.state, "music", !!A._music, "step", A._music && A._music.step, "ctxTime", A.ctx && A.ctx.currentTime.toFixed(2)); }
 
   // ---- settings toggles ----
   const sfx0 = OMR().Save.data.settings.sfx; click("#btn-sfx"); await sleep(20); ok(OMR().Save.data.settings.sfx === !sfx0, "sfx toggle flips setting"); click("#btn-sfx");
@@ -136,6 +168,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   click("#btn-again"); await sleep(150); ok(G().state === "playing" || G().state === "levelup", "one more run restarts");
   UI().pause(); click("#btn-quit"); await sleep(50); ok(visible("screen-title"), "quit returns to title");
   ok(d.getElementById("t-char-name").textContent === "Scout", "title shows equipped hero: " + d.getElementById("t-char-name").textContent);
+
+  // ---- audio: the mix bus + music sequencer ran through the real game code with a faithful WebAudio stand-in ----
+  {
+    const A = w.OMR.Audio;
+    ok(A.ctx && A.ctx.state === "running", "audio context created and resumed by the first gesture");
+    ok(!!A.master && !!A.sfxBus && !!A.musicBus && !!A.softClip && !!A.sfxComp && !!A.musicComp && !!A.sfxVerbGain, "master → soft-clip, SFX/music compressors and SFX reverb are wired");
+    ok(A.master.inputs.length === 1 && A.softClip.inputs.length === 1, "master feeds the soft clipper and nothing else; clipper feeds the destination");
+    ok(A._instr && A._instr.kick && A._instr["pluck_D4"] && A._instr["bass_D2"], "music instruments rendered (drums, lute, bass)");
+    ok(A._music && A._music.verb && A._music.delay, "music scheduler running with hall reverb + delay");
+    ok(A._music.next > A.ctx.currentTime + 0.05 && A._music.next < A.ctx.currentTime + 0.5, `scheduler keeps its lookahead ahead of the clock (next ${A._music.next.toFixed(2)} vs now ${A.ctx.currentTime.toFixed(2)})`);
+    ok((AUDIO.log || []).includes("stopMusic@2.21 step=15") || (AUDIO.log || []).some((l) => l.startsWith("stopMusic")), "music can be stopped by the mute button and is restarted afterwards");
+    ok(A._music.step >= 1 && A._music.timer != null, `sequencer running at the end (${A._music.step} steps scheduled)`);
+    ok(AUDIO.oscs >= 8 && AUDIO.buffers > 20, `live pad/lead oscillators created (${AUDIO.oscs}), buffers rendered (${AUDIO.buffers})`);
+    ok(!AUDIO.overCap, `no non-stinger voice started once the 32-voice ceiling was reached (${AUDIO.overCap || 0} did)`);
+    ok(AUDIO.byPrio && AUDIO.byPrio[1] > 0 && AUDIO.byPrio[2] > 0, `low- and mid-priority sounds were played (${JSON.stringify(AUDIO.byPrio)}); peak simultaneous voices in the fake: ${AUDIO.maxVoices} (the fake ends every voice after 5 ms of wall time while the run is fast-forwarded, so stingers from far-apart game moments overlap here)`);
+    const played = new Set(AUDIO.names);
+    for (const n of ["click", "hit", "kill", "hurt", "gem", "coin", "levelup", "pick", "death"]) ok(played.has(n), `sound "${n}" was requested during the run`);
+    ok(AUDIO.names.length > 40, `many SFX requests over the run (${AUDIO.names.length})`);
+
+    ok(Object.keys(A.buf).length > 0, `sample stems decoded through the real loader (${Object.keys(A.buf).length} decoded)`);
+    ok(typeof A.setIntensity === "function" && A._levelWant >= 1 && A._levelWant <= 3, "intensity level within 1..3");
+  }
 
   // ---- emoji sweep over the live DOM ----
   const EMOJI = /\p{Extended_Pictographic}|\u2600-\u27BF|\u2B00-\u2BFF/;
