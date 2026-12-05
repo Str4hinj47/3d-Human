@@ -53,6 +53,8 @@
         case "life": out.push("+" + v + "s duration"); break;
         case "knock": out.push("+" + v + " knockback"); break;
         case "steer": out.push("+" + v + " shot deflection"); break;
+        case "chain": out.push("+" + v + (v > 1 ? " jumps" : " jump")); break;
+        case "jump": out.push("+" + v + " jump reach"); break;
         case "homing": out.push("Better homing"); break;
         case "slow": out.push("Slows enemies"); break;
         case "critBonus": out.push("+" + Math.round(v * 100) + "% crit"); break;
@@ -202,6 +204,13 @@
       levels: [ { dmg: 3 }, { count: 1 }, { cd: -0.2 }, { dmg: 4 }, { life: 2 }, { count: 1 }, { dmg: 5 } ],
       evo: { id: "legion", with: "growth" },
     },
+    arclightning: {
+      name: "Arc Lightning", icon: "⚡", color: "#6cc4ff", kind: "chain", maxLevel: 8, exclusive: "gambler",
+      desc: "An arc leaps from your blade to the nearest enemy, then jumps to the next and the next. Stormcaller only.",
+      base: { cd: 1.5, dmg: 12, count: 1, area: 0, chain: 3, jump: 110, range: 260, falloff: 0.8, knock: 20 },
+      levels: [ { chain: 1 }, { dmg: 4 }, { cd: -0.15 }, { jump: 15 }, { dmg: 5 }, { chain: 1 }, { dmg: 6 } ],
+      evo: { id: "chainstorm", with: "luck" },
+    },
   };
 
   // --------------------------- EVOLUTIONS ---------------------------
@@ -252,6 +261,9 @@
     legion: { name: "Slime Legion", icon: "🎖️", color: "#8fffd6", kind: "minion", from: "brood", with: "growth",
       desc: "Armoured subjects in greater numbers — and every one that scores a kill splits in two.", hint: "Max the Royal Brood and hold Growth.",
       base: { cd: 1.1, dmg: 15, count: 6, area: 14, speed: 165, life: 12, knock: 70, hitCd: 0.5, split: true } },
+    chainstorm: { name: "Chain Storm", icon: "🌩️", color: "#bfe9ff", kind: "chain", from: "arclightning", with: "luck",
+      desc: "Every arc forks from its first target and leaps further — a web of lightning across the whole pack.", hint: "Max the Arc Lightning and hold Luck.",
+      base: { cd: 1.2, dmg: 14, count: 1, area: 0, chain: 4, fork: 2, jump: 130, range: 300, falloff: 1, knock: 30 } },
   };
 
   // ---------------------------- PASSIVES ----------------------------
@@ -340,12 +352,13 @@
       look: { style: "armor", skin: SKIN.m, hair: "#4a3222", body: "#4d7a4a", body2: "#2f5230", accent: "#e8c170", hat: "horns", hatColor: "#4d7a4a", item: "shield", eyes: "dot" },
     },
     gambler: {
-      id: "gambler", name: "Gambler", rarity: "rare", cost: 900, req: null, weapon: "lightning",
-      tagline: "Luck is a skill if you believe hard enough.",
-      desc: "Rigged dice, richer chests. Everything drops more often — but every hit lands a little softer.",
-      perks: ["+25% luck", "−10% damage", "Starts with Lightning"],
-      mods: { luck: 0.25, dmgMul: 0.9 },
-      look: { style: "coat", skin: SKIN.l, hair: "#111111", body: "#2b6e5a", body2: "#1d4b3e", accent: "#ffc93c", hat: "tophat", hatColor: "#111111", item: "dice", eyes: "dot" },
+      id: "gambler", // id kept from the old Gambler so existing saves keep him; he is the Stormcaller now
+      name: "Stormcaller", rarity: "rare", cost: 900, req: null, weapon: "arclightning",
+      tagline: "Every storm needs a caller.",
+      desc: "A warrior of the charged heavens. Arcs leap from his blade to the nearest foe — and from foe to foe.",
+      perks: ["+10% area", "+8% move speed", "Starts with Arc Lightning"],
+      mods: { areaMul: 1.1, speedMul: 1.08 },
+      look: { style: "coat", skin: SKIN.l, hair: "#dff6ff", body: "#2a3f8f", body2: "#182a66", accent: "#7cc4ff", hat: "hood", hatColor: "#182a66", item: "sword", eyes: "glow", eyesColor: "#9ff1ff" },
     },
     tempest: {
       id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "cyclone",
@@ -418,7 +431,7 @@
     knight:       { skin: "heavySlash", origin: "sword", color: "#c7d2e6", trail: "#4fa3ff", sig: { knock: 1.6, area: 1.12, speed: 0.92 } },
     pyromancer:   { skin: "flameJet", origin: "hand",   color: "#ff7a2f", trail: "#ffc93c", sig: {} },
     warden:       { skin: "briarWard",  origin: null,    color: "#8fd17a", trail: "#e8c170", sig: {} },
-    gambler:      { skin: "luckyBolt", origin: "hand",  color: "#ffd166", trail: "#7dffb0", sig: { crit: 0.15 } },
+    gambler:      { skin: "chainArc",   origin: "hand",  color: "#6cc4ff", trail: "#ffffff", sig: {} },
     tempest:      { skin: "cyclone",   origin: "staff", color: "#9fe8ff", trail: "#ffffff", sig: {} },
     reaper:       { skin: "sickle",    origin: "scythe", color: "#9cff7a", trail: "#5ad46a", sig: { pierce: 1 } },
     tinkerer:     { skin: "gearbomb",  origin: "hand",   color: "#e0b25a", trail: "#9fe8ff", sig: { count: 1 } },
@@ -437,7 +450,7 @@
   OMR.HERO_STYLE = { rookie: "blade", scout: "bow", acolyte: "staff", knight: "blade", pyromancer: "hand", warden: "hand", gambler: "hand", tempest: "staff", reaper: "blade", tinkerer: "hand", sunpriest: "staff", dawnbringer: "blade", voidwalker: "staff", slimeking: "body" };
   OMR.STYLE_ORIGIN = { staff: "staff", bow: "bow", blade: "sword", hand: "hand", body: "center" };
   // small ornament used on trails / accents so same-style heroes still read differently
-  OMR.HERO_MOTIF = { rookie: "sparkle", scout: "sparkle", acolyte: "halo", knight: "sparkle", pyromancer: "flame", warden: "leaf", gambler: "die", tempest: "arc", reaper: "wisp", tinkerer: "gear", sunpriest: "rays", dawnbringer: "rays", voidwalker: "star", slimeking: "drop" };
+  OMR.HERO_MOTIF = { rookie: "sparkle", scout: "sparkle", acolyte: "halo", knight: "sparkle", pyromancer: "flame", warden: "leaf", gambler: "arc", tempest: "arc", reaper: "wisp", tinkerer: "gear", sunpriest: "rays", dawnbringer: "rays", voidwalker: "star", slimeking: "drop" };
   // ----------------------------- HELD ITEMS & ATTACK MOTIONS -----------------------------
   // What a hero physically holds for each weapon and how the arm moves when it fires. hand:"main" = the hand holding the
   // starting weapon (look.item); hand:"off" = the free hand, which only carries something once that weapon is picked up
@@ -447,7 +460,7 @@
     sword: { item: "sword", anim: "swing", hand: "off" }, knives: { item: "daggers", anim: "fling", hand: "off" },
     arrows: { item: "bow", anim: "draw", hand: "off" }, bolt: { item: "wand", anim: "cast", hand: "off" },
     bomb: { item: "bomb", anim: "throw", hand: "off" }, aura: { item: "orb", anim: "bash", hand: "off" },
-    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null, shield: { item: "shield", anim: "bash", hand: "main" }, minion: { item: "none", anim: "idle", hand: "main" },
+    lightning: { item: "none", anim: "skyward", hand: "off" }, orbit: null, shield: { item: "shield", anim: "bash", hand: "main" }, minion: { item: "none", anim: "idle", hand: "main" }, chain: { item: "sword", anim: "cast", hand: "main" },
     summon: { item: "orb", anim: "cast", hand: "off" }, vortex: { item: "none", anim: "skyward", hand: "off" }, beam: { item: "none", anim: "cast", hand: "off" }, stasis: { item: "none", anim: "skyward", hand: "off" }, flame: { item: "none", anim: "cast", hand: "off" },
   };
   const M = (item, anim) => ({ item, anim, hand: "main" }), O = (item, anim) => ({ item, anim, hand: "off" });
@@ -458,7 +471,7 @@
     knight:     { sword: M("sword", "swing"), bolt: M("sword", "cast"), lightning: M("sword", "cast"), aura: M("sword", "cast"), arrows: O("javelin", "throw"), knives: O("daggers", "fling"), bomb: O("bomb", "throw") },
     pyromancer: { flame: M("ember", "cast"), bomb: O("bomb", "throw"), sword: O("whip", "whip"), knives: O("daggers", "fling"), arrows: O("ember", "fling"), bolt: M("ember", "throw"), lightning: M("none", "skyward"), aura: O("none", "bash") }, // the ember in his fist is the jet's source; bombs are lobbed from the free hand
     warden:     { aura: M("shield", "bash"), sword: M("shield", "bash"), shield: M("shield", "bash"), bolt: O("rock", "throw"), bomb: O("rock", "throw"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), lightning: O("none", "bash") },
-    gambler:    { lightning: M("dice", "toss"), bolt: M("dice", "toss"), sword: O("cards", "fling"), knives: O("cards", "fling"), arrows: O("cards", "fling"), bomb: O("dice", "toss"), aura: O("orb", "bash") },
+    gambler:    { chain: M("sword", "cast"), lightning: M("sword", "skyward"), bolt: M("sword", "cast"), sword: M("sword", "swing"), knives: O("daggers", "fling"), arrows: O("daggers", "fling"), bomb: O("orb", "throw"), aura: O("orb", "bash") },
     tempest:    { vortex: M("staff", "cast"), orbit: M("staff", "cast"), bolt: M("staff", "cast"), sword: M("staff", "cast"), lightning: M("staff", "cast"), arrows: M("staff", "cast"), knives: O("daggers", "fling"), bomb: O("flask", "throw"), aura: O("orb", "bash") },
     reaper:     { knives: M("scythe", "swing"), sword: M("scythe", "swing"), bolt: M("scythe", "cast"), lightning: M("scythe", "cast"), arrows: O("daggers", "fling"), bomb: O("skull", "throw"), aura: O("orb", "bash") },
     tinkerer:   { sword: M("wrench", "swing"), lightning: M("wrench", "cast"), bomb: O("bomb", "throw"), knives: O("gear", "fling"), arrows: O("daggers", "fling"), bolt: O("gear", "fling"), aura: O("none", "bash") },
@@ -471,8 +484,8 @@
   // order in which the free hand picks up something to hold (first owned weapon whose kit says hand:"off")
   OMR.OFF_PRIORITY = ["sword", "knives", "bomb", "arrows", "bolt", "aura", "lightning"];
   // weapons whose attack goes toward a target (the hero turns to face it and the arm motion aims at it); aura/orbit/lightning don't
-  OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1, beam: 1, flame: 1 };
-  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame", shield: "shield", minion: "minion" };
+  OMR.DIRECTIONAL = { slash: 1, bolt: 1, arrows: 1, knives: 1, bomb: 1, beam: 1, flame: 1, chain: 1 };
+  OMR.KIND_ID = { slash: "sword", knives: "knives", arrows: "arrows", bolt: "bolt", bomb: "bomb", aura: "aura", orbit: "orbit", lightning: "lightning", summon: "summon", vortex: "vortex", beam: "beam", stasis: "stasis", flame: "flame", shield: "shield", minion: "minion", chain: "chain" };
   /** kit entry for a weapon object (by its base kind) and a hero */
   OMR.kitFor = (heroId, w) => { const kid = w && w.stats ? OMR.KIND_ID[w.stats.kind] : null; return kid ? ((OMR.KIT[heroId] || {})[kid] || OMR.KIT_DEFAULT[kid] || null) : null; };
 
@@ -484,7 +497,7 @@
     knight:      { sword: "Greatsword",    bolt: "Sword Beam",     arrows: "Javelins",       aura: "Warcry",         bomb: "Iron Bomb",     knives: "Throwing Knives", orbit: "Blade Wheel",    lightning: "Oath Strike" },
     pyromancer:  { sword: "Flame Whip",    bolt: "Fireball",       arrows: "Fire Darts",     aura: "Heat Haze",      bomb: "Firebomb",      knives: "Fire Knives",    orbit: "Cinder Ring",    lightning: "Firestorm" },
     warden:      { sword: "Shield Bash",   bolt: "Stone",          arrows: "Splinters",      aura: "Briar Ring",     bomb: "Boulder",       knives: "Thorns",         orbit: "Standing Stones", lightning: "Root Strike" },
-    gambler:     { sword: "Card Fan",      bolt: "Lucky Die",      arrows: "Flying Cards",   aura: "Fortune Field",  bomb: "Dice Bomb",     knives: "Sharp Cards",    orbit: "Chip Ring",      lightning: "Jackpot" },
+    gambler:     { sword: "Storm Edge",    bolt: "Spark Bolt",     arrows: "Arc Darts",      aura: "Static Field",   bomb: "Storm Sphere",  knives: "Spark Knives",   orbit: "Charged Orbs",   lightning: "Sky Arc" },
     tempest:     { sword: "Wind Crescent", bolt: "Storm Orb",      arrows: "Wind Darts",     aura: "Gale Ward",      bomb: "Thunder Flask", knives: "Ice Shards",     orbit: "Storm Orbs",     lightning: "Tempest Strike" },
     reaper:      { sword: "Scythe Sweep",  bolt: "Wraith Bolt",    arrows: "Bone Needles",   aura: "Dread Aura",     bomb: "Skull Bomb",    knives: "Sickles",        orbit: "Soul Ring",      lightning: "Pale Strike" },
     tinkerer:    { sword: "Wrench Arc",   bolt: "Cog Shot",       arrows: "Nails",          aura: "Steam Field",    bomb: "Gear Bomb",     knives: "Saw Discs",      orbit: "Gear Orbit",     lightning: "Tesla Strike" },
@@ -501,7 +514,7 @@
     body:  { sword: "A splash of goo at the nearest enemy.", bolt: "A glob of goo that seeks out the nearest enemy.", arrows: "A volley of goo spikes at the nearest enemy.", aura: "A ring of goo around you. Always on.", bomb: "Lobs a goo bomb at a random enemy. Explodes.", knives: "Rapid goo blades at the nearest enemy.", orbit: "Slimelings circle you and grind enemies.", lightning: "Spits a strike at a random enemy." }
   };
   // evolution names = adjective + evolution name (e.g. "Holy Bladesaw")
-  OMR.HERO_ADJ = { rookie: "Trainee's", scout: "Hunter's", acolyte: "Holy", knight: "Iron", pyromancer: "Blazing", warden: "Verdant", gambler: "Lucky", tempest: "Howling", reaper: "Grim", tinkerer: "Clockwork", sunpriest: "Radiant", dawnbringer: "Dawnlit", voidwalker: "Void", slimeking: "Royal" };
+  OMR.HERO_ADJ = { rookie: "Trainee's", scout: "Hunter's", acolyte: "Holy", knight: "Iron", pyromancer: "Blazing", warden: "Verdant", gambler: "Charged", tempest: "Howling", reaper: "Grim", tinkerer: "Clockwork", sunpriest: "Radiant", dawnbringer: "Dawnlit", voidwalker: "Void", slimeking: "Royal" };
   /** Hero-flavoured display name of a weapon / evolution. */
   OMR.weaponName = (id, heroId) => {
     const w = OMR.WEAPONS[id]; if (w) return (OMR.WEAPON_NOUNS[heroId] && OMR.WEAPON_NOUNS[heroId][id]) || w.name;
@@ -540,12 +553,12 @@
   // ------------------------- SPAWN PHASES -------------------------
   // Continuous spawners. `until` = seconds; intervals in seconds (scaled by rateScale).
   OMR.WAVES = [
-    { until: 25,  spawn: [{ type: "slime", every: 1.0 }] },
-    { until: 60,  spawn: [{ type: "slime", every: 0.95 }, { type: "bat", every: 2.4 }] },
-    { until: 120, spawn: [{ type: "slime", every: 0.85 }, { type: "bat", every: 1.8 }, { type: "skeleton", every: 3.5 }] },
-    { until: 180, spawn: [{ type: "slime", every: 0.75 }, { type: "bat", every: 1.6 }, { type: "skeleton", every: 3.0 }, { type: "spitter", every: 4.5 }] },
-    { until: 240, spawn: [{ type: "slime", every: 0.65 }, { type: "bat", every: 1.4 }, { type: "skeleton", every: 2.6 }, { type: "spitter", every: 4.0 }] },
-    { until: 300, spawn: [{ type: "slime", every: 0.45 }, { type: "bat", every: 1.0 }, { type: "skeleton", every: 1.8 }, { type: "ghost", every: 3.2 }, { type: "brute", every: 5.5 }] },
+    { until: 25,  spawn: [{ type: "slime", every: 0.55 }] }, // plus the opening ring and the t=5 second wave: enemies on screen from second one
+    { until: 60,  spawn: [{ type: "slime", every: 0.5 }, { type: "bat", every: 1.8 }] },
+    { until: 120, spawn: [{ type: "slime", every: 0.45 }, { type: "bat", every: 1.3 }, { type: "skeleton", every: 2.6 }] },
+    { until: 180, spawn: [{ type: "slime", every: 0.4 }, { type: "bat", every: 1.2 }, { type: "skeleton", every: 2.2 }, { type: "spitter", every: 3.6 }] },
+    { until: 240, spawn: [{ type: "slime", every: 0.4 }, { type: "bat", every: 1.1 }, { type: "skeleton", every: 2.0 }, { type: "spitter", every: 3.2 }] },
+    { until: 300, spawn: [{ type: "slime", every: 0.35 }, { type: "bat", every: 1.0 }, { type: "skeleton", every: 1.8 }, { type: "ghost", every: 3.2 }, { type: "brute", every: 5.5 }] },
     { until: 420, spawn: [{ type: "bat", every: 0.8 }, { type: "skeleton", every: 1.5 }, { type: "ghost", every: 2.2 }, { type: "brute", every: 4.2 }, { type: "spitter", every: 3.0 }] },
     { until: 540, spawn: [{ type: "bat", every: 0.62 }, { type: "skeleton", every: 1.2 }, { type: "ghost", every: 1.8 }, { type: "brute", every: 3.2 }, { type: "spitter", every: 2.6 }] },
     { until: 1e9, spawn: [{ type: "bat", every: 0.34 }, { type: "skeleton", every: 0.7 }, { type: "ghost", every: 1.0 }, { type: "brute", every: 1.7 }, { type: "spitter", every: 1.5 }] },
@@ -575,6 +588,9 @@
 
   // One-time set pieces.
   OMR.EVENTS = [
+    { t: 5,   type: "ring",  count: 14, enemy: "slime", edge: 0.85, quiet: true }, // the second wave walks in as the opening ring falls
+    { t: 14,  type: "ring",  count: 10, enemy: "bat", edge: 1, quiet: true },
+    { t: 22,  type: "ring",  count: 10, enemy: "slime", edge: 0.9, quiet: true },
     { t: 45,  type: "ring",  count: 14, enemy: "bat" },
     { t: 90,  type: "elite", enemy: "slime" },
     { t: 120, type: "ring",  count: 18, enemy: "bat" },

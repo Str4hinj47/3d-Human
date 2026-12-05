@@ -37,6 +37,12 @@
     makeWeapon(id) { return { id, level: 1, cd: 0.4, angle: this.rng() * TAU, stats: null, hitCds: new Map() }; },
     spawnDistance() { return Math.hypot(this.view.w, this.view.h) / 2 + 80; },
     minionFor(t) { return t > 300 ? "skeleton" : t > 120 ? "bat" : "slime"; },
+    // Just outside the visible rectangle along `ang` (+ margin) — where regular spawns appear. The circumscribed circle
+    // (spawnDistance) is far outside a wide screen's short sides, so slow slimes took ~11 s to walk in; from the edge it is ~6–8 s.
+    edgeDistance(ang) {
+      const c = Math.abs(Math.cos(ang)), s = Math.abs(Math.sin(ang)), hw = this.view.w / 2 + 70, hh = this.view.h / 2 + 70;
+      return Math.min(c > 1e-6 ? hw / c : 1e9, s > 1e-6 ? hh / s : 1e9);
+    },
     nearestEnemy(x, y, maxD) {
       let best = null, bd = maxD * maxD;
       for (const e of this.enemies) { if (e.dead) continue; const dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } }
@@ -118,8 +124,9 @@
       this.state = "playing";
       OMR.SDK.gameplayStart();
       OMR.UI.onRunStart(this);
-      // Opening moment: slimes already close, so the first kill lands ≈2s and the first level-up ≈10s.
-      for (let i = 0; i < 8; i++) this.spawnEnemy("slime", { dist: 110 + (i % 4) * 50, force: true });
+      // Opening moment: slimes already close, so the first kill lands ≈2s and the first level-up ≈10s; a second wave
+      // (EVENTS t=5) and the edge-spawned trickle keep the screen busy right after the first ring falls.
+      for (let i = 0; i < 14; i++) this.spawnEnemy("slime", { dist: 110 + (i % 5) * 55, force: true });
     },
 
     pause() {
@@ -344,7 +351,7 @@
       if (this.enemies.length >= cap) return null;
       const m = this.time / 60, base = opts.at || this.player;
       const ang = opts.angle != null ? opts.angle : this.rng() * TAU;
-      const dist = opts.dist != null ? opts.dist : this.spawnDistance();
+      const dist = opts.dist != null ? opts.dist : opts.edge != null ? this.edgeDistance(ang) * opts.edge : this.spawnDistance();
       const hpMul = C.hpScale(m) * (opts.hpMul || 1);
       const e = {
         id: ++this.eid, type, def, x: base.x + Math.cos(ang) * dist, y: base.y + Math.sin(ang) * dist,
@@ -367,7 +374,7 @@
       const phase = OMR.WAVES[this.waveIdx], rate = C.rateScale(t / 60);
       for (const s of phase.spawn) {
         this.spawnT[s.type] = (this.spawnT[s.type] || 0.5) - dt;
-        if (this.spawnT[s.type] <= 0) { this.spawnT[s.type] = s.every * rate / (this.spawnRate || 1); this.spawnEnemy(s.type); }
+        if (this.spawnT[s.type] <= 0) { this.spawnT[s.type] = s.every * rate / (this.spawnRate || 1); this.spawnEnemy(s.type, { edge: 1 }); }
       }
       while (this.eventIdx < OMR.EVENTS.length && t >= OMR.EVENTS[this.eventIdx].t) this.runEvent(OMR.EVENTS[this.eventIdx++]);
       if (this.endless) { this.deathT -= dt; if (this.deathT <= 0) { this.deathT = 22; const d = this.spawnEnemy("death", { force: true }); if (d) d.speed += (this.time - C.RUN_LENGTH) * 0.25; } }
@@ -375,9 +382,8 @@
 
     runEvent(ev) {
       if (ev.type === "ring") {
-        const dist = this.spawnDistance() * 0.95;
-        for (let i = 0; i < ev.count; i++) this.spawnEnemy(ev.enemy, { angle: (i / ev.count) * TAU, dist, force: true });
-        OMR.UI.banner(OMR.ENEMIES[ev.enemy].name + " swarm"); OMR.Audio.play("swarm");
+        for (let i = 0; i < ev.count; i++) { const ang = (i / ev.count) * TAU; this.spawnEnemy(ev.enemy, { angle: ang, dist: ev.edge != null ? this.edgeDistance(ang) * ev.edge : this.spawnDistance() * 0.95, force: true }); }
+        if (!ev.quiet) { OMR.UI.banner(OMR.ENEMIES[ev.enemy].name + " swarm"); OMR.Audio.play("swarm"); }
       } else if (ev.type === "elite") {
         this.spawnEnemy(ev.enemy, { elite: true, force: true }); OMR.UI.banner("Elite incoming"); OMR.Audio.play("boss");
       } else if (ev.type === "boss") {
@@ -766,6 +772,7 @@
       // Auto-aim: directional weapons target the nearest enemy (bombs: the enemy they will actually be lobbed at); fall back to movement direction.
       let bombTarget = null;
       if (st.kind === "bomb") { bombTarget = this.randomEnemyOnScreen() || this.nearestEnemy(p.x, p.y, 900); if (!bombTarget) { w.cd = 0.3; return; } }
+      if (st.kind === "chain" && !this.nearestEnemy(p.x, p.y, st.range + 60)) { w.cd = 0.25; return; } // nobody in reach: no swing at the air, try again shortly
       const oAim = this.attackOrigin(originKey, w, 0), tgt = bombTarget || this.nearestEnemy(p.x, p.y, st.kind === "bolt" ? 800 : 560);
       const base = tgt ? Math.atan2(tgt.y - oAim.y, tgt.x - oAim.x) : Math.atan2(p.dirY, p.dirX);
       // The hero turns toward what they are attacking (unless it is straight above/below), and keeps facing it for a while,
@@ -823,10 +830,32 @@
             const t = this.randomEnemyOnScreen(); if (!t || used.has(t.id)) continue; used.add(t.id);
             this.strike(t.x, t.y, st, skin, pal[1], motif, w.id);
           }
-          if (sk && sk.skin === "luckyBolt") { // gambler: dice flip up from the hand before the bolt lands
-            for (let i = 0; i < 3; i++) this.parts.push({ type: "c", x: o0.x + (this.rng() - 0.5) * 10, y: o0.y, vx: (this.rng() - 0.5) * 60, vy: -120 - this.rng() * 60, r: 2.5 + this.rng() * 1.5, life: 0.45, maxLife: 0.45, color: sk.trail });
+          OMR.Audio.play("thunder"); break;
+        }
+        case "chain": { // Stormcaller: an arc leaps from his blade to the nearest foe, then on to the next — each jump weaker (Chain Storm: not weaker, and it forks)
+          const first = this.nearestEnemy(o0.x, o0.y, st.range);
+          if (!first) { w.cd = 0.25; return; }
+          const seen = new Set([first.id]), targets = [first];
+          for (let i = 0; i < st.chain; i++) { // every jump: the nearest enemy to the last one struck, within jump reach, never one already struck
+            const last = targets[targets.length - 1]; let best = null, bd = st.jump * st.jump;
+            for (const e of this.enemies) { if (e.dead || seen.has(e.id)) continue; const dx = e.x - last.x, dy = e.y - last.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = e; } }
+            if (!best) break; seen.add(best.id); targets.push(best);
           }
-          OMR.Audio.play(sk && sk.skin === "luckyBolt" ? "dice" : "thunder"); break;
+          let from = { x: o0.x, y: o0.y }, dmg = st.dmg, n = 0;
+          for (const e of targets) {
+            this.bolt(e.x, e.y, st.color, "chain", pal[1], motif, this.heroId, 0, { from: { x: from.x, y: from.y }, main: n === 0 });
+            const dx = e.x - from.x, dy = e.y - from.y, l = Math.hypot(dx, dy) || 1, crit = this.rng() < this.stats.crit;
+            this.hitEnemy(e, dmg * (crit ? 2 : 1), dx / l, dy / l, crit); from = e; dmg *= st.falloff; n++;
+          }
+          if (st.fork) { // Chain Storm: the first target also throws short forks at the enemies around it
+            for (let f = 0, extra = 0; f < this.enemies.length && extra < st.fork; f++) {
+              const e = this.enemies[f]; if (e.dead || seen.has(e.id) || Math.hypot(e.x - first.x, e.y - first.y) > st.jump) continue; seen.add(e.id); extra++;
+              this.bolt(e.x, e.y, st.color, "chain", pal[1], motif, this.heroId, 0, { from: { x: first.x, y: first.y } });
+              const dx = e.x - first.x, dy = e.y - first.y, l = Math.hypot(dx, dy) || 1; this.hitEnemy(e, st.dmg * 0.6, dx / l, dy / l, false);
+            }
+          }
+          this.flash = Math.max(this.flash, 0.08); this.flashColor = pal[1];
+          OMR.Audio.play(targets.length > 1 ? "thunder" : "zap"); break;
         }
         case "vortex": { // Cyclone: walks out of the staff toward the thickest crowd, dragging enemies with it
           const c = this.crowdPoint(110, 420), tgt = c || this.nearestEnemy(p.x, p.y, 900);
@@ -1185,7 +1214,7 @@
       }
     },
     ring(x, y, R, color, life) { if (this.parts.length >= C.MAX_PARTICLES) return; this.parts.push({ type: "ring", x, y, r: 0, R, life, maxLife: life, color }); },
-    bolt(x, y, color, skin, trail, motif, hero, area, opts) { if (this.parts.length >= C.MAX_PARTICLES + 40) return; opts = opts || {}; this.parts.push({ type: "bolt", x, y, life: 0.42, maxLife: 0.42, color: color || "#fff176", skin: skin || null, trail: trail || null, motif: motif || null, hero: hero || null, area: area || 60, seed: this.rng() * 1000, cloud: !!opts.cloud, from: opts.from || null }); }, // 0.42 s = descent → flash → afterglow (Render.strikePhase)
+    bolt(x, y, color, skin, trail, motif, hero, area, opts) { if (this.parts.length >= C.MAX_PARTICLES + 40) return; opts = opts || {}; this.parts.push({ type: "bolt", x, y, life: 0.42, maxLife: 0.42, color: color || "#fff176", skin: skin || null, trail: trail || null, motif: motif || null, hero: hero || null, area: area || 60, seed: this.rng() * 1000, cloud: !!opts.cloud, from: opts.from || null, main: !!opts.main }); }, // 0.42 s = descent → flash → afterglow (Render.strikePhase); main = the Stormcaller's arc from his own blade
     updateParticles(dt) {
       for (const p of this.parts) {
         p.life -= dt;

@@ -1342,7 +1342,7 @@
           ctx.restore();
         } else if (st.kind === "orbit") {
           // Orbs take the HERO's shape language (Render.HERO_KIT[hero].orbit): the Knight's are shields, the
-          // Pyromancer's fireballs, the Gambler's chips… Evolutions keep their own identity in the hero's material:
+          // Pyromancer's fireballs, the Stormcaller's arcs… Evolutions keep their own identity in the hero's material:
           // Bladesaw = toothed saw discs, Gravity Well = heavy dark orbs with a pull ring.
           const pos = G.orbPositions(w), WPO = this.weaponPal(G, w), oc = WPO.c1, P = { c1: WPO.c1, c2: WPO.c2, c3: "#ffffff" }, hero = G.heroId, n = pos.length;
           for (let i = 0; i < n; i++) {
@@ -1437,9 +1437,7 @@
           ctx.restore();
           if (S === "blade" || S === "bow") { this.bladeTrail(ctx, pr.x, pr.y - 24, pr.angle, A * 0.75, 1.0, a, c1, c2, S === "blade" ? 13 : 9); return true; } // generic fallback (bladeTrail restores itself — this early return used to leak the transform)
           ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(pr.angle); ctx.globalAlpha = a;
-          if (S === "hand" && M === "die") { // gambler: a fan of cards
-            for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.32); ctx.translate(A * 0.75, 0); ctx.rotate(0.4 + i * 0.1); ctx.fillStyle = "#f6f1e6"; ctx.strokeStyle = W; ctx.lineWidth = 1.5; this.rrect(ctx, -5, -7, 10, 14, 1.5); ctx.fill(); ctx.stroke(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, 2, 0, TAU); ctx.fill(); ctx.restore(); }
-          } else {
+          {
             const wob = S === "body" ? Math.sin(t * 30) * 1.5 : 0, wide = S === "hand" && M === "leaf" ? 1.25 : 1, flick = M === "flame" ? Math.sin(t * 40) * 2 : 0, span = 0.95 + (wide - 1) * 2.4;
             ctx.strokeStyle = c1; ctx.lineWidth = (cast ? 9 : 13) * wide + wob; ctx.lineCap = "round"; ctx.shadowColor = c2; ctx.shadowBlur = cast ? 16 : 18;
             ctx.beginPath(); ctx.arc(0, 0, A * 0.78 + flick, -span, span); ctx.stroke(); ctx.shadowBlur = 0;
@@ -1564,16 +1562,12 @@
           ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
           ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, 0, A * 0.55, 0, TAU); ctx.fill();
           ctx.strokeStyle = C2; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, A * 1.7, A * 0.6, -t * 2, 0, TAU); ctx.stroke(); ctx.restore(); return true; }
-        case "luckyBolt": { // gambler: a tumbling golden die trailing four-leaf-clover glitter (strike themed in drawParticles)
-          ctx.strokeStyle = this.hexA(C1, 0.45); ctx.lineWidth = A * 1.4; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(pr.x - ux * 26, pr.y - uy * 26); ctx.lineTo(pr.x, pr.y); ctx.stroke();
-          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(t * 7); ctx.shadowColor = C1; ctx.shadowBlur = 16;
-          const r = A * 1.15; ctx.fillStyle = C1; ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 1.5;
-          this.rrect(ctx, -r, -r, r * 2, r * 2, r * 0.35); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-          ctx.fillStyle = "#ffffff"; for (const [px, py] of [[-r * 0.45, -r * 0.45], [r * 0.45, r * 0.45], [0, 0], [r * 0.45, -r * 0.45], [-r * 0.45, r * 0.45]]) { ctx.beginPath(); ctx.arc(px, py, r * 0.17, 0, TAU); ctx.fill(); }
-          ctx.restore();
-          ctx.fillStyle = C2; ctx.save(); ctx.translate(pr.x - ux * 18, pr.y - uy * 18); ctx.rotate(t * 5);
-          for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.arc(0, -A * 0.4, A * 0.3, 0, TAU); ctx.fill(); } ctx.restore(); return true; }
+        case "chainArc": { // Stormcaller: a crackling spark ball with a white core (his blade-arc itself is a "chain" bolt particle in drawParticles)
+          ctx.save(); ctx.translate(pr.x, pr.y); ctx.shadowColor = C1; ctx.shadowBlur = 14;
+          ctx.fillStyle = C1; ctx.beginPath(); ctx.arc(0, 0, A * 0.8, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-A * 0.2, -A * 0.2, A * 0.3, 0, TAU); ctx.fill();
+          for (let i = 0; i < 3; i++) { const q = t * 9 + i * 2.1; this.pkZig(ctx, Math.cos(q) * A * 0.6, Math.sin(q) * A * 0.6, Math.cos(q) * A * 1.7, Math.sin(q) * A * 1.7, "#ffffff", 1.2, 4, t * 7 + i); }
+          ctx.strokeStyle = this.hexA(C1, 0.5); ctx.lineWidth = A * 1.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-ux * 22, -uy * 22); ctx.lineTo(0, 0); ctx.stroke(); ctx.restore(); return true; }
         case "arrow": { // scout: slim shaft, green fletching, steel head
           ctx.strokeStyle = "#c9a46c"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
           ctx.beginPath(); ctx.moveTo(pr.x - ux * 22, pr.y - uy * 22); ctx.lineTo(pr.x, pr.y); ctx.stroke();
@@ -1615,9 +1609,20 @@
         else if (p.type === "slash") { ctx.globalAlpha = a; ctx.strokeStyle = p.color; ctx.lineWidth = 5 * a + 1; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, p.a - 0.9, p.a + 0.9); ctx.stroke(); ctx.lineCap = "butt"; }
         else if (p.type === "bolt") {
           const ba = Math.max(0, Math.min(1, a));
-          if (p.skin === "chain" && p.from) { // voidwalker's arc jumping from one enemy to the next
-            ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha *= ba; this.pkZig(ctx, p.from.x - p.x, p.from.y - p.y, 0, 0, p.color, 2.5, 1, p.seed); this.pkZig(ctx, p.from.x - p.x, p.from.y - p.y, 0, 0, "#ffffff", 1, 1, p.seed);
-            ctx.strokeStyle = this.hexA(p.color, 0.7); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 5 + 6 * (1 - ba), 0, TAU); ctx.stroke(); ctx.restore(); continue;
+          if (p.skin === "chain" && p.from) { // an arc leaping between enemies: the voidwalker's stasis arc, or (p.hero set) the Stormcaller's own blade-arc
+            ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha *= ba; const fx = p.from.x - p.x, fy = p.from.y - p.y;
+            if (p.hero) { // Stormcaller: a hot white core in an azure arc, short forks off its middle, the struck enemy flashes; the arc from the blade is the thickest
+              const w = p.main ? 3.2 : 2.2; ctx.shadowColor = p.color; ctx.shadowBlur = p.main ? 10 : 6;
+              this.pkZig(ctx, fx, fy, 0, 0, p.color, w + 1.6, 1, p.seed); ctx.shadowBlur = 0;
+              this.pkZig(ctx, fx, fy, 0, 0, "#ffffff", w * 0.6, 1, p.seed);
+              for (let k = 0; k < 2; k++) { const mx = fx * (0.35 + k * 0.3), my = fy * (0.35 + k * 0.3), q = p.seed + k * 2.6, ln = 8 + 5 * Math.sin(p.seed * 3 + k); this.pkZig(ctx, mx, my, mx + Math.cos(q) * ln, my + Math.sin(q) * ln, p.color, 1.2, 0.6, p.seed + k); }
+              ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 3.2 * ba, 0, TAU); ctx.fill();
+              ctx.strokeStyle = this.hexA(p.color, 0.8); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 6 + 10 * (1 - ba), 0, TAU); ctx.stroke();
+            } else {
+              this.pkZig(ctx, fx, fy, 0, 0, p.color, 2.5, 1, p.seed); this.pkZig(ctx, fx, fy, 0, 0, "#ffffff", 1, 1, p.seed);
+              ctx.strokeStyle = this.hexA(p.color, 0.7); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 5 + 6 * (1 - ba), 0, TAU); ctx.stroke();
+            }
+            ctx.restore(); continue;
           }
           if (p.hero) { // every strike is the hero's own (HERO_KIT.strike): its form, colours and ground mark
             // the bolt starts at the top edge of the screen (the camera centres on the hero), never out of thin air
@@ -1667,7 +1672,7 @@
     // ------------------------------------------------------------ per-hero projectile kit (orbit orbs · daggers · arrows)
     // Every hero's picked-up Orbit / Knives / Bow is drawn as an object THAT hero would use, in their material:
     // the Knight's orbiting things are shields, their daggers are steel with a crossguard, their arrows are bolts;
-    // the Pyromancer's are fireballs, flaming knives and fire arrows; the Gambler's are chips, cards and suit-fletched
+    // the Pyromancer's are fireballs, flaming knives and fire arrows; the Stormcaller's are crackling sparks and arcs
     // arrows… Drawn at the origin; the caller has already translated (and for arrows/knives rotated).
     // Each drawer: (ctx, A, t, P, i, n) where A = radius, t = time, P = { c1, c2, c3 } palette, i/n = orb index/count.
     // primitives (ctx bound by caller via closure-less helpers below)
@@ -2036,9 +2041,9 @@
         arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -22, 3, 2.6, "#6b7a3a"); R.pkHead(ctx, 3, 8, 4, "#8a9a7a", "#4b5a40"); ctx.fillStyle = P.c2; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-14, s * 4, 5, 2.2, s * 0.6, 0, TAU); ctx.fill(); } },
       },
       gambler: {
-        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 3 + i); R.pkChip(ctx, A, P.c1, "#f6f1e6"); },
-        knife: (R, ctx, A, t, P) => { R.pkCard(ctx, A * 2.2, A * 3.0, "#f6f1e6", P.c1, P.c2); },
-        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 3, 2.2, "#f6f1e6"); R.pkHead(ctx, 3, 8, 3.5, P.c1, "#8a5a12"); ctx.fillStyle = "#d7263d"; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-18, -4); ctx.lineTo(-22, 0); ctx.lineTo(-18, 4); ctx.closePath(); ctx.fill(); },
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 3 + i); R.pkCore(ctx, A * 0.8, P.c1, P.c2, "#ffffff", 8); R.pkZig(ctx, -A * 1.6, 0, A * 1.6, 0, "#ffffff", 1.2, 6, t * 9 + i); }, // Charged Orbs
+        knife: (R, ctx, A, t, P) => { ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 2.2, 0); ctx.lineTo(-A * 1.2, -A * 0.8); ctx.lineTo(-A * 0.4, 0); ctx.lineTo(-A * 1.2, A * 0.8); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(A * 0.7, 0, A * 0.35, 0, TAU); ctx.fill(); }, // Spark Knives
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 3, 2.2, "#dff6ff"); R.pkHead(ctx, 3, 8, 3.5, P.c1, "#182a66"); R.pkZig(ctx, -18, 0, 0, 0, "#ffffff", 1.2, 4, t * 11); }, // Arc Darts
       },
       tempest: {
         vortex: (R, ctx, A, t, P, seed, a) => { // Cyclone / Hurricane: the tornado, ringed with wind arcs and lashed with rain
@@ -2155,13 +2160,11 @@
           ctx.restore(); }, // Root Strike: thorny roots burst out of the ground, leaves unfurling
       },
       gambler: {
-        slash: (R, ctx, A, t, P) => { for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.3); ctx.translate(A * 0.75, 0); ctx.rotate(0.4 + i * 0.1); R.pkCard(ctx, 11, 15, "#f6f1e6", P.c1, i % 2 ? "#d7263d" : "#1a1b2a"); ctx.restore(); } ctx.strokeStyle = R.hexA(P.c2, 0.6); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, A * 0.78, -0.75, 0.75); ctx.stroke(); }, // Card Fan
-        bolt: (R, ctx, A, t, P) => { R.pkDice(ctx, A * 0.9, "#f2f4ff", P.c1, "#1a1b2a", t * 5); ctx.fillStyle = P.c2; for (let i = 0; i < 3; i++) { const q = t * 7 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(q) * A * 1.5, Math.sin(q) * A * 1.5, 1.4, 0, TAU); ctx.fill(); } }, // Lucky Die (fallback; bespoke luckyBolt is his own)
-        bomb: (R, ctx, A, t, P) => { R.pkDice(ctx, A * 0.95, "#f6f1e6", P.c1, "#1a1b2a", t * 5); ctx.fillStyle = "#e63946"; ctx.beginPath(); ctx.arc(0, 0, A * 0.16, 0, TAU); ctx.fill(); }, // Dice Bomb
-        aura: (R, ctx, r, t, P) => { R.pkAuraBase(ctx, r, P.c1); for (let i = 0; i < 8; i++) { const q = t * 0.6 + (i * TAU) / 8; ctx.save(); ctx.translate(Math.cos(q) * r, Math.sin(q) * r); ctx.rotate(t * 2 + i); R.pkChip(ctx, 6.5, P.c1, "#f6f1e6"); ctx.restore(); } for (let i = 0; i < 4; i++) { const q = -t * 0.5 + (i * TAU) / 4 + 0.4; ctx.save(); ctx.translate(Math.cos(q) * r * 0.82, Math.sin(q) * r * 0.82); ctx.rotate(q + Math.sin(t * 2 + i) * 0.3); R.pkCard(ctx, 9, 12.5, "#f6f1e6", P.c1, i % 2 ? "#d7263d" : "#1a1b2a"); ctx.restore(); } }, // Fortune Field
-        strike: (R, ctx, A, t, P, seed, a) => { const ph = R.strikePhase(a), h = P.h || 420, g0 = ctx.globalAlpha; R.pkSkyBolt(ctx, h, 3, P.c1, "#ffffff", seed, ph, t, { forks: 2, jag: 1.6 , cloud: !!P.cloud }); if (ph.lit) { const k = Math.min(1, ph.k * 1.3); R.pkGroundBurst(ctx, A, P.c1, ph.after, seed, { flash: "#ffffff", spark: P.c2 });
-          ctx.save(); ctx.translate(0, -8); ctx.globalAlpha = g0 * k; ctx.fillStyle = P.c2; for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.arc(0, -7 * (0.5 + 0.5 * k), 5 * (0.6 + 0.4 * k), 0, TAU); ctx.fill(); } ctx.restore(); // the four-leaf clover
-          ctx.save(); ctx.fillStyle = "#ffd166"; ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 1; for (let i = 0; i < 7; i++) { const q = seed + i * 0.9, d = A * 0.8 * Math.min(1, ph.after / 0.5) * (0.5 + 0.5 * Math.sin(seed * 2.7 + i)), hop = -40 * Math.sin(Math.min(1, ph.after / 0.6) * Math.PI) * (0.5 + 0.5 * Math.sin(seed + i)), fall = 60 * ph.after * ph.after; ctx.globalAlpha = g0 * Math.min(1, k * 1.2); ctx.beginPath(); ctx.ellipse(Math.cos(q) * d, hop + fall + Math.sin(q) * d * 0.4, 4, Math.max(0.4, 4 * Math.abs(Math.cos(t * 9 + i))), 0, 0, TAU); ctx.fill(); ctx.stroke(); } ctx.restore(); } }, // Jackpot: a lucky bolt, a clover, and a shower of coins
+        slash: (R, ctx, A, t, P) => { ctx.strokeStyle = R.hexA(P.c1, 0.55); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, A * 0.78, -0.75, 0.75); ctx.stroke(); for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.3); R.pkZig(ctx, A * 0.35, 0, A * (1.05 + 0.15 * Math.sin(t * 20 + i)), 0, i === 0 ? "#ffffff" : P.c1, i === 0 ? 2.2 : 1.5, 5, t * 13 + i * 2.1); ctx.restore(); } R.pkCore(ctx, A * 0.22, P.c1, P.c2, "#ffffff", 8); }, // Storm Edge: a crescent of crackling arcs off the blade
+        bolt: (R, ctx, A, t, P) => { R.pkCore(ctx, A * 0.65, P.c1, P.c2, "#ffffff", 8); for (let i = 0; i < 3; i++) { const q = t * 7 + i * 2.1; R.pkZig(ctx, Math.cos(q) * A * 0.5, Math.sin(q) * A * 0.5, Math.cos(q) * A * 1.6, Math.sin(q) * A * 1.6, "#ffffff", 1.3, 4, t * 9 + i); } }, // Spark Bolt
+        bomb: (R, ctx, A, t, P) => { R.pkCore(ctx, A * 0.85, P.c1, P.c2, "#ffffff", 10); for (let i = 0; i < 4; i++) { const q = t * 4 + (i * TAU) / 4, cx = Math.cos(q) * A * 1.2, cy = Math.sin(q) * A * 1.2; R.pkZig(ctx, cx, cy, cx + Math.cos(q + 1.5) * A * 0.7, cy + Math.sin(q + 1.5) * A * 0.7, "#ffffff", 1.2, 3, t * 9 + i); } }, // Storm Sphere
+        aura: (R, ctx, r, t, P) => { R.pkAuraBase(ctx, r, P.c1); for (let i = 0; i < 8; i++) { const q = t * 0.6 + (i * TAU) / 8, q2 = q + 0.55; R.pkZig(ctx, Math.cos(q) * r, Math.sin(q) * r, Math.cos(q2) * r, Math.sin(q2) * r, i % 2 ? "#ffffff" : P.c1, 1.5, 6, t * 7 + i); } }, // Static Field: arcs crawling around the ring
+        strike: (R, ctx, A, t, P, seed, a) => { const ph = R.strikePhase(a), h = P.h || 420, g0 = ctx.globalAlpha; R.pkSkyBolt(ctx, h, 3, P.c1, "#ffffff", seed, ph, t, { forks: 3, jag: 1.4, cloud: !!P.cloud }); if (ph.lit) { const k = Math.min(1, ph.k * 1.3); R.pkGroundBurst(ctx, A, P.c1, ph.after, seed, { flash: "#ffffff", spark: P.c2 }); ctx.save(); ctx.globalAlpha = g0 * k; for (let i = 0; i < 5; i++) { const q = seed + (i * TAU) / 5, d = A * 1.7 * Math.min(1, ph.after / 0.45); R.pkZig(ctx, Math.cos(q) * A * 0.15, Math.sin(q) * A * 0.15, Math.cos(q) * d, Math.sin(q) * d, P.c1, 1.6, 6, seed * 3 + i + t * 6); } ctx.restore(); } }, // Sky Arc: a forked bolt, then ground arcs racing outward
       },
       tempest: {
         slash: (R, ctx, A, t, P) => { R.pkCrescent(ctx, A * 0.8, 1.05, "#ffffff", P.c1, 1.2, 12); ctx.strokeStyle = R.hexA(P.c1, 0.8); ctx.lineWidth = 1.6; for (const [rr, sp] of [[A * 0.5, 1.6], [A * 0.62, -1.1]]) { ctx.beginPath(); ctx.arc(0, 0, rr, -t * sp, -t * sp + 2.2); ctx.stroke(); } ctx.save(); ctx.translate(A * 0.8, 0); R.motifDeco(ctx, "arc", 0, 0, 3, "#ffffff", t, 0); ctx.restore(); }, // Wind Crescent: crescent with trailing swirls

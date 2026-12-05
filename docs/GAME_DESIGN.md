@@ -41,11 +41,10 @@ Meta loop (across runs): coins → permanent upgrades → deeper runs → codex/
 
 | Time | What happens | Hook |
 |---|---|---|
-| 0:00 | Tap PLAY → already moving; Sword auto-slashes | zero friction |
+| 0:00 | Tap PLAY → already moving; a ring of 14 slimes already closes in, a second wave at 0:05, the trickle spawns at the screen edge; Sword auto-slashes | zero friction |
 | 0:02 | First slimes die, gems fly to you with a ping | reward cadence |
 | 0:08–0:12 | **LEVEL UP** — 3 cards | first variable reward + agency |
-| 0:25 | Bats join | novelty |
-| 0:45 | **BAT SWARM** ring event | set-piece, clip-able |
+| 0:14 | Bats join (quiet ring); 0:45 **BAT SWARM** ring event | novelty |
 | 1:30 | Elite → **CHEST** | jackpot (slot machine) |
 | 3:00 | **Boss: Slime King** | peak moment |
 | ~3–4 min | First death → "You survived 3:42 — 1:18 from 5:00" | near-miss → instant restart |
@@ -66,7 +65,7 @@ Every hero has its own procedurally drawn skin (`look` spec: body style, hat, he
 | Rare | **Knight** | 500 🪙 | Sword | +15% HP, −5% speed |
 | Rare | **Pyromancer** | 600 🪙 | Flame Jet | +15% area, −10% HP |
 | Rare | **Warden** | 700 🪙 | Bulwark + Sword (Shield Bash) | +10% HP, +1 armor, −10% speed |
-| Rare | **Gambler** | 900 🪙 | Lightning | +25% luck, −10% damage |
+| Rare | **Stormcaller** | 900 🪙 | Arc Lightning | +10% area, +8% speed — his arcs leap from foe to foe |
 | Epic | **Tempest** | 1500 🪙 + reach Lv 20 | Cyclone | +15% speed, +10% area |
 | Epic | **Reaper's Apprentice** | 1800 🪙 + 3 bosses | Knives | +20% damage, −20% HP |
 | Epic | **Tinkerer** | 1500 🪙 + 10 chests | Bomb | −20% cooldown, −5% HP |
@@ -97,6 +96,7 @@ Progression curve: a typical first week of play (≈300–900 coins/day) buys th
 | ☀️ Sunbeam | Sun Priest | A beam from the book that *sweeps* across the target and the crowd behind it; stays in the casting hand | 🌠 **Solar Flare** (Growth) — twin beams, wider sweep, sets the ground burning |
 | ⏳ Stasis | Voidwalker | A bubble of stopped time on the crowd nearest the hero: enemies inside cannot move or strike (bosses are only slowed) | ⌛ **Event Horizon** (Luck) — wider, longer, bursts when it collapses |
 | 🛡️ Bulwark | Warden | Deals **no damage**. A ward around the body: enemies crossing its rim are shoved back (hard at the edge, softer inside; two or three leaning on it at once already halve the push, bosses barely feel it) and the ward turns **one shot at a time** — it is bent around his body, then the ward needs half a second before it can turn another; everything else lands. Because it kills nothing he also starts with the Sword, which he performs as a Shield Bash | 🏰 **Bastion** (Vitality) — wider, harder, and every 3.5 s it throws everything leaning on it (and the shots inside) clear |
+| ⚡ Arc Lightning | Stormcaller | **Chain lightning from the blade.** An arc leaps from his sword to the nearest enemy, then to the nearest enemy to that one, and again (3 jumps of 110 px, each jump 20 % weaker); nothing is fired while the screen is empty, and every arc is drawn from the hand that performs the cast | 🌩️ **Chain Storm** (Luck) — 4 jumps, no falloff, and the first target forks two short arcs into its neighbours |
 | 👑 Royal Brood | Slime King | **Friendly troops.** He spits out loyal slime subjects (a colour no enemy wears, each with a crown) that hop at the nearest enemy and batter it; only `count` live at once, each lives ~9 s, bosses squash them, slams and meteors kill them. The king himself deals nothing — his first picked-up weapon is his only other offence | 🎖️ **Slime Legion** (Growth) — bigger armoured subjects, more of them, and every one that scores a kill splits in two |
 | 🔥 Flame Jet | Pyromancer | A sustained cone from the ember in his fist: short reach, re-aims at the nearest enemy, shoves them back | 🌋 **Inferno** (Might) — longer, wider, leaves burning ground |
 

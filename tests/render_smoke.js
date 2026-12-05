@@ -70,6 +70,39 @@ for (const id of OMR.CHAR_ORDER) {
   const o = G.attackOrigin(sk.origin), od = Math.hypot(o.x, o.y), kind = G.weapons[0].stats.kind;
   if (kind === "slash") { // ground-level arcs: just require the hero's skin + origin offset from centre
     fireOnce(); if (!spawned.some((q) => q.skin === sk.skin)) { sf++; console.log(`ATTACK SKIN ${id}: no skinned slash fired`); } else if (od < 30) { sf++; console.log(`ATTACK SKIN ${id}: slash origin at body centre`); }
+  } else if (kind === "chain") { // the Stormcaller's Arc Lightning: an arc from his blade to the nearest foe, then leaping foe to foe, weaker each jump
+    if (sk.skin !== "chainArc") { sf++; console.log(`ATTACK SKIN ${id}: an arc hero must carry the chainArc skin (got ${sk.skin})`); }
+    OMR.Input.dx = OMR.Input.dy = 0; G.player.x = 0; G.player.y = 0; G.enemies.length = 0; G.stats.crit = 0; // no crits: the per-jump falloff is under test
+    const st = G.weapons[0].stats;
+    if (!(st.chain >= 2 && st.jump >= 60 && st.range >= 150 && st.falloff < 1)) { sf++; console.log(`ATTACK SKIN ${id}: Arc Lightning must leap several times within reach, weaker each jump (chain ${st.chain}, jump ${st.jump}, range ${st.range}, falloff ${st.falloff})`); }
+    const park = (x, y) => { const q = G.spawnEnemy("slime", { at: { x, y }, angle: 0, dist: 0, force: true }); q.hp = q.maxHp = 1e9; q.speed = 0; q.spawnT = 0; q.vx = q.vy = 0; return q; };
+    const gap = st.jump - 25, row = [park(110, 0), park(110 + gap, 0), park(110 + 2 * gap, 0)]; // a line of three, each within a jump of the last
+    const far = park(row[2].x + st.range + 200, 0); // beyond both reach and jump
+    const lone = park(-150, 0); // within reach of the blade, but the nearest foe is row[0]; it is a whole range away from the line → never struck
+    const o = G.attackOrigin(sk.origin), od = Math.hypot(o.x, o.y);
+    fireOnce();
+    const arcs = G.parts.filter((q) => q.type === "bolt" && q.skin === "chain" && q.from);
+    if (arcs.length < 2) { sf++; console.log(`ATTACK SKIN ${id}: the arc did not leap (${arcs.length} arc segment)`); continue; }
+    const a0 = arcs[0], d0 = Math.hypot(a0.from.x - o.x, a0.from.y - o.y);
+    const dc = Math.hypot(a0.from.x - G.player.x, a0.from.y - (G.player.y + OMR.CONFIG.BODY_Y)); // distance from the body centre
+    if (d0 > 40 || a0.from.y > G.player.y + OMR.CONFIG.BODY_Y) { sf++; console.log(`ATTACK SKIN ${id}: the first arc must leave the sword hand (from d=${d0.toFixed(0)}, origin d=${od.toFixed(0)}, y=${a0.from.y.toFixed(0)})`); }
+    if (dc < 14) { sf++; console.log(`ATTACK SKIN ${id}: the arc starts at the body centre, not from the hand (d=${dc.toFixed(0)})`); }
+    if (!a0.main || a0.hero !== id) { sf++; console.log(`ATTACK SKIN ${id}: the blade-arc must be flagged as his main arc (hero ${a0.hero})`); }
+    const hit = row.filter((q) => q.hp < q.maxHp), took = hit.map((q) => q.maxHp - q.hp);
+    if (hit.length !== row.length) { sf++; console.log(`ATTACK SKIN ${id}: the arc must leap along the whole line (struck ${hit.length} of ${row.length})`); }
+    else if (!(took[0] > took[1] && took[1] > took[2])) { sf++; console.log(`ATTACK SKIN ${id}: each jump must land weaker (${took.map((v) => v.toFixed(1)).join(" → ")})`); }
+    if (far.hp < far.maxHp) { sf++; console.log(`ATTACK SKIN ${id}: an enemy beyond range was struck`); }
+    if (lone.hp < lone.maxHp) { sf++; console.log(`ATTACK SKIN ${id}: an enemy out of jump reach of the line was struck (the arc must go to the nearest first)`); }
+    if (G.projs.length) { sf++; console.log(`ATTACK SKIN ${id}: an arc is not a projectile — nothing should have been fired`); }
+    // ...and its evolution, Chain Storm: no jump loses damage, and the first target forks a short arc into a neighbour the chain itself cannot reach
+    G.weapons[0].id = "chainstorm"; G.weapons[0].stats = G.weaponStats(G.weapons[0]); G.stats.crit = 0; const es = G.weapons[0].stats;
+    G.enemies.length = 0; const c0 = park(100, 0), tail = park(100 + es.jump - 25, 0), side = park(40, 110); // side: within a jump of c0, out of reach of the tail, farther from the blade than c0
+    fireOnce();
+    const struck = [c0, tail, side].filter((q) => q.hp < q.maxHp).length;
+    if (struck !== 3) { sf++; console.log(`ATTACK SKIN ${id}: Chain Storm must strike the first target, the next in line and the forked neighbour (struck ${struck} of 3)`); }
+    if (!(tail.hp < tail.maxHp && Math.abs((c0.maxHp - c0.hp) - (tail.maxHp - tail.hp)) < 1e-6)) { sf++; console.log(`ATTACK SKIN ${id}: Chain Storm jumps must not lose damage (${(c0.maxHp - c0.hp).toFixed(1)} → ${(tail.maxHp - tail.hp).toFixed(1)})`); }
+    if (side.hp < side.maxHp && !G.parts.some((q) => q.type === "bolt" && q.skin === "chain" && q.from && Math.hypot(q.from.x - c0.x, q.from.y - c0.y) < 1)) { sf++; console.log(`ATTACK SKIN ${id}: the fork must leap out of the first target`); }
+    if (G.parts.filter((q) => q.type === "bolt" && q.skin === "chain").length < 3) { sf++; console.log(`ATTACK SKIN ${id}: Chain Storm drew fewer than three arcs`); }
   } else if (kind !== "lightning" && sk.origin && !["vortex", "stasis", "beam", "flame"].includes(kind)) { // bolt / arrows / knives / bomb (and the choir's bolts) leave from the hero's origin
     fireOnce(); const pr = spawned.find((q) => q.skin === sk.skin);
     if (!pr) { sf++; console.log(`ATTACK SKIN ${id}: no skinned projectile fired`); continue; }
@@ -118,6 +151,7 @@ for (const id of OMR.CHAR_ORDER) {
     const cap = G.weapons[0].stats.count; for (let i = 0; i < 60 * 8; i++) G.step(1 / 60);
     if (G.minions.length !== cap) { sf++; console.log(`ATTACK SKIN ${id}: the brood should settle at its cap (${cap}) — ${G.minions.length} alive`); }
     // they fight: a parked enemy is battered — by the subjects alone, the king has no other weapon
+    const WAVES0 = OMR.WAVES, EV0 = OMR.EVENTS; OMR.WAVES = [{ until: 1e9, spawn: [] }]; OMR.EVENTS = []; G.waveIdx = 0; G.directorOff = true; // the brood fights alone: a bat walking in mid-fight would be a legitimate target
     G.enemies.length = 0; const e = G.spawnEnemy("brute", { at: { x: 0, y: 0 }, angle: 0, dist: 90, force: true }); e.hp = e.maxHp = 1e9; e.spawnT = 0; e.speed = 0; e.def = Object.assign({}, e.def, { atk: null });
     const dealt0 = G.damageDealt; for (let i = 0; i < 60 * 6; i++) G.step(1 / 60);
     if (G.damageDealt - dealt0 < 40) { sf++; console.log(`ATTACK SKIN ${id}: the subjects did not fight (dealt ${(G.damageDealt - dealt0).toFixed(0)})`); }
@@ -132,9 +166,10 @@ for (const id of OMR.CHAR_ORDER) {
     else if (G.minions.length !== alive0 + 1) { sf++; console.log(`ATTACK SKIN ${id}: a kill must split the subject in two (${alive0} → ${G.minions.length})`); }
     G.weapons[0].cd = 0; for (let i = 0; i < 60 * 6; i++) G.step(1 / 60);
     if (G.minions.length > capL) { sf++; console.log(`ATTACK SKIN ${id}: the legion grew past its cap (${G.minions.length} > ${capL})`); }
+    OMR.WAVES = WAVES0; OMR.EVENTS = EV0;
   } else if (kind === "aura" || kind === "orbit") {
     if (!((sk.skin.endsWith("Aura") && kind === "aura") || (sk.skin === "stormOrb" && kind === "orbit"))) { sf++; console.log(`ATTACK SKIN ${id}: skin ${sk.skin} on a ${kind} weapon`); }
-  } else { // lightning (gambler/voidwalker): strike() must theme the bolt particle
+  } else { // lightning (the sky-strike heroes): strike() must theme the bolt particle
     fireOnce();
     if (!G.parts.some((q) => q.type === "bolt" && q.skin === sk.skin)) { sf++; console.log(`ATTACK SKIN ${id}: lightning strike not skinned`); }
   }
