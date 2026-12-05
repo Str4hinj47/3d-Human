@@ -309,7 +309,7 @@
       desc: "A farmhand with a borrowed sword and no plan. Balanced stats — the cleanest way to learn the rhythm of the night.",
       perks: ["Balanced stats", "Starts with Sword"],
       mods: {},
-      look: { style: "tunic", skin: SKIN.l, hair: "#6b3f1d", body: "#3d6fb4", body2: "#2b4a7a", accent: "#e9eefc", hat: "bandana", hatColor: "#d64545", item: "sword", eyes: "dot" },
+      look: { style: "tunic", skin: SKIN.l, hair: "#6b3f1d", hairStyle: "messy", body: "#3d6fb4", body2: "#2b4a7a", accent: "#e9eefc", hat: "bandana", hatColor: "#d64545", item: "sword", eyes: "dot" },
     },
     scout: {
       id: "scout", name: "Scout", rarity: "common", cost: 150, req: null, weapon: "arrows",
@@ -317,7 +317,7 @@
       desc: "Light gear, quick feet. Arrows seek the nearest threat while you keep moving — great for learning to kite.",
       perks: ["+10% move speed", "−10% max HP", "Starts with Arrows"],
       mods: { speedMul: 1.1, hpMul: 0.9 },
-      look: { style: "tunic", skin: SKIN.m, hair: "#2f2a26", body: "#3f8f5a", body2: "#2c6a42", accent: "#d9ffd9", hat: "feathercap", hatColor: "#2f7a4a", item: "bow", eyes: "dot" },
+      look: { style: "tunic", skin: SKIN.m, hair: "#2f2a26", body: "#3f8f5a", body2: "#2c6a42", accent: "#d9ffd9", hat: "feathercap", hatColor: "#2f7a4a", quiver: true, item: "bow", eyes: "dot" },
     },
     acolyte: {
       id: "acolyte", name: "Acolyte", rarity: "common", cost: 250, req: null, weapon: "choir",
@@ -325,7 +325,7 @@
       desc: "Glass cannon in training. A choir of spectral cantors hovers round his staff and sings bolts at whatever comes near — he just has to stay out of reach.",
       perks: ["−5% cooldowns", "+5% move speed", "−15% max HP", "Starts with Choir"],
       mods: { cdMul: 0.95, speedMul: 1.05, hpMul: 0.85 },
-      look: { style: "robe", skin: SKIN.l, hair: "#c9c1a8", body: "#6a4bb8", body2: "#4a3390", accent: "#ffd166", hat: "wizard", hatColor: "#4a3390", item: "staff", eyes: "dot" },
+      look: { style: "robe", skin: SKIN.l, hair: "#b9a86e", body: "#6a4bb8", body2: "#4a3390", accent: "#ffd166", hat: "wizard", hatColor: "#4a3390", item: "staff", eyes: "dot" },
     },
     knight: {
       id: "knight", name: "Knight", rarity: "rare", cost: 500, req: null, weapon: "sword",
@@ -333,7 +333,7 @@
       desc: "Heavy plate, heavy blade. Trades a little speed for a lot of health — the forgiving pick for pushing deeper runs.",
       perks: ["+15% max HP", "−5% move speed", "Starts with Sword"],
       mods: { hpMul: 1.15, speedMul: 0.95 },
-      look: { style: "armor", skin: SKIN.m, hair: "#3a2a1a", body: "#8d9bb5", body2: "#5c6b85", accent: "#4fa3ff", hat: "helmet", hatColor: "#8d9bb5", item: "sword", eyes: "dot" },
+      look: { style: "armor", skin: SKIN.m, hair: "#3a2a1a", body: "#8d9bb5", body2: "#5c6b85", accent: "#4fa3ff", hat: "helmet", hatColor: "#a9b6cc", pauldrons: "#b9c4d8", mouth: "flat", brow: "flat", item: "sword", eyes: "dot" },
     },
     pyromancer: {
       id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "flamejet",
@@ -341,7 +341,7 @@
       desc: "A jet of flame from the ember in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
       perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "robe", skin: SKIN.t, hair: "#3b2217", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "topknot", item: "ember", eyes: "dot" },
+      look: { style: "robe", skin: SKIN.t, hair: "#3b2217", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "topknot", mouth: "flat", brow: "angry", item: "ember", eyes: "glow", eyesColor: "#ffb347" },
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
@@ -349,7 +349,7 @@
       desc: "A walking fortress. His ward harms nothing — it shoves whatever comes at him back and bends their shots around his body. Armor shrugs off the rest.",
       perks: ["+10% max HP", "+1 armor", "−10% move speed", "Starts with Bulwark + Shield Bash"],
       mods: { hpMul: 1.1, armor: 1, speedMul: 0.9 },
-      look: { style: "armor", skin: SKIN.m, hair: "#4a3222", body: "#4d7a4a", body2: "#2f5230", accent: "#e8c170", hat: "horns", hatColor: "#4d7a4a", item: "shield", eyes: "dot" },
+      look: { style: "armor", skin: SKIN.m, hair: "#4a3222", beard: "#5a3a22", body: "#4d7a4a", body2: "#2f5230", accent: "#e8c170", hat: "horns", hatColor: "#5a8a55", pauldrons: "#3f6a3e", brow: "angry", item: "shield", eyes: "dot" },
     },
     gambler: {
       id: "gambler", // id kept from the old Gambler so existing saves keep him; he is the Stormcaller now
@@ -359,7 +359,7 @@
       perks: ["+10% area", "+8% move speed", "Starts with Arc Lightning"],
       mods: { areaMul: 1.1, speedMul: 1.08 },
       look: { style: "coat", skin: SKIN.m, hair: "#dff6ff", body: "#263a8c", body2: "#16245c", accent: "#7cc4ff", shirt: "#dfe8ff", hat: "fizz", hatColor: "#16245c", item: "sword", eyes: "glow", eyesColor: "#9ff1ff",
-              cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff" }, // the storm warrior: electrified hair standing on end, steel over a navy coat, a lightning emblem, a charged blade
+              cape: "#4f6bcf", pants: "#16245c", boots: "#2f3a5e", pauldrons: "#c9d3e6", emblem: "#9ff1ff", bladeGlow: "#7cc4ff", sparks: "#9ff1ff", mouth: "flat", brow: "angry", browColor: "#8a9bb0" }, // the storm warrior: electrified hair standing on end, steel over a navy coat, a lightning emblem, a charged blade
     },
     tempest: {
       id: "tempest", name: "Tempest", rarity: "epic", cost: 1500, req: "level20", weapon: "cyclone",
@@ -367,7 +367,7 @@
       desc: "Cyclones leave his staff, wander into the crowd and drag it in. A tempo hero for players who have already seen level 20 once.",
       perks: ["+15% move speed", "+10% area", "Starts with Cyclone"],
       mods: { speedMul: 1.15, areaMul: 1.1 },
-      look: { style: "coat", skin: SKIN.p, hair: "#e9f2ff", body: "#2a6fb0", body2: "#1b4a7c", accent: "#9fe8ff", hat: null, item: "staff", eyes: "glow", eyesColor: "#9fe8ff", cape: "#9fe8ff" },
+      look: { style: "coat", skin: SKIN.p, hair: "#e9f2ff", hairStyle: "long", body: "#2a6fb0", body2: "#1b4a7c", accent: "#9fe8ff", hat: null, mouth: "flat", item: "staff", eyes: "glow", eyesColor: "#9fe8ff", cape: "#9fe8ff" },
     },
     reaper: {
       id: "reaper", name: "Reaper's Apprentice", rarity: "epic", cost: 1800, req: "bosses3", weapon: "knives",
@@ -383,7 +383,7 @@
       desc: "Overclocked everything. Cooldowns tick like a clock with somewhere to be, at the cost of a little durability.",
       perks: ["−20% cooldowns", "−5% max HP", "Starts with Bomb"],
       mods: { cdMul: 0.8, hpMul: 0.95 },
-      look: { style: "coat", skin: SKIN.l, hair: "#b0452a", body: "#8a6b2f", body2: "#5e4820", accent: "#9fe8ff", hat: "goggles", hatColor: "#3e2723", item: "wrench", eyes: "dot" },
+      look: { style: "coat", skin: SKIN.l, hair: "#b0452a", hairStyle: "messy", body: "#8a6b2f", body2: "#5e4820", accent: "#9fe8ff", bandolier: "#5a3a22", hat: "goggles", hatColor: "#3e2723", item: "wrench", eyes: "dot" },
     },
     sunpriest: {
       id: "sunpriest", name: "Sun Priest", rarity: "epic", cost: 2000, req: "streak5", weapon: "sunbeam",
@@ -391,7 +391,7 @@
       desc: "A disciple of the streak. His book throws a beam of sunlight that sweeps the nearest crowd; he learns faster and lives longer.",
       perks: ["+20% XP", "+10% max HP", "Starts with Sunbeam"],
       mods: { xpMul: 1.2, hpMul: 1.1 },
-      look: { style: "robe", skin: SKIN.m, hair: "#f3e2a0", body: "#f0c04a", body2: "#c4902a", accent: "#fff3c4", hat: "halo", item: "book", eyes: "dot" },
+      look: { style: "robe", skin: SKIN.m, hair: null, body: "#f0c04a", body2: "#c4902a", accent: "#fff3c4", hat: "halo", item: "book", eyes: "closed" },
     },
     dawnbringer: {
       id: "dawnbringer", name: "Dawnbringer", rarity: "legendary", cost: 0, req: "dawn", weapon: "sword",
@@ -399,7 +399,7 @@
       desc: "Granted to those who survive until dawn. Slightly better at everything, wrapped in a trail of first light.",
       perks: ["+10% damage, speed & HP", "Golden trail", "Starts with Sword"],
       mods: { dmgMul: 1.1, speedMul: 1.1, hpMul: 1.1 },
-      look: { style: "armor", skin: SKIN.l, hair: "#fff1b8", body: "#f3e3b0", body2: "#c9a85a", accent: "#ffd166", hat: "crown", item: "sword", eyes: "glow", eyesColor: "#ffd166", cape: "#ffd166", wings: "#fff6d6", aura: "#ffc93c", trail: "#ffd166" },
+      look: { style: "armor", skin: SKIN.l, hair: "#dcc46a", body: "#f3e3b0", body2: "#c9a85a", accent: "#ffd166", hat: "crown", pauldrons: "#f3e3b0", item: "sword", eyes: "glow", eyesColor: "#ffd166", cape: "#ffd166", wings: "#fff6d6", aura: "#ffc93c", trail: "#ffd166" },
     },
     voidwalker: {
       id: "voidwalker", name: "Voidwalker", rarity: "legendary", cost: 0, req: "codexAll", weapon: "stasis",
@@ -415,7 +415,7 @@
       desc: "Ten bosses fell. The slimes crowned a new king. He does not fight — he spits out loyal subjects who do. Enormous health, natural armor.",
       perks: ["+30% max HP", "+1 armor", "−10% move speed", "Starts with Royal Brood"],
       mods: { hpMul: 1.3, armor: 1, speedMul: 0.9 },
-      look: { style: "slime", skin: "#7ef29a", hair: null, body: "#2f9e4f", body2: "#1d6a35", accent: "#ffc93c", hat: "crown", item: "none", eyes: "glow", eyesColor: "#ff2d2d", scale: 1.15, aura: "#7ef29a" },
+      look: { style: "slime", skin: "#7ef29a", hair: null, body: "#2f9e4f", body2: "#1d6a35", accent: "#ffc93c", hat: "crown", cape: "#b3262e", crownGem: "#e63946", item: "none", eyes: "glow", eyesColor: "#ff2d2d", scale: 1.15, aura: "#7ef29a" },
     },
   };
   OMR.CHAR_ORDER = ["rookie", "scout", "acolyte", "knight", "pyromancer", "warden", "gambler", "tempest", "reaper", "tinkerer", "sunpriest", "dawnbringer", "voidwalker", "slimeking"];

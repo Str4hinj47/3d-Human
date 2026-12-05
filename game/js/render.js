@@ -722,6 +722,7 @@
       if (L.style === "slime") { this.heroSlime(ctx, L, t, o, OUT); ctx.restore(); return; }
       if (L.wings) this.heroWings(ctx, L.wings, t);
       if (L.cape) this.heroCape(ctx, L.cape, t, o);
+      if (L.quiver) this.heroQuiver(ctx, L, OUT);
       const drawHand = (arm) => { this.heroArm(ctx, L, arm, OUT); if (arm.item === "whip") this.heroWhip(ctx, L, arm, t, OUT); else this.heldItem(ctx, L, arm, t, OUT, o.hero); if (arm.trail > 0.05) this.heroTrail(ctx, arm, L.accent); };
       const farFront = P.off.hx > 2.5; // the far arm crosses in front of the torso when it reaches forward
       this.heroLeg(ctx, L, P.farLeg, OUT, false); this.heroLeg(ctx, L, P.nearLeg, OUT, true);
@@ -931,6 +932,11 @@
             ctx.fillStyle = L.emblem; ctx.beginPath(); ctx.moveTo(1.2, -24); ctx.lineTo(-1.6, -19.2); ctx.lineTo(0.2, -19.2); ctx.lineTo(-1.2, -15.2); ctx.lineTo(2.4, -20.4); ctx.lineTo(0.6, -20.4); ctx.closePath(); ctx.fill(); }
           ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-9, -5); ctx.quadraticCurveTo(-10, -2, -9.5, 0); ctx.moveTo(9, -5); ctx.quadraticCurveTo(10, -2, 9.5, 0); ctx.stroke();
           ctx.fillStyle = A; for (const y of [-18, -15]) { ctx.beginPath(); ctx.arc(0.8, y, 0.9, 0, TAU); ctx.fill(); }
+          if (L.bandolier) { // a leather strap across the chest with two tool pockets
+            this.fs(ctx, L.bandolier, OUT, () => { ctx.moveTo(6.5, -30.5); ctx.lineTo(10, -28.5); ctx.lineTo(-6, -8); ctx.lineTo(-9.5, -10); ctx.closePath(); });
+            ctx.fillStyle = this.mix(L.bandolier, "#000000", 0.3); ctx.fillRect(1.2, -22.5, 3.6, 3.4); ctx.fillRect(-3.4, -16.5, 3.6, 3.4);
+            ctx.fillStyle = A; ctx.fillRect(2.2, -22, 1.6, 1); ctx.fillRect(-2.4, -16, 1.6, 1);
+          }
           ctx.fillStyle = "#2a1c12"; ctx.fillRect(-11, -12, 22, 2.6); ctx.fillStyle = A; ctx.fillRect(-1.6, -12.3, 3.2, 3.2);
           ctx.strokeStyle = "rgba(0,0,0,0.3)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-9.5, -8); ctx.lineTo(-5.5, -8); ctx.moveTo(6.5, -8); ctx.lineTo(10.5, -8); ctx.stroke();
           this.fs(ctx, dk, null, () => { ctx.moveTo(-10, -30); ctx.lineTo(-6, -31.5); ctx.lineTo(-7, -6); ctx.lineTo(-11, -6); ctx.lineTo(-12, 0); ctx.lineTo(-10.5, 0); ctx.closePath(); });
@@ -949,6 +955,7 @@
     },
     heroHead(ctx, L, t, o, OUT, hx, hy, P) {
       ctx.fillStyle = this.mix(L.skin, "#000000", 0.12); ctx.fillRect(hx - 2.5, hy + 7, 5, 5); // neck
+      if (L.hair && L.hairStyle === "long" && L.hat !== "hood") this.heroHairBack(ctx, L, t, OUT, hx, hy);
       if (L.hat === "hood") { // pointed cowl: outer shell, darker inner rim, face opening with a shaded left edge
         const g = ctx.createLinearGradient(hx - 12, hy - 12, hx + 12, hy + 8); g.addColorStop(0, this.mix(L.body, "#ffffff", 0.12)); g.addColorStop(1, this.mix(L.body, "#000000", 0.2));
         this.fs(ctx, g, OUT, () => { ctx.moveTo(hx - 12, hy + 9); ctx.quadraticCurveTo(hx - 15, hy - 6, hx - 7, hy - 13); ctx.quadraticCurveTo(hx - 1, hy - 19, hx - 9, hy - 25); ctx.quadraticCurveTo(hx + 6, hy - 19, hx + 12, hy - 9); ctx.quadraticCurveTo(hx + 14, hy - 1, hx + 12, hy + 9); ctx.closePath(); });
@@ -970,22 +977,64 @@
       ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.ellipse(hx + 4, hy + 6.5, 2.2, 1.4, 0, 0, TAU); ctx.fill(); // chin light
       this.circ(ctx, hx - 9.3, hy + 1.2, 2.3, this.mix(L.skin, "#000000", 0.08), OUT); // ear
       this.fs(ctx, this.mix(L.skin, "#ffffff", 0.12), OUT, () => { ctx.moveTo(hx + 9, hy - 1.2); ctx.quadraticCurveTo(hx + 12.2, hy + 1.4, hx + 9, hy + 3.2); ctx.closePath(); }); // nose
-      if (L.hair && !["helmet", "horns", "wizard", "tophat", "crown", "halo", "antenna", "goggles", "fizz"].includes(L.hat)) {
-        this.fs(ctx, L.hair, OUT, () => ctx.arc(hx, hy - 1, 9.9, Math.PI * 1.0, Math.PI * 1.99));
-        this.fs(ctx, L.hair, null, () => { ctx.moveTo(hx - 9.6, hy - 1); ctx.lineTo(hx - 3, hy - 5); ctx.lineTo(hx - 8, hy + 3); ctx.closePath(); });
-        ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx, hy - 1.5, 7.5, Math.PI * 1.15, Math.PI * 1.55); ctx.stroke();
-      }
-      if (L.beard) { this.fs(ctx, L.beard, OUT, () => { ctx.moveTo(hx - 6, hy + 4); ctx.quadraticCurveTo(hx + 2, hy + 14, hx + 9, hy + 3); ctx.quadraticCurveTo(hx + 4, hy + 6, hx - 6, hy + 4); ctx.closePath(); }); }
+      if (L.hair && L.hat !== "fizz" && L.hat !== "hood") this.heroHair(ctx, L, t, OUT, hx, hy);
+      if (L.beard) this.heroBeard(ctx, L, OUT, hx, hy);
       this.heroEyes(ctx, L, t, o, hx, hy);
-      ctx.strokeStyle = this.mix(L.hair || "#3a2a1a", "#000000", 0.25); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(hx + 0.8, hy - 3.6); ctx.lineTo(hx + 4.2, hy - 4.2); ctx.moveTo(hx + 5.4, hy - 4.2); ctx.lineTo(hx + 8.6, hy - 3.6); ctx.stroke(); // brows
-      if (P && P.mouth) { ctx.fillStyle = "#2a1414"; ctx.beginPath(); ctx.ellipse(hx + 6, hy + 4.6, 1.7, 1.3, 0, 0, TAU); ctx.fill(); }
+      this.heroBrows(ctx, L, hx, hy);
+      if (L.beard) { /* the moustache covers the mouth */ }
+      else if (P && P.mouth) { ctx.fillStyle = "#2a1414"; ctx.beginPath(); ctx.ellipse(hx + 6, hy + 4.6, 1.7, 1.3, 0, 0, TAU); ctx.fill(); }
+      else if (L.mouth === "flat") { ctx.strokeStyle = "rgba(60,30,20,0.75)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(hx + 4.2, hy + 4.3); ctx.lineTo(hx + 7.8, hy + 4.1); ctx.stroke(); }
       else { ctx.strokeStyle = "rgba(60,30,20,0.7)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(hx + 5.6, hy + 3.8, 2.2, 0.25, Math.PI - 0.5); ctx.stroke(); }
+    },
+    heroHair(ctx, L, t, OUT, hx, hy) { // the hair cap: hugs the skull, hairline above the brows, a tuft in front of the ear, a shine on the crown. Styles: short (default), messy (a jagged crown), long (+ locks in front of the ear and the far cheek; the back mass is heroHairBack)
+      const HC = L.hair, st = L.hairStyle || "short";
+      const hairline = () => { ctx.quadraticCurveTo(hx + 8.6, hy - 5.2, hx + 5, hy - 5.4); ctx.quadraticCurveTo(hx, hy - 5.6, hx - 4, hy - 4.6); ctx.quadraticCurveTo(hx - 7.5, hy - 3.8, hx - 10.4, hy - 1); };
+      if (st === "messy") this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.4, hy - 1); ctx.lineTo(hx - 11, hy - 6); ctx.lineTo(hx - 13.2, hy - 10); ctx.lineTo(hx - 9.6, hy - 10.6); ctx.lineTo(hx - 10.6, hy - 15.2); ctx.lineTo(hx - 6.4, hy - 12.8); ctx.lineTo(hx - 5, hy - 17); ctx.lineTo(hx - 1.8, hy - 13.6); ctx.lineTo(hx + 1.8, hy - 16.2); ctx.lineTo(hx + 4, hy - 12.6); ctx.lineTo(hx + 7.6, hy - 14); ctx.lineTo(hx + 9.6, hy - 9); ctx.lineTo(hx + 10.4, hy - 2.5); hairline(); ctx.closePath(); });
+      else this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.4, hy - 1); ctx.quadraticCurveTo(hx - 11, hy - 9, hx - 5, hy - 12.2); ctx.quadraticCurveTo(hx + 1, hy - 14.8, hx + 7, hy - 11.6); ctx.quadraticCurveTo(hx + 10.6, hy - 9, hx + 10.4, hy - 2.5); hairline(); ctx.closePath(); });
+      ctx.strokeStyle = this.mix(HC, "#000000", 0.28); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx + 9.6, hy - 3.6); hairline(); ctx.stroke(); // shade along the hairline
+      ctx.strokeStyle = this.mix(HC, "#ffffff", 0.3); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(hx - 6, hy - 9.4); ctx.quadraticCurveTo(hx - 2, hy - 11.8, hx + 2.6, hy - 11.2); ctx.stroke(); // shine
+      this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.4, hy - 1); ctx.lineTo(hx - 9.4, hy + 4.4); ctx.lineTo(hx - 6.8, hy + 0.6); ctx.closePath(); }); // tuft in front of the ear
+      if (st === "long") { const sw = Math.sin(t * 2.4) * 0.8;
+        this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 10.2, hy - 3); ctx.quadraticCurveTo(hx - 12.6, hy + 3, hx - 11 + sw, hy + 9.6); ctx.quadraticCurveTo(hx - 8, hy + 6, hx - 7.6, hy + 0.5); ctx.closePath(); }); // lock in front of the ear
+        this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx + 9.8, hy - 3.6); ctx.quadraticCurveTo(hx + 11.6, hy + 1, hx + 10.4 + sw * 0.5, hy + 4.8); ctx.quadraticCurveTo(hx + 8.8, hy + 1.5, hx + 8.6, hy - 2.6); ctx.closePath(); }); } // lock on the far cheek
+    },
+    heroHairBack(ctx, L, t, OUT, hx, hy) { // long hair behind the head: a mass down the back, and strands streaming off the crown in the wind
+      const HC = L.hair, sw = Math.sin(t * 2.4);
+      this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 8, hy - 9); ctx.quadraticCurveTo(hx - 13, hy - 6, hx - 14 - sw * 1.5, hy + 2); ctx.quadraticCurveTo(hx - 15, hy + 8, hx - 11, hy + 11); ctx.lineTo(hx + 3, hy + 11); ctx.quadraticCurveTo(hx + 6, hy + 4, hx + 5, hy - 5); ctx.closePath(); });
+      ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.beginPath(); ctx.moveTo(hx - 8, hy + 11); ctx.lineTo(hx + 3, hy + 11); ctx.quadraticCurveTo(hx + 6, hy + 4, hx + 5, hy - 5); ctx.lineTo(hx + 1, hy - 5); ctx.quadraticCurveTo(hx + 1, hy + 4, hx - 3, hy + 11); ctx.closePath(); ctx.fill(); // shaded underside
+      for (let i = 0; i < 3; i++) { const y0 = hy - 9 + i * 3.2, w = Math.sin(t * 3.1 + i * 1.9) * 1.6;
+        this.fs(ctx, HC, OUT, () => { ctx.moveTo(hx - 6 + i * 1.5, y0); ctx.quadraticCurveTo(hx - 12, y0 - 1 + w, hx - 18 - i * 2, y0 - 4 + w * 1.5); ctx.quadraticCurveTo(hx - 12.5, y0 + 2.4 + w, hx - 5 + i * 1.5, y0 + 2.6); ctx.closePath(); }); }
+    },
+    heroBrows(ctx, L, hx, hy) { // brow line: arch (default), angry (inner ends down), flat (stern), soft (round)
+      const c = L.browColor || this.mix(L.hair || "#3a2a1a", "#000000", 0.25), k = L.brow || "arch";
+      ctx.strokeStyle = c; ctx.lineWidth = 1.3; ctx.beginPath();
+      if (k === "angry") { ctx.moveTo(hx + 0.8, hy - 4.5); ctx.lineTo(hx + 4.4, hy - 3.1); ctx.moveTo(hx + 5.6, hy - 3.1); ctx.lineTo(hx + 8.8, hy - 4.5); }
+      else if (k === "flat") { ctx.moveTo(hx + 0.8, hy - 3.8); ctx.lineTo(hx + 4.4, hy - 4.1); ctx.moveTo(hx + 5.6, hy - 4.1); ctx.lineTo(hx + 8.8, hy - 3.8); }
+      else if (k === "soft") { ctx.moveTo(hx + 0.8, hy - 3.5); ctx.quadraticCurveTo(hx + 2.6, hy - 5, hx + 4.4, hy - 4.2); ctx.moveTo(hx + 5.6, hy - 4.2); ctx.quadraticCurveTo(hx + 7.2, hy - 5, hx + 8.8, hy - 3.5); }
+      else { ctx.moveTo(hx + 0.8, hy - 3.6); ctx.quadraticCurveTo(hx + 2.5, hy - 4.9, hx + 4.3, hy - 4.3); ctx.moveTo(hx + 5.7, hy - 4.3); ctx.quadraticCurveTo(hx + 7.2, hy - 4.9, hx + 8.8, hy - 3.6); }
+      ctx.stroke();
+    },
+    heroBeard(ctx, L, OUT, hx, hy) { // a full beard from the ears past the chin, a moustache, and a braid with a tie
+      const c = L.beard;
+      this.fs(ctx, c, OUT, () => { ctx.moveTo(hx - 9.6, hy + 1); ctx.quadraticCurveTo(hx - 10.6, hy + 9, hx - 6, hy + 13.5); ctx.quadraticCurveTo(hx - 2, hy + 16.5, hx + 1.5, hy + 14); ctx.quadraticCurveTo(hx + 6.5, hy + 14.5, hx + 9.4, hy + 8); ctx.quadraticCurveTo(hx + 10.6, hy + 3, hx + 8.6, hy + 0.5); ctx.quadraticCurveTo(hx + 6, hy + 4.6, hx + 2.5, hy + 5.6); ctx.quadraticCurveTo(hx - 3, hy + 6.2, hx - 9.6, hy + 1); ctx.closePath(); });
+      ctx.strokeStyle = this.mix(c, "#000000", 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 6.5, hy + 5); ctx.quadraticCurveTo(hx - 6, hy + 10, hx - 3.6, hy + 13.6); ctx.moveTo(hx + 4.8, hy + 6); ctx.quadraticCurveTo(hx + 5.6, hy + 9.6, hx + 4.2, hy + 13); ctx.stroke(); // strands
+      this.fs(ctx, c, OUT, () => { ctx.moveTo(hx + 2.2, hy + 3.2); ctx.quadraticCurveTo(hx + 5.6, hy + 2.2, hx + 8.4, hy + 4); ctx.quadraticCurveTo(hx + 5.4, hy + 5.6, hx + 2.2, hy + 3.2); ctx.closePath(); }); // moustache
+      this.fs(ctx, c, OUT, () => { ctx.moveTo(hx - 2.4, hy + 14.2); ctx.lineTo(hx + 1.2, hy + 14.2); ctx.lineTo(hx + 0.4, hy + 19.4); ctx.lineTo(hx - 1.8, hy + 19.4); ctx.closePath(); }); // the braid
+      ctx.fillStyle = L.accent; ctx.fillRect(hx - 2.4, hy + 17.4, 3.8, 1.4); // braid tie
+    },
+    heroQuiver(ctx, L, OUT) { // a quiver on the back with three arrows out of it
+      ctx.save(); ctx.translate(-8.5, -27); ctx.rotate(-0.45);
+      this.fs(ctx, "#6b4a2a", OUT, () => this.rrect(ctx, -3, -8, 6, 16, 2));
+      ctx.fillStyle = L.accent; ctx.fillRect(-3, -3, 6, 1.6); ctx.fillRect(-3, 3, 6, 1.6);
+      for (const [ax, ah] of [[-1.8, 9], [0, 11], [1.8, 8]]) { ctx.strokeStyle = "#c9a66b"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(ax, -8); ctx.lineTo(ax, -8 - ah); ctx.stroke(); ctx.fillStyle = L.accent; ctx.beginPath(); ctx.moveTo(ax, -8 - ah); ctx.lineTo(ax - 1.4, -8 - ah + 3.2); ctx.lineTo(ax, -8 - ah + 2.2); ctx.lineTo(ax + 1.4, -8 - ah + 3.2); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
     },
     heroEyes(ctx, L, t, o, hx, hy) {
       const blink = Math.sin(t * 1.7 + (o.seed || 0) * 2.1) > 0.97;
-      const ex = [hx + 2.5, hx + 7], ey = hy - 0.5;
+      const ex = [hx + 2.2, hx + 7], ey = hy - 1;
       for (const x of ex) {
-        if (L.eyes === "glow") {
+        if (L.eyes === "closed") { ctx.strokeStyle = "#3a2a1a"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 1.8, ey + 0.6); ctx.quadraticCurveTo(x, ey - 1.2, x + 1.8, ey + 0.6); ctx.stroke(); }
+        else if (L.eyes === "glow") {
           ctx.save(); ctx.shadowColor = L.eyesColor || L.accent; ctx.shadowBlur = 8; ctx.fillStyle = L.eyesColor || L.accent;
           ctx.beginPath(); ctx.arc(x, ey, 1.9, 0, TAU); ctx.fill(); ctx.restore();
         } else if (blink) {
@@ -1004,35 +1053,47 @@
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 10, hy - 4); ctx.lineTo(hx + 10, hy - 4); ctx.lineTo(hx + 10, hy - 1); ctx.lineTo(hx - 10, hy - 1); ctx.closePath(); });
           this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 9, hy - 3); ctx.lineTo(hx - 19, hy - 8 + Math.sin(t * 5) * 1.5); ctx.lineTo(hx - 15, hy + 1); ctx.closePath(); });
           break;
-        case "helmet":
-          this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 1, 10.5, Math.PI, 0));
-          ctx.fillStyle = L.body2; ctx.fillRect(hx - 11, hy - 3, 22, 3); ctx.fillRect(hx + 5, hy - 3, 3, 7);
-          this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 3, hy - 11); ctx.lineTo(hx + 2, hy - 11); ctx.lineTo(hx - 5, hy - 22); ctx.lineTo(hx - 11, hy - 17); ctx.closePath(); });
-          ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx, hy - 1, 8.5, Math.PI * 1.15, Math.PI * 1.6); ctx.stroke();
+        case "helmet": { // open-faced steel helm: dome, brim over the brows, a crest ridge and a horsehair plume streaming back
+          const sw = Math.sin(t * 3) * 0.8, R2 = this.mix(H, "#000000", 0.3);
+          this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 5, 10, Math.PI, 0));
+          this.fs(ctx, R2, OUT, () => ctx.ellipse(hx, hy - 5, 11.6, 2.3, 0, 0, TAU)); // brim
+          this.fs(ctx, A, OUT, () => { ctx.moveTo(hx - 2, hy - 13.5); ctx.quadraticCurveTo(hx - 8, hy - 15.5, hx - 12.5 - sw, hy - 23); ctx.quadraticCurveTo(hx - 6.5, hy - 20.5, hx - 0.5, hy - 15.6); ctx.closePath(); }); // plume
+          ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx, hy - 5, 8.3, Math.PI * 1.18, Math.PI * 1.55); ctx.stroke(); // shine
+          ctx.strokeStyle = R2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 2, hy - 15); ctx.lineTo(hx + 4, hy - 14); ctx.stroke(); // crest base
           break;
-        case "horns":
-          this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 1, 10.5, Math.PI, 0));
-          ctx.fillStyle = L.body2; ctx.fillRect(hx - 11, hy - 3, 22, 3);
-          this.fs(ctx, "#f3e7c9", OUT, () => { ctx.moveTo(hx - 8, hy - 8); ctx.lineTo(hx - 18, hy - 19); ctx.lineTo(hx - 4, hy - 11); ctx.closePath(); });
-          this.fs(ctx, "#f3e7c9", OUT, () => { ctx.moveTo(hx + 8, hy - 8); ctx.lineTo(hx + 18, hy - 19); ctx.lineTo(hx + 4, hy - 11); ctx.closePath(); });
+        }
+        case "horns": { // rimmed war-helm with a nose guard and two curved horns sweeping out and up
+          const CB = "#f3e7c9", CD = this.mix(CB, "#000000", 0.3), R2 = this.mix(H, "#000000", 0.3);
+          this.fs(ctx, H, OUT, () => ctx.arc(hx, hy - 5, 10, Math.PI, 0));
+          this.fs(ctx, R2, OUT, () => ctx.ellipse(hx, hy - 5, 11.6, 2.3, 0, 0, TAU)); // rim
+          this.fs(ctx, R2, OUT, () => this.rrect(ctx, hx + 4.2, hy - 6, 2.2, 3.6, 1)); // nose guard
+          for (const sx of [-1, 1]) {
+            this.fs(ctx, CB, OUT, () => { ctx.moveTo(hx + sx * 4.9, hy - 9.5); ctx.quadraticCurveTo(hx + sx * 14, hy - 12, hx + sx * 17, hy - 21); ctx.quadraticCurveTo(hx + sx * 11.5, hy - 16.5, hx + sx * 8.9, hy - 13.4); ctx.closePath(); });
+            ctx.strokeStyle = CD; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(hx + sx * 6.9, hy - 10); ctx.quadraticCurveTo(hx + sx * 10.5, hy - 13, hx + sx * 14.6, hy - 19); ctx.stroke();
+          }
           break;
-        case "wizard":
-          this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 9, hy - 6); ctx.lineTo(hx + 11, hy - 6); ctx.lineTo(hx + 5, hy - 28); ctx.closePath(); });
+        }
+        case "wizard": { // a tall cone with a drooping tip, a wide brim, a band and a star
+          const sw = Math.sin(t * 1.8) * 0.6;
+          this.fs(ctx, H, OUT, () => { ctx.moveTo(hx - 8, hy - 6); ctx.quadraticCurveTo(hx - 6, hy - 16, hx - 3, hy - 20); ctx.quadraticCurveTo(hx - 4, hy - 25, hx - 9 + sw, hy - 28); ctx.quadraticCurveTo(hx - 2, hy - 25, hx + 2, hy - 19); ctx.quadraticCurveTo(hx + 6, hy - 13, hx + 10, hy - 6); ctx.closePath(); });
           this.fs(ctx, H, OUT, () => ctx.ellipse(hx + 1, hy - 6, 15, 3.6, 0, 0, TAU));
-          ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 2, hy - 8); ctx.lineTo(hx + 4, hy - 24); ctx.stroke();
-          this.circ(ctx, hx + 3, hy - 13, 2, A, null);
+          this.fs(ctx, A, null, () => { ctx.moveTo(hx - 7.4, hy - 7.5); ctx.lineTo(hx - 6.6, hy - 11); ctx.lineTo(hx + 7.2, hy - 11); ctx.lineTo(hx + 8.8, hy - 7.5); ctx.closePath(); }); // band
+          ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 2, hy - 9); ctx.quadraticCurveTo(hx - 4, hy - 16, hx - 4, hy - 21); ctx.stroke(); // crease
+          this.fs(ctx, "#fff6d6", null, () => { const sx = hx + 1, sy = hy - 9.2; ctx.moveTo(sx, sy - 2.2); ctx.quadraticCurveTo(sx, sy, sx + 2.2, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + 2.2); ctx.quadraticCurveTo(sx, sy, sx - 2.2, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - 2.2); }); // star
           break;
+        }
         case "crown": this.heroCrown(ctx, hx, hy - 8, OUT, "#e63946"); break;
         case "tophat":
           this.fs(ctx, "#1a1b2a", OUT, () => ctx.rect(hx - 7, hy - 24, 15, 19));
           this.fs(ctx, "#1a1b2a", OUT, () => ctx.ellipse(hx + 1, hy - 5, 14, 3.5, 0, 0, TAU));
           ctx.fillStyle = A; ctx.fillRect(hx - 7, hy - 11, 15, 3.5);
           break;
-        case "goggles":
-          ctx.fillStyle = "#3e2723"; ctx.fillRect(hx - 10, hy - 7, 21, 3);
-          this.circ(ctx, hx + 1, hy - 6, 3.6, A, "#3e2723"); this.circ(ctx, hx + 8, hy - 6, 3.6, A, "#3e2723");
-          ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(hx + 2, hy - 7.2, 1.1, 0, TAU); ctx.arc(hx + 9, hy - 7.2, 1.1, 0, TAU); ctx.fill();
+        case "goggles": { // brass-rimmed goggles pushed up on the brow, strap round the head
+          ctx.fillStyle = "#3e2723"; ctx.fillRect(hx - 10.5, hy - 8, 21, 3.2);
+          for (const gx of [hx + 0.5, hx + 8]) { this.circ(ctx, gx, hy - 6.4, 4.2, "#c9a24a", "#3e2723"); this.circ(ctx, gx, hy - 6.4, 3, A, null); ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.arc(gx + 0.9, hy - 7.5, 1, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = "#3e2723"; ctx.fillRect(hx + 4.4, hy - 7.4, 1.8, 2); // bridge
           break;
+        }
         case "fizz": { // electrified hair: a wild cap with a zig-zag hairline above the brows, and a crown of spikes standing on end from the rim, fizzing a little every few frames
           const fl = Math.floor(t * 18), HC = L.hair || "#dff6ff", HC2 = this.mix(HC, A, 0.45), CY = hy - 0.5;
           for (let i = 0; i < 12; i++) { // spikes first, so the cap covers their roots
@@ -1073,20 +1134,24 @@
           ctx.save(); ctx.shadowColor = RC; ctx.shadowBlur = 7; this.fs(ctx, "#f6ecff", null, () => { ctx.moveTo(hx + 4.6, hy - 8.2); ctx.lineTo(hx + 5.8, hy - 6.1); ctx.lineTo(hx + 4.6, hy - 4.3); ctx.lineTo(hx + 3.4, hy - 6.1); ctx.closePath(); }); ctx.restore(); // third eye
           break;
         }
-        case "halo":
+        case "halo": { // a ring of light over a gold circlet
+          ctx.strokeStyle = "#e6b84a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx, hy - 0.5, 9.9, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.fillStyle = "#ffe68a"; ctx.beginPath(); ctx.arc(hx + 0.5, hy - 10.3, 1.3, 0, TAU); ctx.fill(); // circlet
           ctx.save(); ctx.shadowColor = "#fff1b8"; ctx.shadowBlur = 12; ctx.strokeStyle = "#ffe9a8"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.ellipse(hx, hy - 15 + Math.sin(t * 2) * 1, 9, 3, 0, 0, TAU); ctx.stroke(); ctx.restore();
           break;
+        }
         case "antenna":
           ctx.strokeStyle = L.body2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, hy - 9); ctx.lineTo(hx, hy - 22); ctx.stroke();
           ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 10; this.circ(ctx, hx, hy - 24, 3 + Math.sin(t * 6) * 0.6, A, null); ctx.restore();
           break;
       }
     },
-    heroCrown(ctx, x, y, OUT, gem) {
-      this.fs(ctx, "#ffc93c", OUT, () => { ctx.moveTo(x - 9, y); ctx.lineTo(x - 9, y - 9); ctx.lineTo(x - 4.5, y - 4); ctx.lineTo(x, y - 11); ctx.lineTo(x + 4.5, y - 4); ctx.lineTo(x + 9, y - 9); ctx.lineTo(x + 9, y); ctx.closePath(); });
-      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 8, y - 1); ctx.lineTo(x + 8, y - 1); ctx.stroke();
-      this.circ(ctx, x, y - 3, 1.6, gem || "#e63946", null);
+    heroCrown(ctx, x, y, OUT, gem) { // three points with balls on them, a shaded band, three gems
+      const G = gem || "#e63946";
+      this.fs(ctx, "#ffc93c", OUT, () => { ctx.moveTo(x - 9.5, y); ctx.lineTo(x - 9.5, y - 7); ctx.lineTo(x - 7.5, y - 9.5); ctx.lineTo(x - 5, y - 4.5); ctx.lineTo(x - 1.5, y - 11.5); ctx.lineTo(x + 1.5, y - 11.5); ctx.lineTo(x + 5, y - 4.5); ctx.lineTo(x + 7.5, y - 9.5); ctx.lineTo(x + 9.5, y - 7); ctx.lineTo(x + 9.5, y); ctx.closePath(); });
+      ctx.fillStyle = "#ffe68a"; for (const [bx, by] of [[x - 7.5, y - 10.2], [x, y - 12.4], [x + 7.5, y - 10.2]]) { ctx.beginPath(); ctx.arc(bx, by, 1.3, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(x - 9.5, y - 2.2, 19, 2.2); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 8.5, y - 5.6); ctx.lineTo(x + 8.5, y - 5.6); ctx.stroke();
+      this.circ(ctx, x, y - 2.2, 1.5, G, null); this.circ(ctx, x - 5.5, y - 1.6, 0.9, G, null); this.circ(ctx, x + 5.5, y - 1.6, 0.9, G, null);
     },
 
     // shared helpers (also used by the projectile renderer)
@@ -1296,14 +1361,17 @@
     },
     heroSlime(ctx, L, t, o, OUT) {
       const sq = (1 + Math.sin((o.moving ? o.walk : t * 2) * 8) * 0.06) * (1 - 0.12 * this.atkS(o));
+      if (L.cape) { const sw = Math.sin(t * 4) * 2 + (o.moving ? -6 : 0); this.fs(ctx, L.cape, OUT, () => { ctx.moveTo(-12, -24); ctx.quadraticCurveTo(-18, -12, -20 + sw, 6); ctx.quadraticCurveTo(-6, 9, 14, 6); ctx.quadraticCurveTo(16, -12, 10, -24); ctx.closePath(); }); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.ellipse(0, -23, 13, 3.2, 0, 0, TAU); ctx.fill(); } // royal cape with a fur collar
       const g = ctx.createRadialGradient(-5, -22, 2, 0, -14, 22); g.addColorStop(0, L.skin); g.addColorStop(1, L.body);
       this.fs(ctx, g, OUT, () => ctx.ellipse(0, -14, 19, 16 * sq, 0, 0, TAU));
       this.fs(ctx, this.hexA(L.body2, 0.5), null, () => ctx.ellipse(0, -6, 14, 5.5, 0, 0, TAU));
       this.fs(ctx, "rgba(255,255,255,0.3)", null, () => ctx.ellipse(-7, -24, 5, 2.6, -0.5, 0, TAU));
       this.circ(ctx, -5, -16, 4.5, "#fff", OUT); this.circ(ctx, 7, -16, 4.5, "#fff", OUT);
       ctx.save(); ctx.shadowColor = L.eyesColor || "#ff2d2d"; ctx.shadowBlur = 8; this.circ(ctx, -4, -15.5, 2, L.eyesColor || "#ff2d2d", null); this.circ(ctx, 8, -15.5, 2, L.eyesColor || "#ff2d2d", null); ctx.restore();
-      ctx.strokeStyle = "#103010"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(1, -8, 4, 0.2, Math.PI - 0.2); ctx.stroke();
-      if (L.hat === "crown") this.heroCrown(ctx, 0, -30, OUT, L.accent);
+      ctx.strokeStyle = "#103010"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-9.5, -23); ctx.lineTo(-1.5, -20.2); ctx.moveTo(3, -20.2); ctx.lineTo(12.5, -23); ctx.stroke(); // heavy royal brows
+      ctx.strokeStyle = "#103010"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(1, -9, 4.5, 0.3, Math.PI - 0.3); ctx.stroke(); // a wide grin
+      ctx.fillStyle = "#f4f6e8"; ctx.beginPath(); for (const tx of [-2.2, 1, 4.2]) { ctx.moveTo(tx - 1, -5.6); ctx.lineTo(tx + 1, -5.6); ctx.lineTo(tx, -3.6); ctx.closePath(); } ctx.fill();
+      if (L.hat === "crown") this.heroCrown(ctx, 0, -30, OUT, L.crownGem || "#e63946");
     },
 
     // ------------------------------------------------------------ player (in-run)

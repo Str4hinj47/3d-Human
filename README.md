@@ -103,3 +103,11 @@ npm install && node tests/dom_flow.js   # real-DOM (jsdom) end-to-end: boot → 
 npm install && node tests/dom_pixels.js  # real page + real rasterizer (Skia): asserts every portrait and the game canvas actually has painted pixels
 npm test                  # all of the above
 ```
+
+## Character sheet (look before you ship)
+```
+npm install && npm run heroes                      # out/hero_sheet_1..3.png: every hero in-run at 5x, as the shop portrait, in-run at 1.6x next to slimes
+npm run heroes -- knight reaper                  # just these
+node tools/heroesheet.js --zoom 10 --cy -40 --rows 1   # head close-ups at 10x
+```
+The sheets render the same `Render.drawHero` / `drawPortrait` code the game runs, headless. Open the PNGs and judge every hero at the sizes the player actually sees before calling a design done.
