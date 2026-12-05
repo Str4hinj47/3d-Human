@@ -24,6 +24,7 @@
       if (cloud) { OMR.Save.mergeRemote(cloud); OMR.Save.save(); }
       if (OMR.SDK.portalMuted()) { OMR.Save.data.settings.sfx = false; OMR.Save.data.settings.music = false; }
     }
+    if (OMR.Save.testBuild()) { OMR.Save.unlockAll(); console.info("[test build] everything unlocked and maxed"); }
     OMR.UI.refreshSettings();
     OMR.UI.showTitle();
     OMR.UI.hideLoading();

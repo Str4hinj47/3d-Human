@@ -64,6 +64,31 @@
     },
     reset() { this.data = defaults(); try { localStorage.removeItem(KEY); } catch (e) {} },
 
+    // ---- test build ----
+    // Everything unlocked + maxed, so the whole game can be tried without grinding. On when CONFIG.UNLOCK_ALL is set,
+    // on the Arena preview host, or with ?unlock=all in the URL. Never on in the normal release paths.
+    testBuild() {
+      if (OMR.CONFIG && OMR.CONFIG.UNLOCK_ALL) return true;
+      try { if (/(^|\.)e2b\.app$/i.test(location.hostname || "")) return true; } catch (e) {}
+      try { return /[?&]unlock=all\b/.test(location.search || ""); } catch (e) { return false; }
+    },
+    // Idempotent and never lowers anything: all 14 heroes, every meta upgrade at max, 9999+ coins, every feat's
+    // condition met (level 20, 10 bosses, 10 chests, 5-day streak, dawn, full codex). Achievements are left alone on
+    // purpose — they still pop (and pay out) while you play.
+    unlockAll() {
+      const d = this.data, C = OMR.CONFIG, num = (o, k, v) => { o[k] = Math.max(o[k] || 0, v); };
+      d.unlocked = OMR.CHAR_ORDER.slice();
+      d.upgrades = d.upgrades || {}; for (const m of OMR.META) d.upgrades[m.id] = Math.max(d.upgrades[m.id] || 0, m.max);
+      d.coins = Math.max(d.coins || 0, 9999);
+      d.best = d.best || {}; num(d.best, "level", 20); num(d.best, "time", C.RUN_LENGTH); d.best.dawn = true;
+      d.totals = d.totals || {}; num(d.totals, "bosses", 10); num(d.totals, "chests", 10);
+      d.daily = d.daily || {}; num(d.daily, "bestStreak", 5);
+      d.codex = d.codex || {}; const now = Date.now();
+      for (const [cat, table] of [["weapons", OMR.WEAPONS], ["passives", OMR.PASSIVES], ["evolutions", OMR.EVOLUTIONS]]) { d.codex[cat] = d.codex[cat] || {}; for (const id in table) if (!d.codex[cat][id]) d.codex[cat][id] = now; }
+      d.notified = d.notified || {}; for (const id of OMR.CHAR_ORDER) if (!d.notified[id]) d.notified[id] = now; // no "hero available" notices for heroes you already have
+      return d;
+    },
+
     // ---- helpers ----
     discover(cat, id) {
       if (!this.data.codex[cat]) this.data.codex[cat] = {};

@@ -11,6 +11,7 @@
 
   OMR.CONFIG = {
     RUN_LENGTH: 600, // seconds until dawn
+    UNLOCK_ALL: false, // TEST BUILD: every hero unlocked, every meta upgrade at max, all feats met, full codex (see Save.testBuild). Keep false for release.
     STEP: 1 / 60,
     PLAYER: { hp: 100, speed: 195, radius: 13, pickup: 72 },
     MAX_ENEMIES: 320,
