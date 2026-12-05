@@ -6,8 +6,9 @@ global.performance = { now: () => Date.now() };
 // STRICT stub: only real CanvasRenderingContext2D members are allowed → typos throw like a browser would
 const CTX_METHODS = new Set(["arc","arcTo","beginPath","bezierCurveTo","clearRect","clip","closePath","createConicGradient","createImageData","createLinearGradient","createPattern","createRadialGradient","drawFocusIfNeeded","drawImage","ellipse","fill","fillRect","fillText","getImageData","getLineDash","getTransform","isPointInPath","isPointInStroke","lineTo","measureText","moveTo","putImageData","quadraticCurveTo","rect","reset","resetTransform","restore","rotate","save","scale","setLineDash","setTransform","stroke","strokeRect","strokeText","transform","translate"]);
 const CTX_PROPS = new Set(["canvas","direction","fillStyle","filter","font","fontKerning","fontStretch","fontVariantCaps","globalAlpha","globalCompositeOperation","imageSmoothingEnabled","imageSmoothingQuality","letterSpacing","lineCap","lineDashOffset","lineJoin","lineWidth","miterLimit","shadowBlur","shadowColor","shadowOffsetX","shadowOffsetY","strokeStyle","textAlign","textBaseline","textRendering","wordSpacing"]);
-const _bad = [];
+const _bad = []; let ops = 0; // ops = fill/stroke calls made through the stub (proves a drawer actually paints)
 const ctxStub = () => new Proxy({}, { get: (t, k) => {
+  if (k === "fill" || k === "stroke") return () => { ops++; };
   if (typeof k === "symbol") return undefined;
   if (k === "canvas") return { width: 300, height: 300, clientWidth: 76, clientHeight: 76, getAttribute: () => 76 };
   if (k === "createRadialGradient" || k === "createLinearGradient" || k === "createConicGradient") return () => ({ addColorStop() {} });
@@ -29,7 +30,6 @@ OMR.Input = { dx: 0, dy: 0, touch: null, mouse: { down: false }, keys: {} };
 OMR.Audio = Object.assign(OMR.Audio || {}, { play() {}, setIntensity() {} });
 
 // Fake canvas that records draw ops so we can prove something was drawn
-let ops = 0;
 const fakeCanvas = () => ({ width: 300, height: 300, clientWidth: 76, clientHeight: 76, style: {}, getContext: () => ctxStub() });
 R.init && R.init(fakeCanvas());
 
@@ -171,6 +171,41 @@ console.log(tf ? `FIGHTING STYLE: ${tf} failures` : `FIGHTING STYLE: ${OMR.CHAR_
   global.__kf = kf; console.log(kf ? `ARTICULATED HEROES: ${kf} failures` : `ARTICULATED HEROES: ${OMR.CHAR_ORDER.length} heroes × ${KINDS.length} weapons have a kit; every motion anticipates → releases → reloads; thrown items leave from the hand; off-hand pickup works (pyromancer + sword → flaming whip)`);
 }
 
+// 4c) per-hero projectile kit: every hero has themed orbit orbs, daggers and arrows (Render.HERO_KIT) — each drawer
+//     draws through the strict ctx stub, and in-game the picked-up orbit / knives / arrows (and both orbit evolutions)
+//     route through the kit for every hero, so nobody falls back to the generic ball / stick.
+let hf = 0; const kitCalls = [];
+{
+  const origHeroProj = R.heroProj.bind(R); R.heroProj = (ctx, kind, hero) => { const r = origHeroProj(ctx, kind, hero, 6, 1.3, { c1: "#ffffff", c2: "#ffd166", c3: "#ffffff" }, 0, 3); kitCalls.push(hero + ":" + kind); return r; };
+  for (const id of OMR.CHAR_ORDER) {
+    const K = R.HERO_KIT[id];
+    for (const kind of ["orbit", "knife", "arrow"]) {
+      if (!K || typeof K[kind] !== "function") { hf++; console.log(`HERO KIT ${id}: no ${kind} drawer`); continue; }
+      const ctx = ctxStub(); ops = 0; try { K[kind](R, ctx, 6, 1.3, { c1: "#ffffff", c2: "#ffd166", c3: "#ffffff" }, 0, 3); } catch (err) { hf++; console.log(`HERO KIT ${id}: ${kind} threw ${err.message}`); continue; }
+      if (ops < 2) { hf++; console.log(`HERO KIT ${id}: ${kind} draws nothing`); }
+    }
+  }
+  const seen = new Set();
+  for (const id of OMR.CHAR_ORDER) for (const wid of ["orbit", "knives", "arrows", "bladesaw", "gravitywell"]) {
+    OMR.Save.load(); OMR.Save.data.unlocked = OMR.CHAR_ORDER.slice(); OMR.Save.data.char = id;
+    G.startRun("normal", id); G.view = { w: 960, h: 600 }; G.player.x = 0; G.player.y = 0; G.player.face = 1; G.enemies.length = 0;
+    G.weapons.length = 0; G.weapons.push(G.makeWeapon(wid)); G.computeStats();
+    const e = G.spawnEnemy("slime", { at: { x: 0, y: 0 }, angle: 0, dist: 130, force: true }); e.hp = e.maxHp = 1e9; e.vx = e.vy = 0;
+    kitCalls.length = 0; R.t = 1.3; ops = 0;
+    for (let f = 0; f < 40; f++) { G.weapons[0].cd = 0; G.step(1 / 60); R.drawWeapons(ctxStub(), G, -1e4, -1e4, 1e4, 1e4); }
+    const kind = G.weapons[0].stats.kind, evo = wid === "bladesaw" || wid === "gravitywell";
+    if (G.isMainWeapon(G.weapons[0])) continue; // scout/reaper: their own kind (and its evolution) fires the bespoke attack skin, verified by ATTACK SKINS above
+    if (evo) { if (ops < 2) { hf++; console.log(`HERO KIT ${id}: evolution ${wid} draws nothing`); } continue; } // evolutions keep their own identity (saw disc / gravity orb), not the kit
+    const need = kind === "orbit" ? "orbit" : kind === "knives" ? "knife" : "arrow";
+    if (!kitCalls.includes(id + ":" + need)) { hf++; console.log(`HERO KIT ${id}: picked-up ${wid} never used the hero's ${need} drawer (calls: ${[...new Set(kitCalls)].join(",") || "none"})`); }
+    seen.add(id + ":" + need);
+  }
+  if (seen.size < (OMR.CHAR_ORDER.length - 2) * 3) { hf++; console.log(`HERO KIT: only ${seen.size} hero/kind pairs exercised`); } // scout + reaper use bespoke skins for their own kind
+  R.heroProj = origHeroProj;
+}
+console.log(hf ? `HERO KIT: ${hf} failures` : `HERO KIT: ${OMR.CHAR_ORDER.length} heroes × {orbit orbs, daggers, arrows} themed per hero; picked-up orbit/knives/arrows + Bladesaw/Gravity Well route through the kit`);
+global.__hf = hf;
+
 // 5) ambient grade: continuous across the night (no snapping), boss wash eases in/out, dawn differs from night
 let gf = 0, maxStep = 0;
 {
@@ -189,4 +224,4 @@ let gf = 0, maxStep = 0;
   G.boss = null; R.grade = null; R.bossEase = 0;
 }
 console.log(gf ? `AMBIENT GRADE: ${gf} failures` : `AMBIENT GRADE: continuous across the night (max per-second step ${maxStep.toFixed(1)}), boss wash eases in/out, night → dawn differs`);
-process.exit(fails + rf + sf + tf + gf + global.__kf ? 1 : 0);
+process.exit(fails + rf + sf + tf + gf + global.__kf + global.__hf ? 1 : 0);

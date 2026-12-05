@@ -595,7 +595,7 @@
         if (st.slow) e.slowT = 1.0;
       });
     },
-    mkProj(o) { o.hit = null; o.dead = false; o.retarget = 0; o.target = null; o.chained = null; this.projs.push(o); return o; },
+    mkProj(o) { o.hit = null; o.dead = false; o.retarget = 0; o.target = null; o.chained = null; o.hero = this.heroId; this.projs.push(o); return o; },
 
     // Where a projectile leaves the hero: skin origin (hero-local px) → world, mirrored by facing, scaled by look.scale.
     attackOrigin(kind, w, aim) {

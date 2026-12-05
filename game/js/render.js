@@ -234,7 +234,9 @@
           // "green slime" / "violet bat" / "red brute" — and separates the body from the dark ground.
           const VS = 1.15; // visual size-up (art only; collision radius is unchanged, which only ever helps the player)
           const vr = r * VS; ctx.scale(VS, VS);
-          if (e.type !== "death") { const gl = ctx.createRadialGradient(0, -vr * 0.1, vr * 0.2, 0, -vr * 0.1, vr * 1.5); gl.addColorStop(0, def.color + "66"); gl.addColorStop(1, def.color + "00"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -vr * 0.1, vr * 1.5, 0, TAU); ctx.fill(); }
+          // Rim glow (alive enemies only — never during the spawn fade-in, where it read as a solid disc):
+          // brightest just outside the body, gone by 1.3r, so it reads as light on the creature, not a circle around it.
+          if (e.type !== "death" && e.spawnT <= 0) { const gl = ctx.createRadialGradient(0, -vr * 0.1, vr * 0.55, 0, -vr * 0.1, vr * 1.3); gl.addColorStop(0, this.hexA(def.color, 0.42)); gl.addColorStop(0.5, this.hexA(def.color, 0.16)); gl.addColorStop(1, this.hexA(def.color, 0)); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -vr * 0.1, vr * 1.3, 0, TAU); ctx.fill(); }
           switch (def.shape) {
             case "slime": this.shapeSlime(ctx, e, vr, lx * VS, ly * VS); break;
             case "bat": this.shapeBat(ctx, e, vr, lx * VS, ly * VS, look); break;
@@ -1219,37 +1221,22 @@
           }
           if (st.slow) { ctx.fillStyle = this.hexA(st.color, 0.5); for (let i = 0; i < 5; i++) { const a = t * 1.5 + i * 1.3; const rr = r * (0.4 + ((t * 0.3 + i * 0.2) % 0.6)); ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr, 3, 0, TAU); ctx.fill(); } }
         } else if (st.kind === "orbit") {
-          const pos = G.orbPositions(w), WPO = this.weaponPal(G, w), oc = WPO.c1;
-          const orbSkin = WPO.main && G.attackSkin ? G.attackSkin.skin : null;
-          for (let i = 0; i < pos.length; i++) {
-            const o = pos[i], a = w.angle + (i / pos.length) * TAU;
-            if (!WPO.main) { // picked-up orbit: hero-palette orb in the hero's own shape language
-              ctx.save(); ctx.strokeStyle = this.hexA(oc, 0.35); ctx.lineWidth = st.area * 1.2; ctx.lineCap = "round";
-              ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a - 0.35) * st.orbitR, p.y + Math.sin(a - 0.35) * st.orbitR); ctx.lineTo(o.x, o.y); ctx.stroke();
-              ctx.translate(o.x, o.y); ctx.shadowColor = oc; ctx.shadowBlur = 14; ctx.fillStyle = oc;
-              if (WPO.style === "blade") { ctx.rotate(a + Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -st.area * 1.6); ctx.quadraticCurveTo(st.area * 0.9, 0, 0, st.area * 1.4); ctx.quadraticCurveTo(-st.area * 0.6, 0, 0, -st.area * 1.6); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(0, -st.area * 0.2, st.area * 0.25, st.area * 0.9, 0, 0, TAU); ctx.fill(); }
-              else if (WPO.style === "bow") { ctx.rotate(a); ctx.beginPath(); ctx.moveTo(st.area * 1.6, 0); ctx.lineTo(-st.area * 0.4, st.area * 0.7); ctx.lineTo(-st.area * 1.2, 0); ctx.lineTo(-st.area * 0.4, -st.area * 0.7); ctx.closePath(); ctx.fill(); ctx.strokeStyle = WPO.c2; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-st.area * 1.2, 0); ctx.lineTo(-st.area * 2.4, 0); ctx.stroke(); }
-              else if (WPO.style === "body") { ctx.beginPath(); ctx.arc(0, 0, st.area, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(st.area * 0.7, st.area * 0.8, st.area * 0.45, 0, TAU); ctx.fill(); ctx.fillStyle = WPO.c2; ctx.beginPath(); ctx.arc(-st.area * 0.3, -st.area * 0.3, st.area * 0.35, 0, TAU); ctx.fill(); }
-              else { ctx.beginPath(); ctx.arc(0, 0, st.area, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.arc(-st.area * 0.3, -st.area * 0.3, st.area * 0.35, 0, TAU); ctx.fill(); }
-              ctx.shadowBlur = 0; if (WPO.style === "staff" || WPO.motif !== "sparkle") this.motifDeco(ctx, WPO.motif, 0, 0, st.area * 0.55, WPO.style === "staff" ? WPO.c2 : "#ffffff", t, t * 4 + i);
-              ctx.restore(); continue;
-            }
-            if (orbSkin === "stormOrb") {
-              // tempest: each orb is a tiny storm ball with a jagged arc to its neighbour
-              ctx.save(); ctx.strokeStyle = this.hexA(st.color, 0.35); ctx.lineWidth = st.area * 1.2; ctx.lineCap = "round";
-              ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a - 0.35) * st.orbitR, p.y + Math.sin(a - 0.35) * st.orbitR); ctx.lineTo(o.x, o.y); ctx.stroke();
-              const n = pos[(i + 1) % pos.length];
-              if (pos.length > 1 && Math.sin(t * 18 + i * 3) > 0.2) { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.shadowColor = st.color; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(o.x, o.y); const mx = (o.x + n.x) / 2 + Math.sin(t * 40 + i) * 6, my = (o.y + n.y) / 2 + Math.cos(t * 37 + i) * 6; ctx.lineTo(mx, my); ctx.lineTo(n.x, n.y); ctx.stroke(); ctx.shadowBlur = 0; }
-              ctx.shadowColor = st.color; ctx.shadowBlur = 16; ctx.fillStyle = st.color; ctx.beginPath(); ctx.arc(o.x, o.y, st.area, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
-              ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(o.x - st.area * 0.3, o.y - st.area * 0.3, st.area * 0.35, 0, TAU); ctx.fill();
-              ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(o.x, o.y, st.area + 4 + Math.sin(t * 12 + i) * 2, 0, TAU); ctx.stroke();
-              ctx.restore(); continue;
-            }
-            ctx.strokeStyle = this.hexA(st.color, 0.35); ctx.lineWidth = st.area * 1.2; ctx.lineCap = "round";
-            ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a - 0.35) * st.orbitR, p.y + Math.sin(a - 0.35) * st.orbitR); ctx.lineTo(o.x, o.y); ctx.stroke();
-            ctx.shadowColor = st.color; ctx.shadowBlur = 16; ctx.fillStyle = st.color; ctx.beginPath(); ctx.arc(o.x, o.y, st.area, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
-            ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(o.x - st.area * 0.3, o.y - st.area * 0.3, st.area * 0.35, 0, TAU); ctx.fill();
-            if (st.pull) { ctx.strokeStyle = this.hexA(st.color, 0.5); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o.x, o.y, st.area + 8 + Math.sin(t * 6 + i) * 4, 0, TAU); ctx.stroke(); }
+          // Orbs take the HERO's shape language (Render.HERO_KIT[hero].orbit): the Knight's are shields, the
+          // Pyromancer's fireballs, the Gambler's chips… Evolutions keep their own identity in the hero's material:
+          // Bladesaw = toothed saw discs, Gravity Well = heavy dark orbs with a pull ring.
+          const pos = G.orbPositions(w), WPO = this.weaponPal(G, w), oc = WPO.c1, P = { c1: WPO.c1, c2: WPO.c2, c3: "#ffffff" }, hero = G.heroId, n = pos.length;
+          for (let i = 0; i < n; i++) {
+            const o = pos[i], a = w.angle + (i / n) * TAU;
+            // trail: a short fading arc behind the orb along the orbit (drawn in world space, before the orb's transform)
+            const g0 = ctx.createLinearGradient(p.x + Math.cos(a - 0.5) * st.orbitR, p.y + Math.sin(a - 0.5) * st.orbitR, p.x + Math.cos(a) * st.orbitR, p.y + Math.sin(a) * st.orbitR);
+            g0.addColorStop(0, this.hexA(oc, 0)); g0.addColorStop(1, this.hexA(oc, 0.55));
+            ctx.save(); ctx.strokeStyle = g0; ctx.lineWidth = st.area * 1.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(p.x, p.y, st.orbitR, a - 0.5, a - 0.02); ctx.stroke(); ctx.restore();
+            ctx.save(); ctx.translate(o.x, o.y);
+            if (w.id === "bladesaw") { ctx.shadowColor = oc; ctx.shadowBlur = 12; this.pkSaw(ctx, st.area, "#dfe6f5", oc, "#aab4c8", t); ctx.shadowBlur = 0; }
+            else if (w.id === "gravitywell") { ctx.fillStyle = "#1a1030"; ctx.shadowColor = oc; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(0, 0, st.area, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = oc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, st.area * 1.5, st.area * 0.55, t * 2 + i, 0, TAU); ctx.stroke(); ctx.fillStyle = oc; ctx.beginPath(); ctx.arc(-st.area * 0.3, -st.area * 0.3, st.area * 0.3, 0, TAU); ctx.fill(); }
+            else if (!this.heroProj(ctx, "orbit", hero, st.area, t, P, i, n)) { ctx.shadowColor = oc; ctx.shadowBlur = 14; ctx.fillStyle = oc; ctx.beginPath(); ctx.arc(0, 0, st.area, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; }
+            if (st.pull) { ctx.strokeStyle = this.hexA(oc, 0.5); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, st.area + 8 + Math.sin(t * 6 + i) * 4, 0, TAU); ctx.stroke(); }
+            ctx.restore();
           }
         }
       }
@@ -1353,8 +1340,9 @@
             else this.motifDeco(ctx, M, A * 0.15, -A * 0.15, A * 0.35, W, t, t * 3);
           }
           ctx.restore(); return true; }
-        case "g_arrow": {
+        case "g_arrows": {
           ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
+          if (pr.hero && this.heroProj(ctx, "arrow", pr.hero, A, t, { c1, c2, c3 })) { ctx.restore(); return true; }
           if (S === "staff") { // magic dart
             ctx.shadowColor = c1; ctx.shadowBlur = 12; ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(A * 2.4, 0); ctx.lineTo(0, A * 0.8); ctx.lineTo(-A * 1.4, 0); ctx.lineTo(0, -A * 0.8); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
             ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(A * 1.3, 0); ctx.lineTo(0, A * 0.3); ctx.lineTo(-A * 0.5, 0); ctx.lineTo(0, -A * 0.3); ctx.closePath(); ctx.fill();
@@ -1374,8 +1362,9 @@
             ctx.strokeStyle = c1; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(-9, 4); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(4, -3); ctx.lineTo(4, 3); ctx.closePath(); ctx.fill();
           }
           ctx.restore(); return true; }
-        case "g_knife": {
+        case "g_knives": {
           ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(t * 16);
+          if (pr.hero && this.heroProj(ctx, "knife", pr.hero, A, t, { c1, c2, c3 })) { ctx.restore(); return true; }
           if (S === "staff") { ctx.shadowColor = c1; ctx.shadowBlur = 10; ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(A * 1.6, 0); ctx.lineTo(0, A * 0.7); ctx.lineTo(-A * 1.6, 0); ctx.lineTo(0, -A * 0.7); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, A * 0.3, 0, TAU); ctx.fill(); }
           else if (S === "body") { ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, 0, A * 1.4, A * 0.8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(-A * 0.4, -A * 0.2, A * 0.3, 0, TAU); ctx.fill(); }
           else if (S === "hand" && M === "die") { ctx.fillStyle = "#f6f1e6"; ctx.strokeStyle = W; ctx.lineWidth = 1.2; this.rrect(ctx, -5, -7, 10, 14, 1.5); ctx.fill(); ctx.stroke(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, 2, 0, TAU); ctx.fill(); }
@@ -1541,6 +1530,154 @@
       ctx.globalAlpha = 1;
     },
 
+    // ------------------------------------------------------------ per-hero projectile kit (orbit orbs · daggers · arrows)
+    // Every hero's picked-up Orbit / Knives / Bow is drawn as an object THAT hero would use, in their material:
+    // the Knight's orbiting things are shields, their daggers are steel with a crossguard, their arrows are bolts;
+    // the Pyromancer's are fireballs, flaming knives and fire arrows; the Gambler's are chips, cards and suit-fletched
+    // arrows… Drawn at the origin; the caller has already translated (and for arrows/knives rotated).
+    // Each drawer: (ctx, A, t, P, i, n) where A = radius, t = time, P = { c1, c2, c3 } palette, i/n = orb index/count.
+    // primitives (ctx bound by caller via closure-less helpers below)
+    pkShaft(ctx, x0, x1, w, col) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, 0); ctx.stroke(); },
+    pkHead(ctx, x, len, w, col, edge) { // triangular head pointing +x
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + len, 0); ctx.lineTo(x, w); ctx.lineTo(x, -w); ctx.closePath(); ctx.fill();
+      if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke(); }
+    },
+    pkFletch(ctx, x, len, w, col, spread) { // two fletching vanes at the tail (pointing -x)
+      spread = spread || 1; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - len, -len * 0.55 * spread); ctx.moveTo(x, 0); ctx.lineTo(x - len, len * 0.55 * spread); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + len * 0.6, 0); ctx.lineTo(x - len * 0.4, -len * 0.55 * spread); ctx.moveTo(x + len * 0.6, 0); ctx.lineTo(x - len * 0.4, len * 0.55 * spread); ctx.stroke();
+    },
+    pkCore(ctx, A, c1, c2, c3, glow) { // glowing ball with a hot centre: the base of most orbs
+      if (glow) { ctx.shadowColor = c2 || c1; ctx.shadowBlur = glow; }
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, A, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = c3 || "#ffffff"; ctx.beginPath(); ctx.arc(-A * 0.25, -A * 0.25, A * 0.35, 0, TAU); ctx.fill();
+    },
+    pkFlames(ctx, A, c2, c3, t, seed) { // 3 licking flames around/behind a core
+      ctx.fillStyle = c2;
+      for (let k = 0; k < 3; k++) { const q = seed + k * 2.1 + t * 6, fl = A * (1.1 + 0.35 * Math.sin(t * 18 + k * 2.3)); const x = Math.cos(q) * A * 0.55, y = Math.sin(q) * A * 0.55;
+        ctx.beginPath(); ctx.moveTo(x - A * 0.35, y + A * 0.2); ctx.quadraticCurveTo(x - A * 0.1, y - fl * 0.6, x, y - fl); ctx.quadraticCurveTo(x + A * 0.1, y - fl * 0.6, x + A * 0.35, y + A * 0.2); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle = c3 || "#fff3c4";
+      for (let k = 0; k < 2; k++) { const q = seed + k * 3.1 + t * 6, fl = A * (0.6 + 0.25 * Math.sin(t * 22 + k)); const x = Math.cos(q) * A * 0.3, y = Math.sin(q) * A * 0.3;
+        ctx.beginPath(); ctx.moveTo(x - A * 0.2, y + A * 0.15); ctx.quadraticCurveTo(x, y - fl * 0.5, x, y - fl); ctx.quadraticCurveTo(x, y - fl * 0.5, x + A * 0.2, y + A * 0.15); ctx.closePath(); ctx.fill(); }
+    },
+    pkRing(ctx, A, c, tilt, w) { ctx.strokeStyle = c; ctx.lineWidth = w || 1.8; ctx.beginPath(); ctx.ellipse(0, 0, A, A * (tilt || 0.4), 0, 0, TAU); ctx.stroke(); },
+    pkGear(ctx, A, c, hole, teeth) { ctx.fillStyle = c; ctx.beginPath(); const n = (teeth || 8) * 2; for (let i = 0; i < n; i++) { const q = (i / n) * TAU, r = i % 2 ? A * 0.72 : A; ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r); } ctx.closePath(); ctx.fill(); if (hole) { ctx.fillStyle = hole; ctx.beginPath(); ctx.arc(0, 0, A * 0.32, 0, TAU); ctx.fill(); } },
+    pkStar(ctx, A, c, points, inner) { ctx.fillStyle = c; ctx.beginPath(); const n = (points || 5) * 2; for (let i = 0; i < n; i++) { const q = (i / n) * TAU - Math.PI / 2, r = i % 2 ? A * (inner || 0.45) : A; ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r); } ctx.closePath(); ctx.fill(); },
+    pkRays(ctx, A, c, n, len, t, w) { ctx.strokeStyle = c; ctx.lineWidth = w || 2; ctx.lineCap = "round"; for (let i = 0; i < n; i++) { const q = t + (i / n) * TAU, r0 = A * 0.75, r1 = A * (len || 1.7) + Math.sin(t * 9 + i) * A * 0.15; ctx.beginPath(); ctx.moveTo(Math.cos(q) * r0, Math.sin(q) * r0); ctx.lineTo(Math.cos(q) * r1, Math.sin(q) * r1); ctx.stroke(); } },
+    pkCard(ctx, w, h, face, edge, pip) { ctx.fillStyle = face; ctx.strokeStyle = edge; ctx.lineWidth = 1.2; this.rrect(ctx, -w / 2, -h / 2, w, h, 1.6); ctx.fill(); ctx.stroke(); if (pip) { ctx.fillStyle = pip; ctx.beginPath(); ctx.arc(0, 0, Math.min(w, h) * 0.22, 0, TAU); ctx.fill(); } },
+    pkChip(ctx, A, c1, c2) { // poker chip: disc with dashed edge
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, A, 0, TAU); ctx.fill(); ctx.strokeStyle = c2; ctx.lineWidth = Math.max(1.5, A * 0.28); ctx.setLineDash([A * 0.5, A * 0.45]); ctx.beginPath(); ctx.arc(0, 0, A * 0.78, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(0, 0, A * 0.38, 0, TAU); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, A * 0.22, 0, TAU); ctx.fill();
+    },
+    pkSkull(ctx, A, bone, dark) { // tiny skull
+      ctx.fillStyle = bone; ctx.beginPath(); ctx.arc(0, -A * 0.15, A, 0, TAU); ctx.fill(); this.rrect(ctx, -A * 0.5, A * 0.35, A, A * 0.55, A * 0.15); ctx.fill();
+      ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(-A * 0.38, -A * 0.2, A * 0.3, 0, TAU); ctx.arc(A * 0.38, -A * 0.2, A * 0.3, 0, TAU); ctx.fill();
+      ctx.fillRect(-A * 0.4, A * 0.45, A * 0.8, A * 0.18); ctx.fillStyle = bone; for (let i = -1; i <= 1; i++) ctx.fillRect(i * A * 0.26 - A * 0.05, A * 0.45, A * 0.1, A * 0.18);
+    },
+    pkShield(ctx, A, c1, c2, c3) { // kite shield: steel face, coloured field, boss
+      ctx.fillStyle = c1; ctx.strokeStyle = c3; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -A); ctx.quadraticCurveTo(A * 0.95, -A * 0.7, A * 0.8, A * 0.1); ctx.quadraticCurveTo(A * 0.6, A * 0.85, 0, A * 1.1); ctx.quadraticCurveTo(-A * 0.6, A * 0.85, -A * 0.8, A * 0.1); ctx.quadraticCurveTo(-A * 0.95, -A * 0.7, 0, -A); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(0, -A * 0.75); ctx.quadraticCurveTo(A * 0.65, -A * 0.5, A * 0.55, A * 0.1); ctx.quadraticCurveTo(A * 0.4, A * 0.6, 0, A * 0.85); ctx.quadraticCurveTo(-A * 0.4, A * 0.6, -A * 0.55, A * 0.1); ctx.quadraticCurveTo(-A * 0.65, -A * 0.5, 0, -A * 0.75); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, A * 0.22, 0, TAU); ctx.fill();
+    },
+    pkGoo(ctx, A, c1, c2, t, seed) { // wobbling goo blob with a highlight and a drip
+      const w = 1 + Math.sin(t * 9 + seed) * 0.12; ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, 0, A * w, A / w, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(A * 0.55, A * 0.75 + Math.sin(t * 7 + seed) * A * 0.15, A * 0.32, 0, TAU); ctx.fill();
+      ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(-A * 0.3, -A * 0.3, A * 0.3, 0, TAU); ctx.fill();
+    },
+    pkRune(ctx, A, c, glow, t, seed) { // rune stone: faceted rock with a glowing glyph
+      ctx.fillStyle = "#6b7a5a"; ctx.strokeStyle = "#3b4630"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-A * 0.8, A * 0.6); ctx.lineTo(-A * 0.9, -A * 0.2); ctx.lineTo(-A * 0.3, -A * 0.95); ctx.lineTo(A * 0.7, -A * 0.7); ctx.lineTo(A * 0.95, A * 0.25); ctx.lineTo(A * 0.4, A * 0.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = glow; ctx.lineWidth = 1.6; ctx.shadowColor = glow; ctx.shadowBlur = 6 + 3 * Math.sin(t * 5 + seed); ctx.beginPath(); ctx.moveTo(0, -A * 0.55); ctx.lineTo(0, A * 0.55); ctx.moveTo(-A * 0.35, -A * 0.1); ctx.lineTo(A * 0.35, A * 0.3); ctx.stroke(); ctx.shadowBlur = 0; void c;
+    },
+    pkSaw(ctx, A, c1, c2, c3, t) { // circular saw blade: 12 hooked teeth, a bevelled face, hub bolts, spin highlight
+      const rot = t * 12, n = 12;
+      ctx.fillStyle = c1; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const q = rot + (i / n) * TAU; // each tooth: root → ramp up → tip → notch back to the root
+        ctx.lineTo(Math.cos(q) * A * 0.82, Math.sin(q) * A * 0.82); ctx.lineTo(Math.cos(q + 0.3) * A * 1.12, Math.sin(q + 0.3) * A * 1.12); ctx.lineTo(Math.cos(q + 0.36) * A * 0.86, Math.sin(q + 0.36) * A * 0.86); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c3 || c2; ctx.beginPath(); ctx.arc(0, 0, A * 0.7, 0, TAU); ctx.fill();
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 0, A * 0.62, 0, TAU); ctx.fill();
+      ctx.fillStyle = c3 || c2; for (let i = 0; i < 3; i++) { const q = rot + (i / 3) * TAU; ctx.beginPath(); ctx.arc(Math.cos(q) * A * 0.36, Math.sin(q) * A * 0.36, A * 0.09, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(0, 0, A * 0.14, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, A * 0.78, rot, rot + 1.1); ctx.stroke();
+    },
+    // ---- per-hero drawers: orbit(ctx, A, t, P, i, n) · knife(ctx, A, t, P) · arrow(ctx, A, t, P). x+ = travel direction.
+    HERO_KIT: {
+      rookie: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 9 + i * (TAU / n)); R.pkShaft(ctx, -A * 1.1, A * 0.2, 2.4, "#e8ecff"); R.pkHead(ctx, A * 0.2, A * 1.0, A * 0.45, P.c1, "#ffffff"); R.pkFletch(ctx, -A * 1.0, A * 0.5, 1.6, P.c2, 0.8); },
+        knife: (R, ctx, A, t, P) => { R.pkShaft(ctx, -A * 1.3, A * 0.3, 2.6, "#e8ecff"); R.pkHead(ctx, A * 0.3, A * 1.2, A * 0.5, P.c1, "#ffffff"); ctx.fillStyle = P.c2; ctx.fillRect(-A * 0.6, -A * 0.55, A * 0.25, A * 1.1); ctx.fillStyle = "#6b4a2a"; ctx.fillRect(-A * 1.3, -A * 0.28, A * 0.6, A * 0.56); },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -22, 4, 2.2, "#c9a46c"); R.pkHead(ctx, 4, 8, 3.5, "#e8ecff", "#ffffff"); R.pkFletch(ctx, -20, 7, 2, P.c2, 1); },
+      },
+      scout: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 5 + i * (TAU / n)); R.pkShaft(ctx, -A * 1.4, A * 0.3, 2, "#c9a46c"); R.pkHead(ctx, A * 0.3, A * 1.0, A * 0.4, "#e9f5e9", "#ffffff"); R.pkFletch(ctx, -A * 1.3, A * 0.8, 2.2, P.c2, 1.3); },
+        knife: (R, ctx, A, t, P) => { R.pkShaft(ctx, -A * 1.1, A * 0.1, 3, "#8a6a46"); R.pkHead(ctx, A * 0.1, A * 1.4, A * 0.5, "#e9f5e9", "#ffffff"); ctx.strokeStyle = P.c2; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-A * 0.9, -A * 0.2); ctx.lineTo(-A * 0.5, -A * 0.45); ctx.stroke(); },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -24, 5, 2.2, "#c9a46c"); R.pkHead(ctx, 5, 9, 3.5, "#ffffff"); R.pkFletch(ctx, -22, 8, 2.4, P.c2, 1.2); ctx.fillStyle = P.c1; ctx.beginPath(); ctx.ellipse(-17, -3, 3, 1.5, -0.5, 0, TAU); ctx.fill(); },
+      },
+      acolyte: {
+        orbit: (R, ctx, A, t, P, i, n) => { R.pkCore(ctx, A * 0.85, P.c1, P.c2, "#ffffff", 12); R.pkRing(ctx, A * 1.5, P.c2, 0.4 + 0.2 * Math.sin(t * 3 + i), 1.8); },
+        knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 10; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 1.6, 0); ctx.lineTo(0, A * 0.6); ctx.lineTo(-A * 1.4, 0); ctx.lineTo(0, -A * 0.6); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.1, 0); ctx.lineTo(0, A * 0.25); ctx.lineTo(-A * 0.6, 0); ctx.lineTo(0, -A * 0.25); ctx.closePath(); ctx.fill(); },
+        arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 2.6, 0); ctx.lineTo(0, A * 0.7); ctx.lineTo(-A * 1.6, 0); ctx.lineTo(0, -A * 0.7); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.5, 0); ctx.lineTo(-A * 0.2, A * 0.25); ctx.lineTo(-A * 0.2, -A * 0.25); ctx.closePath(); ctx.fill(); R.pkRing(ctx, A * 0.9, P.c2, 0.35, 1.4); },
+      },
+      knight: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(Math.sin(t * 2 + i) * 0.15); R.pkShield(ctx, A * 1.05, "#c7d2e6", P.c2 || "#4fa3ff", "#6f7d99"); },
+        knife: (R, ctx, A, t, P) => { R.pkShaft(ctx, -A * 1.0, A * 0.2, 3, "#c7d2e6"); R.pkHead(ctx, A * 0.2, A * 1.3, A * 0.55, P.c1, "#ffffff"); ctx.fillStyle = "#8a94aa"; ctx.fillRect(-A * 0.2, -A * 0.7, A * 0.25, A * 1.4); ctx.fillStyle = "#6f4a2a"; ctx.fillRect(-A * 1.0, -A * 0.3, A * 0.65, A * 0.6); ctx.fillStyle = "#c7d2e6"; ctx.beginPath(); ctx.arc(-A * 1.05, 0, A * 0.28, 0, TAU); ctx.fill(); },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -16, 3, 3, "#8a94aa"); R.pkHead(ctx, 3, 7, 4.5, "#c7d2e6", "#ffffff"); ctx.fillStyle = P.c2 || "#4fa3ff"; ctx.fillRect(-16, -3, 4, 6); },
+      },
+      pyromancer: {
+        orbit: (R, ctx, A, t, P, i, n) => { R.pkFlames(ctx, A, P.c1, P.c2, t, i * 2.1); R.pkCore(ctx, A * 0.7, P.c2, P.c1, "#ffffff", 14); },
+        knife: (R, ctx, A, t, P) => { ctx.fillStyle = "#3b2a22"; ctx.beginPath(); ctx.moveTo(A * 1.3, 0); ctx.lineTo(A * 0.1, A * 0.45); ctx.lineTo(-A * 1.0, 0); ctx.lineTo(A * 0.1, -A * 0.45); ctx.closePath(); ctx.fill(); ctx.shadowColor = P.c1; ctx.shadowBlur = 12; R.pkFlames(ctx, A * 0.9, P.c1, P.c2, t, 1.3); ctx.shadowBlur = 0; },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 2, 2.4, "#3b2a22"); ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(0, 4); ctx.lineTo(-4, 0); ctx.lineTo(0, -4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; R.pkFlames(ctx, A * 0.8, P.c1, P.c2, t, 0.4); ctx.fillStyle = "#5a3a2a"; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-14, -4); ctx.lineTo(-10, 0); ctx.lineTo(-14, 4); ctx.closePath(); ctx.fill(); },
+      },
+      warden: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 1.5 + i); R.pkRune(ctx, A, P.c1, P.c2, t, i); },
+        knife: (R, ctx, A, t, P) => { ctx.fillStyle = "#8a9a7a"; ctx.strokeStyle = "#4b5a40"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(A * 1.5, 0); ctx.lineTo(A * 0.2, A * 0.55); ctx.lineTo(-A * 1.0, A * 0.25); ctx.lineTo(-A * 1.3, 0); ctx.lineTo(-A * 1.0, -A * 0.25); ctx.lineTo(A * 0.2, -A * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.strokeStyle = P.c2; ctx.lineWidth = 1.4; ctx.shadowColor = P.c2; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(A * 0.3, -A * 0.2); ctx.lineTo(-A * 0.4, A * 0.2); ctx.stroke(); ctx.shadowBlur = 0; },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -22, 3, 2.6, "#6b7a3a"); R.pkHead(ctx, 3, 8, 4, "#8a9a7a", "#4b5a40"); ctx.fillStyle = P.c2; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-14, s * 4, 5, 2.2, s * 0.6, 0, TAU); ctx.fill(); } },
+      },
+      gambler: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 3 + i); R.pkChip(ctx, A, P.c1, "#f6f1e6"); },
+        knife: (R, ctx, A, t, P) => { R.pkCard(ctx, A * 2.2, A * 3.0, "#f6f1e6", P.c1, P.c2); },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -20, 3, 2.2, "#f6f1e6"); R.pkHead(ctx, 3, 8, 3.5, P.c1, "#8a5a12"); ctx.fillStyle = "#d7263d"; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-18, -4); ctx.lineTo(-22, 0); ctx.lineTo(-18, 4); ctx.closePath(); ctx.fill(); },
+      },
+      tempest: {
+        orbit: (R, ctx, A, t, P, i, n) => { R.pkCore(ctx, A, P.c1, "#ffffff", "#ffffff", 16); R.pkRing(ctx, A * 1.35, "#ffffff", 1, 1.2); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.3; ctx.beginPath(); const q = t * 20 + i * 2; for (let k = 0; k < 4; k++) ctx.lineTo(Math.cos(q + k * 1.6) * A * (1.3 + 0.3 * Math.sin(t * 30 + k)), Math.sin(q + k * 1.6) * A * (1.3 + 0.3 * Math.cos(t * 27 + k))); ctx.stroke(); },
+        knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 12; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.6, 0); ctx.lineTo(A * 0.4, A * 0.35); ctx.lineTo(0, A * 0.1); ctx.lineTo(-A * 0.6, A * 0.4); ctx.lineTo(-A * 1.5, 0); ctx.lineTo(-A * 0.6, -A * 0.4); ctx.lineTo(0, -A * 0.1); ctx.lineTo(A * 0.4, -A * 0.35); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = P.c1; ctx.lineWidth = 1; ctx.stroke(); },
+        arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-12, -3); ctx.lineTo(-4, 2); ctx.lineTo(4, -2); ctx.lineTo(10, 0); ctx.stroke(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(7, -4); ctx.lineTo(7, 4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; },
+      },
+      reaper: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(Math.sin(t * 3 + i) * 0.25); R.pkSkull(ctx, A * 0.9, "#f4f4f4", "#1a2a1a"); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(-A * 0.34, -A * 0.18, A * 0.14, 0, TAU); ctx.arc(A * 0.34, -A * 0.18, A * 0.14, 0, TAU); ctx.fill(); },
+        knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 10; ctx.fillStyle = "#f4f4f4"; ctx.beginPath(); ctx.moveTo(A * 1.6, 0); ctx.lineTo(A * 0.3, A * 0.35); ctx.lineTo(-A * 0.3, A * 0.2); ctx.quadraticCurveTo(-A * 0.9, A * 0.6, -A * 1.3, A * 0.2); ctx.lineTo(-A * 1.3, -A * 0.2); ctx.quadraticCurveTo(-A * 0.9, -A * 0.6, -A * 0.3, -A * 0.2); ctx.lineTo(A * 0.3, -A * 0.35); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "#1a2a1a"; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(-A * 0.75, 0, A * 0.16, 0, TAU); ctx.fill(); },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -22, 2, 2.6, "#f4f4f4"); R.pkSkull(ctx, A * 0.75, "#f4f4f4", "#1a2a1a"); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(A * 0.75 - A * 0.28, -A * 0.18, A * 0.11, 0, TAU); ctx.arc(A * 0.75 + A * 0.28, -A * 0.18, A * 0.11, 0, TAU); ctx.fill(); ctx.strokeStyle = P.c1; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-18, -4); ctx.moveTo(-22, 0); ctx.lineTo(-18, 4); ctx.stroke(); },
+      },
+      tinkerer: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.rotate(t * 6 + i); R.pkGear(ctx, A, P.c1, "#3a2d14", 8); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(A * 0.45, -A * 0.6, 1.4 + Math.sin(t * 30 + i), 0, TAU); ctx.fill(); },
+        knife: (R, ctx, A, t, P) => { ctx.rotate(t * 14); R.pkGear(ctx, A * 1.2, P.c1, "#3a2d14", 6); },
+        arrow: (R, ctx, A, t, P) => { R.pkShaft(ctx, -18, 2, 3, P.c1); ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = 1.2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-16 + k * 4, -3); ctx.lineTo(-13 + k * 4, 3); ctx.stroke(); } R.pkHead(ctx, 2, 8, 4, "#c9ccd6", "#ffffff"); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(-18, 0, 2.4, 0, TAU); ctx.fill(); },
+      },
+      sunpriest: {
+        orbit: (R, ctx, A, t, P, i, n) => { R.pkRays(ctx, A, P.c2, 8, 1.9, t * 2 + i, 2.2); R.pkCore(ctx, A * 0.9, P.c1, P.c2, "#ffffff", 14); },
+        knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c2; ctx.shadowBlur = 12; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 1.8, 0); ctx.lineTo(A * 0.2, A * 0.4); ctx.lineTo(-A * 1.2, 0); ctx.lineTo(A * 0.2, -A * 0.4); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; R.pkRays(ctx, A * 0.6, P.c2, 6, 1.6, t * 5, 1.2); },
+        arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 2.8, 0); ctx.lineTo(0, A * 0.5); ctx.lineTo(-A * 1.2, 0); ctx.lineTo(0, -A * 0.5); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = P.c2; ctx.lineWidth = 1.4; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-A * 0.4, 0); ctx.lineTo(-A * 1.2, s * A * 0.9); ctx.stroke(); } },
+      },
+      dawnbringer: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(0, -A * 1.9); ctx.lineTo(A * 0.35, -A * 0.35); ctx.lineTo(A * 1.9, 0); ctx.lineTo(A * 0.35, A * 0.35); ctx.lineTo(0, A * 1.9); ctx.lineTo(-A * 0.35, A * 0.35); ctx.lineTo(-A * 1.9, 0); ctx.lineTo(-A * 0.35, -A * 0.35); ctx.closePath(); ctx.fill(); R.pkCore(ctx, A * 0.7, "#ffffff", P.c1, "#ffffff", 14); },
+        knife: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 10; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 1.9, 0); ctx.lineTo(A * 0.3, A * 0.35); ctx.lineTo(-A * 1.2, 0); ctx.lineTo(A * 0.3, -A * 0.35); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 1.5, 0); ctx.lineTo(A * 0.4, A * 0.12); ctx.lineTo(A * 0.4, -A * 0.12); ctx.closePath(); ctx.fill(); },
+        arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 3.0, 0); ctx.lineTo(A * 0.2, A * 0.45); ctx.lineTo(-A * 1.4, 0); ctx.lineTo(A * 0.2, -A * 0.45); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(A * 2.0, 0); ctx.lineTo(A * 0.4, A * 0.15); ctx.lineTo(A * 0.4, -A * 0.15); ctx.closePath(); ctx.fill(); },
+      },
+      voidwalker: {
+        orbit: (R, ctx, A, t, P, i, n) => { ctx.fillStyle = "#0b0618"; ctx.shadowColor = P.c1; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(0, 0, A, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; R.pkStar(ctx, A * 1.5, P.c1, 4, 0.4); ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, 0, A * 0.75, 0, TAU); ctx.fill(); R.pkRing(ctx, A * 1.5, P.c2, 0.3, 1.6); },
+        knife: (R, ctx, A, t, P) => { R.pkStar(ctx, A * 1.4, P.c1, 4, 0.35); ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.arc(0, 0, A * 0.45, 0, TAU); ctx.fill(); },
+        arrow: (R, ctx, A, t, P) => { ctx.shadowColor = P.c1; ctx.shadowBlur = 14; ctx.fillStyle = "#0b0618"; ctx.beginPath(); ctx.moveTo(A * 2.4, 0); ctx.lineTo(0, A * 0.7); ctx.lineTo(-A * 1.6, 0); ctx.lineTo(0, -A * 0.7); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = P.c1; ctx.lineWidth = 1.6; ctx.stroke(); R.pkRing(ctx, A * 0.9, P.c2, 0.35, 1.4); },
+      },
+      slimeking: {
+        orbit: (R, ctx, A, t, P, i, n) => { R.pkGoo(ctx, A, P.c1, P.c2, t, i); ctx.fillStyle = "#1f6b1f"; ctx.beginPath(); ctx.arc(-A * 0.3, -A * 0.1, A * 0.18, 0, TAU); ctx.arc(A * 0.3, -A * 0.1, A * 0.18, 0, TAU); ctx.fill(); },
+        knife: (R, ctx, A, t, P) => { R.pkGoo(ctx, A * 0.9, P.c1, P.c2, t, 0.7); },
+        arrow: (R, ctx, A, t, P) => { ctx.fillStyle = P.c1; ctx.beginPath(); ctx.moveTo(A * 2.0, 0); ctx.quadraticCurveTo(0, A * 0.9, -A * 1.8, 0); ctx.quadraticCurveTo(0, -A * 0.9, A * 2.0, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = P.c2; ctx.beginPath(); ctx.arc(-A * 0.4, -A * 0.25, A * 0.3, 0, TAU); ctx.fill(); },
+      },
+    },
+    // Draw a hero-themed projectile part. kind: "orbit" | "knife" | "arrow". Returns false when the hero has no drawer.
+    heroProj(ctx, kind, hero, A, t, P, i, n) {
+      const K = this.HERO_KIT[hero]; if (!K || !K[kind]) return false;
+      K[kind](this, ctx, kind === "orbit" ? A : A * 1.35, t, P, i, n); return true; // daggers/arrows draw 1.35× (hitbox unchanged) so the motif reads at phone scale
+    },
     hexA(hex, a) {
       const h = hex.replace("#", ""); const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
