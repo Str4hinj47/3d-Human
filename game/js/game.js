@@ -691,7 +691,7 @@
           const used = new Set();
           for (let i = 0; i < st.count; i++) {
             const t = this.randomEnemyOnScreen(); if (!t || used.has(t.id)) continue; used.add(t.id);
-            this.strike(t.x, t.y, st, skin, pal[1], motif);
+            this.strike(t.x, t.y, st, skin, pal[1], motif, w.id);
           }
           if (sk && sk.skin === "luckyBolt") { // gambler: dice flip up from the hand before the bolt lands
             for (let i = 0; i < 3; i++) this.parts.push({ type: "c", x: o0.x + (this.rng() - 0.5) * 10, y: o0.y, vx: (this.rng() - 0.5) * 60, vy: -120 - this.rng() * 60, r: 2.5 + this.rng() * 1.5, life: 0.45, maxLife: 0.45, color: sk.trail });
@@ -700,8 +700,8 @@
         }
       }
     },
-    strike(x, y, st, skin, trail, motif) {
-      this.bolt(x, y, st.color, skin, trail, motif, this.heroId, st.area); this.ring(x, y, st.area, st.color, 0.25); this.flash = Math.max(this.flash, 0.12); this.flashColor = trail || "#fff8c4";
+    strike(x, y, st, skin, trail, motif, wid) {
+      this.bolt(x, y, st.color, skin, trail, motif, this.heroId, st.area, { cloud: wid === "thunderhead" }); this.flash = Math.max(this.flash, 0.12); this.flashColor = trail || "#fff8c4"; // the ground ring is part of the strike's own art now
       const cb = (st.critBonus || 0);
       this.queryGrid(x, y, st.area + 60, (e) => {
         if (e.dead) return; const dx = e.x - x, dy = e.y - y, rr = st.area + e.r; if (dx * dx + dy * dy > rr * rr) return;
@@ -715,7 +715,7 @@
         if (n >= pr.chain) break; if (o === e || o.dead || pr.chained.has(o.id)) continue;
         if (Math.hypot(o.x - e.x, o.y - e.y) < 190) {
           pr.chained.add(o.id); n++;
-          this.bolt(o.x, o.y, pr.color);
+          this.bolt(o.x, o.y, pr.color, "chain", null, null, null, 0, { from: { x: e.x, y: e.y } });
           const crit = this.rng() < this.stats.crit; const dx = o.x - e.x, dy = o.y - e.y, l = Math.hypot(dx, dy) || 1;
           this.hitEnemy(o, pr.dmg * 0.7 * (crit ? 2 : 1), dx / l, dy / l, crit);
           e = o; // chain onward from the last hit
@@ -970,7 +970,7 @@
       }
     },
     ring(x, y, R, color, life) { if (this.parts.length >= C.MAX_PARTICLES) return; this.parts.push({ type: "ring", x, y, r: 0, R, life, maxLife: life, color }); },
-    bolt(x, y, color, skin, trail, motif, hero, area) { if (this.parts.length >= C.MAX_PARTICLES + 40) return; this.parts.push({ type: "bolt", x, y, life: 0.2, maxLife: 0.2, color: color || "#fff176", skin: skin || null, trail: trail || null, motif: motif || null, hero: hero || null, area: area || 60, seed: this.rng() * 1000 }); },
+    bolt(x, y, color, skin, trail, motif, hero, area, opts) { if (this.parts.length >= C.MAX_PARTICLES + 40) return; opts = opts || {}; this.parts.push({ type: "bolt", x, y, life: 0.42, maxLife: 0.42, color: color || "#fff176", skin: skin || null, trail: trail || null, motif: motif || null, hero: hero || null, area: area || 60, seed: this.rng() * 1000, cloud: !!opts.cloud, from: opts.from || null }); }, // 0.42 s = descent → flash → afterglow (Render.strikePhase)
     updateParticles(dt) {
       for (const p of this.parts) {
         p.life -= dt;
