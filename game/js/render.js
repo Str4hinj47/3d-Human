@@ -1020,12 +1020,17 @@
     },
     heroHead(ctx, L, t, o, OUT, hx, hy, P) {
       ctx.fillStyle = this.mix(L.skin, "#000000", 0.12); ctx.fillRect(hx - 2.5, hy + 7, 5, 5); // neck
-      if (L.head === "skull") { const k = L.headScale || 1; ctx.save(); if (k !== 1) { ctx.translate(hx, hy); ctx.scale(k, k); ctx.translate(-hx, -hy); } this.heroSkull(ctx, L, t, OUT, hx, hy, o); ctx.restore(); return; }
+      if (L.head === "skull" && L.hat !== "hood") { const k = L.headScale || 1; ctx.save(); if (k !== 1) { ctx.translate(hx, hy); ctx.scale(k, k); ctx.translate(-hx, -hy); } this.heroSkull(ctx, L, t, OUT, hx, hy, o); ctx.restore(); return; }
       if (L.hair && L.hairStyle === "long" && L.hat !== "hood") this.heroHairBack(ctx, L, t, OUT, hx, hy);
       if (L.hat === "hood") { // pointed cowl: outer shell, darker inner rim, face opening with a shaded left edge
         const g = ctx.createLinearGradient(hx - 12, hy - 12, hx + 12, hy + 8); g.addColorStop(0, this.mix(L.body, "#ffffff", 0.12)); g.addColorStop(1, this.mix(L.body, "#000000", 0.2));
         this.fs(ctx, g, OUT, () => { ctx.moveTo(hx - 12, hy + 9); ctx.quadraticCurveTo(hx - 15, hy - 6, hx - 7, hy - 13); ctx.quadraticCurveTo(hx - 1, hy - 19, hx - 9, hy - 25); ctx.quadraticCurveTo(hx + 6, hy - 19, hx + 12, hy - 9); ctx.quadraticCurveTo(hx + 14, hy - 1, hx + 12, hy + 9); ctx.closePath(); });
         if (L.hoodRim) { ctx.save(); ctx.strokeStyle = L.hoodRim; ctx.lineWidth = 1.1; ctx.globalAlpha *= 0.85; ctx.beginPath(); ctx.moveTo(hx - 12, hy + 9); ctx.quadraticCurveTo(hx - 15, hy - 6, hx - 7, hy - 13); ctx.quadraticCurveTo(hx - 1, hy - 19, hx - 9, hy - 25); ctx.quadraticCurveTo(hx + 6, hy - 19, hx + 12, hy - 9); ctx.quadraticCurveTo(hx + 14, hy - 1, hx + 12, hy + 9); ctx.stroke(); ctx.restore(); }
+        if (L.head === "skull") { // the flaming skull sits in the cowl's opening, the fire bursting out past the point
+          this.fs(ctx, this.mix(L.body, "#000000", 0.5), null, () => ctx.ellipse(hx + 0.6, hy + 0.8, 10.9, 11.4, 0, 0, TAU)); // the dark inside of the cowl round the skull
+          this.heroSkull(ctx, L, t, OUT, hx, hy, o);
+          return;
+        }
         this.fs(ctx, this.mix(L.body, "#000000", 0.35), null, () => ctx.ellipse(hx + 2, hy + 1, 9.2, 9.8, 0, 0, TAU)); // inner rim
         this.fs(ctx, this.mix(L.skin, "#000000", 0.1), OUT, () => ctx.ellipse(hx + 2.5, hy + 1.5, 7.2, 8.2, 0, 0, TAU));
         const g2 = ctx.createLinearGradient(hx - 5, hy, hx + 6, hy); g2.addColorStop(0, "rgba(0,0,0,0.55)"); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(hx + 2.5, hy + 1.5, 7.2, 8.2, 0, 0, TAU); ctx.fill();

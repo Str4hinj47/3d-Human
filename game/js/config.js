@@ -185,7 +185,7 @@
     },
     flamejet: {
       name: "Flame Jet", icon: "🔥", color: "#ff7a2f", kind: "flame", maxLevel: 8, exclusive: "pyromancer",
-      desc: "A cone of fire from the ember in your fist. Short reach, relentless, shoves them back. Pyromancer only.",
+      desc: "A cone of fire from the firebomb in your fist. Short reach, relentless, shoves them back. Pyromancer only.",
       base: { cd: 2.4, dmg: 6, count: 1, area: 20, len: 150, half: 0.42, life: 1.0, knock: 2, tickEvery: 0.08 },
       levels: [ { dmg: 3 }, { life: 0.25 }, { len: 20 }, { cd: -0.3 }, { dmg: 6 }, { half: 0.08 }, { dmg: 6 } ],
       evo: { id: "inferno", with: "might" },
@@ -338,10 +338,10 @@
     pyromancer: {
       id: "pyromancer", name: "Pyromancer", rarity: "rare", cost: 600, req: null, weapon: "flamejet",
       tagline: "Fire solves most problems. The rest need more fire.",
-      desc: "A jet of flame from the ember in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
+      desc: "A jet of flame from the firebomb in his fist, and bigger blasts when he gets his hands on bombs. Everything burns wider — ideal for the big waves.",
       perks: ["+15% area", "−10% max HP", "Starts with Flame Jet"],
       mods: { areaMul: 1.15, hpMul: 0.9 },
-      look: { style: "armor", skin: "#e9dfc6", hair: null, head: "skull", headScale: 1.1, eyesColor: "#ff8a2a", body: "#4a5160", body2: "#2b2f3a", accent: "#c96a2a", belt: "#5a3a22", pouch: "#4a3020", pants: "#2b2f3a", boots: "#2a2a31", bootStrap: "#8a4a22", pauldrons: "#7a8292", pauldronOne: true, tabard: false, cape: "#30333c", capeTatter: true, cowl: "#30333c", item: "ember", rim: false }, // a flaming skull under a black cowl and a tattered cloak, over dark steel: one big pauldron, a leather belt, heavy boots
+      look: { style: "robe", skin: "#efe6d0", hair: null, head: "skull", eyesColor: "#ffb347", body: "#c2452d", body2: "#7a2a1a", accent: "#ffc93c", hat: "hood", item: "bomb", rim: false }, // the original: a red-robed, hooded fire-mage with a bomb in his fist — and under the hood, a flaming skull
     },
     warden: {
       id: "warden", name: "Warden", rarity: "rare", cost: 700, req: null, weapon: "bulwark", extra: "sword",
