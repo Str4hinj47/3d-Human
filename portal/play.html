@@ -43,6 +43,7 @@
             <div class="screen" id="screen">
               <iframe src="/game/index.html" title="One More Run, the game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
             </div>
+            <button class="btn" type="button" id="exit-full" aria-label="Exit fullscreen" title="Exit fullscreen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           </div>
           <div class="panel"><span>Click the screen, then Play. Audio starts on your first input.</span><span>Esc, Space or P pauses</span></div>
         </div>
@@ -62,6 +63,7 @@
           <hr>
           <p>The screen above is the whole game. Play it here, or take the whole cabinet.</p>
           <p style="margin-top: 12px"><button class="btn" type="button" data-fullscreen><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Fullscreen</button></p>
+          <p class="fs-hint" id="fs-hint" hidden>Fullscreen is blocked here: this page is shown inside a frame, or this phone's browser does not offer fullscreen. The cabinet is pinned over the page instead. <a class="link" id="fs-own-tab" target="_blank" rel="noopener">Open this page in its own tab</a> for the browser's own fullscreen.</p>
           <hr>
           <p>No ads, no login, no tracker. Revives are free here. Your coins, heroes and upgrades stay in this browser.</p>
         </aside>
