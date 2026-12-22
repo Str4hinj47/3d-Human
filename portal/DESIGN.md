@@ -35,6 +35,12 @@ Sources are listed at the end; the rules below are applied, not quoted.
 - Screens: `.bezel` = 10 px ink padding, 2 px line, 1 px amber inner hairline. Game art is never cropped by rounded corners.
 - Focus: 3 px amber outline offset 3 px on everything; skip link; landmarks; alt text on every image.
 
+## Key art (the thumbnails)
+
+A thumbnail is a poster, never a screenshot with a logo dropped on it. `tools/thumb.js` draws it from the game's own sprite code, posed by hand: the brand coin hanging low as a moon, the boss in front of it, the hero in front of him with his weapons up, the court along the floor line, the title in the sign's type (Bungee, amber), the tagline in Plex Mono, the Open Late plate and a bulb strip along the top. Landscape 1600×900 for the hero and the phone rows, portrait 900×1200 for the cabinet-shaped rows on desktop, a clean landscape (no plate, no strip) where the site already frames it. Backgrounds stay ink and panel: the only colours that glow are the game's.
+
+Phones: the hero shows the portrait poster, floor rows go landscape (full width), the live cabinet is a tall portrait screen (`min(72vh, 560px)`) because iPhone has no fullscreen for an iframe, buttons run full width, gutters respect the notch (`env(safe-area-inset-*)`), and nothing relies on hover.
+
 ## Sources consulted
 
 - [funboy322/avoid-ai-design](https://github.com/funboy322/avoid-ai-design): the "second-order defaults" (cream + terracotta, near-black + one acid accent, all-caps mono chrome, decorative 01/02/03), the catalog of tells, "start from the product, not from a style".

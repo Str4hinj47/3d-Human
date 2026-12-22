@@ -13,7 +13,8 @@ portal/
   logo.svg          the lit sign (SVG paths from the Bungee outlines, so it renders without the font)
   logo-mark.svg     the coin with the moon (favicon, avatar); favicon-*.png / apple-touch-icon.png / icon-512.png / og.png from it
   fonts/            Bungee, Hanken Grotesk, IBM Plex Mono (latin woff2, self-hosted, SIL OFL — licences included)
-  media/            game art for the site (JPEG, web sizes); regenerate with the commands in tools/assets.js' header
+  media/            game art for the site: thumb.jpg + thumb-portrait.jpg are the key art (node portal/tools/thumb.js — drawn from the game's
+                     own sprites, posed like a poster), shot-*.jpg are screenshots for the game page
   serve.py          local server: / → portal/, /game/ → dist/desktop/ (or game/), clean URLs, no listings
   tools/            logo.py (logo from the font outlines), assets.js (favicons + social card)
 ```

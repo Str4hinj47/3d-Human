@@ -17,7 +17,7 @@ for (const [fam, file] of [["Hanken Grotesk", "hanken-grotesk-latin-600-normal.w
   const wrap = (text, font, color, px, py, maxW, lh) => { x.font = font; x.fillStyle = color; let line = "", yy = py; for (const w of text.split(" ")) { const t = line ? line + " " + w : w; if (x.measureText(t).width > maxW && line) { x.fillText(line, px, yy); line = w; yy += lh; } else line = t; } x.fillText(line, px, yy); return yy; };
   wrap("Browser games for people who should be asleep.", "600 34px 'Hanken Grotesk', 'DejaVu Sans', sans-serif", "#F2EADB", 64, 346, 560, 44);
   x.font = "500 20px 'IBM Plex Mono', 'DejaVu Sans Mono', monospace"; x.fillStyle = "#A7ABC0"; x.fillText("First cabinet: One More Run. Survive until dawn.", 64, 452);
-  const cap = await loadImage(fs.readFileSync(path.join(P, "media", "one-more-run", "capsule.jpg")));
+  const cap = await loadImage(fs.readFileSync(path.join(P, "media", "one-more-run", "thumb-clean.jpg")));
   const cw = 500, ch = 281, cx = W - cw - 60, cy = 150;
   x.fillStyle = "#08090E"; x.fillRect(cx - 10, cy - 10, cw + 20, ch + 20); x.strokeStyle = "#2A2F42"; x.lineWidth = 2; x.strokeRect(cx - 10, cy - 10, cw + 20, ch + 20);
   x.drawImage(cap, cx, cy, cw, ch);
