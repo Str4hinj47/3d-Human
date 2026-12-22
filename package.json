@@ -10,7 +10,9 @@
     "build": "node tools/build.js",
     "build:poki": "node tools/build.js poki",
     "store": "node tools/storeart.js",
-    "test": "node tests/sim.js > /dev/null && echo 'sim: ok' && node tests/engagement.js | tail -1 && node tests/render_smoke.js && node tests/ui_smoke.js && node tests/audio_samples.js | tail -1 && node tests/music_engine.js | tail -1 && node tests/dom_flow.js | tail -1 && node tests/dom_pixels.js | tail -1 && node tests/boss_flow.js | tail -1 && node tests/death_screen.js | tail -1 && node tests/portal_build.js | tail -1 && node tests/desktop_shell.js | tail -1"
+    "site": "node tools/build.js desktop --no-zip && python3 portal/serve.py 8080",
+    "test:site": "node tests/portal_site.js",
+    "test": "node tests/sim.js > /dev/null && echo 'sim: ok' && node tests/engagement.js | tail -1 && node tests/render_smoke.js && node tests/ui_smoke.js && node tests/audio_samples.js | tail -1 && node tests/music_engine.js | tail -1 && node tests/dom_flow.js | tail -1 && node tests/dom_pixels.js | tail -1 && node tests/boss_flow.js | tail -1 && node tests/death_screen.js | tail -1 && node tests/portal_build.js | tail -1 && node tests/desktop_shell.js | tail -1 && node tests/portal_site.js | tail -1"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^0.1.0",

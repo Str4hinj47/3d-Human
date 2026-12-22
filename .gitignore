@@ -7,3 +7,5 @@ desktop/app/
 desktop/node_modules/
 desktop/release/
 store/frames/
+# a game build copied in for a flat deployment (see portal/README.md)
+portal/game/

@@ -5,6 +5,7 @@
 A 10-minute, one-thumb **roguelite survivor game** ("bullet heaven") built with vanilla JavaScript + Canvas 2D — no build step, no external assets, portal-SDK compliant. You only move; your weapons fire themselves. Every level-up is a random 3-way build choice, elites drop chests that explode into upgrades, bosses arrive every 3 minutes, and at **10:00 the sun comes up**. Coins from every run buy permanent upgrades; a Codex tracks undiscovered weapons/passives/evolutions; a seeded **Daily Run** is the same for everyone and shares a spoiler-free result.
 
 ## Documents
+- [`portal/`](portal/) — **Open Late**, our own arcade site (the Poki/Epic-style portal for our games): four static pages that embed the game in a cabinet. [`portal/README.md`](portal/README.md) (run, deploy, add a cabinet), [`portal/DESIGN.md`](portal/DESIGN.md) (name, sign, palette, type, the rules it refuses).
 - [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — **the store submission guide**: build targets, Poki compliance checklist + Inspector flow, Epic's native-build path (Electron wrapper / BuildPatchTool), every store asset with its spec, the store copy, the to-do list that only the publisher can do.
 - [`docs/RESEARCH.md`](docs/RESEARCH.md) — who plays browser games (CrazyGames / Poki audience data), what portals measure, and the psychology of games people can't put down (variable rewards, near-miss, loss aversion, goal-gradient, Zeigarnik, flow, SDT, peak-end), with sources and case studies (Wordle, Vampire Survivors, Suika).
 - [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) — the design that research produced: pillars, second-by-second hook schedule, content tables, meta-progression, Daily & sharing, a **psychology → mechanic map**, game-feel spec, screens, architecture, portal compliance checklist, ethical guardrails, KPI targets and roadmap.
@@ -16,6 +17,8 @@ python3 serve.py 8080        # static server for game/ with Cache-Control: no-st
 # open http://localhost:8080
 ```
 No install, no bundler. Opening `index.html` via `file://` is not supported (use a server).
+
+**The arcade site** (`portal/`): `npm run site` builds the ad-free game and serves <http://localhost:8080/> — the floor, the game list, the game page with the live cabinet, about. `npm run test:site` checks every page and path.
 
 **Store builds** (`docs/SUBMISSION.md`): `npm run build` → `dist/poki/`, `dist/crazygames/`, `dist/desktop/`, `dist/web/` + one zip per target
 (minified, the portal SDK `<script>` injected first in `<head>`, debug cheats off); `npm run store` → `store/` thumbnails, capsules, screenshots,
@@ -47,6 +50,7 @@ game/
   js/ui.js            DOM screens: title, HUD, level-up, chest, pause, results, dawn, upgrades, codex, heroes, share
   js/main.js          boot, fixed-step loop, visibility pause
 tests/sim.js          headless Node harness: data-consistency check + bot runs (node tests/sim.js)
+portal/               Open Late, the arcade site: index/games/play/about pages, style.css, logo SVGs, fonts, serve.py (see portal/README.md)
 ```
 
 ## UI conventions

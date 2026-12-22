@@ -1,0 +1,189 @@
+/* Open Late — one stylesheet for the whole arcade. The decisions live in DESIGN.md. */
+@font-face { font-family: "Bungee"; src: url("fonts/bungee-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  --ink: #0D0F16; --ink-2: #08090E; --panel: #141722; --line: #2A2F42; --line-2: #3A4058;
+  --paper: #F2EADB; --muted: #A7ABC0; --amber: #FFB224; --amber-hi: #FFE3A0;
+  --paper-ink: #0D0F16; --paper-muted: #4A4E60; --paper-line: #D9CDB6;
+  --display: "Bungee", "Arial Black", Impact, sans-serif;
+  --body: "Hanken Grotesk", "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --gutter: clamp(20px, 4.5vw, 48px); --max: 1200px;
+  --shadow: 4px 4px 0 var(--paper);
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); color-scheme: dark; scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--paper); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+p { margin: 0; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--amber); color: var(--ink); padding: 8px 14px; font-weight: 700; z-index: 10; }
+.skip:focus { left: 8px; }
+.wrap { width: min(100%, calc(var(--max) + 2 * var(--gutter))); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.mono { font-family: var(--mono); font-weight: 500; font-size: 13px; letter-spacing: 0; color: var(--muted); }
+
+/* ---------- header: the lit sign, the floor map, one way in ---------- */
+.site-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 32px; padding: 14px var(--gutter); border-bottom: 2px solid var(--line); background: var(--ink); }
+.sign { display: inline-flex; flex-direction: column; gap: 4px; padding: 7px 12px 8px; background: var(--ink-2); border: 2px solid var(--amber); border-radius: 10px; text-decoration: none; line-height: 1; }
+.sign::before, .sign::after { content: ""; display: block; height: 8px; background: radial-gradient(circle at 50% 50%, var(--amber) 0 2.2px, transparent 2.7px) 0 0 / 12px 8px repeat-x, radial-gradient(circle at 50% 50%, var(--line-2) 0 1.6px, transparent 2.1px) 6px 0 / 12px 8px repeat-x; animation: chase 1.1s steps(2) infinite; }
+.sign b { font: 400 17px/0.95 var(--display); color: var(--amber); letter-spacing: 0.02em; }
+.sign span { font: 400 17px/0.95 var(--display); color: var(--paper); letter-spacing: 0.02em; }
+@keyframes chase { to { background-position: 12px 0, 18px 0; } }
+.nav { display: flex; gap: 4px; }
+.nav a { text-decoration: none; font-weight: 600; padding: 10px 12px; color: var(--paper); }
+.nav a:hover { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--amber); color: var(--ink); border: 2px solid var(--ink); border-radius: 3px; font: 700 16px/1.1 var(--body); text-decoration: none; cursor: pointer; box-shadow: var(--shadow); transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--paper); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--paper); }
+.btn svg { width: 14px; height: 14px; }
+.btn-quiet { background: transparent; color: var(--paper); border-color: var(--paper); box-shadow: none; }
+.btn-quiet:hover { box-shadow: none; background: var(--panel); }
+.link { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 600; }
+.link:hover { color: var(--amber); }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 56px; align-items: center; padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(40px, 6vw, 88px); }
+.hero h1 { font: 400 clamp(42px, 6.4vw, 92px)/0.92 var(--display); text-wrap: balance; }
+.page-title { font: 400 clamp(34px, 4.6vw, 64px)/1 var(--display); text-wrap: balance; }
+.hero p { margin-top: 24px; max-width: 48ch; font-size: clamp(17px, 1.25vw, 19px); color: var(--muted); }
+.hero .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
+.hero .actions .link { margin-left: 4px; }
+
+/* ---------- the cabinet (a screen in a bezel, a marquee plate above, a control panel below) ---------- */
+.cabinet { min-width: 0; }
+.plate { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; background: var(--ink-2); border: 2px solid var(--line); border-bottom: 0; }
+.plate b { font: 400 clamp(16px, 1.6vw, 22px)/1 var(--display); color: var(--amber); }
+.plate span { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.bezel { padding: 10px; background: var(--ink-2); border: 2px solid var(--line); }
+.bezel img, .bezel .screen { border: 1px solid var(--line-2); }
+.bezel img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.panel { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--ink-2); border: 2px solid var(--line); border-top: 0; font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--muted); }
+.panel a { color: var(--paper); }
+.cabinet .btn { box-shadow: none; border-color: var(--ink); }
+
+/* ---------- bulb strip: the floor between floors ---------- */
+.bulbs { height: 18px; border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); background: radial-gradient(circle at 50% 50%, var(--amber) 0 4px, transparent 4.6px) 0 0 / 28px 18px repeat-x, radial-gradient(circle at 50% 50%, var(--line-2) 0 3px, transparent 3.6px) 14px 0 / 28px 18px repeat-x; animation: chase-bulbs 1.4s steps(2) infinite; }
+@keyframes chase-bulbs { to { background-position: 28px 0, 42px 0; } }
+
+/* ---------- sections ---------- */
+.section { padding-top: clamp(44px, 6vw, 88px); padding-bottom: clamp(44px, 6vw, 88px); }
+.section h2 { font: 400 clamp(26px, 3.4vw, 44px)/1 var(--display); text-wrap: balance; }
+.section .lede { margin-top: 16px; max-width: 56ch; color: var(--muted); font-size: 18px; }
+
+/* ---------- the floor: a list of cabinets, lit and unlit ---------- */
+.floor { margin-top: 40px; border-top: 2px solid var(--line); }
+.cab-row { display: grid; grid-template-columns: 300px minmax(0, 1fr) auto; gap: 24px 40px; align-items: center; padding: 32px 0; border-bottom: 2px solid var(--line); }
+.cab-row .bezel { padding: 8px; }
+.cab-row .bezel img { aspect-ratio: 3 / 4; }
+.cab-row h3 { font: 400 clamp(24px, 2.6vw, 36px)/1 var(--display); }
+.cab-row h3 a { text-decoration: none; }
+.cab-row h3 a:hover { color: var(--amber); }
+.cab-row .tagline { margin-top: 10px; font-size: 20px; font-weight: 600; }
+.cab-row .desc { margin-top: 12px; color: var(--muted); max-width: 60ch; }
+.cab-row .tags { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.cab-row .side { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.cab-row.workshop .bezel { border-style: dashed; background: transparent; }
+.slot { aspect-ratio: 3 / 4; display: grid; place-items: center; gap: 10px; text-align: center; color: var(--muted); font-family: var(--mono); font-weight: 500; font-size: 12px; border: 1px dashed var(--line-2); }
+.slot img { width: 54px; opacity: 0.6; }
+.cab-row.workshop h3 { color: var(--muted); }
+
+/* ---------- the facts table (mono because it is a spec sheet) ---------- */
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 0; font-family: var(--mono); font-weight: 500; font-size: 13px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; color: var(--paper); }
+
+/* ---------- what this is: a manifesto in two columns, no cards ---------- */
+.manifesto { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; }
+.manifesto .points { display: grid; gap: 28px; }
+.manifesto .points p { color: var(--muted); }
+.manifesto .points strong { display: block; color: var(--paper); font-size: 20px; margin-bottom: 6px; }
+
+/* ---------- paper: the control panel next to a live cabinet ---------- */
+.paper { background: var(--paper); color: var(--paper-ink); border: 2px solid var(--ink); box-shadow: var(--shadow); padding: 22px 22px 24px; }
+.paper h2, .paper h3 { font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1; margin-bottom: 14px; }
+.paper .facts dt { color: var(--paper-muted); }
+.paper .facts dd { color: var(--paper-ink); }
+.paper hr { border: 0; border-top: 2px solid var(--paper-line); margin: 18px 0; }
+.paper p { color: var(--paper-muted); }
+.paper .btn { box-shadow: 4px 4px 0 var(--ink); border-color: var(--ink); }
+.paper .btn:hover { box-shadow: 5px 5px 0 var(--ink); }
+.paper .btn:active { box-shadow: 2px 2px 0 var(--ink); }
+.paper .btn-quiet { color: var(--paper-ink); border-color: var(--paper-ink); }
+.paper .btn-quiet:hover { background: #E8DECB; }
+
+/* ---------- the live cabinet (game page) ---------- */
+.live { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 48px; align-items: start; }
+.screen { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.screen.is-full { position: fixed; inset: 0; z-index: 20; aspect-ratio: auto; background: #000; }
+.crumb { padding-top: 20px; }
+.crumb a { text-decoration: none; color: var(--muted); }
+.crumb a:hover { color: var(--paper); }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.shots a { display: block; padding: 6px; background: var(--ink-2); border: 2px solid var(--line); cursor: zoom-in; }
+.shots a:hover, .shots a:focus-visible { border-color: var(--amber); }
+.shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+dialog { border: 2px solid var(--line); padding: 10px; background: var(--ink-2); color: var(--paper); max-width: min(96vw, 1400px); }
+dialog::backdrop { background: rgba(8, 9, 14, 0.9); }
+dialog img { max-width: 100%; max-height: 86vh; }
+dialog button { margin-top: 8px; }
+.copy { max-width: 62ch; }
+.copy p + p { margin-top: 14px; }
+.copy h3 { margin-top: 28px; font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1; }
+.copy ul { margin: 10px 0 0; padding-left: 20px; }
+.copy li { margin-top: 6px; }
+.copy li::marker { color: var(--amber); }
+
+/* ---------- about ---------- */
+.rules { margin: 36px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--line); }
+.rules li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px 40px; padding: 22px 0; border-bottom: 2px solid var(--line); }
+.rules b { font-size: 20px; font-weight: 700; }
+.rules p { color: var(--muted); }
+.colophon { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 40px; font-size: 15px; color: var(--muted); }
+.colophon b { display: block; color: var(--paper); font-weight: 600; margin-bottom: 4px; }
+.swatches { display: flex; gap: 6px; margin-top: 6px; }
+.swatches i { width: 28px; height: 28px; display: block; border: 1px solid var(--line-2); }
+
+/* ---------- footer ---------- */
+.site-foot { margin-top: 40px; border-top: 2px solid var(--line); background: var(--ink-2); }
+.site-foot .wrap { display: grid; grid-template-columns: 1fr auto; gap: 16px 40px; align-items: center; padding-top: 28px; padding-bottom: 28px; font-size: 14px; color: var(--muted); }
+.site-foot .sign { padding: 4px 9px 5px; }
+.site-foot .sign b, .site-foot .sign span { font-size: 13px; }
+.site-foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-foot nav a { color: var(--muted); text-decoration: none; }
+.site-foot nav a:hover { color: var(--paper); text-decoration: underline; text-decoration-color: var(--amber); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .hero, .live, .manifesto { grid-template-columns: 1fr; }
+  .hero { gap: 36px; }
+  .cab-row { grid-template-columns: 240px minmax(0, 1fr); }
+  .cab-row .side { grid-column: 2; flex-direction: row; align-items: center; }
+  .rules li { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 640px) {
+  .site-head { grid-template-columns: 1fr auto; }
+  .site-head .nav { order: 3; grid-column: 1 / -1; justify-content: flex-start; padding-top: 4px; }
+  .site-head .btn { padding: 10px 14px; font-size: 14px; }
+  .sign b, .sign span { font-size: 14px; }
+  .cab-row { grid-template-columns: 1fr; gap: 18px; }
+  .cab-row .bezel { max-width: 320px; }
+  .cab-row .side { grid-column: 1; }
+  .shots { grid-template-columns: 1fr 1fr; }
+  .site-foot .wrap { grid-template-columns: 1fr; }
+  .panel { flex-direction: column; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sign::before, .sign::after, .bulbs { animation: none; }
+  .btn { transition: none; }
+}

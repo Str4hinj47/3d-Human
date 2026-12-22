@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About — Open Late</title>
+  <meta name="description" content="Open Late is a small arcade for games made by hand: browser games with no install, no account and no ads inside a run. House rules, how the games are made, and the colophon.">
+  <meta name="theme-color" content="#0D0F16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About Open Late">
+  <meta property="og:description" content="A small arcade for games made by hand. House rules, how the games are made, and the colophon.">
+  <meta property="og:image" content="og.png">
+  <link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="sign" href="./" aria-label="Open Late, home"><b>OPEN</b><span>LATE</span></a>
+    <nav class="nav" aria-label="Arcade">
+      <a href="games">Games</a>
+      <a href="about" aria-current="page">About</a>
+    </nav>
+    <a class="btn" href="play?game=one-more-run">Play One More Run <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </header>
+
+  <main id="main" class="wrap section">
+    <h1 class="page-title">The arcade</h1>
+    <div class="manifesto" style="margin-top: 32px">
+      <div>
+        <p class="lede" style="margin-top: 0">Open Late is a small arcade for games made by hand. It exists because the best version of a browser game is the one you are already playing.</p>
+        <div class="colophon" style="margin-top: 32px">
+          <div><b>Founded</b>2026, for the first cabinet</div>
+          <div><b>Cabinets</b>One lit, one in the workshop</div>
+          <div><b>People</b>Whoever is at the desk tonight</div>
+        </div>
+      </div>
+      <div class="copy">
+        <p>Most game portals are shops: a wall of thumbnails, a login, a video before the menu. Open Late is the opposite bet. A few games, each one finished, each one opening straight into play. The site is a floor with cabinets on it, and the cabinets are the point.</p>
+        <p>The games are built in plain JavaScript and Canvas 2D, without an engine. Characters are drawn in code, the music is sequenced and synthesised in the browser, and nothing is downloaded that the game does not need. That is why the first cabinet weighs about two megabytes and starts in seconds.</p>
+        <p>The name is a promise about when these games are best: late, with the volume low, when one more run turns into four. The first cabinet, One More Run, is about exactly that.</p>
+      </div>
+    </div>
+
+    <h2 id="rules-title" style="margin-top: 56px">House rules</h2>
+    <ul class="rules" aria-labelledby="rules-title">
+      <li><b>Nothing to install.</b><p>Every game runs in the browser you already have, on a phone, a laptop or a desktop.</p></li>
+      <li><b>No account.</b><p>Progress is saved in your own browser. It is yours, it never leaves the machine, and clearing the browser's data clears it.</p></li>
+      <li><b>No ad inside a run.</b><p>Nothing interrupts a game while you are playing it. On this floor revives are free and there is no ad anywhere in a cabinet.</p></li>
+      <li><b>No trackers.</b><p>No analytics, no cookies set by us, no fingerprinting. The arcade does not know who you are.</p></li>
+      <li><b>Only finished cabinets.</b><p>A game appears on the floor when it can be played. Work in progress is listed as work in progress, not teased.</p></li>
+    </ul>
+
+    <h2 id="colophon-title" style="margin-top: 56px">Colophon</h2>
+    <div class="colophon" aria-labelledby="colophon-title">
+      <div><b>Type</b>Bungee for the sign and the headlines, Hanken Grotesk for reading, IBM Plex Mono for the spec sheets. All three are self-hosted and open under the SIL Open Font License.</div>
+      <div><b>Colour</b><span class="swatches" aria-label="Ink, panel, paper, marquee amber, muted"><i style="background:#0D0F16" title="#0D0F16"></i><i style="background:#141722" title="#141722"></i><i style="background:#F2EADB" title="#F2EADB"></i><i style="background:#FFB224" title="#FFB224"></i><i style="background:#A7ABC0" title="#A7ABC0"></i></span>Cabinet black, ticket paper and one marquee amber. The bulbs are two CSS radial gradients.</div>
+      <div><b>Built with</b>Four HTML pages, one stylesheet, a few lines of JavaScript for fullscreen and the screenshot viewer. No framework, no build step, no external requests.</div>
+      <div><b>The logo</b>A lit sign with a coin for the moon, drawn as SVG from the Bungee outlines so it needs no font to render.</div>
+    </div>
+    <p style="margin-top: 40px"><a class="link" href="games">Back to the floor</a></p>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div>
+        <a class="sign" href="./" aria-label="Open Late, home"><b>OPEN</b><span>LATE</span></a>
+        <p>Games made by hand, played in the browser. No trackers, no accounts.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="games">Games</a>
+        <a href="play?game=one-more-run">One More Run</a>
+        <a href="about">About</a>
+        <a href="https://github.com/Str4hinj47/3d-Human">Source</a>
+        <span>© 2026 Open Late</span>
+      </nav>
+    </div>
+  </footer>
+  <script src="site.js" defer></script>
+</body>
+</html>

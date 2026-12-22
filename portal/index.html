@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Open Late — browser games for people who should be asleep</title>
+  <meta name="description" content="Open Late is a small arcade for games made by hand. Nothing to install, no account, nothing between you and the first run. First cabinet: One More Run, a ten-minute roguelite survivor-like.">
+  <meta name="theme-color" content="#0D0F16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Open Late — browser games for people who should be asleep">
+  <meta property="og:description" content="A small arcade for games made by hand. First cabinet: One More Run. Survive until dawn.">
+  <meta property="og:image" content="og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="sign" href="./" aria-label="Open Late, home"><b>OPEN</b><span>LATE</span></a>
+    <nav class="nav" aria-label="Arcade">
+      <a href="games">Games</a>
+      <a href="about">About</a>
+    </nav>
+    <a class="btn" href="play?game=one-more-run">Play One More Run <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">Play till dawn.</h1>
+        <p>Open Late is a small arcade for games we build ourselves. Nothing to install, no account to make, and nothing between you and the first run. One cabinet is lit so far.</p>
+        <div class="actions">
+          <a class="btn" href="play?game=one-more-run">Play One More Run <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="link" href="#floor">See what's on the floor</a>
+        </div>
+      </div>
+      <div class="cabinet">
+        <div class="plate"><b>ONE MORE RUN</b><span>CABINET 01, LIVE</span></div>
+        <div class="bezel"><img src="media/one-more-run/capsule.jpg" width="1600" height="900" alt="One More Run key art: the Knight stands inside a ring of shields while the crowned Slime King looms over a floor of gems and slimes" fetchpriority="high"></div>
+        <div class="panel"><span>Keyboard, mouse or touch</span><span>Saves in your browser</span></div>
+      </div>
+    </section>
+
+    <div class="bulbs" aria-hidden="true"></div>
+
+    <section class="wrap section" id="floor" aria-labelledby="floor-title">
+      <h2 id="floor-title">On the floor</h2>
+      <p class="lede">Every cabinet here is playable right now, in this browser. The lit ones first.</p>
+
+      <div class="floor">
+        <article class="cab-row" aria-labelledby="omr-title">
+          <div class="bezel"><img src="media/one-more-run/portrait.jpg" width="900" height="1200" alt="One More Run: the Reaper, scythe raised, surrounded by slimes and the skeletons he has just raised" loading="lazy"></div>
+          <div>
+            <h3 id="omr-title"><a href="play?game=one-more-run">One More Run</a></h3>
+            <p class="tagline">Survive until dawn. You won't. Try anyway.</p>
+            <p class="desc">A ten-minute roguelite survivor-like in which you only move and your weapons fight. Level up mid-run, evolve sixteen weapons into their final forms, unlock fourteen heroes, and get past the three bosses standing between you and the sunrise.</p>
+            <p class="tags">Action, roguelite, survivor-like. One player.</p>
+          </div>
+          <div class="side">
+            <a class="btn" href="play?game=one-more-run">Play <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="link" href="play?game=one-more-run#about">About the game</a>
+          </div>
+        </article>
+
+        <article class="cab-row workshop" aria-labelledby="next-title">
+          <div class="bezel"><div class="slot"><img src="logo-mark.svg" width="54" height="54" alt=""><span>CABINET 02<br>UNPLUGGED</span></div></div>
+          <div>
+            <h3 id="next-title">In the workshop</h3>
+            <p class="tagline">The next game is being built.</p>
+            <p class="desc">Details when it is playable. Open Late only lists cabinets you can actually put a coin in, so this slot stays dark until then.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="bulbs" aria-hidden="true"></div>
+
+    <section class="wrap section manifesto" aria-labelledby="what-title">
+      <h2 id="what-title">What Open Late is</h2>
+      <div class="points">
+        <p><strong>Games that load like a webpage.</strong>Every cabinet here is a browser game. Open it and you are playing within seconds; the whole of the first one is about two megabytes.</p>
+        <p><strong>Nothing between you and the run.</strong>No launcher, no login, no ad inside a run. Your save lives in your own browser and goes nowhere else.</p>
+        <p><strong>Made by hand, in the open.</strong>The art is drawn in code, the music is synthesised while you play, and the source for the first cabinet is on <a class="link" href="https://github.com/Str4hinj47/3d-Human">GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div>
+        <a class="sign" href="./" aria-label="Open Late, home"><b>OPEN</b><span>LATE</span></a>
+        <p>Games made by hand, played in the browser. No trackers, no accounts.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="games">Games</a>
+        <a href="play?game=one-more-run">One More Run</a>
+        <a href="about">About</a>
+        <a href="https://github.com/Str4hinj47/3d-Human">Source</a>
+        <span>© 2026 Open Late</span>
+      </nav>
+    </div>
+  </footer>
+  <script src="site.js" defer></script>
+</body>
+</html>

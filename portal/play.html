@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>One More Run — play it in your browser — Open Late</title>
+  <meta name="description" content="One More Run: a ten-minute roguelite survivor-like. You only move, your weapons fight. Sixteen weapons and their evolutions, fourteen heroes, three bosses. Play free in your browser on Open Late.">
+  <meta name="theme-color" content="#0D0F16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="One More Run — play it in your browser">
+  <meta property="og:description" content="Survive until dawn. You won't. Try anyway. A ten-minute roguelite survivor-like, free in your browser.">
+  <meta property="og:image" content="media/one-more-run/capsule.jpg">
+  <link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="sign" href="./" aria-label="Open Late, home"><b>OPEN</b><span>LATE</span></a>
+    <nav class="nav" aria-label="Arcade">
+      <a href="games">Games</a>
+      <a href="about">About</a>
+    </nav>
+    <a class="btn" href="play?game=one-more-run#play">Play now <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </header>
+
+  <main id="main">
+    <div class="wrap crumb mono"><a href="games">Games</a> › One More Run</div>
+    <section class="wrap section" id="play" style="padding-top: 16px" aria-labelledby="game-title">
+      <h1 id="game-title" class="page-title">One More Run</h1>
+      <p class="lede">Survive until dawn. You won't. Try anyway.</p>
+
+      <div class="live" style="margin-top: 32px">
+        <div class="cabinet">
+          <div class="plate">
+            <b>CABINET 01</b>
+            <button class="btn btn-quiet" type="button" data-fullscreen style="padding: 6px 10px; font-size: 13px"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Fullscreen</button>
+          </div>
+          <div class="bezel">
+            <div class="screen" id="screen">
+              <iframe src="/game/index.html" title="One More Run, the game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="panel"><span>Click the screen, then Play. Audio starts on your first input.</span><span>Esc, Space or P pauses</span></div>
+        </div>
+
+        <aside class="paper" aria-labelledby="panel-title">
+          <h2 id="panel-title">Control panel</h2>
+          <dl class="facts">
+            <dt>Players</dt><dd>1</dd>
+            <dt>A night</dt><dd>10:00, then endless</dd>
+            <dt>Heroes</dt><dd>14, each with a starting weapon</dd>
+            <dt>Weapons</dt><dd>16, each with an evolution</dd>
+            <dt>Bosses</dt><dd>3</dd>
+            <dt>Input</dt><dd>Keyboard, mouse, touch</dd>
+            <dt>Save</dt><dd>This browser only</dd>
+            <dt>Download</dt><dd>About 2 MB</dd>
+          </dl>
+          <hr>
+          <p>The screen above is the whole game. Play it here, or take the whole cabinet.</p>
+          <p style="margin-top: 12px"><button class="btn" type="button" data-fullscreen><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Fullscreen</button></p>
+          <hr>
+          <p>No ads, no login, no tracker. Revives are free here. Your coins, heroes and upgrades stay in this browser.</p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="bulbs" aria-hidden="true"></div>
+
+    <section class="wrap section" id="about" aria-labelledby="about-title">
+      <div class="manifesto">
+        <h2 id="about-title">About the game</h2>
+        <div class="copy">
+          <p>The night is ten minutes long. Slimes, skeletons, bats and worse pour in from every edge, and you cannot attack: you only steer. Your weapons swing, shoot, orbit and strike on their own, aimed at whatever is closest. Every level-up offers three cards, a new weapon, a passive, or an evolution of something you already carry, so a run is a build that grows in the direction you choose and then has to survive what it became.</p>
+          <p>Build a storm of blades and lightning with the Stormcaller, a quiet wall of shields with the Knight, or an army of the raised dead with the Reaper. Three bosses arrive at three, six and nine minutes. Dawn breaks at ten, and then the game asks whether you would like to keep going.</p>
+          <p>Coins earned in a run unlock heroes and permanent upgrades for the next one. A Daily Run gives everyone the same night. Progress is saved in the browser.</p>
+          <h3>How it plays</h3>
+          <ul>
+            <li>Move with WASD, the arrow keys, the mouse or a finger; weapons fire by themselves.</li>
+            <li>Level up by collecting the gems the fallen drop; pick one of three cards each time.</li>
+            <li>Evolve a weapon by pairing it with the passive it needs; the card says which.</li>
+            <li>Die once and you are out, unless you revive. Dawn is the win; everything after is showing off.</li>
+          </ul>
+          <h3>Controls</h3>
+          <dl class="facts" style="margin-top: 10px">
+            <dt>Move</dt><dd>WASD, arrow keys, mouse, or drag on touch</dd>
+            <dt>Pause</dt><dd>Esc, Space or P</dd>
+            <dt>Level-up card</dt><dd>1, 2, 3, or click</dd>
+            <dt>One more run</dt><dd>Space or Enter on the results screen</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="shots" aria-label="Screenshots of One More Run">
+        <a href="media/one-more-run/shot-1-opening.jpg" data-alt="The opening minute: the Rookie with a sword and a bomb, slimes closing in from every side"><img src="media/one-more-run/shot-1-opening.jpg" width="1280" height="720" alt="The opening minute: the Rookie with a sword and a bomb, slimes closing in from every side" loading="lazy"></a>
+        <a href="media/one-more-run/shot-3-boss.jpg" data-alt="The Knight's ring of shields against a floor of slimes, with the crowned Slime King arriving from the right"><img src="media/one-more-run/shot-3-boss.jpg" width="1280" height="720" alt="The Knight's ring of shields against a floor of slimes, with the crowned Slime King arriving from the right" loading="lazy"></a>
+        <a href="media/one-more-run/shot-7-reaper.jpg" data-alt="The Reaper raising skeletons: green beams mark the dead coming up, ghosts and brutes crowd the floor"><img src="media/one-more-run/shot-7-reaper.jpg" width="1280" height="720" alt="The Reaper raising skeletons: green beams mark the dead coming up, ghosts and brutes crowd the floor" loading="lazy"></a>
+      </div>
+      <p style="margin-top: 28px"><a class="link" href="games">Back to the floor</a></p>
+    </section>
+  </main>
+
+  <dialog id="lightbox" aria-label="Screenshot, enlarged"><img id="lightbox-img" alt=""><br><button class="btn btn-quiet" type="button" id="lightbox-close">Close</button></dialog>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div>
+        <a class="sign" href="./" aria-label="Open Late, home"><b>OPEN</b><span>LATE</span></a>
+        <p>Games made by hand, played in the browser. No trackers, no accounts.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="games">Games</a>
+        <a href="play?game=one-more-run">One More Run</a>
+        <a href="about">About</a>
+        <a href="https://github.com/Str4hinj47/3d-Human">Source</a>
+        <span>© 2026 Open Late</span>
+      </nav>
+    </div>
+  </footer>
+  <script src="site.js" defer></script>
+</body>
+</html>
