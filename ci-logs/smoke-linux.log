@@ -1,0 +1,4 @@
+SCRIPT ERROR: Parse Error: Cannot find member "TEXTURE_REPEAT_ENABLED" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/main.gd:607)
+ERROR: Failed to load script "res://scripts/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3041)

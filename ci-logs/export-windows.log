@@ -1,0 +1,124 @@
+Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1msavepack[22m | Started Packing (102 steps)[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/block.wav-5527ba6f44185bcf4629256ee18a99e1.sample[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://assets/audio/block.wav.import[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/clash.wav-b32e4732d5f3e93f03b634fdf392240e.sample[39m[0m
+[   2% ] [90m[1msavepack[22m | Storing File: res://assets/audio/clash.wav.import[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/death.wav-021a45cab225299ddf24ec88f548f45a.sample[39m[0m
+[   4% ] [90m[1msavepack[22m | Storing File: res://assets/audio/death.wav.import[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/flesh_hit.wav-df806ecced0b4df7ae7721a9df1cd188.sample[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://assets/audio/flesh_hit.wav.import[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/heavy_hit.wav-b7f19baf8c6beb5f12a857fd43e482a7.sample[39m[0m
+[   8% ] [90m[1msavepack[22m | Storing File: res://assets/audio/heavy_hit.wav.import[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/roll.wav-92b505db23504a9423c076a07d6b9276.sample[39m[0m
+[  10% ] [90m[1msavepack[22m | Storing File: res://assets/audio/roll.wav.import[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/spell_cast.wav-d4a7b2509c445ce1c19d4a2820b0bed1.sample[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://assets/audio/spell_cast.wav.import[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/spell_hit.wav-9474304c8c0aad899683f6c0a99b70a6.sample[39m[0m
+[  14% ] [90m[1msavepack[22m | Storing File: res://assets/audio/spell_hit.wav.import[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/swing.wav-794de6e16fd48d414e484bd2479a4c9c.sample[39m[0m
+[  16% ] [90m[1msavepack[22m | Storing File: res://assets/audio/swing.wav.import[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/ui_click.wav-27a1a14815f4272c438d6dd4385cee0b.sample[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://assets/audio/ui_click.wav.import[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/victory.wav-d893d32ad919f27e15cf04d35e288b78.sample[39m[0m
+[  20% ] [90m[1msavepack[22m | Storing File: res://assets/audio/victory.wav.import[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/wind_loop.wav-c4e00f65e6bc7fac61e5edb210fd10cf.sample[39m[0m
+[  22% ] [90m[1msavepack[22m | Storing File: res://assets/audio/wind_loop.wav.import[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hair_buzzed.gltf-6fe054a8b706285f5b49d0d8e47b0cf5.scn[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://assets/models/hair_buzzed/hair_buzzed.gltf.import[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_1_BaseColor.jpg-16c6e3dacb0df49cb31c53cc4113e3fc.ctex[39m[0m
+[  26% ] [90m[1msavepack[22m | Storing File: res://assets/models/hair_buzzed/T_Hair_1_BaseColor.jpg.import[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_1_Normal.png-a380edd6ac3249f27374e27d0c514768.ctex[39m[0m
+[  28% ] [90m[1msavepack[22m | Storing File: res://assets/models/hair_buzzed/T_Hair_1_Normal.png.import[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/hair_long.gltf-e694e32bf3947b4d45345fd7d46c94af.scn[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://assets/models/hair_long/hair_long.gltf.import[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_2_BaseColor.jpg-eba84e9afd52172d979bc117aa284fbb.ctex[39m[0m
+[  32% ] [90m[1msavepack[22m | Storing File: res://assets/models/hair_long/T_Hair_2_BaseColor.jpg.import[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_2_Normal.png-1e7c9f5ca9794763d07646b130af715a.ctex[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://assets/models/hair_long/T_Hair_2_Normal.png.import[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/superhero_female_fullbody.gltf-5827675726f375764df8347a7967ae64.scn[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/superhero_female_fullbody.gltf.import[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Eye_Brown.png-2b53756368798ddc1d421f144a9c7254.ctex[39m[0m
+[  37% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Eye_Brown.png.import[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Eye_Normal_png.png-33d9fd538e6f354f20e628a5f7a30539.ctex[39m[0m
+[  39% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Eye_Normal_png.png.import[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_2_BaseColor.jpg-20aaacd763d8938434a4472632a14c4b.ctex[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Hair_2_BaseColor.jpg.import[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_2_Normal.png-a2a6df142aa3882fdb8f6bc627f2b127.ctex[39m[0m
+[  43% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Hair_2_Normal.png.import[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Superhero_Female_Dark_BaseColor.png-0a3f5a7f2a52c43f5c9de6ab50bc0de5.ctex[39m[0m
+[  45% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Superhero_Female_Dark_BaseColor.png.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Superhero_Female_Normal.png-34f5ba9331e7240818344af09015b3f3.ctex[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Superhero_Female_Normal.png.import[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Superhero_Female_Roughness.png-a49c77b7ef55077a2a4dd2aae708f764.ctex[39m[0m
+[  49% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_female/T_Superhero_Female_Roughness.png.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/superhero_male_fullbody.gltf-4beaddc8ab90ad1542f6c1ef6fa115ba.scn[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/superhero_male_fullbody.gltf.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Eye_Brown.png-483984d276a064dae8ca04ef1a85040e.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Eye_Brown.png.import[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Eye_Normal_png.png-c4d996313460b8531fd12b8e526298a1.ctex[39m[0m
+[  54% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Eye_Normal_png.png.import[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_1_BaseColor.jpg-5d3331810fa18e506cc548bfe58fd979.ctex[39m[0m
+[  56% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Hair_1_BaseColor.jpg.import[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Hair_1_Normal_png.png-74850c4cc801bdfab509f533c1d9141b.ctex[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Hair_1_Normal_png.png.import[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Superhero_Male_Dark.jpg-1788c0ab894eb535693e4d9670b9a458.ctex[39m[0m
+[  60% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Superhero_Male_Dark.jpg.import[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Superhero_Male_Normal.png-45c6dc7847d9af32c6925e6e28dd582d.ctex[39m[0m
+[  62% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Superhero_Male_Normal.png.import[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/T_Superhero_Male_Roughness.png-7c36c9adbcd20ed7c4f3ce2bead2deea.ctex[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://assets/models/hero_male/T_Superhero_Male_Roughness.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/ual1.glb-1a82a4711de42f722f1aa1bc6e710016.scn[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://assets/models/ual1.glb.import[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/ual2.glb-f3476e3971169101d678d2d7c2b68490.scn[39m[0m
+[  67% ] [90m[1msavepack[22m | Storing File: res://assets/models/ual2.glb.import[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/banner.png-ca993b1a557b4da032efbcbc54f62345.ctex[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://assets/textures/env/banner.png.import[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/stone_floor.jpg-6290efcd8ee65f31cc3f8665620ec833.ctex[39m[0m
+[  71% ] [90m[1msavepack[22m | Storing File: res://assets/textures/env/stone_floor.jpg.import[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/stone_floor_normal.png-37085cfd8ec3a11df3a14a36790cb0c6.ctex[39m[0m
+[  73% ] [90m[1msavepack[22m | Storing File: res://assets/textures/env/stone_floor_normal.png.import[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/stone_wall.jpg-5072cea2a07fb7ce77e0fd31488e141f.ctex[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://assets/textures/env/stone_wall.jpg.import[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/stone_wall_normal.png-00ea704e07ff50b91e44d353529146fd.ctex[39m[0m
+[  77% ] [90m[1msavepack[22m | Storing File: res://assets/textures/env/stone_wall_normal.png.import[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/wood.jpg-478282b179d4af7a62d18aea5eeeb2f0.ctex[39m[0m
+[  79% ] [90m[1msavepack[22m | Storing File: res://assets/textures/env/wood.jpg.import[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://scripts/character.gdc[39m[0m
+[  83% ] [90m[1msavepack[22m | Storing File: res://scripts/enemy.gdc[39m[0m
+[  85% ] [90m[1msavepack[22m | Storing File: res://scripts/fx.gdc[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://scripts/hud.gdc[39m[0m
+[  89% ] [90m[1msavepack[22m | Storing File: res://scripts/main.gdc[39m[0m
+[  91% ] [90m[1msavepack[22m | Storing File: res://scripts/player.gdc[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://scripts/spell.gdc[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex[39m[0m
+[  95% ] [90m[1msavepack[22m | Storing File: res://icon.png.import[39m[0m
+SCRIPT ERROR: Parse Error: Cannot find member "TEXTURE_REPEAT_ENABLED" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/main.gd:607)
+ERROR: Failed to load script "res://scripts/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3041)
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/character.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/enemy.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/fx.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/hud.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/main.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/player.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://scripts/spell.gd.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://main.tscn.remap[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/global_script_class_cache.cfg[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://icon.png[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://.godot/uid_cache.bin[39m[0m
+[  97% ] [90m[1msavepack[22m | Storing File: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m
