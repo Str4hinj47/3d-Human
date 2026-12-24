@@ -1,0 +1,12 @@
+[gd_scene load_steps=4 format=3 uid="uid://bix0fbupvf311"]
+
+[ext_resource type="PackedScene" uid="uid://bj42ikq8c7xkp" path="res://assets/nature/ultimate-stylized-nature/sources/FBX/BirchTree_2.fbx" id="1_c2iyq"]
+[ext_resource type="Material" uid="uid://ddp57gt36omue" path="res://assets/nature/ultimate-stylized-nature/materials/BirchTree_Bark.tres" id="2_5j335"]
+[ext_resource type="Material" uid="uid://btvc3jg328l0r" path="res://assets/nature/ultimate-stylized-nature/materials/BirchTree_Leaves.tres" id="3_wvrvb"]
+
+[node name="BirchTree_2" instance=ExtResource("1_c2iyq")]
+
+[node name="BirchTree_2" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+surface_material_override/0 = ExtResource("2_5j335")
+surface_material_override/1 = ExtResource("3_wvrvb")

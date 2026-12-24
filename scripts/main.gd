@@ -1,7 +1,7 @@
 extends Node3D
 ## EMBERFALL — Ashen Knight of the Fallen Court.
 ## Native Windows fantasy action game (Godot 4.5, Forward+).
-## Everything (arena, camera rig, waves, HUD hooks) is built in code so the
+## Everything (open world, camera rig, camps, HUD hooks) is built in code so the
 ## project has a single tiny main.tscn. Supports two CI-only modes:
 ##   --smoke-test   autopilot combat simulation, prints SMOKE_RESULT, quits
 ##   --shots        posed screenshot sequence into <exe dir>/shots/*.png
@@ -10,26 +10,10 @@ enum State { TITLE, PLAYING, PAUSED, GAME_OVER, VICTORY, SMOKE, SHOTS }
 
 const ARENA_RADIUS := 24.5
 const PLAYER_SPAWN := Vector3(0, 0, 7.5)
-const WAVES: Array = [
-	{
-		"name": "WAVE I",
-		"banner": "WAVE I",
-		"sub": "The Ashen Court",
-		"spawns": [["knight", Vector3(-3, 0, -5)], ["knight", Vector3(3, 0, -6)]],
-	},
-	{
-		"name": "WAVE II",
-		"banner": "WAVE II",
-		"sub": "The court does not mourn its own",
-		"spawns": [["knight", Vector3(-5, 0, -6)], ["knight", Vector3(0, 0, -8)],
-				["knight", Vector3(5, 0, -6)]],
-	},
-	{
-		"name": "WAVE III",
-		"banner": "WAVE III",
-		"sub": "Knight-Captain Vex holds the gate",
-		"spawns": [["captain", Vector3(0, 0, -9)], ["knight", Vector3(-4, 0, -4)]],
-	},
+const CAMPS: Array = [
+	{"name": "ASHEN CAMP I", "foes": [["knight", Vector3(55, 0, -60)], ["knight", Vector3(47, 0, -57)]]},
+	{"name": "RUINED WATCHTOWER", "foes": [["knight", Vector3(-128, 0, 86)], ["knight", Vector3(-136, 0, 93)], ["knight", Vector3(-126, 0, 91)]]},
+	{"name": "CASTLE OF KNIGHT-CAPTAIN VEX", "foes": [["captain", Vector3(172, 0, -238)], ["knight", Vector3(165, 0, -225)]]},
 ]
 
 var state: int = State.TITLE
@@ -54,6 +38,7 @@ var _end_timer: float = -1.0
 var _end_victory: bool = false
 var _torch_lights: Array[Dictionary] = []
 var _boss_ref: Enemy = null
+var _camps: Array = []
 var _elapsed: float = 0.0
 
 var _mode_smoke: bool = false
@@ -75,11 +60,12 @@ func _ready() -> void:
 	add_child(hud)
 	_build_lock_indicator()
 	player.died.connect(_on_player_died)
+	_setup_camps()
 	if _mode_smoke:
 		state = State.SMOKE
 		Engine.time_scale = 2.0
 		player.control_enabled = false
-		_start_wave(0)
+		_setup_camps()
 	elif _mode_shots:
 		state = State.SHOTS
 		player.control_enabled = false
@@ -188,8 +174,7 @@ func _begin_play() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	player.control_enabled = true
 	FX.play("ui_click", player.global_position, -6.0)
-	_pending_wave = 0
-	_pending_timer = 0.9
+	hud.show_banner("EMBERFALL", "Clear the Ashen camps, then face Knight-Captain Vex")
 	var tw := create_tween()
 	tw.tween_interval(9.0)
 	tw.tween_property(hud.hints, "modulate:a", 0.38, 1.5)
@@ -236,8 +221,8 @@ func _spawn_player() -> void:
 				"cape": Color(0.14, 0.17, 0.26, 1.0),
 			},
 			"")
-	player.global_position = PLAYER_SPAWN
-	player.rotation.y = player.yaw_for_direction(Vector3(0, 0, -1))
+	player.global_position = World.ground_pos(0.0, 10.0)
+	player.rotation.y = player.yaw_for_direction(Vector3(52, 0, -74).normalized())
 	FX.play("swing", player.global_position, -20.0, 1.0)
 
 
@@ -326,43 +311,43 @@ func _nearest_enemy(from_pos: Vector3) -> Humanoid:
 	return best
 
 
-func _start_wave(index: int) -> void:
-	_wave_index = index
-	_wave_active = true
-	var w: Dictionary = WAVES[index]
-	for spawn in w["spawns"]:
-		_spawn_enemy(spawn[0], spawn[1])
-	hud.set_wave(w["name"], _alive_enemy_count())
-	hud.show_banner(w["banner"], w["sub"])
-	FX.play("clash", Vector3(0, 2, -6), -6.0, 0.55)
-
-
-# -------------------------------------------------------------------- waves
-func _check_waves(delta: float) -> void:
-	if _pending_wave >= 0:
-		_pending_timer -= delta
-		if _pending_timer <= 0.0:
-			var idx := _pending_wave
-			_pending_wave = -1
-			_start_wave(idx)
+func _setup_camps() -> void:
+	if not _camps.is_empty():
 		return
+	for camp in CAMPS:
+		var foes: Array = []
+		for f in camp["foes"]:
+			var xz: Vector3 = f[1]
+			foes.append(_spawn_enemy(f[0], World.ground_pos(xz.x, xz.z)))
+		_camps.append({"name": camp["name"], "enemies": foes, "cleared": false})
+
+
+func _camp_alive(camp: Dictionary) -> int:
+	var n := 0
+	for e in camp["enemies"]:
+		var en := e as Enemy
+		if en != null and is_instance_valid(en) and en.alive:
+			n += 1
+	return n
+
+
+func _check_camps() -> void:
 	if state != State.PLAYING and state != State.SMOKE:
 		return
-	if not _wave_active:
-		return
-	if _alive_enemy_count() > 0:
-		return
-	_wave_active = false
-	if _wave_index >= WAVES.size() - 1:
-		if state == State.PLAYING:
-			_win_game()
-	else:
-		hud.show_banner("WAVE CLEARED", "Take a breath, knight")
-		FX.play("victory", player.global_position, -8.0, 1.0)
-		player.hp = minf(player.hp + 45.0, player.max_hp)
-		player.mana = minf(player.mana + 30.0, 100.0)
-		_pending_wave = _wave_index + 1
-		_pending_timer = 2.4
+	var all_clear := _camps.size() > 0
+	for camp in _camps:
+		if bool(camp["cleared"]):
+			continue
+		if _camp_alive(camp) > 0:
+			all_clear = false
+		else:
+			camp["cleared"] = true
+			hud.show_banner("CAMP CLEARED", camp["name"])
+			FX.play("victory", player.global_position, -8.0, 1.0)
+			player.hp = minf(player.hp + 45.0, player.max_hp)
+			player.mana = minf(player.mana + 30.0, 100.0)
+	if all_clear and state == State.PLAYING:
+		_win_game()
 
 
 func _win_game() -> void:
@@ -407,7 +392,7 @@ func _build_camera_rig() -> void:
 	cam_pitch.add_child(spring_arm)
 	var cam := Camera3D.new()
 	cam.fov = 62.0
-	cam.far = 500.0
+	cam.far = 4000.0
 	spring_arm.add_child(cam)
 	cam.current = true
 	var fwd := player.facing_vector()
@@ -458,7 +443,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.PLAYING:
 		_play_time += delta
 	if _pending_wave >= 0 or _wave_active:
-		_check_waves(delta)
+		_check_camps()
 	if state == State.SMOKE:
 		_smoke_tick(delta)
 	if _end_timer > 0.0 and state != State.SMOKE and state != State.SHOTS:
@@ -479,17 +464,41 @@ func _process(delta: float) -> void:
 				0.5 + 0.06 * sin(_elapsed * 23.0 + ph * 2.0) + 0.08)
 
 
+func _update_objective() -> void:
+	var best_name := "EMBERFALL VILLAGE"
+	var best_left := 0
+	var best_d := 1e9
+	for camp in _camps:
+		if bool(camp["cleared"]):
+			continue
+		var left := _camp_alive(camp)
+		var first: Enemy = null
+		if camp["enemies"].size() > 0:
+			first = camp["enemies"][0] as Enemy
+		var d := 1e8
+		if first != null and is_instance_valid(first):
+			d = first.global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best_name = camp["name"]
+			best_left = left
+	if best_d < 1e7:
+		hud.set_wave("%s \u00b7 %dm" % [best_name, int(best_d)], best_left)
+	else:
+		hud.set_wave("ALL CAMPS CLEARED", 0)
+
+
 func _update_hud() -> void:
 	if hud == null or player == null:
 		return
 	hud.set_bars(player.hp / player.max_hp, player.stamina / 100.0, player.mana / 100.0)
 	hud.crosshair.visible = state == State.PLAYING and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	if _boss_ref != null and is_instance_valid(_boss_ref) and _boss_ref.alive:
+	if _boss_ref != null and is_instance_valid(_boss_ref) and _boss_ref.alive and (_boss_ref.state != Enemy.State.DORMANT or _mode_shots):
 		hud.set_boss(_boss_ref.hp / _boss_ref.max_hp, "KNIGHT-CAPTAIN VEX")
 	else:
 		hud.boss_box.visible = false
 	if state == State.PLAYING or state == State.SMOKE:
-		hud.set_wave(WAVES[maxi(_wave_index, 0)]["name"], _alive_enemy_count())
+		_update_objective()
 
 
 func _notification(what: int) -> void:
@@ -506,8 +515,8 @@ func _smoke_tick(delta: float) -> void:
 	var tgt := _nearest_enemy(player.global_position)
 	player.smoke_control(delta, tgt)
 	var alive_n := _alive_enemy_count()
-	var passed := _damage_dealt >= 130.0 and alive_n < 2
-	if passed or _smoke_time > 30.0 or not player.alive or alive_n == 0:
+	var passed := _damage_dealt >= 150.0
+	if passed or _smoke_time > 45.0 or not player.alive or alive_n == 0:
 		var ok := player.alive and _damage_dealt >= 100.0
 		print("DIAG2 player_pos=", player.global_position, " rot_y=", player.rotation.y,
 				" hand_rest=", player.skeleton.get_bone_rest(player.skeleton.find_bone("hand_r")).origin,
@@ -563,33 +572,40 @@ func _run_shots() -> void:
 	await get_tree().process_frame
 	shot_cam = Camera3D.new()
 	shot_cam.fov = 55.0
-	shot_cam.far = 500.0
+	shot_cam.far = 4000.0
 	add_child(shot_cam)
+	var gy := World.height_at(0.0, 0.0)
 	# 01 hero idle close-up
-	_reset_actor(player, Vector3.ZERO, Vector3(0.35, 0, 1))
+	_reset_actor(player, Vector3(0, gy, 0), Vector3(0.35, 0, 1))
 	_pose(player, "Sword_Idle", 0.6)
-	await _capture("01_hero_idle", Vector3(1.7, 1.65, 3.1), Vector3(0, 1.3, 0))
+	await _capture("01_hero_idle", Vector3(1.7, 1.65 + gy, 3.1), Vector3(0, 1.3 + gy, 0))
 	# 02 hero mid-swing vs knight
-	var e1 := _spawn_enemy("knight", Vector3(2.4, 0, -1.2))
+	var e1 := _spawn_enemy("knight", Vector3(2.4, gy, -1.2))
 	e1.set("ai_enabled", false)
-	_reset_actor(e1, Vector3(2.4, 0, -1.2), Vector3(-1, 0, 0.35))
+	_reset_actor(e1, Vector3(2.4, gy, -1.2), Vector3(-1, 0, 0.35))
 	_pose(e1, "Sword_Block", 0.4)
 	_reset_actor(player, Vector3.ZERO, Vector3(0.9, 0, -0.35))
 	_pose(player, "Sword_Regular_B", player.clip_length("Sword_Regular_B") * 0.42)
-	await _capture("02_hero_swing", Vector3(3.8, 2.1, 4.6), Vector3(0.9, 1.25, -0.3))
+	await _capture("02_hero_swing", Vector3(3.8, 2.1 + gy, 4.6), Vector3(0.9, 1.25 + gy, -0.3))
 	# 03 boss heavy
-	player.global_position = Vector3(8, 0, 5)
-	var boss := _spawn_enemy("captain", Vector3.ZERO)
+	player.global_position = Vector3(8, gy, 5)
+	var boss := _spawn_enemy("captain", Vector3(0, gy, 0))
 	boss.set("ai_enabled", false)
-	_reset_actor(boss, Vector3.ZERO, Vector3(0.3, 0, 1))
+	_reset_actor(boss, Vector3(0, gy, 0), Vector3(0.3, 0, 1))
 	_pose(boss, "Sword_Heavy_Combo", boss.clip_length("Sword_Heavy_Combo") * 0.48)
-	await _capture("03_boss_heavy", Vector3(2.1, 1.9, 3.3), Vector3(0, 1.4, 0))
+	await _capture("03_boss_heavy", Vector3(2.1, 1.9 + gy, 3.3), Vector3(0, 1.4 + gy, 0))
 	# 04 arena wide: spell cast + approaching knight
-	_reset_actor(player, Vector3(0, 0, 3.5), Vector3(0, 0, -1))
+	_reset_actor(player, Vector3(0, gy, 3.5), Vector3(0, 0, -1))
 	_pose(player, "Spell_Simple_Shoot", player.clip_length("Spell_Simple_Shoot") * 0.45)
-	_reset_actor(e1, Vector3(1.6, 0, -1.5), Vector3(-0.4, 0, 1))
+	_reset_actor(e1, Vector3(1.6, gy, -1.5), Vector3(-0.4, 0, 1))
 	_pose(e1, "Walk_Loop", 1.2)
-	await _capture("04_arena_wide", Vector3(8.2, 4.8, 10.5), Vector3(0, 1.0, -2.0))
+	await _capture("04_arena_wide", Vector3(9.5, 5.2 + gy, 12.5), Vector3(0, 1.2 + gy, -3.0))
+	# 05 castle ruins vista (boss camp: also verifies terrain/collision alignment)
+	_reset_actor(boss, Vector3(172, World.height_at(172.0, -238.0), -238), Vector3(0.3, 0, 1))
+	_pose(boss, "Sword_Heavy_Combo", boss.clip_length("Sword_Heavy_Combo") * 0.48)
+	_reset_actor(player, Vector3(158, World.height_at(158.0, -222.0), -222), Vector3(0.8, 0, -0.6))
+	_pose(player, "Sword_Block", 0.4)
+	await _capture("05_castle_ruins", Vector3(149, World.height_at(149.0, -213.0) + 4.6, -212), Vector3(171, World.height_at(172.0, -232.0) + 2.2, -232))
 	print("SHOTS_DONE")
 	get_tree().quit(0)
 
@@ -625,47 +641,7 @@ func _stone_wall_mat() -> StandardMaterial3D:
 
 
 func _build_environment() -> void:
-	_build_sky_and_lights()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 90210
-	# outer ground (horizon)
-	var outer := MeshInstance3D.new()
-	var op := PlaneMesh.new()
-	op.size = Vector2(420, 420)
-	outer.mesh = op
-	outer.position = Vector3(0, -0.04, 0)
-	outer.material_override = _env_material("res://assets/textures/env/stone_floor.jpg",
-			"", 42.0, Color(0.32, 0.34, 0.42), 1.0)
-	add_child(outer)
-	# arena disc
-	var disc := MeshInstance3D.new()
-	var dc := CylinderMesh.new()
-	dc.top_radius = ARENA_RADIUS
-	dc.bottom_radius = ARENA_RADIUS + 0.6
-	dc.height = 1.0
-	dc.radial_segments = 56
-	disc.mesh = dc
-	disc.position = Vector3(0, -0.5, 0)
-	disc.material_override = _stone_floor_mat()
-	add_child(disc)
-	var ground_body := StaticBody3D.new()
-	ground_body.collision_layer = 1
-	ground_body.collision_mask = 0
-	add_child(ground_body)
-	var gcs := CollisionShape3D.new()
-	var gc := CylinderShape3D.new()
-	gc.radius = ARENA_RADIUS + 1.0
-	gc.height = 1.0
-	gcs.shape = gc
-	gcs.position = Vector3(0, -0.5, 0)
-	ground_body.add_child(gcs)
-	_build_walls(rng)
-	_build_pillars(rng)
-	_build_braziers()
-	_build_rubble(rng)
-	_build_trees(rng)
-	_build_embers()
-
+	World.build(self)
 
 func _build_sky_and_lights() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()

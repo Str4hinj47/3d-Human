@@ -434,7 +434,7 @@ func smoke_control(delta: float, target: Node3D) -> void:
 	var dist := to.length()
 	if dist > 1.75:
 		_wish_dir = to.normalized()
-		_wish_speed = 3.4
+		_wish_speed = 6.4 if dist > 25.0 else 3.6
 		face_direction(to, delta, 9.0)
 	else:
 		face_direction(to, delta, 12.0)

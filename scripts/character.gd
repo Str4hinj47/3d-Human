@@ -144,7 +144,7 @@ func setup(model_path: String, hair_path: String, tint: Color,
 	cs.shape = cap
 	cs.position = Vector3(0, 0.9, 0)
 	add_child(cs)
-	floor_snap_length = 0.45
+	floor_snap_length = 0.7
 
 	visual = (load(model_path) as PackedScene).instantiate() as Node3D
 	add_child(visual)

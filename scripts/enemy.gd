@@ -96,8 +96,12 @@ func _think(delta: float) -> void:
 				return
 	match state:
 		State.DORMANT:
-			state = State.APPROACH
-			state_time = 0.0
+			if dist < 55.0 or hp < max_hp:
+				state = State.APPROACH
+				state_time = 0.0
+			else:
+				velocity.x = move_toward(velocity.x, 0.0, 30.0 * delta)
+				velocity.z = move_toward(velocity.z, 0.0, 30.0 * delta)
 		State.APPROACH:
 			face_direction(dir_p, delta, 8.0 if dist < 3.5 else 11.0)
 			var move_dir := dir_p
@@ -183,8 +187,8 @@ func _separation() -> Vector3:
 func _clamp_to_arena() -> void:
 	var p := global_position
 	var flat := Vector2(p.x, p.z)
-	if flat.length() > 22.5:
-		flat = flat.normalized() * 22.5
+	if flat.length() > 555.0:
+		flat = flat.normalized() * 555.0
 		global_position = Vector3(flat.x, p.y, flat.y)
 
 

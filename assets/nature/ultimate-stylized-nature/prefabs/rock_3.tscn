@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://chlabnsxaxxad"]
+
+[ext_resource type="PackedScene" uid="uid://cx230vaq7lmpn" path="res://assets/nature/ultimate-stylized-nature/sources/FBX/Rock_3.fbx" id="1_udtbj"]
+[ext_resource type="Material" uid="uid://b1b1x3nk885w6" path="res://assets/nature/ultimate-stylized-nature/materials/Rocks.tres" id="2_vw078"]
+
+[node name="Rock_3" instance=ExtResource("1_udtbj")]
+
+[node name="Rock_3" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+surface_material_override/0 = ExtResource("2_vw078")
