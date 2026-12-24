@@ -60,6 +60,53 @@ ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
+9, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+T3D camera+clipmap target set
+T3D_DIAG target=(-2.071644, -0.178587, 12.97423) cam=(-2.071644, -0.178587, 12.97423) phys=true
+T3D_DIAG target=(-0.768673, -0.178587, 11.11601) cam=(-0.768673, -0.178587, 11.11601) phys=true
+T3D_DIAG target=(1.179889, -0.178587, 8.337076) cam=(1.179889, -0.178587, 8.337076) phys=true
+T3D_DIAG target=(2.062036, -0.178587, 7.079004) cam=(2.062036, -0.178587, 7.079004) phys=true
+T3D_DIAG target=(2.062037, -0.178587, 7.079003) cam=(2.062037, -0.178587, 7.079003) phys=true
+T3D_DIAG target=(1.969281, -0.178587, 6.763693) cam=(1.969281, -0.178587, 6.763693) phys=true
+T3D_DIAG target=(2.74213, -0.178587, 5.598563) cam=(2.74213, -0.178587, 5.598563) phys=true
+T3D_DIAG target=(3.17013, -0.178587, 5.021154) cam=(3.17013, -0.178587, 5.021154) phys=true
+T3D_DIAG target=(4.426052, -0.178587, 3.244758) cam=(4.426052, -0.178587, 3.244758) phys=true
+T3D_DIAG target=(6.358251, -0.178587, 0.511815) cam=(6.358251, -0.178587, 0.511815) phys=true
+T3D_DIAG target=(7.326675, -0.178587, -0.857944) cam=(7.326675, -0.178587, -0.857944) phys=true
+T3D_DIAG target=(7.326677, -0.178587, -0.857948) cam=(7.326677, -0.178587, -0.857948) phys=true
+T3D_DIAG target=(7.545907, -0.178587, -0.871419) cam=(7.545907, -0.178587, -0.871419) phys=true
+T3D_DIAG target=(8.490121, -0.180979, -2.066773) cam=(8.490121, -0.180979, -2.066773) phys=true
+T3D_DIAG target=(9.432554, -0.184537, -3.410171) cam=(9.432554, -0.184537, -3.410171) phys=true
+T3D_DIAG target=(10.21259, -0.189295, -4.50618) cam=(10.21259, -0.189295, -4.50618) phys=true
+T3D_DIAG target=(10.53692, -0.19055, -4.94091) cam=(10.53692, -0.19055, -4.94091) phys=true
+T3D_DIAG target=(12.10476, -0.199199, -7.179861) cam=(12.10476, -0.199199, -7.179861) phys=true
+T3D_DIAG target=(14.11377, -0.2105, -10.04875) cam=(14.11377, -0.2105, -10.04875) phys=true
+T3D_DIAG target=(14.56968, -0.214834, -10.7823) cam=(14.56968, -0.214834, -10.7823) phys=true
+T3D_DIAG target=(14.56968, -0.214834, -10.7823) cam=(14.56968, -0.214834, -10.7823) phys=true
+T3D_DIAG target=(14.29722, -0.213666, -11.11762) cam=(14.29722, -0.213666, -11.11762) phys=true
+T3D_DIAG target=(14.06229, -0.216982, -11.37856) cam=(14.06229, -0.216982, -11.37856) phys=true
+T3D_DIAG target=(13.8463, -0.219646, -11.61152) cam=(13.8463, -0.219646, -11.61152) phys=true
+T3D_DIAG target=(13.65132, -0.221926, -11.81639) cam=(13.65132, -0.221926, -11.81639) phys=true
+T3D_DIAG target=(13.48826, -0.21864, -12.00511) cam=(13.48826, -0.21864, -12.00511) phys=true
+T3D_DIAG target=(13.35152, -0.219839, -12.14285) cam=(13.35152, -0.219839, -12.14285) phys=true
+T3D_DIAG target=(13.1347, -0.222021, -12.35655) cam=(13.1347, -0.222021, -12.35655) phys=true
+T3D_DIAG target=(12.79717, -0.22485, -12.67828) cam=(12.79717, -0.22485, -12.67828) phys=true
+T3D_DIAG target=(12.61443, -0.226573, -12.84713) cam=(12.61443, -0.226573, -12.84713) phys=true
+T3D_DIAG target=(12.61443, -0.226573, -12.84713) cam=(12.61443, -0.226573, -12.84713) phys=true
+T3D_DIAERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
@@ -84,17 +131,29 @@ ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShader
 ERROR: 3 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2514)
-ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:795)
-9, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-T3D camera+clipmap target set
-DIAG2 player_pos=(9.045929, -0.303444, -21.14642) rot_y=2.48843693733215 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(0.332895, 1.214311, 0.448812)
-SMOKE_RESULT PASS damage=38 enemies_left=7 player_hp=48 sim_seconds=45.0
+G target=(11.43833, -0.217808, -11.74843) cam=(11.43833, -0.217808, -11.74843) phys=true
+T3D_DIAG target=(12.3029, -0.220753, -12.55109) cam=(12.3029, -0.220753, -12.55109) phys=true
+T3D_DIAG target=(10.02655, -0.214853, -11.87861) cam=(10.02655, -0.214853, -11.87861) phys=true
+T3D_DIAG target=(10.4899, -0.217924, -12.57404) cam=(10.4899, -0.217924, -12.57404) phys=true
+T3D_DIAG target=(11.31811, -0.268513, -13.8058) cam=(11.31811, -0.268513, -13.8058) phys=true
+T3D_DIAG target=(11.21443, -0.268972, -13.8875) cam=(11.21443, -0.268972, -13.8875) phys=true
+T3D_DIAG target=(11.27729, -0.227844, -13.99802) cam=(11.27729, -0.227844, -13.99802) phys=true
+T3D_DIAG target=(11.27729, -0.227844, -13.99802) cam=(11.27729, -0.227844, -13.99802) phys=true
+T3D_DIAG target=(11.04464, -0.22904, -14.17763) cam=(11.04464, -0.22904, -14.17763) phys=true
+T3D_DIAG target=(10.70785, -0.230705, -14.42935) cam=(10.70785, -0.230705, -14.42935) phys=true
+T3D_DIAG target=(10.20209, -0.23067, -14.78984) cam=(10.20209, -0.23067, -14.78984) phys=true
+T3D_DIAG target=(9.868473, -0.26963, -14.8651) cam=(9.868473, -0.26963, -14.8651) phys=true
+T3D_DIAG target=(9.608846, -0.266462, -14.92165) cam=(9.608846, -0.266462, -14.92165) phys=true
+T3D_DIAG target=(7.495682, -0.243392, -15.01576) cam=(7.495682, -0.243392, -15.01576) phys=true
+T3D_DIAG target=(9.070581, -0.227752, -15.52481) cam=(9.070581, -0.227752, -15.52481) phys=true
+T3D_DIAG target=(10.41797, -0.230918, -14.63833) cam=(10.41797, -0.230918, -14.63833) phys=true
+T3D_DIAG target=(11.06242, -0.230286, -14.16407) cam=(11.06242, -0.230286, -14.16407) phys=true
+T3D_DIAG target=(11.06242, -0.230286, -14.16407) cam=(11.06242, -0.230286, -14.16407) phys=true
+T3D_DIAG target=(10.95703, -0.230286, -14.24386) cam=(10.95703, -0.230286, -14.24386) phys=true
+T3D_DIAG target=(10.81538, -0.230286, -14.35004) cam=(10.81538, -0.230286, -14.35004) phys=true
+T3D_DIAG target=(10.81458, -0.230286, -14.35064) cam=(10.81458, -0.230286, -14.35064) phys=true
+T3D_DIAG target=(10.79756, -0.230584, -14.36326) cam=(10.79756, -0.230584, -14.36326) phys=true
+DIAG2 player_pos=(13.69151, -0.323735, -18.48087) rot_y=2.50928425788879 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.120109, 0.729849, 0.738865)
+SMOKE_RESULT PASS damage=52 enemies_left=7 player_hp=58 sim_seconds=45.0
