@@ -1,6 +1,6 @@
 Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 
-T3D regions=16 height_range=(-3.485505, 219.9897) castle_h=9.06997966766357 village_h=-0.20792536437511
+T3D regions=16 height_range=(-3.485505, 219.9897) castle_h=9.06997966766357 village_h=-0.20792536437511 assets=4
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(0.0, 0.243594, 0.0) basis_x=(1.0, 0.0, -0.000001) basis_y=(-0.0, 0.999513, -0.0312) basis_z=(0.000001, 0.0312, 0.999513)
 DIAG bone=Head rest_origin=(0.0, 0.082852, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.965115, -0.261826) basis_z=(0.0, 0.261826, 0.965115)
@@ -42,5 +42,5 @@ DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
 T3D camera+clipmap target set
-DIAG2 player_pos=(16.86537, -24282.03, -15.63839) rot_y=1.77199220657349 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(0.164296, 1.268756, -0.246938)
-SMOKE_RESULT PASS damage=86 enemies_left=7 player_hp=60 sim_seconds=45.0
+DIAG2 player_pos=(17.70665, -24282.03, -9.283628) rot_y=-0.06740860641003 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(0.370866, 1.059624, -0.148971)
+SMOKE_RESULT FAIL damage=38 enemies_left=7 player_hp=60 sim_seconds=45.0
