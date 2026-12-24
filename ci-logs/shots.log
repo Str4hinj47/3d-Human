@@ -22,222 +22,6 @@ ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES323GeometryInstanceSurfaceE
-   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
-ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES321GeometryInstanceGLES3E
-   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
-ERROR: 3 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
-ERROR: 1 shaders of type SceneShaderGLES3 were never freed
-   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:836)
-ERROR: 3 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: Buffer with GL ID of 765: leaked 4680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 766: leaked 1872 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 767: leaked 2016 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 768: leaked 4080 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 769: leaked 1632 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 770: leaked 2112 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 771: leaked 6380 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 772: leaked 2552 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 773: leaked 3360 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: 3 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2514)
 Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
 
@@ -246,6 +30,2170 @@ DIAG bone=hand_r rest_origin=(0.0, 0.243594, 0.0) basis_x=(1.0, 0.0, -0.000001) 
 DIAG bone=Head rest_origin=(0.0, 0.082852, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.965115, -0.261826) basis_z=(0.0, 0.261826, 0.965115)
 DIAG bone=spine_03 rest_origin=(0.0, 0.133134, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.969154, -0.246455) basis_z=(0.0, 0.246455, 0.969154)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basiERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+s_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+1: #version 330
+2: #define USE_GLES_OVER_GL
+3: #define USE_HALF2FLOAT
+4: #define USE_INVERTED_Y
+5: #define APPLY_TONEMAPPING
+6: #define MATERIAL_UNIFORMS_USED
+7: #define SKY_CODE_USED
+8: 
+9: #define MAX_GLOBAL_SHADER_UNIFORMS 256
+10: 
+11: #define MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS 4
+12: 
+13: 
+14: #define USES_HALF_RES_COLOR
+15: 
+16: #define samplerExternalOES sampler2D
+17: #ifdef USE_MULTIVIEW
+18: #if defined(GL_OVR_multiview2)
+19: #extension GL_OVR_multiview2 : require
+20: #elif defined(GL_OVR_multiview)
+21: #extension GL_OVR_multiview : require
+22: #endif
+23: #define ViewIndex gl_ViewID_OVR
+24: #define MAX_VIEWS 2
+25: #else
+26: #define ViewIndex uint(0)
+27: #define MAX_VIEWS 1
+28: #endif
+29: precision highp float;
+30: precision highp int;
+31: 
+32: #define M_PI 3.14159265359
+33: 
+34: layout(std140) uniform TonemapData { //ubo:0
+35: 	float exposure;
+36: 	float white;
+37: 	int tonemapper;
+38: 	int pad;
+39: 
+40: 	int pad2;
+41: 	float brightness;
+42: 	float contrast;
+43: 	float saturation;
+44: };
+45: 
+46: // This expects 0-1 range input.
+47: vec3 linear_to_srgb(vec3 color) {
+48: 	//color = clamp(color, vec3(0.0), vec3(1.0));
+49: 	//const vec3 a = vec3(0.055f);
+50: 	//return mix((vec3(1.0f) + a) * pow(color.rgb, vec3(1.0f / 2.4f)) - a, 12.92f * color.rgb, lessThan(color.rgb, vec3(0.0031308f)));
+51: 	// Approximation from http://chilliant.blogspot.com/2012/08/srgb-approximations-for-hlsl.html
+52: 	return max(vec3(1.055) * pow(color, vec3(0.416666667)) - vec3(0.055), vec3(0.0));
+53: }
+54: 
+55: // This expects 0-1 range input, outside that range it behaves poorly.
+56: vec3 srgb_to_linear(vec3 color) {
+57: 	// Approximation from http://chilliant.blogspot.com/2012/08/srgb-approximations-for-hlsl.html
+58: 	return color * (color * (color * 0.305306011 + 0.682171111) + 0.012522878);
+59: }
+60: 
+61: #ifdef APPLY_TONEMAPPING
+62: 
+63: // Based on Reinhard's extended formula, see equation 4 in https://doi.org/cjbgrt
+64: vec3 tonemap_reinhard(vec3 color, float p_white) {
+65: 	float white_squared = p_white * p_white;
+66: 	vec3 white_squared_color = white_squared * color;
+67: 	// Equivalent to color * (1 + color / white_squared) / (1 + color)
+68: 	return (white_squared_color + color * color) / (white_squared_color + white_squared);
+69: }
+70: 
+71: vec3 tonemap_filmic(vec3 color, float p_white) {
+72: 	// exposure bias: input scale (color *= bias, white *= bias) to make the brightness consistent with other tonemappers
+73: 	// also useful to scale the input to the range that the tonemapper is designed for (some require very high input values)
+74: 	// has no effect on the curve's general shape or visual properties
+75: 	const float exposure_bias = 2.0f;
+76: 	const float A = 0.22f * exposure_bias * exposure_bias; // bias baked into constants for performance
+77: 	const float B = 0.30f * exposure_bias;
+78: 	const float C = 0.10f;
+79: 	const float D = 0.20f;
+80: 	const float E = 0.01f;
+81: 	const float F = 0.30f;
+82: 
+83: 	vec3 color_tonemapped = ((color * (A * color + C * B) + D * E) / (color * (A * color + B) + D * F)) - E / F;
+84: 	float p_white_tonemapped = ((p_white * (A * p_white + C * B) + D * E) / (p_white * (A * p_white + B) + D * F)) - E / F;
+85: 
+86: 	return color_tonemapped / p_white_tonemapped;
+87: }
+88: 
+89: // Adapted from https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl
+90: // (MIT License).
+91: vec3 tonemap_aces(vec3 color, float p_white) {
+92: 	const float exposure_bias = 1.8f;
+93: 	const float A = 0.0245786f;
+94: 	const float B = 0.000090537f;
+95: 	const float C = 0.983729f;
+96: 	const float D = 0.432951f;
+97: 	const float E = 0.238081f;
+98: 
+99: 	// Exposure bias baked into transform to save shader instructions. Equivalent to `color *= exposure_bias`
+100: 	const mat3 rgb_to_rrt = mat3(
+101: 			vec3(0.59719f * exposure_bias, 0.35458f * exposure_bias, 0.04823f * exposure_bias),
+102: 			vec3(0.07600f * exposure_bias, 0.90834f * exposure_bias, 0.01566f * exposure_bias),
+103: 			vec3(0.02840f * exposure_bias, 0.13383f * exposure_bias, 0.83777f * exposure_bias));
+104: 
+105: 	const mat3 odt_to_rgb = mat3(
+106: 			vec3(1.60475f, -0.53108f, -0.07367f),
+107: 			vec3(-0.10208f, 1.10813f, -0.00605f),
+108: 			vec3(-0.00327f, -0.07276f, 1.07602f));
+109: 
+110: 	color *= rgb_to_rrt;
+111: 	vec3 color_tonemapped = (color * (color + A) - B) / (color * (C * color + D) + E);
+112: 	color_tonemapped *= odt_to_rgb;
+113: 
+114: 	p_white *= exposure_bias;
+115: 	float p_white_tonemapped = (p_white * (p_white + A) - B) / (p_white * (C * p_white + D) + E);
+116: 
+117: 	return color_tonemapped / p_white_tonemapped;
+118: }
+119: 
+120: // Polynomial approximation of EaryChow's AgX sigmoid curve.
+121: // x must be within the range [0.0, 1.0]
+122: vec3 agx_contrast_approx(vec3 x) {
+123: 	// Generated with Excel trendline
+124: 	// Input data: Generated using python sigmoid with EaryChow's configuration and 57 steps
+125: 	// Additional padding values were added to give correct intersections at 0.0 and 1.0
+126: 	// 6th order, intercept of 0.0 to remove an operation and ensure intersection at 0.0
+127: 	vec3 x2 = x * x;
+128: 	vec3 x4 = x2 * x2;
+129: 	return 0.021 * x + 4.0111 * x2 - 25.682 * x2 * x + 70.359 * x4 - 74.778 * x4 * x + 27.069 * x4 * x2;
+130: }
+131: 
+132: // This is an approximation and simplification of EaryChow's AgX implementation that is used by Blender.
+133: // This code is based off of the script that generates the AgX_Base_sRGB.cube LUT that Blender uses.
+134: // Source: https://github.com/EaryChow/AgX_LUT_Gen/blob/main/AgXBasesRGB.py
+135: vec3 tonemap_agx(vec3 color) {
+136: 	// Combined linear sRGB to linear Rec 2020 and Blender AgX inset matrices:
+137: 	const mat3 srgb_to_rec2020_agx_inset_matrix = mat3(
+138: 			0.54490813676363087053, 0.14044005884001287035, 0.088827411851915368603,
+139: 			0.37377945959812267119, 0.75410959864013760045, 0.17887712465043811023,
+140: 			0.081384976686407536266, 0.10543358536857773485, 0.73224999956948382528);
+141: 
+142: 	// Combined inverse AgX outset matrix and linear Rec 2020 to linear sRGB matrices.
+143: 	const mat3 agx_outset_rec2020_to_srgb_matrix = mat3(
+144: 			1.9645509602733325934, -0.29932243390911083839, -0.16436833806080403409,
+145: 			-0.85585845117807513559, 1.3264510741502356555, -0.23822464068860595117,
+146: 			-0.10886710826831608324, -0.027084020983874825605, 1.402665347143271889);
+147: 
+148: 	// LOG2_MIN      = -10.0
+149: 	// LOG2_MAX      =  +6.5
+150: 	// MIDDLE_GRAY   =  0.18
+151: 	const float min_ev = -12.4739311883324; // log2(pow(2, LOG2_MIN) * MIDDLE_GRAY)
+152: 	const float max_ev = 4.02606881166759; // log2(pow(2, LOG2_MAX) * MIDDLE_GRAY)
+153: 
+154: 	// Large negative values in one channel and large positive values in other
+155: 	// channels can result in a colour that appears darker and more saturated than
+156: 	// desired after passing it through the inset matrix. For this reason, it is
+157: 	// best to prevent negative input values.
+158: 	// This is done before the Rec. 2020 transform to allow the Rec. 2020
+159: 	// transform to be combined with the AgX inset matrix. This results in a loss
+160: 	// of color information that could be correctly interpreted within the
+161: 	// Rec. 2020 color space as positive RGB values, but it is less common for Godot
+162: 	// to provide this function with negative sRGB values and therefore not worth
+163: 	// the performance cost of an additional matrix multiplication.
+164: 	// A value of 2e-10 intentionally introduces insignificant error to prevent
+165: 	// log2(0.0) after the inset matrix is applied; color will be >= 1e-10 after
+166: 	// the matrix transform.
+167: 	color = max(color, 2e-10);
+168: 
+169: 	// Do AGX in rec2020 to match Blender and then apply inset matrix.
+170: 	color = srgb_to_rec2020_agx_inset_matrix * color;
+171: 
+172: 	// Log2 space encoding.
+173: 	// Must be clamped because agx_contrast_approx may not work
+174: 	// well with values outside of the range [0.0, 1.0]
+175: 	color = clamp(log2(color), min_ev, max_ev);
+176: 	color = (color - min_ev) / (max_ev - min_ev);
+177: 
+178: 	// Apply sigmoid function approximation.
+179: 	color = agx_contrast_approx(color);
+180: 
+181: 	// Convert back to linear before applying outset matrix.
+182: 	color = pow(color, vec3(2.4));
+183: 
+184: 	// Apply outset to make the result more chroma-laden and then go back to linear sRGB.
+185: 	color = agx_outset_rec2020_to_srgb_matrix * color;
+186: 
+187: 	// Blender's lusRGB.compensate_low_side is too complex for this shader, so
+188: 	// simply return the color, even if it has negative components. These negative
+189: 	// components may be useful for subsequent color adjustments.
+190: 	return color;
+191: }
+192: 
+193: #define TONEMAPPER_LINEAR 0
+194: #define TONEMAPPER_REINHARD 1
+195: #define TONEMAPPER_FILMIC 2
+196: #define TONEMAPPER_ACES 3
+197: #define TONEMAPPER_AGX 4
+198: 
+199: vec3 apply_tonemapping(vec3 color, float p_white) { // inputs are LINEAR
+200: 	// Ensure color values passed to tonemappers are positive.
+201: 	// They can be negative in the case of negative lights, which leads to undesired behavior.
+202: 	if (tonemapper == TONEMAPPER_LINEAR) {
+203: 		return color;
+204: 	} else if (tonemapper == TONEMAPPER_REINHARD) {
+205: 		return tonemap_reinhard(max(vec3(0.0f), color), p_white);
+206: 	} else if (tonemapper == TONEMAPPER_FILMIC) {
+207: 		return tonemap_filmic(max(vec3(0.0f), color), p_white);
+208: 	} else if (tonemapper == TONEMAPPER_ACES) {
+209: 		return tonemap_aces(max(vec3(0.0f), color), p_white);
+210: 	} else { // TONEMAPPER_AGX
+211: 		return tonemap_agx(color);
+212: 	}
+213: }
+214: 
+215: #endif // APPLY_TONEMAPPING
+216: 
+217: in vec2 uv_interp;
+218: 
+219: /* clang-format on */
+220: 
+221: uniform samplerCube radiance; //texunit:-1
+222: #ifdef USE_CUBEMAP_PASS
+223: uniform samplerCube half_res; //texunit:-2
+224: uniform samplerCube quarter_res; //texunit:-3
+225: #elif defined(USE_MULTIVIEW)
+226: uniform sampler2DArray half_res; //texunit:-2
+227: uniform sampler2DArray quarter_res; //texunit:-3
+228: #else
+229: uniform sampler2D half_res; //texunit:-2
+230: uniform sampler2D quarter_res; //texunit:-3
+231: #endif
+232: 
+233: layout(std140) uniform GlobalShaderUniformData { //ubo:1
+234: 	vec4 global_shader_uniforms[MAX_GLOBAL_SHADER_UNIFORMS];
+235: };
+236: 
+237: struct DirectionalLightData {
+238: 	vec4 direction_energy;
+239: 	vec4 color_size;
+240: 	bool enabled;
+241: };
+242: 
+243: layout(std140) uniform DirectionalLights { //ubo:4
+244: 	DirectionalLightData data[MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS];
+245: }
+246: directional_lights;
+247: 
+248: /* clang-format off */
+249: 
+250: #ifdef MATERIAL_UNIFORMS_USED
+251: layout(std140) uniform MaterialUniforms{ //ubo:3
+252: 
+253: int m_clouds_samples;
+254: int m_shadow_sample;
+255: highp float m_clouds_density;
+256: highp float m_clouds_scale;
+257: highp float m_clouds_smoothness;
+258: highp vec3 m_clouds_light_color;
+259: highp float m_clouds_shadow_intensity;
+260: highp float m_high_clouds_density;
+261: highp vec3 m_top_color;
+262: highp vec3 m_bottom_color;
+263: highp vec3 m_sun_scatter;
+264: highp vec3 m_astro_tint;
+265: highp float m_astro_scale;
+266: highp float m_astro_intensity;
+267: highp float m_stars_intensity;
+268: highp float m_shooting_stars_intensity;
+269: highp vec3 m_shooting_star_tint;
+270: 
+271: };
+272: #endif
+273: /* clang-format on */
+274: uniform highp sampler2D m_astro_sampler;
+275: uniform highp sampler2D m_cloud_curves;
+276: uniform highp sampler2D m_cloud_noise_sampler;
+277: uniform highp sampler2D m_cloud_shape_sampler;
+278: uniform highp sampler2D m_high_clouds_sampler;
+279: uniform highp sampler2D m_shooting_star_sampler;
+280: 
+281: float m_cloud_density(vec3 m_p, float m_progress)
+282: 	{
+283: 		float m_t_o=(time * 0.0010000000475);
+284: 		float m_t_o_small=(time * -0.00499999988824);
+285: 		float m_noise=((texture(m_cloud_noise_sampler, ((m_p.xy * 4.0) + m_t_o_small)).x * 0.10000000149012) + 0.89999997615814);
+286: 		float m_clouds_shape=texture(m_cloud_shape_sampler, ((m_p.xy + m_t_o) * m_clouds_scale)).x;
+287: 		float m_height_curve=texture(m_cloud_curves, vec2(m_progress, 0.0)).x;
+288: 		float m_base_density=(1.0 - m_clouds_density);
+289: 		float m_density=smoothstep((m_base_density - m_clouds_smoothness), (m_base_density + m_clouds_smoothness), ((m_clouds_shape * m_noise) * m_height_curve));
+290: return m_density;	}
+291: 
+292: vec2 m_cloud_ray_march(vec3 m_direction, vec3 m_sun_direction)
+293: 	{
+294: 		float m_density=0.0;
+295: 		float m_light=0.0;
+296: 		float m_height=0.02999999932945;
+297: 		vec3 m_sample_point=vec3(0.0,0.0,2.0);
+298: 		int m_loop_offset=(m_clouds_samples * 3);
+299: 		for (int m_i=m_loop_offset;(m_i < (m_clouds_samples + m_loop_offset));m_i++)
+300: 		{
+301: 					{
+302: 			float m_progress=(float(m_i) / float(m_clouds_samples));
+303: 			m_sample_point=((m_direction * m_height) * m_progress);
+304: 			float m_point_density=m_cloud_density(m_sample_point, m_progress);
+305: 			if ((m_point_density > 0.0))
+306: 			{
+307: 							{
+308: 				m_density+=m_point_density;
+309: 				float m_point_light=0.0;
+310: 				for (int m_f=0;(m_f < m_shadow_sample);m_f++)
+311: 				{
+312: 									{
+313: 					float m_shadow_progress=(float(m_f) / float(m_shadow_sample));
+314: 					vec3 m_shadow_offset=((m_sun_direction * m_height) * m_shadow_progress);
+315: 					m_point_light+=m_cloud_density((m_sample_point + m_shadow_offset), m_progress);
+316: 				}
+317: ;
+318: 				}
+319: 				m_light+=(m_point_light * min((m_point_density * 10.0), 1.0));
+320: 			}
+321: ;
+322: 			}
+323: 		}
+324: ;
+325: 		}
+326: return vec2(clamp(m_density, 0.0, 1.0), (m_light / float((m_shadow_sample * m_clouds_samples))));	}
+327: 
+328: mat3 m_direction_to_matrix(vec3 m_direction)
+329: 	{
+330: 		vec3 m_x_axis=normalize(cross(vec3(0.0,1.0,0.0), m_direction));
+331: 		vec3 m_y_axis=normalize(cross(m_direction, m_x_axis));
+332: return mat3(vec3(m_x_axis.x, m_y_axis.x, m_direction.x), vec3(m_x_axis.y, m_y_axis.y, m_direction.y), vec3(m_x_axis.z, m_y_axis.z, m_direction.z));	}
+333: 
+334: float m_rand(float m_n)
+335: 	{
+336: return fract((sin(m_n) * 43758.546875));	}
+337: 
+338: vec3 m_random_direction(float m_seed)
+339: 	{
+340: 		float m_phi=(m_rand(m_seed) * 3.14159265358979);
+341: 		float m_costheta=((m_rand((m_seed + 100.0)) * 2.0) - 1.0);
+342: 		float m_theta=acos(m_costheta);
+343: return vec3((sin(m_theta) * cos(m_phi)), (m_theta * sin(m_phi)), cos(m_theta));	}
+344: 
+345: float m_get_shooting_star(vec3 m_eyedir)
+346: 	{
+347: 		float m_shooting_star=0.0;
+348: 		for (int m_i=0;(m_i < 4);m_i++)
+349: 		{
+350: 					{
+351: 			float m_base_rand=m_rand(float(m_i));
+352: 			float m_time=(time + (m_base_rand * 2.0));
+353: 			float m_duration=(0.5 + m_base_rand);
+354: 			float m_seed=((floor((m_time / m_duration)) * m_duration) + m_base_rand);
+355: 			float m_progress=(mod(m_time, m_duration) / m_duration);
+356: 			float m_rand_value=m_rand((m_seed + 100.0));
+357: 			float m_rand_scale=(m_base_rand * 10.0);
+358: 			float m_a=(m_rand_value * 0.80000001192093);
+359: 			mat3 m_angle=mat3(vec3(cos(m_a), -sin(m_a), 0.0), vec3(sin(m_a), cos(m_a), 0.0), vec3(0.0,0.0,1.0));
+360: 			vec3 m_shooting_dir=((m_direction_to_matrix(m_random_direction(m_seed)) * m_angle) * m_eyedir);
+361: 			vec2 m_shooting_uv=(((m_shooting_dir.xy + vec2(0.0, (m_progress * 0.40000000596046))) * (8.0 + m_rand_scale)) + vec2(0.5,0.5));
+362: 			float m_shooting_mask=(ceil((clamp((m_shooting_uv.x * (1.0 - m_shooting_uv.x)), 0.0, 1.0) * clamp((m_shooting_uv.y * (1.0 - m_shooting_uv.y)), 0.0, 1.0))) * ceil(m_shooting_dir.z));
+363: 			m_shooting_star=clamp((m_shooting_star + (((texture(m_shooting_star_sampler, m_shooting_uv).x * sin((m_progress * 3.14159265358979))) * m_shooting_mask) * m_rand_value)), 0.0, 1.0);
+364: 		}
+365: ;
+366: 		}
+367: return clamp(m_shooting_star, 0.0, 1.0);	}
+368: 
+369: vec3 m_hash(vec3 m_x)
+370: 	{
+371: 		m_x=vec3(dot(m_x, vec3(127.099998474121,311.700012207031,74.6999969482422)), dot(m_x, vec3(269.5,183.300003051758,246.100006103516)), dot(m_x, vec3(113.5,271.899993896484,124.599998474121)));
+372: return fract((sin(m_x) * 43758.546875));	}
+373: 
+374: vec3 m_voronoi(vec3 m_x)
+375: 	{
+376: 		vec3 m_p=floor(m_x);
+377: 		vec3 m_f=fract(m_x);
+378: 		float m_id=0.0;
+379: 		vec2 m_res=vec2(100.0,100.0);
+380: 		for (int m_k=-1;(m_k <= 1);m_k++)
+381: 		{
+382: 			for (int m_j=-1;(m_j <= 1);m_j++)
+383: 			{
+384: 				for (int m_i=-1;(m_i <= 1);m_i++)
+385: 				{
+386: 									{
+387: 					vec3 m_b=vec3(float(m_i), float(m_j), float(m_k));
+388: 					vec3 m_r=((vec3(m_b) - m_f) + m_hash((m_p + m_b)));
+389: 					float m_d=dot(m_r, m_r);
+390: 					if ((m_d < m_res.x))
+391: 					{
+392: 											{
+393: 						m_id=dot((m_p + m_b), vec3(1.0,57.0,113.0));
+394: 						m_res=vec2(m_d, m_res.x);
+395: 					}
+396: ;
+397: 					}
+398: 					else
+399: 					{
+400: 						if ((m_d < m_res.y))
+401: 						{
+402: 													{
+403: 							m_res.y=m_d;
+404: 						}
+405: ;
+406: 						}
+407: 					}
+408: 				}
+409: ;
+410: 				}
+411: 			}
+412: 		}
+413: return vec3(sqrt(m_res), abs(m_id));	}
+414: 
+415: #ifdef USE_CUBEMAP_PASS
+416: #define AT_CUBEMAP_PASS true
+417: #else
+418: #define AT_CUBEMAP_PASS false
+419: #endif
+420: 
+421: #ifdef USE_HALF_RES_PASS
+422: #define AT_HALF_RES_PASS true
+423: #else
+424: #define AT_HALF_RES_PASS false
+425: #endif
+426: 
+427: #ifdef USE_QUARTER_RES_PASS
+428: #define AT_QUARTER_RES_PASS true
+429: #else
+430: #define AT_QUARTER_RES_PASS false
+431: #endif
+432: 
+433: // mat4 is a waste of space, but we don't have an easy way to set a mat3 uniform for now
+434: uniform mat4 orientation;
+435: uniform vec4 projection;
+436: uniform vec3 position;
+437: uniform float time;
+438: uniform float sky_energy_multiplier;
+439: uniform float luminance_multiplier;
+440: 
+441: uniform float fog_aerial_perspective;
+442: uniform vec4 fog_light_color;
+443: uniform float fog_sun_scatter;
+444: uniform bool fog_enabled;
+445: uniform float fog_density;
+446: uniform float fog_sky_affect;
+447: uniform uint directional_light_count;
+448: 
+449: #ifdef USE_MULTIVIEW
+450: layout(std140) uniform MultiviewData { // ubo:11
+451: 	highp mat4 projection_matrix_view[MAX_VIEWS];
+452: 	highp mat4 inv_projection_matrix_view[MAX_VIEWS];
+453: 	highp vec4 eye_offset[MAX_VIEWS];
+454: }
+455: multiview_data;
+456: #endif
+457: 
+458: layout(location = 0) out vec4 frag_color;
+459: 
+460: #ifdef USE_DEBANDING
+461: // https://www.iryoku.com/next-generation-post-processing-in-call-of-duty-advanced-warfare
+462: vec3 interleaved_gradient_noise(vec2 pos) {
+463: 	const vec3 magic = vec3(0.06711056f, 0.00583715f, 52.9829189f);
+464: 	float res = fract(magic.z * fract(dot(pos, magic.xy))) * 2.0 - 1.0;
+465: 	return vec3(res, -res, res) / 255.0;
+466: }
+467: #endif
+468: 
+469: #if !defined(DISABLE_FOG)
+470: vec4 fog_process(vec3 view, vec3 sky_color) {
+471: 	vec3 fog_color = mix(fog_light_color.rgb, sky_color, fog_aerial_perspective);
+472: 
+473: 	if (fog_sun_scatter > 0.001) {
+474: 		vec4 sun_scatter = vec4(0.0);
+475: 		float sun_total = 0.0;
+476: 		for (uint i = 0u; i < directional_light_count; i++) {
+477: 			vec3 light_color = srgb_to_linear(directional_lights.data[i].color_size.xyz) * directional_lights.data[i].direction_energy.w;
+478: 			float light_amount = pow(max(dot(view, directional_lights.data[i].direction_energy.xyz), 0.0), 8.0) * M_PI;
+479: 			fog_color += light_color * light_amount * fog_sun_scatter;
+480: 		}
+481: 	}
+482: 
+483: 	return vec4(fog_color, 1.0);
+484: }
+485: #endif // !DISABLE_FOG
+486: 
+487: // Eberly approximations from https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/.
+488: // input [-1, 1] and output [0, PI]
+489: float acos_approx(float p_x) {
+490: 	float x = abs(p_x);
+491: 	float res = -0.156583f * x + (M_PI / 2.0);
+492: 	res *= sqrt(1.0f - x);
+493: 	return (p_x >= 0.0) ? res : M_PI - res;
+494: }
+495: 
+496: // Based on https://math.stackexchange.com/questions/1098487/atan2-faster-approximation
+497: // but using the Eberly coefficients from https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/.
+498: float atan2_approx(float y, float x) {
+499: 	float a = min(abs(x), abs(y)) / max(abs(x), abs(y));
+500: 	float s = a * a;
+501: 	float poly = 0.0872929f;
+502: 	poly = -0.301895f + poly * s;
+503: 	poly = 1.0f + poly * s;
+504: 	poly = poly * a;
+505: 
+506: 	float r = abs(y) > abs(x) ? (M_PI / 2.0) - poly : poly;
+507: 	r = x < 0.0 ? M_PI - r : r;
+508: 	r = y < 0.0 ? -r : r;
+509: 
+510: 	return r;
+511: }
+512: 
+513: void main() {
+514: 	vec3 cube_normal;
+515: #ifdef USE_MULTIVIEW
+516: 	// In multiview our projection matrices will contain positional and rotational offsets that we need to properly unproject.
+517: 	vec4 unproject = vec4(uv_interp.xy, -1.0, 1.0); // unproject at the far plane
+518: 	vec4 unprojected = multiview_data.inv_projection_matrix_view[ViewIndex] * unproject;
+519: 	cube_normal = unprojected.xyz / unprojected.w;
+520: 
+521: 	// Unproject will give us the position between the eyes, need to re-offset.
+522: 	cube_normal += multiview_data.eye_offset[ViewIndex].xyz;
+523: #else
+524: 	cube_normal.z = -1.0;
+525: 	cube_normal.x = (uv_interp.x + projection.x) / projection.y;
+526: 	cube_normal.y = (-uv_interp.y - projection.z) / projection.w;
+527: #endif
+528: 	cube_normal = mat3(orientation) * cube_normal;
+529: 	cube_normal = normalize(cube_normal);
+530: 
+531: 	vec2 uv = gl_FragCoord.xy; // uv_interp * 0.5 + 0.5;
+532: 
+533: 	vec2 panorama_coords = vec2(atan2_approx(cube_normal.x, -cube_normal.z), acos_approx(cube_normal.y));
+534: 
+535: 	if (panorama_coords.x < 0.0) {
+536: 		panorama_coords.x += M_PI * 2.0;
+537: 	}
+538: 
+539: 	panorama_coords /= vec2(M_PI * 2.0, M_PI);
+540: 
+541: 	vec3 color = vec3(0.0, 0.0, 0.0);
+542: 	float alpha = 1.0; // Only available to subpasses
+543: 	vec4 half_res_color = vec4(1.0);
+544: 	vec4 quarter_res_color = vec4(1.0);
+545: 	vec4 custom_fog = vec4(0.0);
+546: 
+547: #ifdef USE_CUBEMAP_PASS
+548: #ifdef USES_HALF_RES_COLOR
+549: 	half_res_color = texture(samplerCube(half_res, SAMPLER_LINEAR_WITH_MIPMAPS_CLAMP), cube_normal);
+550: #endif
+551: #ifdef USES_QUARTER_RES_COLOR
+552: 	quarter_res_color = texture(samplerCube(quarter_res, SAMPLER_LINEAR_WITH_MIPMAPS_CLAMP), cube_normal);
+553: #endif
+554: #else
+555: #ifdef USES_HALF_RES_COLOR
+556: #ifdef USE_MULTIVIEW
+557: 	half_res_color = textureLod(sampler2DArray(half_res, SAMPLER_LINEAR_CLAMP), vec3(uv, ViewIndex), 0.0);
+558: #else
+559: 	half_res_color = textureLod(sampler2D(half_res, SAMPLER_LINEAR_CLAMP), uv, 0.0);
+560: #endif
+561: #endif
+562: #ifdef USES_QUARTER_RES_COLOR
+563: #ifdef USE_MULTIVIEW
+564: 	quarter_res_color = textureLod(sampler2DArray(quarter_res, SAMPLER_LINEAR_CLAMP), vec3(uv, ViewIndex), 0.0);
+565: #else
+566: 	quarter_res_color = textureLod(sampler2D(quarter_res, SAMPLER_LINEAR_CLAMP), uv, 0.0);
+567: #endif
+568: #endif
+569: #endif
+570: 
+571: 	{
+572: 	{
+573: 		float m_horizon_mask=abs(cube_normal.y);
+574: 		float m_bottom_mask=smoothstep(0.5, 0.44999998807907, panorama_coords.y);
+575: 		vec3 m_dir=(m_direction_to_matrix(directional_lights.data[0].direction_energy.xyz) * cube_normal);
+576: 		vec2 m_astro_uv=((-(m_dir.xy / m_dir.z) * m_astro_scale) + vec2(0.5,0.5));
+577: 		float m_astro_mask=(ceil((clamp((m_astro_uv.x * (1.0 - m_astro_uv.x)), 0.0, 1.0) * clamp((m_astro_uv.y * (1.0 - m_astro_uv.y)), 0.0, 1.0))) * ceil(m_dir.z));
+578: 		vec4 m_astro_color=texture(m_astro_sampler, m_astro_uv);
+579: 		vec3 m_sky_gradient=mix(m_bottom_color.ERROR: SkyShaderGLES3: Fragment shader compilation failed:
+0:283(15): error: `time' undeclared
+0:283(15): error: operands to arithmetic operators must be numeric
+0:284(21): error: `time' undeclared
+0:284(21): error: operands to arithmetic operators must be numeric
+0:285(67): warning: `m_t_o_small' used uninitialized
+0:286(65): warning: `m_t_o' used uninitialized
+0:352(16): error: `time' undeclared
+0:352(16): error: operands to arithmetic operators must be numeric
+0:354(24): warning: `m_time' used uninitialized
+0:355(24): warning: `m_time' used uninitialized
+0:559(30): error: cannot construct opaque type `sampler2D'
+0:559(19): error: no matching function for call to `textureLod(error, vec2, float)'; candidates are:
+0:559(19): error:    vec4 textureLod(sampler1D, float, float)
+0:559(19): error:    ivec4 textureLod(isampler1D, float, float)
+0:559(19): error:    uvec4 textureLod(usampler1D, float, float)
+0:559(19): error:    vec4 textureLod(sampler2D, vec2, float)
+0:559(19): error:    ivec4 textureLod(isampler2D, vec2, float)
+0:559(19): error:    uvec4 textureLod(usampler2D, vec2, float)
+0:559(19): error:    vec4 textureLod(sampler3D, vec3, float)
+0:559(19): error:    ivec4 textureLod(isampler3D, vec3, float)
+0:559(19): error:    uvec4 textureLod(usampler3D, vec3, float)
+0:559(19): error:    vec4 textureLod(samplerCube, vec3, float)
+0:559(19): error:    ivec4 textureLod(isamplerCube, vec3, float)
+0:559(19): error:    uvec4 textureLod(usamplerCube, vec3, float)
+0:559(19): error:    float textureLod(sampler1DShadow, vec3, float)
+0:559(19): error:    float textureLod(sampler2DShadow, vec3, float)
+0:559(19): error:    vec4 textureLod(sampler1DArray, vec2, float)
+0:559(19): error:    ivec4 textureLod(isampler1DArray, vec2, float)
+0:559(19): error:    uvec4 textureLod(usampler1DArray, vec2, float)
+0:559(19): error:    vec4 textureLod(sampler2DArray, vec3, float)
+0:559(19): error:    ivec4 textureLod(isampler2DArray, vec3, float)
+0:559(19): error:    uvec4 textureLod(usampler2DArray, vec3, float)
+0:559(19): error:    float textureLod(sampler1DArrayShadow, vec3, float)
+
+   at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:259)
+ERROR: Method/function failed.
+   at: _compile_specialization (drivers/gles3/shader_gles3.cpp:401)
+rgb, m_top_color.rgb, clamp(cube_normal.y, 0.0, 1.0));
+580: 		vec3 m_sunset_color=(m_sun_scatter * (1.0 - m_horizon_mask));
+581: 		vec3 m_sky_color=clamp((m_sky_gradient + m_sunset_color), 0.0, 1.0);
+582: 		if (((m_stars_intensity > 0.0) && (m_bottom_mask > 0.0)))
+583: 		{
+584: 					{
+585: 			vec2 m_stars=m_voronoi((cube_normal * 25.0)).xz;
+586: 			m_sky_color+=(smoothstep((0.02500000037253 + (((1.0 + sin((time + m_stars.y))) / 2.0) * 0.05000000074506)), 0.0, m_stars.x) * m_stars_intensity);
+587: 		}
+588: ;
+589: 		}
+590: 		if ((m_shooting_stars_intensity > 0.0))
+591: 		{
+592: 					{
+593: 			m_sky_color+=((m_get_shooting_star(cube_normal) * m_shooting_stars_intensity) * m_shooting_star_tint);
+594: 		}
+595: ;
+596: 		}
+597: 		m_sky_color=mix(m_sky_color, ((m_astro_color.rgb * m_astro_intensity) * m_astro_tint), ((m_astro_color.a * m_astro_mask) * m_bottom_mask));
+598: 		if ((m_high_clouds_density > 0.0))
+599: 		{
+600: 					{
+601: 			vec2 m_high_clouds_uv=(((cube_normal.xz / clamp(cube_normal.y, 0.0, 1.0)) * 0.25) + (time * 0.0010000000475));
+602: 			float m_high_clouds_mask=texture(m_high_clouds_sampler, m_high_clouds_uv).x;
+603: 			m_sky_color=mix(m_sky_color, m_clouds_light_color, (((smoothstep(0.0, 1.0, m_high_clouds_mask) * m_horizon_mask) * m_bottom_mask) * m_high_clouds_density));
+604: 		}
+605: ;
+606: 		}
+607: 		if (AT_HALF_RES_PASS)
+608: 		{
+609: 					{
+610: 			vec3 m_clouds_direction=vec3((cube_normal.xz / clamp(cube_normal.y, 0.0, 1.0)), 1.0);
+611: 			vec2 m_clouds=((cube_normal.y > 0.0)?m_cloud_ray_march(m_clouds_direction, directional_lights.data[0].direction_energy.xyz):vec2(0.0,0.0));
+612: 			color=mix(m_bottom_color, m_clouds_light_color, exp((-m_clouds.y * m_clouds_shadow_intensity)));
+613: 			alpha=(1.0 - exp((((-m_clouds.x * m_horizon_mask) * m_bottom_mask) * 10.0)));
+614: 		}
+615: ;
+616: 		}
+617: 		else
+618: 		{
+619: 					{
+620: 			color.rgb=mix(m_sky_color, half_res_color.rgb, half_res_color.a);
+621: 		}
+622: ;
+623: 		}
+624: 	}
+625: 	}
+626: 
+627: 	color *= sky_energy_multiplier;
+628: 
+629: 	// Convert to Linear for tonemapping so color matches scene shader better
+630: 	color = srgb_to_linear(color);
+631: 
+632: #if !defined(DISABLE_FOG) && !defined(USE_CUBEMAP_PASS)
+633: 
+634: 	// Draw "fixed" fog before volumetric fog to ensure volumetric fog can appear in front of the sky.
+635: 	if (fog_enabled) {
+636: 		vec4 fog = fog_process(cube_normal, color.rgb);
+637: 		color.rgb = mix(color.rgb, fog.rgb, fog.a * fog_sky_affect);
+638: 	}
+639: 
+640: 	if (custom_fog.a > 0.0) {
+641: 		color.rgb = mix(color.rgb, custom_fog.rgb, custom_fog.a);
+642: 	}
+643: 
+644: #endif // DISABLE_FOG
+645: 
+646: 	color *= exposure;
+647: #ifdef APPLY_TONEMAPPING
+648: 	color = apply_tonemapping(color, white);
+649: #endif
+650: 	color = linear_to_srgb(color);
+651: 
+652: 	frag_color.rgb = color * luminance_multiplier;
+653: 	frag_color.a = alpha;
+654: 
+655: #ifdef USE_DEBANDING
+656: 	frag_color.rgb += interleaved_gradient_noise(gl_FragCoord.xy) * sky_energy_multiplier * luminance_multiplier;
+657: #endif
+658: }
+659: 
+660: 
+1: #version 330
+2: #define USE_GLES_OVER_GL
+3: #define USE_HALF2FLOAT
+4: #define USE_INVERTED_Y
+5: #define APPLY_TONEMAPPING
+6: #define MATERIAL_UNIFORMS_USED
+7: #define SKY_CODE_USED
+8: 
+9: #define MAX_GLOBAL_SHADER_UNIFORMS 256
+10: 
+11: #define MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS 4
+12: #define USE_CUBEMAP_PASS
+13: 
+14: #define USES_HALF_RES_COLOR
+15: 
+16: #define samplerExternalOES sampler2D
+17: #ifdef USE_MULTIVIEW
+18: #if defined(GL_OVR_multiview2)
+19: #extension GL_OVR_multiview2 : require
+20: #elif defined(GL_OVR_multiview)
+21: #extension GL_OVR_multiview : require
+22: #endif
+23: #define ViewIndex gl_ViewID_OVR
+24: #define MAX_VIEWS 2
+25: #else
+26: #define ViewIndex uint(0)
+27: #define MAX_VIEWS 1
+28: #endif
+29: precision highp float;
+30: precision highp int;
+31: 
+32: #define M_PI 3.14159265359
+33: 
+34: layout(std140) uniform TonemapData { //ubo:0
+35: 	float exposure;
+36: 	float white;
+37: 	int tonemapper;
+38: 	int pad;
+39: 
+40: 	int pad2;
+41: 	float brightness;
+42: 	float contrast;
+43: 	float saturation;
+44: };
+45: 
+46: // This expects 0-1 range input.
+47: vec3 linear_to_srgb(vec3 color) {
+48: 	//color = clamp(color, vec3(0.0), vec3(1.0));
+49: 	//const vec3 a = vec3(0.055f);
+50: 	//return mix((vec3(1.0f) + a) * pow(color.rgb, vec3(1.0f / 2.4f)) - a, 12.92f * color.rgb, lessThan(color.rgb, vec3(0.0031308f)));
+51: 	// Approximation from http://chilliant.blogspot.com/2012/08/srgb-approximations-for-hlsl.html
+52: 	return max(vec3(1.055) * pow(color, vec3(0.416666667)) - vec3(0.055), vec3(0.0));
+53: }
+54: 
+55: // This expects 0-1 range input, outside that range it behaves poorly.
+56: vec3 srgb_to_linear(vec3 color) {
+57: 	// Approximation from http://chilliant.blogspot.com/2012/08/srgb-approximations-for-hlsl.html
+58: 	return color * (color * (color * 0.305306011 + 0.682171111) + 0.012522878);
+59: }
+60: 
+61: #ifdef APPLY_TONEMAPPING
+62: 
+63: // Based on Reinhard's extended formula, see equation 4 in https://doi.org/cjbgrt
+64: vec3 tonemap_reinhard(vec3 color, float p_white) {
+65: 	float white_squared = p_white * p_white;
+66: 	vec3 white_squared_color = white_squared * color;
+67: 	// Equivalent to color * (1 + color / white_squared) / (1 + color)
+68: 	return (white_squared_color + color * color) / (white_squared_color + white_squared);
+69: }
+70: 
+71: vec3 tonemap_filmic(vec3 color, float p_white) {
+72: 	// exposure bias: input scale (color *= bias, white *= bias) to make the brightness consistent with other tonemappers
+73: 	// also useful to scale the input to the range that the tonemapper is designed for (some require very high input values)
+74: 	// has no effect on the curve's general shape or visual properties
+75: 	const float exposure_bias = 2.0f;
+76: 	const float A = 0.22f * exposure_bias * exposure_bias; // bias baked into constants for performance
+77: 	const float B = 0.30f * exposure_bias;
+78: 	const float C = 0.10f;
+79: 	const float D = 0.20f;
+80: 	const float E = 0.01f;
+81: 	const float F = 0.30f;
+82: 
+83: 	vec3 color_tonemapped = ((color * (A * color + C * B) + D * E) / (color * (A * color + B) + D * F)) - E / F;
+84: 	float p_white_tonemapped = ((p_white * (A * p_white + C * B) + D * E) / (p_white * (A * p_white + B) + D * F)) - E / F;
+85: 
+86: 	return color_tonemapped / p_white_tonemapped;
+87: }
+88: 
+89: // Adapted from https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl
+90: // (MIT License).
+91: vec3 tonemap_aces(vec3 color, float p_white) {
+92: 	const float exposure_bias = 1.8f;
+93: 	const float A = 0.0245786f;
+94: 	const float B = 0.000090537f;
+95: 	const float C = 0.983729f;
+96: 	const float D = 0.432951f;
+97: 	const float E = 0.238081f;
+98: 
+99: 	// Exposure bias baked into transform to save shader instructions. Equivalent to `color *= exposure_bias`
+100: 	const mat3 rgb_to_rrt = mat3(
+101: 			vec3(0.59719f * exposure_bias, 0.35458f * exposure_bias, 0.04823f * exposure_bias),
+102: 			vec3(0.07600f * exposure_bias, 0.90834f * exposure_bias, 0.01566f * exposure_bias),
+103: 			vec3(0.02840f * exposure_bias, 0.13383f * exposure_bias, 0.83777f * exposure_bias));
+104: 
+105: 	const mat3 odt_to_rgb = mat3(
+106: 			vec3(1.60475f, -0.53108f, -0.07367f),
+107: 			vec3(-0.10208f, 1.10813f, -0.00605f),
+108: 			vec3(-0.00327f, -0.07276f, 1.07602f));
+109: 
+110: 	color *= rgb_to_rrt;
+111: 	vec3 color_tonemapped = (color * (color + A) - B) / (color * (C * color + D) + E);
+112: 	color_tonemapped *= odt_to_rgb;
+113: 
+114: 	p_white *= exposure_bias;
+115: 	float p_white_tonemapped = (p_white * (p_white + A) - B) / (p_white * (C * p_white + D) + E);
+116: 
+117: 	return color_tonemapped / p_white_tonemapped;
+118: }
+119: 
+120: // Polynomial approximation of EaryChow's AgX sigmoid curve.
+121: // x must be within the range [0.0, 1.0]
+122: vec3 agx_contrast_approx(vec3 x) {
+123: 	// Generated with Excel trendline
+124: 	// Input data: Generated using python sigmoid with EaryChow's configuration and 57 steps
+125: 	// Additional padding values were added to give correct intersections at 0.0 and 1.0
+126: 	// 6th order, intercept of 0.0 to remove an operation and ensure intersection at 0.0
+127: 	vec3 x2 = x * x;
+128: 	vec3 x4 = x2 * x2;
+129: 	return 0.021 * x + 4.0111 * x2 - 25.682 * x2 * x + 70.359 * x4 - 74.778 * x4 * x + 27.069 * x4 * x2;
+130: }
+131: 
+132: // This is an approximation and simplification of EaryChow's AgX implementation that is used by Blender.
+133: // This code is based off of the script that generates the AgX_Base_sRGB.cube LUT that Blender uses.
+134: // Source: https://github.com/EaryChow/AgX_LUT_Gen/blob/main/AgXBasesRGB.py
+135: vec3 tonemap_agx(vec3 color) {
+136: 	// Combined linear sRGB to linear Rec 2020 and Blender AgX inset matrices:
+137: 	const mat3 srgb_to_rec2020_agx_inset_matrix = mat3(
+138: 			0.54490813676363087053, 0.14044005884001287035, 0.088827411851915368603,
+139: 			0.37377945959812267119, 0.75410959864013760045, 0.17887712465043811023,
+140: 			0.081384976686407536266, 0.10543358536857773485, 0.73224999956948382528);
+141: 
+142: 	// Combined inverse AgX outset matrix and linear Rec 2020 to linear sRGB matrices.
+143: 	const mat3 agx_outset_rec2020_to_srgb_matrix = mat3(
+144: 			1.9645509602733325934, -0.29932243390911083839, -0.16436833806080403409,
+145: 			-0.85585845117807513559, 1.3264510741502356555, -0.23822464068860595117,
+146: 			-0.10886710826831608324, -0.027084020983874825605, 1.402665347143271889);
+147: 
+148: 	// LOG2_MIN      = -10.0
+149: 	// LOG2_MAX      =  +6.5
+150: 	// MIDDLE_GRAY   =  0.18
+151: 	const float min_ev = -12.4739311883324; // log2(pow(2, LOG2_MIN) * MIDDLE_GRAY)
+152: 	const float max_ev = 4.02606881166759; // log2(pow(2, LOG2_MAX) * MIDDLE_GRAY)
+153: 
+154: 	// Large negative values in one channel and large positive values in other
+155: 	// channels can result in a colour that appears darker and more saturated than
+156: 	// desired after passing it through the inset matrix. For this reason, it is
+157: 	// best to prevent negative input values.
+158: 	// This is done before the Rec. 2020 transform to allow the Rec. 2020
+159: 	// transform to be combined with the AgX inset matrix. This results in a loss
+160: 	// of color information that could be correctly interpreted within the
+161: 	// Rec. 2020 color space as positive RGB values, but it is less common for Godot
+162: 	// to provide this function with negative sRGB values and therefore not worth
+163: 	// the performance cost of an additional matrix multiplication.
+164: 	// A value of 2e-10 intentionally introduces insignificant error to prevent
+165: 	// log2(0.0) after the inset matrix is applied; color will be >= 1e-10 after
+166: 	// the matrix transform.
+167: 	color = max(color, 2e-10);
+168: 
+169: 	// Do AGX in rec2020 to match Blender and then apply inset matrix.
+170: 	color = srgb_to_rec2020_agx_inset_matrix * color;
+171: 
+172: 	// Log2 space encoding.
+173: 	// Must be clamped because agx_contrast_approx may not work
+174: 	// well with values outside of the range [0.0, 1.0]
+175: 	color = clamp(log2(color), min_ev, max_ev);
+176: 	color = (color - min_ev) / (max_ev - min_ev);
+177: 
+178: 	// Apply sigmoid function approximation.
+179: 	color = agx_contrast_approx(color);
+180: 
+181: 	// Convert back to linear before applying outset matrix.
+182: 	color = pow(color, vec3(2.4));
+183: 
+184: 	// Apply outset to make the result more chroma-laden and then go back to linear sRGB.
+185: 	color = agx_outset_rec2020_to_srgb_matrix * color;
+186: 
+187: 	// Blender's lusRGB.compensate_low_side is too complex for this shader, so
+188: 	// simply return the color, even if it has negative components. These negative
+189: 	// components may be useful for subsequent color adjustments.
+190: 	return color;
+191: }
+192: 
+193: #define TONEMAPPER_LINEAR 0
+194: #define TONEMAPPER_REINHARD 1
+195: #define TONEMAPPER_FILMIC 2
+196: #define TONEMAPPER_ACES 3
+197: #define TONEMAPPER_AGX 4
+198: 
+199: vec3 apply_tonemapping(vec3 color, float p_white) { // inputs are LINEAR
+200: 	// Ensure color values passed to tonemappers are positive.
+201: 	// They can be negative in the case of negative lights, which leads to undesired behavior.
+202: 	if (tonemapper == TONEMAPPER_LINEAR) {
+203: 		return color;
+204: 	} else if (tonemapper == TONEMAPPER_REINHARD) {
+205: 		return tonemap_reinhard(max(vec3(0.0f), color), p_white);
+206: 	} else if (tonemapper == TONEMAPPER_FILMIC) {
+207: 		return tonemap_filmic(max(vec3(0.0f), color), p_white);
+208: 	} else if (tonemapper == TONEMAPPER_ACES) {
+209: 		return tonemap_aces(max(vec3(0.0f), color), p_white);
+210: 	} else { // TONEMAPPER_AGX
+211: 		return tonemap_agx(color);
+212: 	}
+213: }
+214: 
+215: #endif // APPLY_TONEMAPPING
+216: 
+217: in vec2 uv_interp;
+218: 
+219: /* clang-format on */
+220: 
+221: uniform samplerCube radiance; //texunit:-1
+222: #ifdef USE_CUBEMAP_PASS
+223: uniform samplerCube half_res; //texunit:-2
+224: uniform samplerCube quarter_res; //texunit:-3
+225: #elif defined(USE_MULTIVIEW)
+226: uniform sampler2DArray half_res; //texunit:-2
+227: uniform sampler2DArray quarter_res; //texunit:-3
+228: #else
+229: uniform sampler2D half_res; //texunit:-2
+230: uniform sampler2D quarter_res; //texunit:-3
+231: #endif
+232: 
+233: layout(std140) uniform GlobalShaderUniformData { //ubo:1
+234: 	vec4 global_shader_uniforms[MAX_GLOBAL_SHADER_UNIFORMS];
+235: };
+236: 
+237: struct DirectionalLightData {
+238: 	vec4 direction_energy;
+239: 	vec4 color_size;
+240: 	bool enabled;
+241: };
+242: 
+243: layout(std140) uniform DirectionalLights { //ubo:4
+244: 	DirectionalLightData data[MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS];
+245: }
+246: directional_lights;
+247: 
+248: /* clang-format off */
+249: 
+250: #ifdef MATERIAL_UNIFORMS_USED
+251: layout(std140) uniform MaterialUniforms{ //ubo:3
+252: 
+253: int m_clouds_samples;
+254: int m_shadow_sample;
+255: highp float m_clouds_density;
+256: highp float m_clouds_scale;
+257: highp float m_clouds_smoothness;
+258: highp vec3 m_clouds_light_color;
+259: highp float m_clouds_shadow_intensity;
+260: highp float m_high_clouds_density;
+261: highp vec3 m_top_color;
+262: highp vec3 m_bottom_color;
+263: highp vec3 m_sun_scatter;
+264: highp vec3 m_astro_tint;
+265: highp float m_astro_scale;
+266: highp float m_astro_intensity;
+267: highp float m_stars_intensity;
+268: highp float m_shooting_stars_intensity;
+269: highp vec3 m_shooting_star_tint;
+270: 
+271: };
+272: #endif
+273: /* clang-format on */
+274: uniform highp sampler2D m_astro_sampler;
+275: uniform highp sampler2D m_cloud_curves;
+276: uniform highp sampler2D m_cloud_noise_sampler;
+277: uniform highp sampler2D m_cloud_shape_sampler;
+278: uniform highp sampler2D m_high_clouds_sampler;
+279: uniform highp sampler2D m_shooting_star_sampler;
+280: 
+281: float m_cloud_density(vec3 m_p, float m_progress)
+282: 	{
+283: 		float m_t_o=(time * 0.0010000000475);
+284: 		float m_t_o_small=(time * -0.00499999988824);
+285: 		float m_noise=((texture(m_cloud_noise_sampler, ((m_p.xy * 4.0) + m_t_o_small)).x * 0.10000000149012) + 0.89999997615814);
+286: 		float m_clouds_shape=texture(m_cloud_shape_sampler, ((m_p.xy + m_t_o) * m_clouds_scale)).x;
+287: 		float m_height_curve=texture(m_cloud_curves, vec2(m_progress, 0.0)).x;
+288: 		float m_base_density=(1.0 - m_clouds_density);
+289: 		float m_density=smoothstep((m_base_density - m_clouds_smoothness), (m_base_density + m_clouds_smoothness), ((m_clouds_shape * m_noise) * m_height_curve));
+290: return m_density;	}
+291: 
+292: vec2 m_cloud_ray_march(vec3 m_direction, vec3 m_sun_direction)
+293: 	{
+294: 		float m_density=0.0;
+295: 		float m_light=0.0;
+296: 		float m_height=0.02999999932945;
+297: 		vec3 m_sample_point=vec3(0.0,0.0,2.0);
+298: 		int m_loop_offset=(m_clouds_samples * 3);
+299: 		for (int m_i=m_loop_offset;(m_i < (m_clouds_samples + m_loop_offset));m_i++)
+300: 		{
+301: 					{
+302: 			float m_progress=(float(m_i) / float(m_clouds_samples));
+303: 			m_sample_point=((m_direction * m_height) * m_progress);
+304: 			float m_point_density=m_cloud_density(m_sample_point, m_progress);
+305: 			if ((m_point_density > 0.0))
+306: 			{
+307: 							{
+308: 				m_density+=m_point_density;
+309: 				float m_point_light=0.0;
+310: 				for (int m_f=0;(m_f < m_shadow_sample);m_f++)
+311: 				{
+312: 									{
+313: 					float m_shadow_progress=(float(m_f) / float(m_shadow_sample));
+314: 					vec3 m_shadow_offset=((m_sun_direction * m_height) * m_shadow_progress);
+315: 					m_point_light+=m_cloud_density((m_sample_point + m_shadow_offset), m_progress);
+316: 				}
+317: ;
+318: 				}
+319: 				m_light+=(m_point_light * min((m_point_density * 10.0), 1.0));
+320: 			}
+321: ;
+322: 			}
+323: 		}
+324: ;
+325: 		}
+326: return vec2(clamp(m_density, 0.0, 1.0), (m_light / float((m_shadow_sample * m_clouds_samples))));	}
+327: 
+328: mat3 m_direction_to_matrix(vec3 m_direction)
+329: 	{
+330: 		vec3 m_x_axis=normalize(cross(vec3(0.0,1.0,0.0), m_direction));
+331: 		vec3 m_y_axis=normalize(cross(m_direction, m_x_axis));
+332: return mat3(vec3(m_x_axis.x, m_y_axis.x, m_direction.x), vec3(m_x_axis.y, m_y_axis.y, m_direction.y), vec3(m_x_axis.z, m_y_axis.z, m_direction.z));	}
+333: 
+334: float m_rand(float m_n)
+335: 	{
+336: return fract((sin(m_n) * 43758.546875));	}
+337: 
+338: vec3 m_random_direction(float m_seed)
+339: 	{
+340: 		float m_phi=(m_rand(m_seed) * 3.14159265358979);
+341: 		float m_costheta=((m_rand((m_seed + 100.0)) * 2.0) - 1.0);
+342: 		float m_theta=acos(m_costheta);
+343: return vec3((sin(m_theta) * cos(m_phi)), (m_theta * sin(m_phi)), cos(m_theta));	}
+344: 
+345: float m_get_shooting_star(vec3 m_eyedir)
+346: 	{
+347: 		float m_shooting_star=0.0;
+348: 		for (int m_i=0;(m_i < 4);m_i++)
+349: 		{
+350: 					{
+351: 			float m_base_rand=m_rand(float(m_i));
+352: 			float m_time=(time + (m_base_rand * 2.0));
+353: 			float m_duration=(0.5 + m_base_rand);
+354: 			float m_seed=((floor((m_time / m_duration)) * m_duration) + m_base_rand);
+355: 			float m_progress=(mod(m_time, m_duration) / m_duration);
+356: 			float m_rand_value=m_rand((m_seed + 100.0));
+357: 			float m_rand_scale=(m_base_rand * 10.0);
+358: 			float m_a=(m_rand_value * 0.80000001192093);
+359: 			mat3 m_angle=mat3(vec3(cos(m_a), -sin(m_a), 0.0), vec3(sin(m_a), cos(m_a), 0.0), vec3(0.0,0.0,1.0));
+360: 			vec3 m_shooting_dir=((m_direction_to_matrix(m_random_direction(m_seed)) * m_angle) * m_eyedir);
+361: 			vec2 m_shooting_uv=(((m_shooting_dir.xy + vec2(0.0, (m_progress * 0.40000000596046))) * (8.0 + m_rand_scale)) + vec2(0.5,0.5));
+362: 			float m_shooting_mask=(ceil((clamp((m_shooting_uv.x * (1.0 - m_shooting_uv.x)), 0.0, 1.0) * clamp((m_shooting_uv.y * (1.0 - m_shooting_uv.y)), 0.0, 1.0))) * ceil(m_shooting_dir.z));
+363: 			m_shooting_star=clamp((m_shooting_star + (((texture(m_shooting_star_sampler, m_shooting_uv).x * sin((m_progress * 3.14159265358979))) * m_shooting_mask) * m_rand_value)), 0.0, 1.0);
+364: 		}
+365: ;
+366: 		}
+367: return clamp(m_shooting_star, 0.0, 1.0);	}
+368: 
+369: vec3 m_hash(vec3 m_x)
+370: 	{
+371: 		m_x=vec3(dot(m_x, vec3(127.099998474121,311.700012207031,74.6999969482422)), dot(m_x, vec3(269.5,183.300003051758,246.100006103516)), dot(m_x, vec3(113.5,271.899993896484,124.599998474121)));
+372: return fract((sin(m_x) * 43758.546875));	}
+373: 
+374: vec3 m_voronoi(vec3 m_x)
+375: 	{
+376: 		vec3 m_p=floor(m_x);
+377: 		vec3 m_f=fract(m_x);
+378: 		float m_id=0.0;
+379: 		vec2 m_res=vec2(100.0,100.0);
+380: 		for (int m_k=-1;(m_k <= 1);m_k++)
+381: 		{
+382: 			for (int m_j=-1;(m_j <= 1);m_j++)
+383: 			{
+384: 				for (int m_i=-1;(m_i <= 1);m_i++)
+385: 				{
+386: 									{
+387: 					vec3 m_b=vec3(float(m_i), float(m_j), float(m_k));
+388: 					vec3 m_r=((vec3(m_b) - m_f) + m_hash((m_p + m_b)));
+389: 					float m_d=dot(m_r, m_r);
+390: 					if ((m_d < m_res.x))
+391: 					{
+392: 											{
+393: 						m_id=dot((m_p + m_b), vec3(1.0,57.0,113.0));
+394: 						m_res=vec2(m_d, m_res.x);
+395: 					}
+396: ;
+397: 					}
+398: 					else
+399: 					{
+400: 						if ((m_d < m_res.y))
+401: 						{
+402: 													{
+403: 							m_res.y=m_d;
+404: 						}
+405: ;
+406: 						}
+407: 					}
+408: 				}
+409: ;
+410: 				}
+411: 			}
+412: 		}
+413: return vec3(sqrt(m_res), abs(m_id));	}
+414: 
+415: #ifdef USE_CUBEMAP_PASS
+416: #define AT_CUBEMAP_PASS true
+417: #else
+418: #define AT_CUBEMAP_PASS false
+419: #endif
+420: 
+421: #ifdef USE_HALF_RES_PASS
+422: #define AT_HALF_RES_PASS true
+423: #else
+424: #define AT_HALF_RES_PASS false
+425: #endif
+426: 
+427: #ifdef USE_QUARTER_RES_PASS
+428: #define AT_QUARTER_RES_PASS true
+429: #else
+430: #define AT_QUARTER_RES_PASS false
+431: #endif
+432: 
+433: // mat4 is a waste of space, but we don't have an easy way to set a mat3 uniform for now
+434: uniform mat4 orientation;
+435: uniform vec4 projection;
+436: uniform vec3 position;
+437: uniform float time;
+438: uniform float sky_energy_multiplier;
+439: uniform float luminance_multiplier;
+440: 
+441: uniform float fog_aerial_perspective;
+442: uniform vec4 fog_light_color;
+443: uniform float fog_sun_scatter;
+444: uniform bool fog_enabled;
+445: uniform float fog_density;
+446: uniform float fog_sky_affect;
+447: uniform uint directional_light_count;
+448: 
+449: #ifdef USE_MULTIVIEW
+450: layout(std140) uniform MultiviewData { // ubo:11
+451: 	highp mat4 projection_matrix_view[MAX_VIEWS];
+452: 	highp mat4 inv_projection_matrix_view[MAX_VIEWS];
+453: 	highp vec4 eye_offset[MAX_VIEWS];
+454: }
+455: multiview_data;
+456: #endif
+457: 
+458: layout(location = 0) out vec4 frag_color;
+459: 
+460: #ifdef USE_DEBANDING
+461: // https://www.iryoku.com/next-generation-post-processing-in-call-of-duty-advanced-warfare
+462: vec3 interleaved_gradient_noise(vec2 pos) {
+463: 	const vec3 magic = vec3(0.06711056f, 0.00583715f, 52.9829189f);
+464: 	float res = fract(magic.z * fract(dot(pos, magic.xy))) * 2.0 - 1.0;
+465: 	return vec3(res, -res, res) / 255.0;
+466: }
+467: #endif
+468: 
+469: #if !defined(DISABLE_FOG)
+470: vec4 fog_process(vec3 view, vec3 sky_color) {
+471: 	vec3 fog_color = mix(fog_light_color.rgb, sky_color, fog_aerial_perspective);
+472: 
+473: 	if (fog_sun_scatter > 0.001) {
+474: 		vec4 sun_scatter = vec4(0.0);
+475: 		float sun_total = 0.0;
+476: 		for (uint i = 0u; i < directional_light_count; i++) {
+477: 			vec3 light_color = srgb_to_linear(directional_lights.data[i].color_size.xyz) * directional_lights.data[i].direction_energy.w;
+478: 			float light_amount = pow(max(dot(view, directional_lights.data[i].direction_energy.xyz), 0.0), 8.0) * M_PI;
+479: 			fog_color += light_color * light_amount * fog_sun_scatter;
+480: 		}
+481: 	}
+482: 
+483: 	return vec4(fog_color, 1.0);
+484: }
+485: #endif // !DISABLE_FOG
+486: 
+487: // Eberly approximations from https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/.
+488: // input [-1, 1] and output [0, PI]
+489: float acos_approx(float p_x) {
+490: 	float x = abs(p_x);
+491: 	float res = -0.156583f * x + (M_PI / 2.0);
+492: 	res *= sqrt(1.0f - x);
+493: 	return (p_x >= 0.0) ? res : M_PI - res;
+494: }
+495: 
+496: // Based on https://math.stackexchange.com/questions/1098487/atan2-faster-approximation
+497: // but using the Eberly coefficients from https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/.
+498: float atan2_approx(float y, float x) {
+499: 	float a = min(abs(x), abs(y)) / max(abs(x), abs(y));
+500: 	float s = a * a;
+501: 	float poly = 0.0872929f;
+502: 	poly = -0.301895f + poly * s;
+503: 	poly = 1.0f + poly * s;
+504: 	poly = poly * a;
+505: 
+506: 	float r = abs(y) > abs(x) ? (M_PI / 2.0) - poly : poly;
+507: 	r = x < 0.0 ? M_PI - r : r;
+508: 	r = y < 0.0 ? -r : r;
+509: 
+510: 	return r;
+511: }
+512: 
+513: void main() {
+514: 	vec3 cube_normal;
+515: #ifdef USE_MULTIVIEW
+516: 	// In multiview our projection matrices will contain positional and rotational offsets that we need to properly unproject.
+517: 	vec4 unproject = vec4(uv_interp.xy, -1.0, 1.0); // unproject at the far plane
+518: 	vec4 unprojected = multiview_data.inv_projection_matrix_view[ViewIndex] * unproject;
+519: 	cube_normal = unprojected.xyz / unprojected.w;
+520: 
+521: 	// Unproject will give us the position between the eyes, need to re-offset.
+522: 	cube_normal += multiview_data.eye_offset[ViewIndex].xyz;
+523: #else
+524: 	cube_normal.z = -1.0;
+525: 	cube_normal.x = (uv_interp.x + projection.x) / projection.y;
+526: 	cube_normal.y = (-uv_interp.y - projection.z) / projection.w;
+527: #endif
+528: 	cube_normal = mat3(orientation) * cube_normal;
+529: 	cube_normal = normalize(cube_normal);
+530: 
+531: 	vec2 uv = gl_FragCoord.xy; // uv_interp * 0.5 + 0.5;
+532: 
+533: 	vec2 panorama_coords = vec2(atan2_approx(cube_normal.x, -cube_normal.z), acos_approx(cube_normal.y));
+534: 
+535: 	if (panorama_coords.x < 0.0) {
+536: 		panorama_coords.x += M_PI * 2.0;
+537: 	}
+538: 
+539: 	panorama_coords /= vec2(M_PI * 2.0, M_PI);
+540: 
+541: 	vec3 color = vec3(0.0, 0.0, 0.0);
+542: 	float alpha = 1.0; // Only available to subpasses
+543: 	vec4 half_res_color = vec4(1.0);
+544: 	vec4 quarter_res_color = vec4(1.0);
+545: 	vec4 custom_fog = vec4(0.0);
+546: 
+547: #ifdef USE_CUBEMAP_PASS
+548: #ifdef USES_HALF_RES_COLOR
+549: 	half_res_color = texture(samplerCube(half_res, SAMPLER_LINEAR_WITH_MIPMAPS_CLAMP), cube_normal);
+550: #endif
+551: #ifdef USES_QUARTER_RES_COLOR
+552: 	quarter_res_color = texture(samplerCube(quarter_res, SAMPLER_LINEAR_WITH_MIPMAPS_CLAMP), cube_normal);
+553: #endif
+554: #else
+555: #ifdef USES_HALF_RES_COLOR
+556: #ifdef USE_MULTIVIEW
+557: 	half_res_color = textureLod(sampler2DArray(half_res, SAMPLER_LINEAR_CLAMP), vec3(uv, ViewIndex), 0.0);
+558: #else
+559: 	half_res_color = textureLod(sampler2D(half_res, SAMPLER_LINEAR_CLAMP), uv, 0.0);
+560: #endif
+561: #endif
+562: #ifdef USES_QUARTER_RES_COLOR
+563: #ifdef USE_MULTIVIEW
+564: 	quarter_res_color = textureLod(sampler2DArray(quarter_res, SAMPLER_LINEAR_CLAMP), vec3(uv, ViewIndex), 0.0);
+565: #else
+566: 	quarter_res_color = textureLod(sampler2D(quarter_res, SAMPLER_LINEAR_CLAMP), uv, 0.0);
+567: #endif
+568: #endif
+569: #endif
+570: 
+571: 	{
+572: 	{
+573: 		float m_horizon_mask=abs(cube_normal.y);
+574: 		float m_bottom_mask=smoothstep(0.5, 0.44999998807907, panorama_coords.y);
+575: 		vec3 m_dir=(m_direction_to_matrix(directional_lights.data[0].direction_energy.xyz) * cube_normal);
+576: 		vec2 m_astro_uv=((-(m_dir.xy / m_dir.z) * m_astro_scale) + vec2(0.5,0.5));
+577: 		float m_astro_mask=(ceil((clamp((m_astro_uv.x * (1.0 - m_astro_uv.x)), 0.0, 1.0) * clamp((m_astro_uv.y * (1.0 - m_astro_uv.y)), 0.0, 1.0))) * ceil(m_dir.z));
+578: 		vec4 m_astro_color=texture(m_astro_sampler, m_astro_uv);
+579: 		vec3 m_sky_gradient=mix(m_bottom_color.rgb, m_top_color.rgb, clamp(cube_normal.y, 0.0, 1.0));
+580: 		vec3 m_sunset_color=(m_sun_scatter * (1.0 - m_horizon_mask));
+581: 		vec3 m_sky_color=clamp((m_sky_gradient + m_sunset_color), 0.0, 1.0);
+582: 		if (((m_stars_intensity > 0.0) && (m_bottom_mask > 0.0)))
+583: 		{
+584: 					{
+585: 			vec2 m_stars=m_voronoi((cube_normal * 25.0)).xz;
+586: 			m_sky_color+=(smoothstep((0.02500000037253 + (((1.0 + sin((time + m_stars.y))) / 2.0) * 0.05000000074506)), 0.0, m_stars.x) * m_stars_intensity);
+587: 		}
+588: ;
+589: 		}
+590: 		if ((m_shooting_stars_intensity > 0.0))
+591: 		{
+592: 					{
+593: 			m_sky_color+=((m_get_shooting_star(cube_normal) * m_shooting_stars_intensity) * m_shooting_star_tint);
+594: 		}
+595: ;
+596: 		}
+597: 		m_sky_color=mix(m_sky_color, ((m_astro_color.rgb * m_astro_intensity) * m_astro_tint), ((m_astro_color.a * m_astro_mask) * m_bottom_mask));
+598: 		if ((m_high_clouds_density > 0.0))
+599: 		{
+600: 					{
+601: 			vec2 m_high_clouds_uv=(((cube_normal.xz / clamp(cube_normal.y, 0.0, 1.0)) * 0.25) + (time * 0.0010000000475));
+602: 			float m_high_clouds_mask=texture(m_high_clouds_sampler, m_high_clouds_uv).x;
+603: 			m_sky_color=mix(m_sky_color, m_clouds_light_color, (((smoothstep(0.0, 1.0, m_high_clouds_mask) * m_horizon_mask) * m_bottom_mask) * m_high_clouds_density));
+604: 		}
+605: ;
+606: 		}
+607: 		if (AT_HALF_RES_PASS)
+608: 		{
+609: 					{
+610: 			vec3 m_clouds_direction=vec3((cube_normal.xz / clamp(cube_normal.y, 0.0, 1.0)), 1.0);
+611: 			vec2 m_clouds=((cube_normal.y > 0.0)?m_cloud_ray_march(m_clouds_direction, directional_lights.data[0].direction_energy.xyz):vec2(0.0,0.0));
+612: 			color=mix(m_bottom_color, m_clouds_light_color, exp((-m_clouds.y * m_clouds_shadow_intensity)));
+613: 			alpha=(1.0 - exp((((-m_clouds.x * m_horizon_mask) * m_bottom_mask) * 10.0)));
+614: 		}
+615: ;
+616: 		}
+617: 		else
+618: 		{
+619: 					{
+620: 			color.rgb=mix(m_sky_color, half_res_color.rgb, half_res_color.a);
+621: 		}
+622: ;
+623: 		}
+624: 	}
+625: 	}
+626: 
+627: 	color *= sky_energy_multiplier;
+628: 
+629: 	// Convert to Linear for tonemapping so color matches scene shader better
+630: 	color = srgb_to_linear(color);
+631: 
+63ERROR: SkyShaderGLES3: Fragment shader compilation failed:
+0:283(15): error: `time' undeclared
+0:283(15): error: operands to arithmetic operators must be numeric
+0:284(21): error: `time' undeclared
+0:284(21): error: operands to arithmetic operators must be numeric
+0:285(67): warning: `m_t_o_small' used uninitialized
+0:286(65): warning: `m_t_o' used uninitialized
+0:352(16): error: `time' undeclared
+0:352(16): error: operands to arithmetic operators must be numeric
+0:354(24): warning: `m_time' used uninitialized
+0:355(24): warning: `m_time' used uninitialized
+0:549(27): error: cannot construct opaque type `samplerCube'
+0:549(19): error: no matching function for call to `texture(error, vec3)'; candidates are:
+0:549(19): error:    vec4 texture(sampler1D, float)
+0:549(19): error:    ivec4 texture(isampler1D, float)
+0:549(19): error:    uvec4 texture(usampler1D, float)
+0:549(19): error:    vec4 texture(sampler2D, vec2)
+0:549(19): error:    ivec4 texture(isampler2D, vec2)
+0:549(19): error:    uvec4 texture(usampler2D, vec2)
+0:549(19): error:    vec4 texture(sampler3D, vec3)
+0:549(19): error:    ivec4 texture(isampler3D, vec3)
+0:549(19): error:    uvec4 texture(usampler3D, vec3)
+0:549(19): error:    vec4 texture(samplerCube, vec3)
+0:549(19): error:    ivec4 texture(isamplerCube, vec3)
+0:549(19): error:    uvec4 texture(usamplerCube, vec3)
+0:549(19): error:    float texture(sampler1DShadow, vec3)
+0:549(19): error:    float texture(sampler2DShadow, vec3)
+0:549(19): error:    float texture(samplerCubeShadow, vec4)
+0:549(19): error:    vec4 texture(sampler1DArray, vec2)
+0:549(19): error:    ivec4 texture(isampler1DArray, vec2)
+0:549(19): error:    uvec4 texture(usampler1DArray, vec2)
+0:549(19): error:    vec4 texture(sampler2DArray, vec3)
+0:549(19): error:    ivec4 texture(isampler2DArray, vec3)
+0:549(19): error:    uvec4 texture(usampler2DArray, vec3)
+0:549(19): error:    float texture(sampler1DArrayShadow, vec3)
+0:549(19): error:    float texture(sampler2DArrayShadow, vec4)
+0:549(19): error:    vec4 texture(sampler2DRect, vec2)
+0:549(19): error:    ivec4 texture(isampler2DRect, vec2)
+0:549(19): error:    uvec4 texture(usampler2DRect, vec2)
+0:549(19): error:    float texture(sampler2DRectShadow, vec3)
+0:549(19): error:    vec4 texture(sampler1D, float, float)
+0:549(19): error:    ivec4 texture(isampler1D, float, float)
+0:549(19): error:    uvec4 texture(usampler1D, float, float)
+0:549(19): error:    vec4 texture(sampler2D, vec2, float)
+0:549(19): error:    ivec4 texture(isampler2D, vec2, float)
+0:549(19): error:    uvec4 texture(usampler2D, vec2, float)
+0:549(19): error:    vec4 texture(sampler3D, vec3, float)
+0:549(19): error:    ivec4 texture(isampler3D, vec3, float)
+0:549(19): error:    uvec4 texture(usampler3D, vec3, float)
+0:549(19): error:    vec4 texture(samplerCube, vec3, float)
+0:549(19): error:    ivec4 texture(isamplerCube, vec3, float)
+0:549(19): error:    uvec4 texture(usamplerCube, vec3, float)
+0:549(19): error:    float texture(sampler1DShadow, vec3, float)
+0:549(19): error:    float texture(sampler2DShadow, vec3, float)
+0:549(19): error:    float texture(samplerCubeShadow, vec4, float)
+0:549(19): error:    vec4 texture(sampler1DArray, vec2, float)
+0:549(19): error:    ivec4 texture(isampler1DArray, vec2, float)
+0:549(19): error:    uvec4 texture(usampler1DArray, vec2, float)
+0:549(19): error:    vec4 texture(sampler2DArray, vec3, float)
+0:549(19): error:    ivec4 texture(isampler2DArray, vec3, float)
+0:549(19): error:    uvec4 texture(usampler2DArray, vec3, float)
+0:549(19): error:    float texture(sampler1DArrayShadow, vec3, float)
+
+   at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:259)
+ERROR: Method/function failed.
+   at: _compile_specialization (drivers/gles3/shader_gles3.cpp:401)
+WARNING: shader failed to compile, unable to bind shader.
+     at: _version_bind_shader (./drivers/gles3/shader_gles3.h:217)
+2: #if !defined(DISABLE_FOG) && !defined(USE_CUBEMAP_PASS)
+633: 
+634: 	// Draw "fixed" fog before volumetric fog to ensure volumetric fog can appear in front of the sky.
+635: 	if (fog_enabled) {
+636: 		vec4 fog = fog_process(cube_normal, color.rgb);
+637: 		color.rgb = mix(color.rgb, fog.rgb, fog.a * fog_sky_affect);
+638: 	}
+639: 
+640: 	if (custom_fog.a > 0.0) {
+641: 		color.rgb = mix(color.rgb, custom_fog.rgb, custom_fog.a);
+642: 	}
+643: 
+644: #endif // DISABLE_FOG
+645: 
+646: 	color *= exposure;
+647: #ifdef APPLY_TONEMAPPING
+648: 	color = apply_tonemapping(color, white);
+649: #endif
+650: 	color = linear_to_srgb(color);
+651: 
+652: 	frag_color.rgb = color * luminance_multiplier;
+653: 	frag_color.a = alpha;
+654: 
+655: #ifdef USE_DEBANDING
+656: 	frag_color.rgb += interleaved_gradient_noise(gl_FragCoord.xy) * sky_energy_multiplier * luminance_multiplier;
+657: #endif
+658: }
+659: 
+660: 
+1: #version 330
+2: #define USE_GLES_OVER_GL
+3: #define USE_HALF2FLOAT
+4: #define USE_INVERTED_Y
+5: #define MATERIAL_UNIFORMS_USED
+6: #define SKY_CODE_USED
+7: 
+8: #define MAX_GLOBAL_SHADER_UNIFORMS 256
+9: 
+10: #define MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS 4
+11: 
+12: 
+13: #define USES_HALF_RES_COLOR
+14: 
+15: #define samplerExternalOES sampler2D
+16: #ifdef USE_MULTIVIEW
+17: #if defined(GL_OVR_multiview2)
+18: #extension GL_OVR_multiview2 : require
+19: #elif defined(GL_OVR_multiview)
+20: #extension GL_OVR_multiview : require
+21: #endif
+22: #define ViewIndex gl_ViewID_OVR
+23: #define MAX_VIEWS 2
+24: #else
+25: #define ViewIndex uint(0)
+26: #define MAX_VIEWS 1
+27: #endif
+28: precision highp float;
+29: precision highp int;
+30: 
+31: #define M_PI 3.14159265359
+32: 
+33: layout(std140) uniform TonemapData { //ubo:0
+34: 	float exposure;
+35: 	float white;
+36: 	int tonemapper;
+37: 	int pad;
+38: 
+39: 	int pad2;
+40: 	float brightness;
+41: 	float contrast;
+42: 	float saturation;
+43: };
+44: 
+45: // This expects 0-1 range input.
+46: vec3 linear_to_srgb(vec3 color) {
+47: 	//color = clamp(color, vec3(0.0), vec3(1.0));
+48: 	//const vec3 a = vec3(0.055f);
+49: 	//return mix((vec3(1.0f) + a) * pow(color.rgb, vec3(1.0f / 2.4f)) - a, 12.92f * color.rgb, lessThan(color.rgb, vec3(0.0031308f)));
+50: 	// Approximation from http://chilliant.blogspot.com/2012/08/srgb-approximations-for-hlsl.html
+51: 	return max(vec3(1.055) * pow(color, vec3(0.416666667)) - vec3(0.055), vec3(0.0));
+52: }
+53: 
+54: // This expects 0-1 range input, outside that range it behaves poorly.
+55: vec3 srgb_to_linear(vec3 color) {
+56: 	// Approximation from http://chilliant.blogspot.com/2012/08/srgb-approximations-for-hlsl.html
+57: 	return color * (color * (color * 0.305306011 + 0.682171111) + 0.012522878);
+58: }
+59: 
+60: #ifdef APPLY_TONEMAPPING
+61: 
+62: // Based on Reinhard's extended formula, see equation 4 in https://doi.org/cjbgrt
+63: vec3 tonemap_reinhard(vec3 color, float p_white) {
+64: 	float white_squared = p_white * p_white;
+65: 	vec3 white_squared_color = white_squared * color;
+66: 	// Equivalent to color * (1 + color / white_squared) / (1 + color)
+67: 	return (white_squared_color + color * color) / (white_squared_color + white_squared);
+68: }
+69: 
+70: vec3 tonemap_filmic(vec3 color, float p_white) {
+71: 	// exposure bias: input scale (color *= bias, white *= bias) to make the brightness consistent with other tonemappers
+72: 	// also useful to scale the input to the range that the tonemapper is designed for (some require very high input values)
+73: 	// has no effect on the curve's general shape or visual properties
+74: 	const float exposure_bias = 2.0f;
+75: 	const float A = 0.22f * exposure_bias * exposure_bias; // bias baked into constants for performance
+76: 	const float B = 0.30f * exposure_bias;
+77: 	const float C = 0.10f;
+78: 	const float D = 0.20f;
+79: 	const float E = 0.01f;
+80: 	const float F = 0.30f;
+81: 
+82: 	vec3 color_tonemapped = ((color * (A * color + C * B) + D * E) / (color * (A * color + B) + D * F)) - E / F;
+83: 	float p_white_tonemapped = ((p_white * (A * p_white + C * B) + D * E) / (p_white * (A * p_white + B) + D * F)) - E / F;
+84: 
+85: 	return color_tonemapped / p_white_tonemapped;
+86: }
+87: 
+88: // Adapted from https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl
+89: // (MIT License).
+90: vec3 tonemap_aces(vec3 color, float p_white) {
+91: 	const float exposure_bias = 1.8f;
+92: 	const float A = 0.0245786f;
+93: 	const float B = 0.000090537f;
+94: 	const float C = 0.983729f;
+95: 	const float D = 0.432951f;
+96: 	const float E = 0.238081f;
+97: 
+98: 	// Exposure bias baked into transform to save shader instructions. Equivalent to `color *= exposure_bias`
+99: 	const mat3 rgb_to_rrt = mat3(
+100: 			vec3(0.59719f * exposure_bias, 0.35458f * exposure_bias, 0.04823f * exposure_bias),
+101: 			vec3(0.07600f * exposure_bias, 0.90834f * exposure_bias, 0.01566f * exposure_bias),
+102: 			vec3(0.02840f * exposure_bias, 0.13383f * exposure_bias, 0.83777f * exposure_bias));
+103: 
+104: 	const mat3 odt_to_rgb = mat3(
+105: 			vec3(1.60475f, -0.53108f, -0.07367f),
+106: 			vec3(-0.10208f, 1.10813f, -0.00605f),
+107: 			vec3(-0.00327f, -0.07276f, 1.07602f));
+108: 
+109: 	color *= rgb_to_rrt;
+110: 	vec3 color_tonemapped = (color * (color + A) - B) / (color * (C * color + D) + E);
+111: 	color_tonemapped *= odt_to_rgb;
+112: 
+113: 	p_white *= exposure_bias;
+114: 	float p_white_tonemapped = (p_white * (p_white + A) - B) / (p_white * (C * p_white + D) + E);
+115: 
+116: 	return color_tonemapped / p_white_tonemapped;
+117: }
+118: 
+119: // Polynomial approximation of EaryChow's AgX sigmoid curve.
+120: // x must be within the range [0.0, 1.0]
+121: vec3 agx_contrast_approx(vec3 x) {
+122: 	// Generated with Excel trendline
+123: 	// Input data: Generated using python sigmoid with EaryChow's configuration and 57 steps
+124: 	// Additional padding values were added to give correct intersections at 0.0 and 1.0
+125: 	// 6th order, intercept of 0.0 to remove an operation and ensure intersection at 0.0
+126: 	vec3 x2 = x * x;
+127: 	vec3 x4 = x2 * x2;
+128: 	return 0.021 * x + 4.0111 * x2 - 25.682 * x2 * x + 70.359 * x4 - 74.778 * x4 * x + 27.069 * x4 * x2;
+129: }
+130: 
+131: // This is an approximation and simplification of EaryChow's AgX implementation that is used by Blender.
+132: // This code is based off of the script that generates the AgX_Base_sRGB.cube LUT that Blender uses.
+133: // Source: https://github.com/EaryChow/AgX_LUT_Gen/blob/main/AgXBasesRGB.py
+134: vec3 tonemap_agx(vec3 color) {
+135: 	// Combined linear sRGB to linear Rec 2020 and Blender AgX inset matrices:
+136: 	const mat3 srgb_to_rec2020_agx_inset_matrix = mat3(
+137: 			0.54490813676363087053, 0.14044005884001287035, 0.088827411851915368603,
+138: 			0.37377945959812267119, 0.75410959864013760045, 0.17887712465043811023,
+139: 			0.081384976686407536266, 0.10543358536857773485, 0.73224999956948382528);
+140: 
+141: 	// Combined inverse AgX outset matrix and linear Rec 2020 to linear sRGB matrices.
+142: 	const mat3 agx_outset_rec2020_to_srgb_matrix = mat3(
+143: 			1.9645509602733325934, -0.29932243390911083839, -0.16436833806080403409,
+144: 			-0.85585845117807513559, 1.3264510741502356555, -0.23822464068860595117,
+145: 			-0.10886710826831608324, -0.027084020983874825605, 1.402665347143271889);
+146: 
+147: 	// LOG2_MIN      = -10.0
+148: 	// LOG2_MAX      =  +6.5
+149: 	// MIDDLE_GRAY   =  0.18
+150: 	const float min_ev = -12.4739311883324; // log2(pow(2, LOG2_MIN) * MIDDLE_GRAY)
+151: 	const float max_ev = 4.02606881166759; // log2(pow(2, LOG2_MAX) * MIDDLE_GRAY)
+152: 
+153: 	// Large negative values in one channel and large positive values in other
+154: 	// channels can result in a colour that appears darker and more saturated than
+155: 	// desired after passing it through the inset matrix. For this reason, it is
+156: 	// best to prevent negative input values.
+157: 	// This is done before the Rec. 2020 transform to allow the Rec. 2020
+158: 	// transform to be combined with the AgX inset matrix. This results in a loss
+159: 	// of color information that could be correctly interpreted within the
+160: 	// Rec. 2020 color space as positive RGB values, but it is less common for Godot
+161: 	// to provide this function with negative sRGB values and therefore not worth
+162: 	// the performance cost of an additional matrix multiplication.
+163: 	// A value of 2e-10 intentionally introduces insignificant error to prevent
+164: 	// log2(0.0) after the inset matrix is applied; color will be >= 1e-10 after
+165: 	// the matrix transform.
+166: 	color = max(color, 2e-10);
+167: 
+168: 	// Do AGX in rec2020 to match Blender and then apply inset matrix.
+169: 	color = srgb_to_rec2020_agx_inset_matrix * color;
+170: 
+171: 	// Log2 space encoding.
+172: 	// Must be clamped because agx_contrast_approx may not work
+173: 	// well with values outside of the range [0.0, 1.0]
+174: 	color = clamp(log2(color), min_ev, max_ev);
+175: 	color = (color - min_ev) / (max_ev - min_ev);
+176: 
+177: 	// Apply sigmoid function approximation.
+178: 	color = agx_contrast_approx(color);
+179: 
+180: 	// Convert back to linear before applying outset matrix.
+181: 	color = pow(color, vec3(2.4));
+182: 
+183: 	// Apply outset to make the result more chroma-laden and then go back to linear sRGB.
+184: 	color = agx_outset_rec2020_to_srgb_matrix * color;
+185: 
+186: 	// Blender's lusRGB.compensate_low_side is too complex for this shader, so
+187: 	// simply return the color, even if it has negative components. These negative
+188: 	// components may be useful for subsequent color adjustments.
+189: 	return color;
+190: }
+191: 
+192: #define TONEMAPPER_LINEAR 0
+193: #define TONEMAPPER_REINHARD 1
+194: #define TONEMAPPER_FILMIC 2
+195: #define TONEMAPPER_ACES 3
+196: #define TONEMAPPER_AGX 4
+197: 
+198: vec3 apply_tonemapping(vec3 color, float p_white) { // inputs are LINEAR
+199: 	// Ensure color values passed to tonemappers are positive.
+200: 	// They can be negative in the case of negative lights, which leads to undesired behavior.
+201: 	if (tonemapper == TONEMAPPER_LINEAR) {
+202: 		return color;
+203: 	} else if (tonemapper == TONEMAPPER_REINHARD) {
+204: 		return tonemap_reinhard(max(vec3(0.0f), color), p_white);
+205: 	} else if (tonemapper == TONEMAPPER_FILMIC) {
+206: 		return tonemap_filmic(max(vec3(0.0f), color), p_white);
+207: 	} else if (tonemapper == TONEMAPPER_ACES) {
+208: 		return tonemap_aces(max(vec3(0.0f), color), p_white);
+209: 	} else { // TONEMAPPER_AGX
+210: 		return tonemap_agx(color);
+211: 	}
+212: }
+213: 
+214: #endif // APPLY_TONEMAPPING
+215: 
+216: in vec2 uv_interp;
+217: 
+218: /* clang-format on */
+219: 
+220: uniform samplerCube radiance; //texunit:-1
+221: #ifdef USE_CUBEMAP_PASS
+222: uniform samplerCube half_res; //texunit:-2
+223: uniform samplerCube quarter_res; //texunit:-3
+224: #elif defined(USE_MULTIVIEW)
+225: uniform sampler2DArray half_res; //texunit:-2
+226: uniform sampler2DArray quarter_res; //texunit:-3
+227: #else
+228: uniform sampler2D half_res; //texunit:-2
+229: uniform sampler2D quarter_res; //texunit:-3
+230: #endif
+231: 
+232: layout(std140) uniform GlobalShaderUniformData { //ubo:1
+233: 	vec4 global_shader_uniforms[MAX_GLOBAL_SHADER_UNIFORMS];
+234: };
+235: 
+236: struct DirectionalLightData {
+237: 	vec4 direction_energy;
+238: 	vec4 color_size;
+239: 	bool enabled;
+240: };
+241: 
+242: layout(std140) uniform DirectionalLights { //ubo:4
+243: 	DirectionalLightData data[MAX_DIRECTIONAL_LIGHT_DATA_STRUCTS];
+244: }
+245: directional_lights;
+246: 
+247: /* clang-format off */
+248: 
+249: #ifdef MATERIAL_UNIFORMS_USED
+250: layout(std140) uniform MaterialUniforms{ //ubo:3
+251: 
+252: int m_clouds_samples;
+253: int m_shadow_sample;
+254: highp float m_clouds_density;
+255: highp float m_clouds_scale;
+256: highp float m_clouds_smoothness;
+257: highp vec3 m_clouds_light_color;
+258: highp float m_clouds_shadow_intensity;
+259: highp float m_high_clouds_density;
+260: highp vec3 m_top_color;
+261: highp vec3 m_bottom_color;
+262: highp vec3 m_sun_scatter;
+263: highp vec3 m_astro_tint;
+264: highp float m_astro_scale;
+265: highp float m_astro_intensity;
+266: highp float m_stars_intensity;
+267: highp float m_shooting_stars_intensity;
+268: highp vec3 m_shooting_star_tint;
+269: 
+270: };
+271: #endif
+272: /* clang-format on */
+273: uniform highp sampler2D m_astro_sampler;
+274: uniform highp sampler2D m_cloud_curves;
+275: uniform highp sampler2D m_cloud_noise_sampler;
+276: uniform highp sampler2D m_cloud_shape_sampler;
+277: uniform highp sampler2D m_high_clouds_sampler;
+278: uniform highp sampler2D m_shooting_star_sampler;
+279: 
+280: float m_cloud_density(vec3 m_p, float m_progress)
+281: 	{
+282: 		float m_t_o=(time * 0.0010000000475);
+283: 		float m_t_o_small=(time * -0.00499999988824);
+284: 		float m_noise=((texture(m_cloud_noise_sampler, ((m_p.xy * 4.0) + m_t_o_small)).x * 0.10000000149012) + 0.89999997615814);
+285: 		float m_clouds_shape=texture(m_cloud_shape_sampler, ((m_p.xy + m_t_o) * m_clouds_scale)).x;
+286: 		float m_height_curve=texture(m_cloud_curves, vec2(m_progress, 0.0)).x;
+287: 		float m_base_density=(1.0 - m_clouds_density);
+288: 		float m_density=smoothstep((m_base_density - m_clouds_smoothness), (m_base_density + m_clouds_smoothness), ((m_clouds_shape * m_noise) * m_height_curve));
+289: return m_density;	}
+290: 
+291: vec2 m_cloud_ray_march(vec3 m_direction, vec3 m_sun_direction)
+292: 	{
+293: 		float m_density=0.0;
+294: 		float m_light=0.0;
+295: 		float m_height=0.02999999932945;
+296: 		vec3 m_sample_point=vec3(0.0,0.0,2.0);
+297: 		int m_loop_offset=(m_clouds_samples * 3);
+298: 		for (int m_i=m_loop_offset;(m_i < (m_clouds_samples + m_loop_offset));m_i++)
+299: 		{
+300: 					{
+301: 			float m_progress=(float(m_i) / float(m_clouds_samples));
+302: 			m_sample_point=((m_direction * m_height) * m_progress);
+303: 			float m_point_density=m_cloud_density(m_sample_point, m_progress);
+304: 			if ((m_point_density > 0.0))
+305: 			{
+306: 							{
+307: 				m_density+=m_point_density;
+308: 				float m_point_light=0.0;
+309: 				for (int m_f=0;(m_f < m_shadow_sample);m_f++)
+310: 				{
+311: 									{
+312: 					float m_shadow_progress=(float(m_f) / float(m_shadow_sample));
+313: 					vec3 m_shadow_offset=((m_sun_direction * m_height) * m_shadow_progress);
+314: 					m_point_light+=m_cloud_density((m_sample_point + m_shadow_offset), m_progress);
+315: 				}
+316: ;
+317: 				}
+318: 				m_light+=(m_point_light * min((m_point_density * 10.0), 1.0));
+319: 			}
+320: ;
+321: 			}
+322: 		}
+323: ;
+324: 		}
+325: return vec2(clamp(m_density, 0.0, 1.0), (m_light / float((m_shadow_sample * m_clouds_samples))));	}
+326: 
+327: mat3 m_direction_to_matrix(vec3 m_direction)
+328: 	{
+329: 		vec3 m_x_axis=normalize(cross(vec3(0.0,1.0,0.0), m_direction));
+330: 		vec3 m_y_axis=normalize(cross(m_direction, m_x_axis));
+331: return mat3(vec3(m_x_axis.x, m_y_axis.x, m_direction.x), vec3(m_x_axis.y, m_y_axis.y, m_direction.y), vec3(m_x_axis.z, m_y_axis.z, m_direction.z));	}
+332: 
+333: float m_rand(float m_n)
+334: 	{
+335: return fract((sin(m_n) * 43758.546875));	}
+336: 
+337: vec3 m_random_direction(float m_seed)
+338: 	{
+339: 		float m_phi=(m_rand(m_seed) * 3.14159265358979);
+340: 		float m_costheta=((m_rand((m_seed + 100.0)) * 2.0) - 1.0);
+341: 		float m_theta=acos(m_costheta);
+342: return vec3((sin(m_theta) * cos(m_phi)), (m_theta * sin(m_phi)), cos(m_theta));	}
+343: 
+344: float m_get_shooting_star(vec3 m_eyedir)
+345: 	{
+346: 		float m_shooting_star=0.0;
+347: 		for (int m_i=0;(m_i < 4);m_i++)
+348: 		{
+349: 					{
+350: 			float m_base_rand=m_rand(float(m_i));
+351: 			float m_time=(time + (m_base_rand * 2.0));
+352: 			float m_duration=(0.5 + m_base_rand);
+353: 			float m_seed=((floor((m_time / m_duration)) * m_duration) + m_base_rand);
+354: 			float m_progress=(mod(m_time, m_duration) / m_duration);
+355: 			float m_rand_value=m_rand((m_seed + 100.0));
+356: 			float m_rand_scale=(m_base_rand * 10.0);
+357: 			float m_a=(m_rand_value * 0.80000001192093);
+358: 			mat3 m_angle=mat3(vec3(cos(m_a), -sin(m_a), 0.0), vec3(sin(m_a), cos(m_a), 0.0), vec3(0.0,0.0,1.0));
+359: 			vec3 m_shooting_dir=((m_direction_to_matrix(m_random_direction(m_seed)) * m_angle) * m_eyedir);
+360: 			vec2 m_shooting_uv=(((m_shooting_dir.xy + vec2(0.0, (m_progress * 0.40000000596046))) * (8.0 + m_rand_scale)) + vec2(0.5,0.5));
+361: 			float m_shooting_mask=(ceil((clamp((m_shooting_uv.x * (1.0 - m_shooting_uv.x)), 0.0, 1.0) * clamp((m_shooting_uv.y * (1.0 - m_shooting_uv.y)), 0.0, 1.0))) * ceil(m_shooting_dir.z));
+362: 			m_shooting_star=clamp((m_shooting_star + (((texture(m_shooting_star_sampler, m_shooting_uv).x * sin((m_progress * 3.14159265358979))) * m_shooting_mask) * m_rand_value)), 0.0, 1.0);
+363: 		}
+364: ;
+365: 		}
+366: return clamp(m_shooting_star, 0.0, 1.0);	}
+367: 
+368: vec3 m_hash(vec3 m_x)
+369: 	{
+370: 		m_x=vec3(dot(m_x, vec3(127.099998474121,311.700012207031,74.6999969482422)), dot(m_x, vec3(269.5,183.300003051758,246.100006103516)), dot(m_x, vec3(113.5,271.899993896484,124.599998474121)));
+371: return fract((sin(m_x) * 43758.546875));	}
+372: 
+373: vec3 m_voronoi(vec3 m_x)
+374: 	{
+375: 		vec3 m_p=floor(m_x);
+376: 		vec3 m_f=fract(m_x);
+377: 		float m_id=0.0;
+378: 		vec2 m_res=vec2(100.0,100.0);
+379: 		for (int m_k=-1;(m_k <= 1);m_k++)
+380: 		{
+381: 			for (int m_j=-1;(m_j <= 1);m_j++)
+382: 			{
+383: 				for (int m_i=-1;(m_i <= 1);m_i++)
+384: 				{
+385: 									{
+386: 					vec3 m_b=vec3(float(m_i), float(m_j), float(m_k));
+387: 					vec3 m_r=((vec3(m_b) - m_f) + m_hash((m_p + m_b)));
+388: 					float m_d=dot(m_r, m_r);
+389: 					if ((m_d < m_res.x))
+390: 					{
+391: 											{
+392: 						m_id=dot((m_p + m_b), vec3(1.0,57.0,113.0));
+393: 						m_res=vec2(m_d, m_res.x);
+394: 					}
+395: ;
+396: 					}
+397: 					else
+398: 					{
+399: 						if ((m_d < m_res.y))
+400: 						{
+401: 													{
+402: 							m_res.y=m_d;
+403: 						}
+404: ;
+405: 						}
+406: 					}
+407: 				}
+408: ;
+409: 				}
+410: 			}
+411: 		}
+412: return vec3(sqrt(m_res), abs(m_id));	}
+413: 
+414: #ifdef USE_CUBEMAP_PASS
+415: #define AT_CUBEMAP_PASS true
+416: #else
+417: #define AT_CUBEMAP_PASS false
+418: #endif
+419: 
+420: #ifdef USE_HALF_RES_PASS
+421: #define AT_HALF_RES_PASS true
+422: #else
+423: #define AT_HALF_RES_PASS false
+424: #endif
+425: 
+426: #ifdef USE_QUARTER_RES_PASS
+427: #define AT_QUARTER_RES_PASS true
+428: #else
+429: #define AT_QUARTER_RES_PASS false
+430: #endif
+431: 
+432: // mat4 is a waste of space, but we don't have an easy way to set a mat3 uniform for now
+433: uniform mat4 orientation;
+434: uniform vec4 projection;
+435: uniform vec3 position;
+436: uniform float time;
+437: uniform float sky_energy_multiplier;
+438: uniform float luminance_multiplier;
+439: 
+440: uniform float fog_aerial_perspective;
+441: uniform vec4 fog_light_color;
+442: uniform float fog_sun_scatter;
+443: uniform bool fog_enabled;
+444: uniform float fog_density;
+445: uniform float fog_sky_affect;
+446: uniform uint directional_light_count;
+447: 
+448: #ifdef USE_MULTIVIEW
+449: layout(std140) uniform MultiviewData { // ubo:11
+450: 	highp mat4 projection_matrix_view[MAX_VIEWS];
+451: 	highp mat4 inv_projection_matrix_view[MAX_VIEWS];
+452: 	highp vec4 eye_offset[MAX_VIEWS];
+453: }
+454: multiview_data;
+455: #endif
+456: 
+457: layout(location = 0) out vec4 frag_color;
+458: 
+459: #ifdef USE_DEBANDING
+460: // https://www.iryoku.com/next-generation-post-processing-in-call-of-duty-advanced-warfare
+461: vec3 interleaved_gradient_noise(vec2 pos) {
+462: 	const vec3 magic = vec3(0.06711056f, 0.00583715f, 52.9829189f);
+463: 	float res = fract(magic.z * fract(dot(pos, magic.xy))) * 2.0 - 1.0;
+464: 	return vec3(res, -res, res) / 255.0;
+465: }
+466: #endif
+467: 
+468: #if !defined(DISABLE_FOG)
+469: vec4 fog_process(vec3 view, vec3 sky_color) {
+470: 	vec3 fog_color = mix(fog_light_color.rgb, sky_color, fog_aerial_perspective);
+471: 
+472: 	if (fog_sun_scatter > 0.001) {
+473: 		vec4 sun_scatter = vec4(0.0);
+474: 		float sun_total = 0.0;
+475: 		for (uint i = 0u; i < directional_light_count; i++) {
+476: 			vec3 light_color = srgb_to_linear(directional_lights.data[i].color_size.xyz) * directional_lights.data[i].direction_energy.w;
+477: 			float light_amount = pow(max(dot(view, directional_lights.data[i].direction_energy.xyz), 0.0), 8.0) * M_PI;
+478: 			fog_color += light_color * light_amount * fog_sun_scatter;
+479: 		}
+480: 	}
+481: 
+482: 	return vec4(fog_color, 1.0);
+483: }
+484: #endif // !DISABLE_FOG
+485: 
+486: // Eberly approximations from https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/.
+487: // input [-1, 1] and output [0, PI]
+488: float acos_approx(float p_x) {
+489: 	float x = abs(p_x);
+490: 	float res = -0.156583f * x + (M_PI / 2.0);
+491: 	res *= sqrt(1.0f - x);
+492: 	return (p_x >= 0.0) ? res : M_PI - res;
+493: }
+494: 
+495: // Based on https://math.stackexchange.com/questions/1098487/atan2-faster-approximation
+496: // but using the Eberly coefficients from https://seblagarde.wordpress.com/2014/12/01/inverse-trigonometric-functions-gpu-optimization-for-amd-gcn-architecture/.
+497: float atan2_approx(float y, float x) {
+498: 	float a = min(abs(x), abs(y)) / max(abs(x), abs(y));
+499: 	float s = a * a;
+500: 	float poly = 0.0872929f;
+501: 	poly = -0.301895f + poly * s;
+502: 	poly = 1.0f + poly * s;
+503: 	poly = poly * a;
+504: 
+505: 	float r = abs(y) > abs(x) ? (M_PI / 2.0) - poly : poly;
+506: 	r = x < 0.0 ? M_PI - r : r;
+507: 	r = y < 0.0 ? -r : r;
+508: 
+509: 	return r;
+510: }
+511: 
+512: void main() {
+513: 	vec3 cube_normal;
+514: #ifdef USE_MULTIVIEW
+515: 	// In multiview our projection matrices will contain positional and rotational offsets that we need to properly unproject.
+516: 	vec4 unproject = vec4(uv_interp.xy, -1.0, 1.0); // unproject at the far plane
+517: 	vec4 unprojected = multiview_data.inv_projection_matrix_view[ViewIndex] * unproject;
+518: 	cube_normal = unprojected.xyz / unprojected.w;
+519: 
+520: 	// Unproject will give us the position between the eyes, need to re-offset.
+521: 	cube_normal += multiview_data.eye_offset[ViewIndex].xyz;
+522: #else
+523: 	cube_normal.z = -1.0;
+524: 	cube_normal.x = (uv_interp.x + projection.x) / projection.y;
+525: 	cube_normal.y = (-uv_interp.y - projection.z) / projection.w;
+526: #endif
+527: 	cube_normal = mat3(orientation) * cube_normal;
+528: 	cube_normal = normalize(cube_normal);
+529: 
+530: 	vec2 uv = gl_FragCoord.xy; // uv_interp * 0.5 + 0.5;
+531: 
+532: 	vec2 panorama_coords = vec2(atan2_approx(cube_normal.x, -cube_normal.z), acos_approx(cube_normal.y));
+533: 
+534: 	if (panorama_coords.x < 0.0) {
+535: 		panorama_coords.x += M_PI * 2.0;
+536: 	}
+537: 
+538: 	panorama_coords /= vec2(M_PI * 2.0, M_PI);
+539: 
+540: 	vec3 color = vec3(0.0, 0.0, 0.0);
+541: 	float alpha = 1.0; // Only available to subpasses
+542: 	vec4 half_res_color = vec4(1.0);
+543: 	vec4 quarter_res_color = vec4(1.0);
+544: 	vec4 custom_fog = vec4(0.0);
+545: 
+546: #ifdef USE_CUBEMAP_PASS
+547: #ifdef USES_HALF_RES_COLOR
+548: 	half_res_color = texture(samplerCube(half_res, SAMPLER_LINEAR_WITH_MIPMAPS_CLAMP), cube_normal);
+549: #endif
+550: #ifdef USES_QUARTER_RES_COLOR
+551: 	quarter_res_color = texture(samplerCube(quarter_res, SAMPLER_LINEAR_WITH_MIPMAPS_CLAMP), cube_normal);
+552: #endif
+553: #else
+554: #ifdef USES_HALF_RES_COLOR
+555: #ifdef USE_MULTIVIEW
+556: 	half_res_color = textureLod(sampler2DArray(half_res, SAMPLER_LINEAR_CLAMP), vec3(uv, ViewIndex), 0.0);
+557: #else
+558: 	half_res_color = textureLod(sampler2D(half_res, SAMPLER_LINEAR_CLAMP), uv, 0.0);
+559: #endif
+560: #endif
+561: #ifdef USES_QUARTER_RES_COLOR
+562: #ifdef USE_MULTIVIEW
+563: 	quarter_res_color = textureLod(sampler2DArray(quarter_res, SAMPLER_LINEAR_CLAMP), vec3(uv, ViewIndex), 0.0);
+564: #else
+565: 	quarter_res_color = textureLod(sampler2D(quarter_res, SAMPLER_LINEAR_CLAMP), uv, 0.0);
+566: #endif
+567: #endif
+568: #endif
+569: 
+570: 	{
+571: 	{
+572: 		float m_horizon_mask=abs(cube_normal.y);
+573: 		float m_bottom_mask=smoothstep(0.5, 0.44999998807907, panorama_coords.y);
+574: 		vec3 m_dir=(m_direction_to_matrix(directional_lights.data[0].direction_energy.xyz) * cube_normal);
+575: 		vec2 m_astro_uv=((-(m_dir.xy / m_dir.z) * m_astro_scale) + vec2(0.5,0.5));
+576: 		float m_astro_mask=(ceil((clamp((m_astro_uv.x * (1.0 - m_astro_uv.x)), 0.0, 1.0) * clamp((m_astro_uv.y * (1.0 - m_astro_uv.y)), 0.0, 1.0))) * ceil(m_dir.z));
+577: 		vec4 m_astro_color=texture(m_astro_sampler, m_astro_uv);
+578: 		vec3 m_sky_gradient=mix(m_bottom_color.rgb, m_top_color.rgb, clamp(cube_normal.y, 0.0, 1.0));
+579: 		vec3 m_sunset_color=(m_sun_scatter * (1.0 - m_horizon_mask));
+580: 		vec3 m_sky_color=clamp((m_sky_gradient + m_sunset_color), 0.0, 1.0);
+581: 		if (((m_stars_intensity > 0.0) && (m_bottom_mask > 0.0)))
+582: 		{
+583: 		ERROR: SkyShaderGLES3: Fragment shader compilation failed:
+0:282(15): error: `time' undeclared
+0:282(15): error: operands to arithmetic operators must be numeric
+0:283(21): error: `time' undeclared
+0:283(21): error: operands to arithmetic operators must be numeric
+0:284(67): warning: `m_t_o_small' used uninitialized
+0:285(65): warning: `m_t_o' used uninitialized
+0:351(16): error: `time' undeclared
+0:351(16): error: operands to arithmetic operators must be numeric
+0:353(24): warning: `m_time' used uninitialized
+0:354(24): warning: `m_time' used uninitialized
+0:558(30): error: cannot construct opaque type `sampler2D'
+0:558(19): error: no matching function for call to `textureLod(error, vec2, float)'; candidates are:
+0:558(19): error:    vec4 textureLod(sampler1D, float, float)
+0:558(19): error:    ivec4 textureLod(isampler1D, float, float)
+0:558(19): error:    uvec4 textureLod(usampler1D, float, float)
+0:558(19): error:    vec4 textureLod(sampler2D, vec2, float)
+0:558(19): error:    ivec4 textureLod(isampler2D, vec2, float)
+0:558(19): error:    uvec4 textureLod(usampler2D, vec2, float)
+0:558(19): error:    vec4 textureLod(sampler3D, vec3, float)
+0:558(19): error:    ivec4 textureLod(isampler3D, vec3, float)
+0:558(19): error:    uvec4 textureLod(usampler3D, vec3, float)
+0:558(19): error:    vec4 textureLod(samplerCube, vec3, float)
+0:558(19): error:    ivec4 textureLod(isamplerCube, vec3, float)
+0:558(19): error:    uvec4 textureLod(usamplerCube, vec3, float)
+0:558(19): error:    float textureLod(sampler1DShadow, vec3, float)
+0:558(19): error:    float textureLod(sampler2DShadow, vec3, float)
+0:558(19): error:    vec4 textureLod(sampler1DArray, vec2, float)
+0:558(19): error:    ivec4 textureLod(isampler1DArray, vec2, float)
+0:558(19): error:    uvec4 textureLod(usampler1DArray, vec2, float)
+0:558(19): error:    vec4 textureLod(sampler2DArray, vec3, float)
+0:558(19): error:    ivec4 textureLod(isampler2DArray, vec3, float)
+0:558(19): error:    uvec4 textureLod(usampler2DArray, vec3, float)
+0:558(19): error:    float textureLod(sampler1DArrayShadow, vec3, float)
+
+   at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:259)
+ERROR: Method/function failed.
+   at: _compile_specialization (drivers/gles3/shader_gles3.cpp:401)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+			{
+584: 			vec2 m_stars=m_voronoi((cube_normal * 25.0)).xz;
+585: 			m_sky_color+=(smoothstep((0.02500000037253 + (((1.0 + sin((time + m_stars.y))) / 2.0) * 0.05000000074506)), 0.0, m_stars.x) * m_stars_intensity);
+586: 		}
+587: ;
+588: 		}
+589: 		if ((m_shooting_stars_intensity > 0.0))
+590: 		{
+591: 					{
+592: 			m_sky_color+=((m_get_shooting_star(cube_normal) * m_shooting_stars_intensity) * m_shooting_star_tint);
+593: 		}
+594: ;
+595: 		}
+596: 		m_sky_color=mix(m_sky_color, ((m_astro_color.rgb * m_astro_intensity) * m_astro_tint), ((m_astro_color.a * m_astro_mask) * m_bottom_mask));
+597: 		if ((m_high_clouds_density > 0.0))
+598: 		{
+599: 					{
+600: 			vec2 m_high_clouds_uv=(((cube_normal.xz / clamp(cube_normal.y, 0.0, 1.0)) * 0.25) + (time * 0.0010000000475));
+601: 			float m_high_clouds_mask=texture(m_high_clouds_sampler, m_high_clouds_uv).x;
+602: 			m_sky_color=mix(m_sky_color, m_clouds_light_color, (((smoothstep(0.0, 1.0, m_high_clouds_mask) * m_horizon_mask) * m_bottom_mask) * m_high_clouds_density));
+603: 		}
+604: ;
+605: 		}
+606: 		if (AT_HALF_RES_PASS)
+607: 		{
+608: 					{
+609: 			vec3 m_clouds_direction=vec3((cube_normal.xz / clamp(cube_normal.y, 0.0, 1.0)), 1.0);
+610: 			vec2 m_clouds=((cube_normal.y > 0.0)?m_cloud_ray_march(m_clouds_direction, directional_lights.data[0].direction_energy.xyz):vec2(0.0,0.0));
+611: 			color=mix(m_bottom_color, m_clouds_light_color, exp((-m_clouds.y * m_clouds_shadow_intensity)));
+612: 			alpha=(1.0 - exp((((-m_clouds.x * m_horizon_mask) * m_bottom_mask) * 10.0)));
+613: 		}
+614: ;
+615: 		}
+616: 		else
+617: 		{
+618: 					{
+619: 			color.rgb=mix(m_sky_color, half_res_color.rgb, half_res_color.a);
+620: 		}
+621: ;
+622: 		}
+623: 	}
+624: 	}
+625: 
+626: 	color *= sky_energy_multiplier;
+627: 
+628: 	// Convert to Linear for tonemapping so color matches scene shader better
+629: 	color = srgb_to_linear(color);
+630: 
+631: #if !defined(DISABLE_FOG) && !defined(USE_CUBEMAP_PASS)
+632: 
+633: 	// Draw "fixed" fog before volumetric fog to ensure volumetric fog can appear in front of the sky.
+634: 	if (fog_enabled) {
+635: 		vec4 fog = fog_process(cube_normal, color.rgb);
+636: 		color.rgb = mix(color.rgb, fog.rgb, fog.a * fog_sky_affect);
+637: 	}
+638: 
+639: 	if (custom_fog.a > 0.0) {
+640: 		color.rgb = mix(color.rgb, custom_fog.rgb, custom_fog.a);
+641: 	}
+642: 
+643: #endif // DISABLE_FOG
+644: 
+645: 	color *= exposure;
+646: #ifdef APPLY_TONEMAPPING
+647: 	color = apply_tonemapping(color, white);
+648: #endif
+649: 	color = linear_to_srgb(color);
+650: 
+651: 	frag_color.rgb = color * luminance_multiplier;
+652: 	frag_color.a = alpha;
+653: 
+654: #ifdef USE_DEBANDING
+655: 	frag_color.rgb += interleaved_gradient_noise(gl_FragCoord.xy) * sky_energy_multiplier * luminance_multiplier;
+656: #endif
+657: }
+658: 
+659: 
 SHOT_SAVED 01_hero_idle ok=0 size=(1280, 720)
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
@@ -257,7 +2205,58 @@ DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_lenERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES323GeometryInstanceSurfaceE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES321GeometryInstanceGLES3E
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
+ERROR: 6 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 1 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:836)
+ERROR: 6 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: Buffer with GL ID of 1602: leaked 4680 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1603: leaked 1872 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1604: leaked 2016 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1605: leaked 4080 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1606: leaked 1632 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1607: leaked 2112 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1608: leaked 6380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1609: leaked 2552 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1610: leaked 3360 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1971: leaked 4680 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1972: leaked 1872 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1973: leaked 2016 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1974: leaked 4080 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1975: leaked 1632 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1976: leaked 2112 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1977: leaked 6380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1978: leaked 2552 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 1979: leaked 3360 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: 6 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)
+=0.5 Death_len=2.40000009536743
 SHOT_SAVED 03_boss_heavy ok=0 size=(1280, 720)
 SHOT_SAVED 04_arena_wide ok=0 size=(1280, 720)
+SHOT_SAVED 05_castle_ruins ok=0 size=(1280, 720)
 SHOTS_DONE
