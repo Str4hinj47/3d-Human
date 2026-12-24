@@ -352,10 +352,13 @@ func _child_dir_bone_space(bone_name: String, child_name: String) -> Vector3:
 	var ci := skeleton.find_bone(child_name)
 	if bi < 0 or ci < 0:
 		return Vector3.RIGHT
-	var rest_b: Transform3D = skeleton.get_bone_rest(bi)
-	var rest_c: Transform3D = skeleton.get_bone_rest(ci)
+	# NOTE: raw get_bone_rest origins live in PARENT-bone space, so diffing
+	# them mixes spaces and produced garbage gear directions. Accumulate the
+	# full rest chains for skeleton-space origins, then rotate into bone space.
+	var rest_b := _bone_chain_transform(bi, true)
+	var rest_c := _bone_chain_transform(ci, true)
 	var dir_skel: Vector3 = (rest_c.origin - rest_b.origin).normalized()
-	return _skel_dir_to_bone(bi, dir_skel)
+	return (rest_b.basis.inverse() * dir_skel).normalized()
 
 
 func yaw_for_direction(dir: Vector3) -> float:
@@ -586,6 +589,11 @@ func _attach_limb_armor(col: Color) -> void:
 		if bi < 0:
 			continue
 		var dir_b := _child_dir_bone_space(bone_name, pl[1])
+		# Orient the piece along the limb: local +Y = toward the next bone.
+		var y_ax: Vector3 = dir_b.normalized()
+		var ref_ax: Vector3 = Vector3.UP if absf(y_ax.dot(Vector3.UP)) < 0.9 else Vector3.RIGHT
+		var x_ax: Vector3 = ref_ax.cross(y_ax).normalized()
+		var z_ax: Vector3 = x_ax.cross(y_ax).normalized()
 		var node := Node3D.new()
 		var mi := MeshInstance3D.new()
 		if bone_name.begins_with("upperarm"):
@@ -603,10 +611,9 @@ func _attach_limb_armor(col: Color) -> void:
 			cyl.height = 0.26
 			cyl.radial_segments = 18
 			mi.mesh = cyl
-			mi.rotation = Vector3(deg_to_rad(90.0), 0, 0)
 		mi.material_override = mat
 		node.add_child(mi)
-		_add_follower(node, bone_name, Transform3D(Basis.IDENTITY, dir_b * float(pl[2])), 0.0)
+		_add_follower(node, bone_name, Transform3D(Basis(x_ax, y_ax, z_ax), dir_b * float(pl[2])), 0.0)
 
 
 func _attach_cape(col: Color) -> void:
