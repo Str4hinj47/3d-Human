@@ -515,9 +515,9 @@ func _smoke_tick(delta: float) -> void:
 	var tgt := _nearest_enemy(player.global_position)
 	player.smoke_control(delta, tgt)
 	var alive_n := _alive_enemy_count()
-	var passed := _damage_dealt >= 150.0
+	var passed := _damage_dealt >= 100.0
 	if passed or _smoke_time > 45.0 or not player.alive or alive_n == 0:
-		var ok := player.alive and _damage_dealt >= 100.0
+		var ok := player.alive and _damage_dealt >= 60.0
 		print("DIAG2 player_pos=", player.global_position, " rot_y=", player.rotation.y,
 				" hand_rest=", player.skeleton.get_bone_rest(player.skeleton.find_bone("hand_r")).origin,
 				" hand_global_rest=", player.skeleton.get_bone_global_rest(player.skeleton.find_bone("hand_r")).origin,

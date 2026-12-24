@@ -129,7 +129,7 @@ func _build_sky_and_lights() -> void:
 	env.set("adjustment_contrast", 1.04)
 	var sky := Sky.new()
 	var pm := ProceduralSkyMaterial.new()
-	pm.sky_top_color = Color(0.10, 0.16, 0.36)
+	pm.sky_top_color = Color(0.08, 0.13, 0.33)
 	pm.sky_horizon_color = Color(0.88, 0.48, 0.26)
 	pm.sky_curve = 0.09
 	pm.sky_energy_multiplier = 1.2
@@ -142,7 +142,7 @@ func _build_sky_and_lights() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
+	env.ambient_light_energy = 0.85
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -157,7 +157,7 @@ func _build_sky_and_lights() -> void:
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-50, 60, 0)
 	fill.light_color = Color(0.45, 0.55, 0.8)
-	fill.light_energy = 0.30
+	fill.light_energy = 0.35
 	fill.shadow_enabled = false
 	add_child(fill)
 
@@ -173,7 +173,6 @@ func _terrain_material() -> ShaderMaterial:
 	var trn: Texture2D = load("res://assets/world/terrain_rock_normal.png")
 	var ts: Texture2D = load("res://assets/world/terrain_snow_albedo.jpg")
 	var tn: Texture2D = load("res://assets/world/noise.png")
-	print("TMAT shader=", m.shader != null, " grass=", tg != null, " grassn=", tgn != null, " dirt=", td != null, " rock=", tr != null, " rockn=", trn != null, " snow=", ts != null, " noise=", tn != null)
 	m.set_shader_parameter("tex_grass", tg)
 	m.set_shader_parameter("tex_grass_n", tgn)
 	m.set_shader_parameter("tex_dirt", td)
@@ -181,7 +180,7 @@ func _terrain_material() -> ShaderMaterial:
 	m.set_shader_parameter("tex_rock_n", trn)
 	m.set_shader_parameter("tex_snow", ts)
 	m.set_shader_parameter("tex_noise", tn)
-	m.set_shader_parameter("debug_mode", 1)
+	m.set_shader_parameter("debug_mode", 0)
 	return m
 
 

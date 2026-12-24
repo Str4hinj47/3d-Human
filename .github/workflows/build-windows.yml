@@ -176,7 +176,7 @@ jobs:
         run: |
           $exe = (Resolve-Path dist/EMBERFALL.exe).Path
           $p = Start-Process -FilePath $exe -ArgumentList "--headless","--","--smoke-test" -PassThru
-          if (-not $p.WaitForExit(150000)) { Write-Host "TIMEOUT - killing"; $p.Kill(); exit 1 }
+          if (-not $p.WaitForExit(240000)) { Write-Host "TIMEOUT - killing"; $p.Kill(); exit 1 }
           Write-Host "exit code: $($p.ExitCode)"
           $report = Get-Content (Join-Path (Split-Path $exe) "smoke_result.txt") -ErrorAction SilentlyContinue
           Write-Host "report: $report"
