@@ -71,12 +71,16 @@ if (-not $tplExe) {
 
 # --- 5. Export Windows build --------------------------------------------------
 New-Item -ItemType Directory -Force dist | Out-Null
+# Remove any stale exe first: otherwise the existence check below can pass on
+# the OLD build if this export fails (e.g. game still running/locking the file).
+if (Test-Path "dist\EMBERFALL.exe") { Remove-Item "dist\EMBERFALL.exe" -Force }
 Write-Host "Exporting dist\EMBERFALL.exe ..."
 & $Godot --headless --export-release "Windows Desktop" "dist\EMBERFALL.exe"
 $deadline = (Get-Date).AddSeconds(180)
 while (-not (Test-Path "dist\EMBERFALL.exe") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
 if (-not (Test-Path "dist\EMBERFALL.exe")) { throw "Export failed - see errors above." }
 Write-Host "Build done: dist\EMBERFALL.exe (Terrain3D dll lands alongside it)"
+Get-Item "dist\EMBERFALL.exe" | Select-Object Length, LastWriteTime | Format-List
 
 # --- 6. Optional: headless combat smoke test ---------------------------------
 if ($Smoke) {
