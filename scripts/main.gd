@@ -604,7 +604,7 @@ func _env_material(albedo_path: String, normal_path: String, uv_scale: float,
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _load_tex(albedo_path)
 	m.albedo_color = tint
-	m.texture_repeat = BaseMaterial3D.TEXTURE_REPEAT_ENABLED
+	m.set_flag(BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, true)
 	m.uv1_scale = Vector3(uv_scale, uv_scale, uv_scale)
 	m.roughness = roughness
 	if normal_path != "":
