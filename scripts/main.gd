@@ -493,7 +493,7 @@ func _update_hud() -> void:
 		return
 	hud.set_bars(player.hp / player.max_hp, player.stamina / 100.0, player.mana / 100.0)
 	hud.crosshair.visible = state == State.PLAYING and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	if _boss_ref != null and is_instance_valid(_boss_ref) and _boss_ref.alive and (_boss_ref.state != Enemy.State.DORMANT or _mode_shots):
+	if _boss_ref != null and is_instance_valid(_boss_ref) and _boss_ref.alive and (_boss_ref.state != Enemy.State.DORMANT):
 		hud.set_boss(_boss_ref.hp / _boss_ref.max_hp, "KNIGHT-CAPTAIN VEX")
 	else:
 		hud.boss_box.visible = false

@@ -128,63 +128,17 @@ func _build_sky_and_lights() -> void:
 	env.set("adjustment_saturation", 1.06)
 	env.set("adjustment_contrast", 1.04)
 	var sky := Sky.new()
-	var shader_path := "res://assets/world/stylized_sky.gdshader"
-	if ResourceLoader.exists(shader_path):
-		var sm := ShaderMaterial.new()
-		sm.shader = load(shader_path) as Shader
-		var grad := Gradient.new()
-		grad.offsets = PackedFloat32Array([0.48, 0.62])
-		grad.set_color(0, Color(1, 1, 1, 1))
-		grad.set_color(1, Color(1, 1, 1, 0))
-		var astro := GradientTexture2D.new()
-		astro.width = 256
-		astro.height = 256
-		astro.gradient = grad
-		astro.fill = GradientTexture2D.FILL_RADIAL
-		astro.fill_from = Vector2(0.5, 0.5)
-		var curve := Curve.new()
-		curve.add_point(Vector2(0.0, 0.0))
-		curve.add_point(Vector2(0.1, 1.0))
-		curve.add_point(Vector2(1.0, 0.8))
-		var curves := CurveTexture.new()
-		curves.width = 256
-		curves.curve = curve
-		sm.set_shader_parameter("cloud_shape_sampler", _noise_tex(10, 0))
-		sm.set_shader_parameter("cloud_noise_sampler", _noise_tex(5, 0))
-		sm.set_shader_parameter("cloud_curves", curves)
-		sm.set_shader_parameter("clouds_samples", 16)
-		sm.set_shader_parameter("shadow_sample", 3)
-		sm.set_shader_parameter("clouds_density", 0.34)
-		sm.set_shader_parameter("clouds_scale", 1.0)
-		sm.set_shader_parameter("clouds_smoothness", 0.035)
-		sm.set_shader_parameter("clouds_light_color", Color(1.0, 0.78, 0.58))
-		sm.set_shader_parameter("clouds_shadow_intensity", 2.0)
-		sm.set_shader_parameter("high_clouds_sampler", _noise_tex(5, 3))
-		sm.set_shader_parameter("high_clouds_density", 0.12)
-		sm.set_shader_parameter("top_color", Color(0.10, 0.14, 0.32))
-		sm.set_shader_parameter("bottom_color", Color(0.92, 0.48, 0.26))
-		sm.set_shader_parameter("sun_scatter", Color(0.95, 0.55, 0.30))
-		sm.set_shader_parameter("astro_tint", Color(1.0, 0.72, 0.42))
-		sm.set_shader_parameter("astro_sampler", astro)
-		sm.set_shader_parameter("astro_scale", 7.0)
-		sm.set_shader_parameter("astro_intensity", 2.2)
-		sm.set_shader_parameter("stars_intensity", 0.45)
-		sm.set_shader_parameter("shooting_stars_intensity", 0.0)
-		sm.set_shader_parameter("shooting_star_sampler", astro)
-		sm.set_shader_parameter("shooting_star_tint", Color(0, 0, 0))
-		sky.sky_material = sm
-	else:
-		var pm := ProceduralSkyMaterial.new()
-		pm.sky_top_color = Color(0.09, 0.13, 0.28)
-		pm.sky_horizon_color = Color(0.83, 0.44, 0.24)
-		pm.sky_curve = 0.09
-		pm.sky_energy_multiplier = 1.15
-		pm.ground_bottom_color = Color(0.04, 0.035, 0.05)
-		pm.ground_horizon_color = Color(0.36, 0.22, 0.17)
-		pm.ground_curve = 0.06
-		pm.sun_angle_max = 18.0
-		pm.sun_curve = 0.06
-		sky.sky_material = pm
+	var pm := ProceduralSkyMaterial.new()
+	pm.sky_top_color = Color(0.10, 0.16, 0.36)
+	pm.sky_horizon_color = Color(0.88, 0.48, 0.26)
+	pm.sky_curve = 0.09
+	pm.sky_energy_multiplier = 1.2
+	pm.ground_bottom_color = Color(0.05, 0.04, 0.06)
+	pm.ground_horizon_color = Color(0.38, 0.23, 0.18)
+	pm.ground_curve = 0.06
+	pm.sun_angle_max = 20.0
+	pm.sun_curve = 0.08
+	sky.sky_material = pm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -212,20 +166,22 @@ func _build_sky_and_lights() -> void:
 func _terrain_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://assets/world/terrain.gdshader") as Shader
-	m.set_shader_parameter("tex_grass",
-			load("res://assets/world/terrain_grass_albedo.jpg"))
-	m.set_shader_parameter("tex_grass_n",
-			load("res://assets/world/terrain_grass_normal.png"))
-	m.set_shader_parameter("tex_dirt",
-			load("res://assets/world/terrain_dirt_albedo.jpg"))
-	m.set_shader_parameter("tex_rock",
-			load("res://assets/world/terrain_rock_albedo.jpg"))
-	m.set_shader_parameter("tex_rock_n",
-			load("res://assets/world/terrain_rock_normal.png"))
-	m.set_shader_parameter("tex_snow",
-			load("res://assets/world/terrain_snow_albedo.jpg"))
-	m.set_shader_parameter("tex_noise", load("res://assets/world/noise.png"))
-	m.set_shader_parameter("debug_mode", 5)
+	var tg: Texture2D = load("res://assets/world/terrain_grass_albedo.jpg")
+	var tgn: Texture2D = load("res://assets/world/terrain_grass_normal.png")
+	var td: Texture2D = load("res://assets/world/terrain_dirt_albedo.jpg")
+	var tr: Texture2D = load("res://assets/world/terrain_rock_albedo.jpg")
+	var trn: Texture2D = load("res://assets/world/terrain_rock_normal.png")
+	var ts: Texture2D = load("res://assets/world/terrain_snow_albedo.jpg")
+	var tn: Texture2D = load("res://assets/world/noise.png")
+	print("TMAT shader=", m.shader != null, " grass=", tg != null, " grassn=", tgn != null, " dirt=", td != null, " rock=", tr != null, " rockn=", trn != null, " snow=", ts != null, " noise=", tn != null)
+	m.set_shader_parameter("tex_grass", tg)
+	m.set_shader_parameter("tex_grass_n", tgn)
+	m.set_shader_parameter("tex_dirt", td)
+	m.set_shader_parameter("tex_rock", tr)
+	m.set_shader_parameter("tex_rock_n", trn)
+	m.set_shader_parameter("tex_snow", ts)
+	m.set_shader_parameter("tex_noise", tn)
+	m.set_shader_parameter("debug_mode", 1)
 	return m
 
 
@@ -275,7 +231,11 @@ func _build_terrain() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = _terrain_material()
+	var tmat := _terrain_material()
+	mesh.surface_set_material(0, tmat)
+	mi.material_override = tmat
+	mi.custom_aabb = AABB(Vector3(-700.0, -60.0, -700.0), Vector3(1400.0, 340.0, 1400.0))
+	mi.extra_cull_margin = 200.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	# collision from the same sampled grid (mirrors the visual mesh exactly)
@@ -360,7 +320,11 @@ func _build_outer_ring() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = _terrain_material()
+	var rmat := _terrain_material()
+	mesh.surface_set_material(0, rmat)
+	mi.material_override = rmat
+	mi.custom_aabb = AABB(Vector3(-4300.0, -60.0, -4300.0), Vector3(8600.0, 420.0, 8600.0))
+	mi.extra_cull_margin = 500.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
