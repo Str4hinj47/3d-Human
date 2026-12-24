@@ -208,6 +208,12 @@ func _build_nameplate() -> void:
 		_bar_root.add_child(_name_label)
 
 
+func _skel_global() -> Transform3D:
+	if skeleton.is_inside_tree():
+		return skeleton.global_transform
+	return Transform3D.IDENTITY
+
+
 func _find_skeleton(root: Node) -> Skeleton3D:
 	if root is Skeleton3D:
 		return root
@@ -241,7 +247,7 @@ func _compute_rest_facing() -> Vector3:
 	off.y = 0.0
 	if off.length() < 0.001:
 		return Vector3(0, 0, 1)
-	var facing_world: Vector3 = skeleton.global_transform.basis * off.normalized()
+	var facing_world: Vector3 = _skel_global().basis * off.normalized()
 	facing_world.y = 0.0
 	return facing_world.normalized()
 
@@ -333,7 +339,7 @@ func bone_pose_in_skeleton(bone_name: String) -> Transform3D:
 func get_bone_global_position(bone_name: String) -> Vector3:
 	if skeleton == null:
 		return global_position + Vector3.UP * 1.4
-	return skeleton.global_transform * bone_pose_in_skeleton(bone_name).origin
+	return _skel_global() * bone_pose_in_skeleton(bone_name).origin
 
 
 func _skel_dir_to_bone(bone_idx: int, dir_skel: Vector3) -> Vector3:
@@ -491,7 +497,7 @@ func _add_hair(hair_path: String) -> void:
 	skeleton.add_child(hair)
 	_hair_node = hair
 	_hair_bone = skeleton.find_bone("Head")
-	_hair_bind_offset = skeleton.global_transform.affine_inverse()
+	_hair_bind_offset = _skel_global().affine_inverse()
 
 
 func _build_gear(gear: Dictionary) -> void:
@@ -551,7 +557,7 @@ func _attach_helmet(boss: bool) -> void:
 	if head_idx < 0:
 		return
 	var rest := skeleton.get_bone_rest(head_idx)
-	var inv_skel: Basis = skeleton.global_transform.basis.inverse()
+	var inv_skel: Basis = _skel_global().basis.inverse()
 	var face_skel: Vector3 = (inv_skel * rest_facing).normalized()
 	var up_skel: Vector3 = (inv_skel * Vector3.UP).normalized()
 	var face_b := _skel_dir_to_bone(head_idx, face_skel)
@@ -565,10 +571,10 @@ func _attach_helmet(boss: bool) -> void:
 
 
 func _attach_limb_armor(col: Color) -> void:
-	var mat := metal_mat(col, 0.45)
+	var mat := metal_mat(col, 0.58)
 	var places := [
-		["upperarm_l", "lowerarm_l", 0.03, 0.115],
-		["upperarm_r", "lowerarm_r", 0.03, 0.115],
+		["upperarm_l", "lowerarm_l", 0.055, 0.088],
+		["upperarm_r", "lowerarm_r", 0.055, 0.088],
 		["forearm_l", "hand_l", 0.15, 0.062],
 		["forearm_r", "hand_r", 0.15, 0.062],
 		["calf_l", "foot_l", 0.17, 0.072],
@@ -589,7 +595,7 @@ func _attach_limb_armor(col: Color) -> void:
 			sph.radial_segments = 20
 			sph.rings = 12
 			mi.mesh = sph
-			mi.scale = Vector3(1.0, 0.55, 1.0)
+			mi.scale = Vector3(1.05, 0.62, 1.05)
 		else:
 			var cyl := CylinderMesh.new()
 			cyl.top_radius = float(pl[3]) * 0.92
@@ -609,7 +615,7 @@ func _attach_cape(col: Color) -> void:
 	if idx < 0:
 		return
 	var rest := skeleton.get_bone_rest(idx)
-	var inv_skel: Basis = skeleton.global_transform.basis.inverse()
+	var inv_skel: Basis = _skel_global().basis.inverse()
 	var face_skel: Vector3 = (inv_skel * rest_facing).normalized()
 	var up_skel: Vector3 = (inv_skel * Vector3.UP).normalized()
 	var face_b := _skel_dir_to_bone(idx, face_skel)
