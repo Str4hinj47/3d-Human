@@ -1,0 +1,8 @@
+**
+!deploy/web.mjs
+!deploy/release-assets.mjs
+!deploy/coffee.mjs
+!deploy/donate.mjs
+!deploy/usage.mjs
+!deploy/usage-page.mjs
+!output/web/**

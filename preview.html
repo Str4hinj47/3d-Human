@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1a18">
+<title>3d-Human — powered by Humanoit</title>
+<link rel="icon" type="image/png" sizes="64x64" href="./humanoit-favicon.png">
+<style>
+  :root{color-scheme:dark;--bg:#1c1a18;--panel:#262320;--line:#3d3833;--text:#f2ede6;--muted:#b8b0a4;--accent:#e8a33d;--accent-ink:#211a10}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  a{color:var(--accent)}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 56px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header img{width:40px;height:40px}
+  header h1{font-size:26px;margin:0}
+  .sub{color:var(--muted);margin:6px 0 0}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+  .badge{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:26px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{margin:0 0 6px;font-size:18px}
+  .card p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .card img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:12px;background:#171512}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:650;text-decoration:none;border-radius:9px;padding:9px 16px}
+  .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  code{display:block;background:#171512;border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:13px;overflow-x:auto;white-space:pre}
+  .note{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:14px;background:var(--panel)}
+  .note strong{color:var(--text)}
+  ul{color:var(--muted)}
+  footer{margin-top:34px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <img src="./humanoit.png" alt="" onerror="this.remove()">
+    <div>
+      <h1>3d-Human, powered by Humanoit</h1>
+      <p class="sub">Shape, dress and animate 3D characters in your browser — body &amp; face sculpting, strand hair, garment patterns, animation, GLB/OBJ export.</p>
+    </div>
+  </header>
+  <div class="badges">
+    <span class="badge">Code: MIT</span>
+    <span class="badge">Three.js + Vite + React</span>
+    <span class="badge">Node ≥ 22.12</span>
+    <span class="badge">Assets: downloaded separately (~83 MB, Epic terms)</span>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <img src="./thumbs/bodies/petite.webp" alt="Petite template" onerror="this.remove()">
+      <h2>1 · Try the hosted editor</h2>
+      <p>The full editor with character files served by upstream — nothing to install, works right now in your browser.</p>
+      <a class="btn" href="https://humanoit.dev/" target="_blank" rel="noopener">Open humanoit.dev ↗</a>
+    </section>
+    <section class="card">
+      <img src="./thumbs/bodies/anime.webp" alt="Anime template" onerror="this.remove()">
+      <h2>2 · Run the full editor locally</h2>
+      <p>This repo's code + the character pack downloaded into a private folder <em>outside</em> Git (you accept Epic's terms during setup):</p>
+      <code>npm ci
+npm run setup:local
+npm run dev   # http://localhost:5848</code>
+      <p style="margin-top:12px">Details: <a href="./INTEGRATION.md">INTEGRATION.md</a> · <a href="./docs/local-setup.md">docs/local-setup.md</a></p>
+    </section>
+    <section class="card">
+      <img src="./thumbs/bodies/evan.webp" alt="Evan template" onerror="this.remove()">
+      <h2>3 · Explore this preview (shell only)</h2>
+      <p>The editor UI without the character pack — welcome screen and panels load, but creating a character needs option 1 or 2. In restricted sandboxes the pack host may be unreachable from the server.</p>
+      <a class="btn secondary" href="./editor.html">Open editor shell</a>
+    </section>
+  </div>
+
+  <div class="note">
+    <strong>Why isn't the 3D character in Git?</strong>
+    Upstream's rule (and Epic's terms for the MetaHuman-derived files): commit the
+    integration code and licences, never the assets. The pack downloads to
+    <code style="display:inline;padding:1px 6px">~/Humanoit/PrivateAssets</code>
+    on your machine via <code style="display:inline;padding:1px 6px">npm run setup:local</code>.
+    See <a href="./LICENSES.md">LICENSES.md</a> and <a href="./licenses/index.html">licences &amp; credits</a>.
+  </div>
+
+  <h2 style="margin-top:30px">What Humanoit does</h2>
+  <ul>
+    <li><strong>Body → Params:</strong> proportions (height, builds) with pinning; <code style="display:inline;padding:1px 6px">F</code> frames, <code style="display:inline;padding:1px 6px">Alt</code>+drag orbits.</li>
+    <li><strong>Face sculpting:</strong> landmarks, expressions, eye motion that follows the cursor.</li>
+    <li><strong>Hair:</strong> strand-based grooming — comb, trim, tint individual locks.</li>
+    <li><strong>Clothing:</strong> draw 2D patterns, sew panels, simulate drape (native cloth via Companion).</li>
+    <li><strong>Export:</strong> GLB / OBJ projects you can take into a game engine.</li>
+  </ul>
+
+  <footer>
+    Fork-only page added by 3d-Human (`preview.html`). Editor code © Humanoit contributors, MIT —
+    upstream: <a href="https://github.com/azakhary/humanoit" target="_blank" rel="noopener">github.com/azakhary/humanoit</a> ·
+    imported at commit <code style="display:inline;padding:1px 6px">31ebd49</code>. Full notes: <a href="./INTEGRATION.md">INTEGRATION.md</a>.
+  </footer>
+</main>
+</body>
+</html>
