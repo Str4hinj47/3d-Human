@@ -156,7 +156,6 @@ func setup(model_path: String, hair_path: String, tint: Color,
 	rest_facing = _compute_rest_facing()
 	_load_source_clips()
 	anim_player = AnimationPlayer.new()
-	anim_player.process_callback = AnimationPlayer.ANIMATION_PROCESS_CALLBACK_PHYSICS
 	visual.add_child(anim_player)
 	anim_player.add_animation_library("", _build_library())
 	if tint != Color.WHITE:
