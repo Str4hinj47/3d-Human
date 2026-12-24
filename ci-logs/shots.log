@@ -64,3 +64,85 @@ ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES323GeometryInstanceSurfaceE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES321GeometryInstanceGLES3E
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
+ERROR: 6 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 1 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:836)
+ERROR: 6 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: Buffer with GL ID of 3908: leaked 4680 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3909: leaked 1872 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3910: leaked 2016 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3911: leaked 4080 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3912: leaked 1632 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3913: leaked 2112 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3914: leaked 6380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3915: leaked 2552 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 3916: leaked 3360 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4273: leaked 4680 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4274: leaked 1872 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4275: leaked 2016 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4276: leaked 4080 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4277: leaked 1632 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4278: leaked 2112 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4279: leaked 6380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4280: leaked 2552 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 4281: leaked 3360 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: 6 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2514)
+est_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+T3D camera+clipmap target set
+CAPTURE 01_hero_idle shot_cam=(1.7, 1.442073, 3.1) view_cam=@Camera3D@1644:<Camera3D#121819366754> view_pos=(1.7, 1.442073, 3.1) player=(0.0, -0.232366, 0.0)
+SHOT_SAVED 01_hero_idle ok=0 size=(1280, 720)
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+CAPTURE 02_hero_swing shot_cam=(3.8, 1.892073, 4.6) view_cam=@Camera3D@1644:<Camera3D#121819366754> view_pos=(3.8, 1.892073, 4.6) player=(0.0, -0.232422, 0.0)
+SHOT_SAVED 02_hero_swing ok=0 size=(1280, 720)
+DIAG rest_facing=(0.0, 0.0, 1.0)
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
+DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
+DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+CAPTURE 03_boss_heavy shot_cam=(2.1, 1.692073, 3.3) view_cam=@Camera3D@1644:<Camera3D#121819366754> view_pos=(2.1, 1.692073, 3.3) player=(8.0, -0.232366, 5.0)
+SHOT_SAVED 03_boss_heavy ok=0 size=(1280, 720)
+CAPTURE 04_arena_wide shot_cam=(9.5, 4.992073, 12.5) view_cam=@Camera3D@1644:<Camera3D#121819366754> view_pos=(9.5, 4.992073, 12.5) player=(0.0, -0.232366, 3.5)
+SHOT_SAVED 04_arena_wide ok=0 size=(1280, 720)
+CAPTURE 05_castle_ruins shot_cam=(160.0, 18.06998, -126.0) view_cam=@Camera3D@1644:<Camera3D#121819366754> view_pos=(160.0, 18.06998, -126.0) player=(171.5, 9.070224, -184.0)
+SHOT_SAVED 05_castle_ruins ok=0 size=(1280, 720)
+CAPTURE 06_wall_walk shot_cam=(196.0, 18.06998, -214.0) view_cam=@Camera3D@1644:<Camera3D#121819366754> view_pos=(196.0, 18.06998, -214.0) player=(221.8, 15.67037, -226.0)
+SHOT_SAVED 06_wall_walk ok=0 size=(1280, 720)
+SHOTS_DONE
