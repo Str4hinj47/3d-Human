@@ -28,6 +28,10 @@ if (-not $Godot -or -not (Test-Path $Godot)) {
 if (-not $Godot -or -not (Test-Path $Godot)) {
     throw "Godot 4.5 editor not found. Install Godot 4.5.x, add it to PATH, or pass -Godot <path to godot.windows.editor.x86_64.exe>."
 }
+# The GUI-subsystem editor exe returns immediately while Godot keeps running
+# detached, which breaks the waits below; prefer the _console.exe sibling.
+$consoleExe = $Godot -replace '\.exe$', '_console.exe'
+if (Test-Path $consoleExe) { $Godot = $consoleExe }
 Write-Host "Godot: $Godot"
 $ver = (& $Godot --version | Out-String).Trim()
 Write-Host "Version: $ver"
@@ -55,6 +59,8 @@ if (-not (Test-Path $dll)) {
 # --- 3. Import project -------------------------------------------------------
 Write-Host "Importing project..."
 & $Godot --headless --import --quit
+$deadline = (Get-Date).AddSeconds(90)
+while (-not (Test-Path ".godot\imported") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
 if (-not (Test-Path ".godot\imported")) { throw "Import failed - see errors above." }
 
 # --- 4. Export templates must be installed (one-time, in the editor) -------- 
@@ -67,6 +73,8 @@ if (-not $tplExe) {
 New-Item -ItemType Directory -Force dist | Out-Null
 Write-Host "Exporting dist\EMBERFALL.exe ..."
 & $Godot --headless --export-release "Windows Desktop" "dist\EMBERFALL.exe"
+$deadline = (Get-Date).AddSeconds(180)
+while (-not (Test-Path "dist\EMBERFALL.exe") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
 if (-not (Test-Path "dist\EMBERFALL.exe")) { throw "Export failed - see errors above." }
 Write-Host "Build done: dist\EMBERFALL.exe (Terrain3D dll lands alongside it)"
 
