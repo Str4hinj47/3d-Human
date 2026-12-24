@@ -26,6 +26,7 @@ var _prop_body: StaticBody3D = null
 var _mat_cache: Dictionary = {}
 var _sky_mat: ShaderMaterial = null
 var _terrain_node: Terrain3D = null
+var _diag_frames := 0
 var _t3d_cam: Camera3D = null
 var _tree_colliders: int = 0
 
@@ -103,13 +104,18 @@ func _process(_delta: float) -> void:
 		# camera exists in our build order) — keep it fed with the live
 		# viewport camera so LODs refine around the actual view.
 		var vc := get_viewport().get_camera_3d()
-		if vc != null and vc != _t3d_cam:
+		if vc != null:
 			var first := _t3d_cam == null
 			_t3d_cam = vc
 			_terrain_node.set_camera(vc)
 			_terrain_node.set_clipmap_target(vc)
 			if first:
 				print("T3D camera+clipmap target set")
+			_diag_frames += 1
+			if _diag_frames % 60 == 0:
+				print("T3D_DIAG target=", _terrain_node.get_clipmap_target_position(),
+						" cam=", vc.global_position,
+						" phys=", _terrain_node.is_physics_processing())
 	for f in _flames:
 		var l: OmniLight3D = f["light"]
 		if is_instance_valid(l):
@@ -242,7 +248,7 @@ func _build_terrain() -> void:
 	terrain.free_editor_textures = false
 	terrain.vertex_spacing = WORLD_SIZE / 1024.0
 	terrain.region_size = Terrain3D.SIZE_1024
-	terrain.mesh_lods = 1
+	terrain.mesh_lods = 5
 	add_child(terrain)
 	_terrain_node = terrain
 	terrain.material.world_background = Terrain3DMaterial.NONE
