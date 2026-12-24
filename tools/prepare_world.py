@@ -244,13 +244,22 @@ def make_terrain3d_assets(H):
     wd = wd * (1 - sm)
     wr = wr * (1 - sm)
     ws = sm
-    ctrl = (np.dstack([wg, wd, wr, ws]) * 255).astype(np.uint8)
+    wall = np.dstack([wg, wd, wr, ws])
+    order = np.argsort(-wall, axis=2)
+    wsrt = np.take_along_axis(wall, order, axis=2)
+    base = order[:, :, 0].astype(np.uint32)
+    over = order[:, :, 1].astype(np.uint32)
+    denom = np.maximum(wsrt[:, :, 0] + wsrt[:, :, 1], 1e-6)
+    blend = np.clip(wsrt[:, :, 1] / denom * 255.0 + 0.5, 0, 255).astype(np.uint32)
+    # Terrain3D control pixel bitfield (doc/docs/controlmap_format.md):
+    # base id <<27 | overlay id <<22 | blend <<14, manual mode (auto bit 0),
+    # uv angle/scale index 0 (neutral), no hole/nav flags. Stored as raw
+    # uint32 words in an RF image (Terrain3D reads the bits via usamplers).
+    px = (base << 27) | (over << 22) | (blend << 14)
     H3.astype("<f4").tofile(os.path.join(OUT, "heightmap_1024.f32"))
-    ctrl.tofile(os.path.join(OUT, "control_1024.rgba"))
-    tot = ctrl.astype(np.float32).sum(axis=2) / 255.0
+    px.astype("<u4").tofile(os.path.join(OUT, "control_1024.f32"))
     print(f"terrain3d assets: h {float(H3.min()):.1f}..{float(H3.max()):.1f} m, "
-          f"path px={int((path_w > 0.5).sum())}, snow px={int((ws > 0.5).sum())}, "
-          f"weight sum {float(tot.min()):.2f}..{float(tot.max()):.2f}")
+          f"path px={int((path_w > 0.5).sum())}, snow px={int((ws > 0.5).sum())}")
 
 
 def main():

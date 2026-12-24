@@ -235,29 +235,29 @@ func _build_terrain() -> void:
 	# Terrain3D (v1.1.0-stable; CI fetches the addon into addons/) builds
 	# the heightfield mesh + collision at runtime from baked 1024x1024
 	# height/control maps (tools/prepare_world.py -> heightmap_1024.f32 +
-	# control_1024.rgba). _terrain_data becomes the height source of truth
+	# control_1024.f32 (packed bitfield)). _terrain_data becomes the height source of truth
 	# for height_at() (placement, spawning, shots).
 	var terrain := Terrain3D.new()
 	terrain.name = "Terrain3D"
 	terrain.free_editor_textures = false
 	terrain.vertex_spacing = WORLD_SIZE / 1024.0
 	terrain.region_size = Terrain3D.SIZE_1024
-	terrain.mesh_lods = 2
+	terrain.mesh_lods = 1
 	add_child(terrain)
 	_terrain_node = terrain
 	terrain.material.world_background = Terrain3DMaterial.NONE
 	terrain.material.auto_shader_enabled = true
 	terrain.material.set_shader_param("blend_sharpness", 0.92)
 	terrain.assets.set_texture_asset(0, _t3d_layer("grass",
-			"terrain_grass_albedo.jpg", "terrain_grass_normal.png", 1.12))
+			"terrain_grass_albedo.jpg", "terrain_grass_normal.png", 0.14))
 	terrain.assets.set_texture_asset(1, _t3d_layer("dirt",
-			"terrain_dirt_albedo.jpg", "terrain_dirt_normal.png", 0.4))
+			"terrain_dirt_albedo.jpg", "terrain_dirt_normal.png", 0.05))
 	terrain.assets.set_texture_asset(2, _t3d_layer("rock",
-			"terrain_rock_albedo.jpg", "terrain_rock_normal.png", 0.72))
+			"terrain_rock_albedo.jpg", "terrain_rock_normal.png", 0.09))
 	terrain.assets.set_texture_asset(3, _t3d_layer("snow",
-			"terrain_snow_albedo.jpg", "terrain_snow_normal.png", 0.56))
+			"terrain_snow_albedo.jpg", "terrain_snow_normal.png", 0.07))
 	var himg := _load_raw_image("res://assets/world/heightmap_1024.f32", 1024, Image.FORMAT_RF)
-	var cimg := _load_raw_image("res://assets/world/control_1024.rgba", 1024, Image.FORMAT_RGBA8)
+	var cimg := _load_raw_image("res://assets/world/control_1024.f32", 1024, Image.FORMAT_RF)
 	terrain.data.import_images([himg, cimg, null],
 			Vector3(-WORLD_SIZE * 0.5, 0, -WORLD_SIZE * 0.5), 0.0, 1.0)
 	_terrain_data = terrain.data
