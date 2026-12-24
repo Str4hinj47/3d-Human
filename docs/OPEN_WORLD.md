@@ -63,7 +63,7 @@ Terrain3D later (16-bit PNG/EXR per their heightmap docs).
   close to 55 m (or hit them), then engage. HUD objective shows the nearest
   uncleared camp + distance; clearing a camp heals you; clearing all three
   wins. Soft world bound at 555 m (invisible ring colliders + ridged slopes).
-- **Sky**: dusk gradient via built-in `ProceduralSkyMaterial` (warm horizon, low sun glow; GDQuest shader vendored but GLES3-incompatible, see table) — warm horizon, sun disc, drifting
+- **Sky**: custom sunset shader (`assets/world/sky_dusk.gdshader`) — dusk gradient, sun disc/glow, drifting two-octave clouds, early stars; GLES3-safe (uniform-driven time, no helper-function texture calls). GDQuest shader vendored but bypassed (see table) — warm horizon, sun disc, drifting
   clouds, early stars — with distance fog tuned for vistas (80→1300 m).
 
 ## Upgrade path to Terrain3D (when wanted)
@@ -86,8 +86,8 @@ Terrain3D later (16-bit PNG/EXR per their heightmap docs).
 
 - Single-LOD heightfield: close-up ground detail relies on the detail
   textures/normals and grass cards (no micro-terrain mesh).
-- Trees/rocks are MultiMesh instances without individual colliders —
-  characters can walk through trunks. Add per-tree StaticBody cylinders
-  only for hero trees near paths if it bothers.
+- Trees/rocks are MultiMesh instances. Hero trees near paths/POIs
+  have trunk colliders (capped ~220); distant trees/bushes/rocks are
+  walk-through by design.
 - Mountains are unclimbable past ~45° by design (`floor_max_angle`), backed
   by the invisible bound ring at 555 m.
