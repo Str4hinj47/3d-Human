@@ -103,8 +103,10 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  93% ] [90m[1msavepack[22m | Storing File: res://scripts/spell.gdc[39m[0m
 [  95% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex[39m[0m
 [  95% ] [90m[1msavepack[22m | Storing File: res://icon.png.import[39m[0m
-SCRIPT ERROR: Parse Error: Cannot find member "TEXTURE_REPEAT_ENABLED" in base "BaseMaterial3D".
-          at: GDScript::reload (res://scripts/main.gd:607)
+SCRIPT ERROR: Parse Error: Identifier "damaged" not declared in the current scope.
+          at: GDScript::reload (res://scripts/enemy.gd:313)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://scripts/main.gd:0)
 ERROR: Failed to load script "res://scripts/main.gd" with error "Parse error".
    at: load (modules/gdscript/gdscript.cpp:3041)
 [  97% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-3070c538c03ee49b7677ff960a3f5195-main.scn[39m[0m
