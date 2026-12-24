@@ -1273,13 +1273,13 @@ func _build_castle() -> void:
 	# moat water: four strips at B-1.7 (hidden under plateau elsewhere)
 	var water_m := StandardMaterial3D.new()
 	water_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water_m.albedo_color = Color(0.10, 0.23, 0.29, 0.88)
-	water_m.roughness = 0.15
-	water_m.metallic = 0.35
-	_box(Vector3(126, 0.15, 12), water_m, Vector3(CASTLE_C.x, B - 1.7, CASTLE_C.y + 46))
-	_box(Vector3(126, 0.15, 12), water_m, Vector3(CASTLE_C.x, B - 1.7, CASTLE_C.y - 46))
-	_box(Vector3(12, 0.15, 92), water_m, Vector3(CASTLE_C.x + 60, B - 1.72, CASTLE_C.y))
-	_box(Vector3(12, 0.15, 92), water_m, Vector3(CASTLE_C.x - 60, B - 1.72, CASTLE_C.y))
+	water_m.albedo_color = Color(0.07, 0.16, 0.20, 0.90)
+	water_m.roughness = 0.35
+	water_m.metallic = 0.05
+	_box(Vector3(116, 0.15, 12), water_m, Vector3(CASTLE_C.x, B - 2.2, CASTLE_C.y + 46))
+	_box(Vector3(116, 0.15, 12), water_m, Vector3(CASTLE_C.x, B - 2.2, CASTLE_C.y - 46))
+	_box(Vector3(12, 0.15, 84), water_m, Vector3(CASTLE_C.x + 60, B - 2.23, CASTLE_C.y))
+	_box(Vector3(12, 0.15, 84), water_m, Vector3(CASTLE_C.x - 60, B - 2.23, CASTLE_C.y))
 	# curtain walls (13 m) with walkway; gate gap at south centre
 	_cwall(-52, -38, 52, -38, Vector2(0, -1), 13.0, stone_m, stone_d)
 	_cwall(52, -38, 52, 38, Vector2(1, 0), 13.0, stone_m, stone_d,
