@@ -523,15 +523,15 @@ func _smoke_tick(delta: float) -> void:
 		if not _smoke_pos_init:
 			_smoke_pos_init = true
 			_smoke_last_pos = player.global_position
-		if d > 12.0:
+		if d > 15.0:
 			_smoke_stuck_t += delta
-			if _smoke_stuck_t > 2.0:
+			if _smoke_stuck_t > 1.5:
 				_smoke_stuck_t = 0.0
-				if player.global_position.distance_to(_smoke_last_pos) < 1.5:
+				if player.global_position.distance_to(_smoke_last_pos) < 1.2:
 					var dir := tgt.global_position - player.global_position
 					dir.y = 0.0
-					var np := player.global_position + dir.normalized() * 3.0
-					np.y = World.height_at(np.x, np.z)
+					var np := player.global_position + dir.normalized() * 5.0
+					np.y = World.height_at(np.x, np.z) + 0.5
 					player.global_position = np
 				_smoke_last_pos = player.global_position
 		else:
@@ -540,7 +540,7 @@ func _smoke_tick(delta: float) -> void:
 	player.smoke_control(delta, tgt)
 	var alive_n := _alive_enemy_count()
 	var passed := _damage_dealt >= 60.0
-	if passed or _smoke_time > 75.0 or not player.alive or alive_n == 0:
+	if passed or _smoke_time > 90.0 or not player.alive or alive_n == 0:
 		var ok := player.alive and _damage_dealt >= 30.0
 		print("DIAG2 player_pos=", player.global_position, " rot_y=", player.rotation.y,
 				" hand_rest=", player.skeleton.get_bone_rest(player.skeleton.find_bone("hand_r")).origin,

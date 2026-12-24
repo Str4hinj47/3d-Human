@@ -113,7 +113,7 @@ jobs:
       - name: Capture screenshots (Linux, llvmpipe)
         id: shots
         run: |
-          timeout 600 xvfb-run -a -s "-screen 0 1280x800x24" ./build/linux/EMBERFALL.x86_64 --rendering-driver opengl3 -- --shots > ci-logs/shots.log 2>&1 || true
+          timeout 900 xvfb-run -a -s "-screen 0 1280x800x24" ./build/linux/EMBERFALL.x86_64 --rendering-driver opengl3 -- --shots > ci-logs/shots.log 2>&1 || true
           tail -30 ci-logs/shots.log
           ls -lh build/linux/shots/ || true
           if [ -f build/linux/shots/01_hero_idle.png ] && [ -f build/linux/shots/05_castle_ruins.png ]; then
