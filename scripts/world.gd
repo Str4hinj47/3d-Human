@@ -1159,7 +1159,7 @@ func _ctower(dx: float, dz: float, stone_m: Material, stone_d: Material,
 	var slit_m := _plain("slit", Color(0.05, 0.045, 0.05), 1.0)
 	var a_out := atan2(sz, sx)
 	for da in [-0.5, 0.0, 0.5]:
-		var a := a_out + da
+		var a: float = a_out + float(da)
 		_box(Vector3(0.24, 1.5, 0.18), slit_m,
 			_cl(dx + cos(a) * 5.45, 11.0, dz + sin(a) * 5.45), PI * 0.5 - a)
 	var a_in := atan2(-sz, -sx)
@@ -1179,7 +1179,7 @@ func _cbuilding(cx_l: float, cz_l: float, w: float, d: float, hgt: float,
 	var cy := hgt * 0.5 - 0.25
 	# north + south walls (run along x at cz_l -/+ d/2)
 	for sgn in [-1.0, 1.0]:
-		var wz := cz_l + sgn * d * 0.5
+		var wz: float = cz_l + float(sgn) * d * 0.5
 		var side := "N" if sgn < 0.0 else "S"
 		if side == door_side:
 			var seg := (w - 1.9) * 0.5
@@ -1190,7 +1190,7 @@ func _cbuilding(cx_l: float, cz_l: float, w: float, d: float, hgt: float,
 			_ccbox(Vector3(w, whgt, t), mat, _cl(cx_l, cy, wz))
 	# east + west walls (run along z at cx_l -/+ w/2)
 	for sgn in [-1.0, 1.0]:
-		var wx := cx_l + sgn * w * 0.5
+		var wx: float = cx_l + float(sgn) * w * 0.5
 		var side := "W" if sgn < 0.0 else "E"
 		if side == door_side:
 			var seg := (d - 1.9) * 0.5
@@ -1304,7 +1304,7 @@ func _build_castle() -> void:
 	_cstairs(_cl(-49.8, 0.0, -18.0), Vector2(0, 1), 13.0, 24.0, 2.6, stone_d)
 	# ---------------- gatehouse (south centre) ----------------
 	for sgn in [-1.0, 1.0]:
-		var gx := sgn * 7.8
+		var gx: float = float(sgn) * 7.8
 		_ccyl(4.0, 4.7, 17.6, stone_m, _cl(gx, 8.3, 38), 18)
 		_cyl(5.05, 4.7, 1.0, stone_d, _cl(gx, 17.3, 38), 0.0, null, 18)
 		_ccyl(5.05, 5.05, 0.45, stone_d, _cl(gx, 18.0, 38), 18)
