@@ -42,5 +42,5 @@ DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
 T3D camera+clipmap target set
-DIAG2 player_pos=(17.70665, -24282.03, -9.283628) rot_y=-0.06740860641003 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(0.370866, 1.059624, -0.148971)
-SMOKE_RESULT FAIL damage=38 enemies_left=7 player_hp=60 sim_seconds=45.0
+DIAG2 player_pos=(15.49621, -0.315695, -16.9961) rot_y=2.51857805252075 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(0.250432, 1.005336, -0.32823)
+SMOKE_RESULT PASS damage=76 enemies_left=7 player_hp=70 sim_seconds=44.2
