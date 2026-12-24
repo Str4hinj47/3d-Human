@@ -1,6 +1,9 @@
 name: probe
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/4fb1f4d0-3d-human]
+    paths: ['.github/workflows/probe.yml']
 jobs:
   probe:
     runs-on: ubuntu-latest
