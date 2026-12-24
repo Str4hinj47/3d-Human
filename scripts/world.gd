@@ -142,6 +142,7 @@ func _build_sky_and_lights() -> void:
 	env.fog_light_color = Color(0.76, 0.50, 0.36)
 	env.fog_light_energy = 1.0
 	env.fog_sun_scatter = 0.35
+	env.fog_sky_affect = 0.15
 	env.set("fog_mode", 1)
 	env.set("fog_depth_begin", 80.0)
 	env.set("fog_depth_end", 1300.0)
