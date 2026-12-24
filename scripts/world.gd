@@ -157,12 +157,13 @@ func _build_sky_and_lights() -> void:
 	sm.set_shader_parameter("bottom_color", Color(0.16, 0.10, 0.08))
 	sm.set_shader_parameter("sun_color", Color(1.0, 0.55, 0.28))
 	sm.set_shader_parameter("cloud_cover", 0.58)
+	sm.set_shader_parameter("cloud_softness", 0.12)
 	sky.sky_material = sm
 	_sky_mat = sm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = 1.15
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -177,7 +178,7 @@ func _build_sky_and_lights() -> void:
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-50, 60, 0)
 	fill.light_color = Color(0.70, 0.68, 0.74)
-	fill.light_energy = 0.60
+	fill.light_energy = 0.70
 	fill.shadow_enabled = false
 	add_child(fill)
 	# warm ground-bounce from the anti-sun azimuth: lifts backlit

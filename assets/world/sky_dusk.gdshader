@@ -43,9 +43,10 @@ void sky() {
 	if (h > -0.02) {
 		// clouds projected on a high plane, two scrolling octaves
 		vec2 cuv = dir.xz / (abs(h) + 0.18);
-		vec2 uv1 = cuv * 0.055 + vec2(shader_time * 0.0045, shader_time * 0.0016);
-		vec2 uv2 = cuv * 0.16 - vec2(shader_time * 0.0022, shader_time * 0.0007);
+		vec2 uv1 = cuv * 0.11 + vec2(shader_time * 0.0045, shader_time * 0.0016);
+		vec2 uv2 = cuv * 0.30 - vec2(shader_time * 0.0022, shader_time * 0.0007);
 		float n = texture(cloud_tex, uv1).r * 0.65 + texture(cloud_tex, uv2).g * 0.35;
+		n = clamp((n - 0.22) * 1.7, 0.0, 1.0);
 		float cmask = smoothstep(1.0 - cloud_cover - cloud_softness,
 				1.0 - cloud_cover + cloud_softness, n);
 		cmask *= smoothstep(-0.02, 0.05, h);
