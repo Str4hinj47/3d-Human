@@ -420,10 +420,10 @@ DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Ro
 349: 		{
 350: 					{
 351: 			float m_base_rand=m_rand(float(m_i));
-352: 			float m_time=(time + (m_base_rand * 2.0));
+352: 			float m_tsec=(time + (m_base_rand * 2.0));
 353: 			float m_duration=(0.5 + m_base_rand);
-354: 			float m_seed=((floor((m_time / m_duration)) * m_duration) + m_base_rand);
-355: 			float m_progress=(mod(m_time, m_duration) / m_duration);
+354: 			float m_seed=((floor((m_tsec / m_duration)) * m_duration) + m_base_rand);
+355: 			float m_progress=(mod(m_tsec, m_duration) / m_duration);
 356: 			float m_rand_value=m_rand((m_seed + 100.0));
 357: 			float m_rand_scale=(m_base_rand * 10.0);
 358: 			float m_a=(m_rand_value * 0.80000001192093);
@@ -656,8 +656,8 @@ DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Ro
 0:286(65): warning: `m_t_o' used uninitialized
 0:352(16): error: `time' undeclared
 0:352(16): error: operands to arithmetic operators must be numeric
-0:354(24): warning: `m_time' used uninitialized
-0:355(24): warning: `m_time' used uninitialized
+0:354(24): warning: `m_tsec' used uninitialized
+0:355(24): warning: `m_tsec' used uninitialized
 0:559(30): error: cannot construct opaque type `sampler2D'
 0:559(19): error: no matching function for call to `textureLod(error, vec2, float)'; candidates are:
 0:559(19): error:    vec4 textureLod(sampler1D, float, float)
@@ -1118,10 +1118,10 @@ rgb, m_top_color.rgb, clamp(cube_normal.y, 0.0, 1.0));
 349: 		{
 350: 					{
 351: 			float m_base_rand=m_rand(float(m_i));
-352: 			float m_time=(time + (m_base_rand * 2.0));
+352: 			float m_tsec=(time + (m_base_rand * 2.0));
 353: 			float m_duration=(0.5 + m_base_rand);
-354: 			float m_seed=((floor((m_time / m_duration)) * m_duration) + m_base_rand);
-355: 			float m_progress=(mod(m_time, m_duration) / m_duration);
+354: 			float m_seed=((floor((m_tsec / m_duration)) * m_duration) + m_base_rand);
+355: 			float m_progress=(mod(m_tsec, m_duration) / m_duration);
 356: 			float m_rand_value=m_rand((m_seed + 100.0));
 357: 			float m_rand_scale=(m_base_rand * 10.0);
 358: 			float m_a=(m_rand_value * 0.80000001192093);
@@ -1407,8 +1407,8 @@ rgb, m_top_color.rgb, clamp(cube_normal.y, 0.0, 1.0));
 0:286(65): warning: `m_t_o' used uninitialized
 0:352(16): error: `time' undeclared
 0:352(16): error: operands to arithmetic operators must be numeric
-0:354(24): warning: `m_time' used uninitialized
-0:355(24): warning: `m_time' used uninitialized
+0:354(24): warning: `m_tsec' used uninitialized
+0:355(24): warning: `m_tsec' used uninitialized
 0:549(27): error: cannot construct opaque type `samplerCube'
 0:549(19): error: no matching function for call to `texture(error, vec3)'; candidates are:
 0:549(19): error:    vec4 texture(sampler1D, float)
@@ -1845,10 +1845,10 @@ WARNING: shader failed to compile, unable to bind shader.
 348: 		{
 349: 					{
 350: 			float m_base_rand=m_rand(float(m_i));
-351: 			float m_time=(time + (m_base_rand * 2.0));
+351: 			float m_tsec=(time + (m_base_rand * 2.0));
 352: 			float m_duration=(0.5 + m_base_rand);
-353: 			float m_seed=((floor((m_time / m_duration)) * m_duration) + m_base_rand);
-354: 			float m_progress=(mod(m_time, m_duration) / m_duration);
+353: 			float m_seed=((floor((m_tsec / m_duration)) * m_duration) + m_base_rand);
+354: 			float m_progress=(mod(m_tsec, m_duration) / m_duration);
 355: 			float m_rand_value=m_rand((m_seed + 100.0));
 356: 			float m_rand_scale=(m_base_rand * 10.0);
 357: 			float m_a=(m_rand_value * 0.80000001192093);
@@ -2086,8 +2086,8 @@ WARNING: shader failed to compile, unable to bind shader.
 0:285(65): warning: `m_t_o' used uninitialized
 0:351(16): error: `time' undeclared
 0:351(16): error: operands to arithmetic operators must be numeric
-0:353(24): warning: `m_time' used uninitialized
-0:354(24): warning: `m_time' used uninitialized
+0:353(24): warning: `m_tsec' used uninitialized
+0:354(24): warning: `m_tsec' used uninitialized
 0:558(30): error: cannot construct opaque type `sampler2D'
 0:558(19): error: no matching function for call to `textureLod(error, vec2, float)'; candidates are:
 0:558(19): error:    vec4 textureLod(sampler1D, float, float)

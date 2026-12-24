@@ -20,7 +20,7 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  77% ] [90m[1mupdate_scripts_classes[22m | World[39m[0m
 [92m[ DONE ][39m [1mupdate_scripts_classes[22m
 [0m
-[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (91 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (92 steps)[39m[0m
 [   0% ] [90m[1m_update_scan_actions[22m | block.wav[39m[0m
 [   1% ] [90m[1m_update_scan_actions[22m | clash.wav[39m[0m
 [   2% ] [90m[1m_update_scan_actions[22m | death.wav[39m[0m
@@ -33,8 +33,8 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [   9% ] [90m[1m_update_scan_actions[22m | ui_click.wav[39m[0m
 [  10% ] [90m[1m_update_scan_actions[22m | victory.wav[39m[0m
 [  11% ] [90m[1m_update_scan_actions[22m | wind_loop.wav[39m[0m
-[  13% ] [90m[1m_update_scan_actions[22m | hair_buzzed.gltf[39m[0m
-[  14% ] [90m[1m_update_scan_actions[22m | T_Hair_1_BaseColor.jpg[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | hair_buzzed.gltf[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | T_Hair_1_BaseColor.jpg[39m[0m
 [  15% ] [90m[1m_update_scan_actions[22m | T_Hair_1_Normal.png[39m[0m
 [  16% ] [90m[1m_update_scan_actions[22m | hair_long.gltf[39m[0m
 [  17% ] [90m[1m_update_scan_actions[22m | T_Hair_2_BaseColor.jpg[39m[0m
@@ -44,10 +44,10 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  21% ] [90m[1m_update_scan_actions[22m | T_Eye_Normal_png.png[39m[0m
 [  22% ] [90m[1m_update_scan_actions[22m | T_Hair_2_BaseColor.jpg[39m[0m
 [  23% ] [90m[1m_update_scan_actions[22m | T_Hair_2_Normal.png[39m[0m
-[  25% ] [90m[1m_update_scan_actions[22m | T_Superhero_Female_Dark_BaseColor.jpg[39m[0m
-[  26% ] [90m[1m_update_scan_actions[22m | T_Superhero_Female_Normal.png[39m[0m
-[  27% ] [90m[1m_update_scan_actions[22m | T_Superhero_Female_Roughness.png[39m[0m
-[  28% ] [90m[1m_update_scan_actions[22m | superhero_male_fullbody.gltf[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | T_Superhero_Female_Dark_BaseColor.jpg[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | T_Superhero_Female_Normal.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | T_Superhero_Female_Roughness.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | superhero_male_fullbody.gltf[39m[0m
 [  29% ] [90m[1m_update_scan_actions[22m | T_Eye_Brown.png[39m[0m
 [  30% ] [90m[1m_update_scan_actions[22m | T_Eye_Normal_png.png[39m[0m
 [  31% ] [90m[1m_update_scan_actions[22m | T_Hair_1_BaseColor.jpg[39m[0m
@@ -56,65 +56,66 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  34% ] [90m[1m_update_scan_actions[22m | T_Superhero_Male_Normal.png[39m[0m
 [  35% ] [90m[1m_update_scan_actions[22m | T_Superhero_Male_Roughness.png[39m[0m
 [  36% ] [90m[1m_update_scan_actions[22m | ual1.glb[39m[0m
-[  38% ] [90m[1m_update_scan_actions[22m | ual2.glb[39m[0m
-[  39% ] [90m[1m_update_scan_actions[22m | BirchTree_1.fbx[39m[0m
-[  40% ] [90m[1m_update_scan_actions[22m | BirchTree_2.fbx[39m[0m
-[  41% ] [90m[1m_update_scan_actions[22m | BirchTree_3.fbx[39m[0m
-[  42% ] [90m[1m_update_scan_actions[22m | Bush.fbx[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | ual2.glb[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | BirchTree_1.fbx[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | BirchTree_2.fbx[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | BirchTree_3.fbx[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | Bush.fbx[39m[0m
 [  43% ] [90m[1m_update_scan_actions[22m | Bush_Large.fbx[39m[0m
 [  44% ] [90m[1m_update_scan_actions[22m | Bush_Small.fbx[39m[0m
 [  45% ] [90m[1m_update_scan_actions[22m | DeadTree_1.fbx[39m[0m
 [  46% ] [90m[1m_update_scan_actions[22m | DeadTree_2.fbx[39m[0m
 [  47% ] [90m[1m_update_scan_actions[22m | DeadTree_3.fbx[39m[0m
 [  48% ] [90m[1m_update_scan_actions[22m | MapleTree_1.fbx[39m[0m
-[  50% ] [90m[1m_update_scan_actions[22m | MapleTree_2.fbx[39m[0m
-[  51% ] [90m[1m_update_scan_actions[22m | NormalTree_1.fbx[39m[0m
-[  52% ] [90m[1m_update_scan_actions[22m | NormalTree_2.fbx[39m[0m
-[  53% ] [90m[1m_update_scan_actions[22m | PineTree_1.fbx[39m[0m
-[  54% ] [90m[1m_update_scan_actions[22m | PineTree_2.fbx[39m[0m
-[  55% ] [90m[1m_update_scan_actions[22m | PineTree_3.fbx[39m[0m
-[  56% ] [90m[1m_update_scan_actions[22m | Rock_1.fbx[39m[0m
-[  57% ] [90m[1m_update_scan_actions[22m | Rock_2.fbx[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | MapleTree_2.fbx[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | NormalTree_1.fbx[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | NormalTree_2.fbx[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | PineTree_1.fbx[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | PineTree_2.fbx[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | PineTree_3.fbx[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | Rock_1.fbx[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | Rock_2.fbx[39m[0m
 [  58% ] [90m[1m_update_scan_actions[22m | Rock_3.fbx[39m[0m
 [  59% ] [90m[1m_update_scan_actions[22m | BirchTree_Bark.png[39m[0m
 [  60% ] [90m[1m_update_scan_actions[22m | BirchTree_Bark_Normal.png[39m[0m
 [  61% ] [90m[1m_update_scan_actions[22m | BirchTree_Leaves.png[39m[0m
-[  63% ] [90m[1m_update_scan_actions[22m | Bush_Leaves.png[39m[0m
-[  64% ] [90m[1m_update_scan_actions[22m | MapleTree_Bark.png[39m[0m
-[  65% ] [90m[1m_update_scan_actions[22m | MapleTree_Bark_Normal.png[39m[0m
-[  66% ] [90m[1m_update_scan_actions[22m | MapleTree_Leaves.png[39m[0m
-[  67% ] [90m[1m_update_scan_actions[22m | NormalTree_Bark.png[39m[0m
-[  68% ] [90m[1m_update_scan_actions[22m | NormalTree_Bark_Normal.png[39m[0m
-[  69% ] [90m[1m_update_scan_actions[22m | NormalTree_Leaves.png[39m[0m
-[  70% ] [90m[1m_update_scan_actions[22m | PineTree_Bark.png[39m[0m
-[  71% ] [90m[1m_update_scan_actions[22m | PineTree_Bark_Normal.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | Bush_Leaves.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | MapleTree_Bark.png[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | MapleTree_Bark_Normal.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | MapleTree_Leaves.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | NormalTree_Bark.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | NormalTree_Bark_Normal.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | NormalTree_Leaves.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | PineTree_Bark.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | PineTree_Bark_Normal.png[39m[0m
 [  72% ] [90m[1m_update_scan_actions[22m | PineTree_Leaves.png[39m[0m
 [  73% ] [90m[1m_update_scan_actions[22m | Rocks.png[39m[0m
-[  75% ] [90m[1m_update_scan_actions[22m | banner.png[39m[0m
-[  76% ] [90m[1m_update_scan_actions[22m | stone_floor.jpg[39m[0m
-[  77% ] [90m[1m_update_scan_actions[22m | stone_floor_normal.png[39m[0m
-[  78% ] [90m[1m_update_scan_actions[22m | stone_wall.jpg[39m[0m
-[  79% ] [90m[1m_update_scan_actions[22m | stone_wall_normal.png[39m[0m
-[  80% ] [90m[1m_update_scan_actions[22m | wood.jpg[39m[0m
-[  81% ] [90m[1m_update_scan_actions[22m | grass_blade.png[39m[0m
-[  82% ] [90m[1m_update_scan_actions[22m | heightmap_preview.png[39m[0m
-[  83% ] [90m[1m_update_scan_actions[22m | noise.png[39m[0m
-[  84% ] [90m[1m_update_scan_actions[22m | terrain_dirt_albedo.jpg[39m[0m
-[  85% ] [90m[1m_update_scan_actions[22m | terrain_dirt_normal.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | banner.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | stone_floor.jpg[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | stone_floor_normal.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | stone_wall.jpg[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | stone_wall_normal.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | wood.jpg[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | grass_blade.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | heightmap_preview.png[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | noise.png[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | terrain_dirt_albedo.jpg[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | terrain_dirt_normal.png[39m[0m
 [  86% ] [90m[1m_update_scan_actions[22m | terrain_grass_albedo.jpg[39m[0m
-[  88% ] [90m[1m_update_scan_actions[22m | terrain_grass_normal.png[39m[0m
-[  89% ] [90m[1m_update_scan_actions[22m | terrain_rock_albedo.jpg[39m[0m
-[  90% ] [90m[1m_update_scan_actions[22m | terrain_rock_normal.png[39m[0m
-[  91% ] [90m[1m_update_scan_actions[22m | terrain_snow_albedo.jpg[39m[0m
-[  92% ] [90m[1m_update_scan_actions[22m | terrain_snow_normal.png[39m[0m
-[  93% ] [90m[1m_update_scan_actions[22m | 01_hero_idle.png[39m[0m
-[  94% ] [90m[1m_update_scan_actions[22m | 02_hero_swing.png[39m[0m
-[  95% ] [90m[1m_update_scan_actions[22m | 03_boss_heavy.png[39m[0m
-[  96% ] [90m[1m_update_scan_actions[22m | 04_arena_wide.png[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | terrain_grass_normal.png[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | terrain_rock_albedo.jpg[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | terrain_rock_normal.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | terrain_snow_albedo.jpg[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | terrain_snow_normal.png[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | 01_hero_idle.png[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | 02_hero_swing.png[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | 03_boss_heavy.png[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | 04_arena_wide.png[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | 05_castle_ruins.png[39m[0m
 [  97% ] [90m[1m_update_scan_actions[22m | icon.png[39m[0m
 [92m[ DONE ][39m [1m_update_scan_actions[22m
 [0m
-[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (91 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (92 steps)[39m[0m
 [   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -127,8 +128,8 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -138,10 +139,10 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -150,17 +151,18 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -168,11 +170,11 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -181,9 +183,9 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -194,8 +196,8 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
-[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
@@ -207,20 +209,20 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
 [   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
-[   0% ] [90m[1mreimport[22m | T_Eye_Brown.png[39m[0m
-[   1% ] [90m[1mreimport[22m | T_Eye_Normal_png.png[39m[0m
-[   2% ] [90m[1mreimport[22m | T_Hair_1_BaseColor.jpg[39m[0m
-[   3% ] [90m[1mreimport[22m | T_Hair_1_Normal_png.png[39m[0m
-[   4% ] [90m[1mreimport[22m | T_Superhero_Male_Dark.jpg[39m[0m
-[   5% ] [90m[1mreimport[22m | T_Superhero_Male_Normal.png[39m[0m
-[   6% ] [90m[1mreimport[22m | T_Superhero_Male_Roughness.png[39m[0m
+[   0% ] [90m[1mreimport[22m | T_Eye_Normal_png.png[39m[0m
+[   1% ] [90m[1mreimport[22m | T_Hair_1_BaseColor.jpg[39m[0m
+[   2% ] [90m[1mreimport[22m | T_Hair_1_Normal_png.png[39m[0m
+[   3% ] [90m[1mreimport[22m | T_Superhero_Male_Dark.jpg[39m[0m
+[   4% ] [90m[1mreimport[22m | T_Superhero_Male_Normal.png[39m[0m
+[   5% ] [90m[1mreimport[22m | T_Superhero_Male_Roughness.png[39m[0m
+[   6% ] [90m[1mreimport[22m | grass_blade.png[39m[0m
 [   7% ] [90m[1mreimport[22m | wood.jpg[39m[0m
 [   8% ] [90m[1mreimport[22m | stone_wall_normal.png[39m[0m
 [   9% ] [90m[1mreimport[22m | stone_wall.jpg[39m[0m
 [  10% ] [90m[1mreimport[22m | stone_floor_normal.png[39m[0m
 [  11% ] [90m[1mreimport[22m | stone_floor.jpg[39m[0m
-[  13% ] [90m[1mreimport[22m | banner.png[39m[0m
-[  14% ] [90m[1mreimport[22m | Rocks.png[39m[0m
+[  12% ] [90m[1mreimport[22m | banner.png[39m[0m
+[  13% ] [90m[1mreimport[22m | Rocks.png[39m[0m
 [  15% ] [90m[1mreimport[22m | PineTree_Leaves.png[39m[0m
 [  16% ] [90m[1mreimport[22m | PineTree_Bark_Normal.png[39m[0m
 [  17% ] [90m[1mreimport[22m | PineTree_Bark.png[39m[0m
@@ -230,64 +232,65 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  21% ] [90m[1mreimport[22m | MapleTree_Leaves.png[39m[0m
 [  22% ] [90m[1mreimport[22m | MapleTree_Bark_Normal.png[39m[0m
 [  23% ] [90m[1mreimport[22m | MapleTree_Bark.png[39m[0m
-[  25% ] [90m[1mreimport[22m | Bush_Leaves.png[39m[0m
-[  26% ] [90m[1mreimport[22m | BirchTree_Leaves.png[39m[0m
-[  27% ] [90m[1mreimport[22m | BirchTree_Bark_Normal.png[39m[0m
-[  28% ] [90m[1mreimport[22m | BirchTree_Bark.png[39m[0m
+[  24% ] [90m[1mreimport[22m | Bush_Leaves.png[39m[0m
+[  25% ] [90m[1mreimport[22m | BirchTree_Leaves.png[39m[0m
+[  26% ] [90m[1mreimport[22m | BirchTree_Bark_Normal.png[39m[0m
+[  27% ] [90m[1mreimport[22m | BirchTree_Bark.png[39m[0m
 [  29% ] [90m[1mreimport[22m | icon.png[39m[0m
-[  30% ] [90m[1mreimport[22m | 04_arena_wide.png[39m[0m
-[  31% ] [90m[1mreimport[22m | 03_boss_heavy.png[39m[0m
-[  32% ] [90m[1mreimport[22m | 02_hero_swing.png[39m[0m
-[  33% ] [90m[1mreimport[22m | 01_hero_idle.png[39m[0m
-[  34% ] [90m[1mreimport[22m | terrain_snow_normal.png[39m[0m
-[  35% ] [90m[1mreimport[22m | terrain_snow_albedo.jpg[39m[0m
-[  36% ] [90m[1mreimport[22m | terrain_rock_normal.png[39m[0m
+[  30% ] [90m[1mreimport[22m | 05_castle_ruins.png[39m[0m
+[  31% ] [90m[1mreimport[22m | 04_arena_wide.png[39m[0m
+[  32% ] [90m[1mreimport[22m | 03_boss_heavy.png[39m[0m
+[  33% ] [90m[1mreimport[22m | 02_hero_swing.png[39m[0m
+[  34% ] [90m[1mreimport[22m | 01_hero_idle.png[39m[0m
+[  35% ] [90m[1mreimport[22m | terrain_snow_normal.png[39m[0m
+[  36% ] [90m[1mreimport[22m | terrain_snow_albedo.jpg[39m[0m
+[  37% ] [90m[1mreimport[22m | terrain_rock_normal.png[39m[0m
 [  38% ] [90m[1mreimport[22m | terrain_rock_albedo.jpg[39m[0m
 [  39% ] [90m[1mreimport[22m | terrain_grass_normal.png[39m[0m
 [  40% ] [90m[1mreimport[22m | terrain_grass_albedo.jpg[39m[0m
 [  41% ] [90m[1mreimport[22m | terrain_dirt_normal.png[39m[0m
-[  42% ] [90m[1mreimport[22m | terrain_dirt_albedo.jpg[39m[0m
 [  43% ] [90m[1mreimport[22m | T_Hair_1_BaseColor.jpg[39m[0m
 [  44% ] [90m[1mreimport[22m | T_Hair_1_Normal.png[39m[0m
-[  45% ] [90m[1mreimport[22m | noise.png[39m[0m
+[  45% ] [90m[1mreimport[22m | terrain_dirt_albedo.jpg[39m[0m
 [  46% ] [90m[1mreimport[22m | T_Hair_2_BaseColor.jpg[39m[0m
 [  47% ] [90m[1mreimport[22m | T_Hair_2_Normal.png[39m[0m
-[  48% ] [90m[1mreimport[22m | heightmap_preview.png[39m[0m
-[  50% ] [90m[1mreimport[22m | T_Eye_Brown.png[39m[0m
-[  51% ] [90m[1mreimport[22m | T_Eye_Normal_png.png[39m[0m
-[  52% ] [90m[1mreimport[22m | T_Hair_2_BaseColor.jpg[39m[0m
-[  53% ] [90m[1mreimport[22m | T_Hair_2_Normal.png[39m[0m
-[  54% ] [90m[1mreimport[22m | T_Superhero_Female_Dark_BaseColor.jpg[39m[0m
-[  55% ] [90m[1mreimport[22m | T_Superhero_Female_Normal.png[39m[0m
-[  56% ] [90m[1mreimport[22m | T_Superhero_Female_Roughness.png[39m[0m
-[  57% ] [90m[1mreimport[22m | grass_blade.png[39m[0m
+[  48% ] [90m[1mreimport[22m | noise.png[39m[0m
+[  49% ] [90m[1mreimport[22m | T_Eye_Brown.png[39m[0m
+[  50% ] [90m[1mreimport[22m | T_Eye_Normal_png.png[39m[0m
+[  51% ] [90m[1mreimport[22m | T_Hair_2_BaseColor.jpg[39m[0m
+[  52% ] [90m[1mreimport[22m | T_Hair_2_Normal.png[39m[0m
+[  53% ] [90m[1mreimport[22m | T_Superhero_Female_Dark_BaseColor.jpg[39m[0m
+[  54% ] [90m[1mreimport[22m | T_Superhero_Female_Normal.png[39m[0m
+[  55% ] [90m[1mreimport[22m | T_Superhero_Female_Roughness.png[39m[0m
+[  56% ] [90m[1mreimport[22m | heightmap_preview.png[39m[0m
 [  58% ] [90m[1mreimport[22m | T_Eye_Brown.png[39m[0m
 [  59% ] [90m[1mreimport[22m | T_Eye_Normal_png.png[39m[0m
 [  60% ] [90m[1mreimport[22m | T_Hair_1_BaseColor.jpg[39m[0m
 [  61% ] [90m[1mreimport[22m | T_Hair_1_Normal_png.png[39m[0m
-[  63% ] [90m[1mreimport[22m | T_Superhero_Male_Dark.jpg[39m[0m
-[  64% ] [90m[1mreimport[22m | T_Superhero_Male_Normal.png[39m[0m
-[  65% ] [90m[1mreimport[22m | T_Superhero_Male_Roughness.png[39m[0m
+[  62% ] [90m[1mreimport[22m | T_Superhero_Male_Dark.jpg[39m[0m
+[  63% ] [90m[1mreimport[22m | T_Superhero_Male_Normal.png[39m[0m
+[  64% ] [90m[1mreimport[22m | T_Superhero_Male_Roughness.png[39m[0m
+[  65% ] [90m[1mreimport[22m | grass_blade.png[39m[0m
 [  66% ] [90m[1mreimport[22m | wood.jpg[39m[0m
 [  67% ] [90m[1mreimport[22m | stone_wall_normal.png[39m[0m
 [  68% ] [90m[1mreimport[22m | stone_wall.jpg[39m[0m
 [  69% ] [90m[1mreimport[22m | stone_floor_normal.png[39m[0m
 [  70% ] [90m[1mreimport[22m | stone_floor.jpg[39m[0m
-[  71% ] [90m[1mreimport[22m | hair_buzzed.gltf[39m[0m
+[  72% ] [90m[1mreimport[22m | hair_buzzed.gltf[39m[0m
 [   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
 [   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
 [   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
 [  99% ] [90m[1mimport[22m | Saving...[39m[0m
 [92m[ DONE ][39m [1mimport[22m
 [0m
-[  72% ] [90m[1mreimport[22m | hair_long.gltf[39m[0m
+[  73% ] [90m[1mreimport[22m | hair_long.gltf[39m[0m
 [   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
 [   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
 [   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
 [  99% ] [90m[1mimport[22m | Saving...[39m[0m
 [92m[ DONE ][39m [1mimport[22m
 [0m
-[  73% ] [90m[1mreimport[22m | superhero_female_fullbody.gltf[39m[0m
+[  74% ] [90m[1mreimport[22m | superhero_female_fullbody.gltf[39m[0m
 [   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
 [   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
 [   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
@@ -364,14 +367,14 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  99% ] [90m[1mimport[22m | Saving...[39m[0m
 [92m[ DONE ][39m [1mimport[22m
 [0m
-[  85% ] [90m[1mreimport[22m | NormalTree_1.fbx[39m[0m
+[  86% ] [90m[1mreimport[22m | NormalTree_1.fbx[39m[0m
 [   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
 [   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
 [   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
 [  99% ] [90m[1mimport[22m | Saving...[39m[0m
 [92m[ DONE ][39m [1mimport[22m
 [0m
-[  86% ] [90m[1mreimport[22m | MapleTree_2.fbx[39m[0m
+[  87% ] [90m[1mreimport[22m | MapleTree_2.fbx[39m[0m
 [   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
 [   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
 [   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
@@ -451,7 +454,7 @@ Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 [  98% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
 [92m[ DONE ][39m [1mreimport[22m
 [0m
-[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (91 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (92 steps)[39m[0m
 [   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
 [92m[ DONE ][39m [1mreimport[22m
 [0m

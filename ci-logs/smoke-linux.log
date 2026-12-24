@@ -86,6 +86,16 @@ ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
 ERROR: 3 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
@@ -94,7 +104,7 @@ ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShader
 ERROR: 3 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2514)
-ERROR: 4 resources still in use at exit (run with --verbose for details).
+ERROR: 6 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:795)
 0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
@@ -104,5 +114,5 @@ DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG2 player_pos=(17.10034, -0.278073, -12.74221) rot_y=2.87067437171936 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.295184, 0.940553, -0.184119)
-SMOKE_RESULT FAIL damage=86 enemies_left=7 player_hp=60 sim_seconds=45.0
+DIAG2 player_pos=(17.85755, -0.268783, -11.57856) rot_y=0.48942279815674 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.226407, 0.943401, -0.407027)
+SMOKE_RESULT PASS damage=168 enemies_left=6 player_hp=80 sim_seconds=45.0
