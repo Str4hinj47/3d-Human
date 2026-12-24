@@ -10,7 +10,7 @@ ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 
-T3D regions=16 height_range=(-3.485505, 219.9897) castle_h=9.06997966766357 village_h=-0.20792536437511
+T3D regions=16 height_range=(-3.485505, 219.9897) castle_h=9.06997966766357 village_h=-0.20792536437511 assets=4
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(0.0, 0.243594, 0.0) basis_x=(1.0, 0.0, -0.000001) basis_y=(-0.0, 0.999513, -0.0312) basis_z=(0.000001, 0.0312, 0.999513)
 DIAG bone=Head rest_origin=(0.0, 0.082852, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.965115, -0.261826) basis_z=(0.0, 0.261826, 0.965115)
@@ -42,19 +42,7 @@ DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
 DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.99899ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
@@ -92,9 +80,7 @@ ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShader
 ERROR: 3 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2514)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:795)
-741) basis_z=(0.000005, 0.044741, 0.998999)
+9, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
@@ -104,5 +90,5 @@ DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
 T3D camera+clipmap target set
-DIAG2 player_pos=(4.352055, -24282.03, -16.83661) rot_y=1.29611122608185 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.469435, 0.54435, 0.477502)
-SMOKE_RESULT PASS damage=86 enemies_left=7 player_hp=68 sim_seconds=45.0
+DIAG2 player_pos=(15.56633, -24282.03, -16.9319) rot_y=1.78200030326843 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.33923, 0.955301, -0.121426)
+SMOKE_RESULT PASS damage=64 enemies_left=7 player_hp=60 sim_seconds=45.0
