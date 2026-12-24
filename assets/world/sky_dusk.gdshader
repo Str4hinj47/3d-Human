@@ -48,13 +48,13 @@ void sky() {
 		float n = texture(cloud_tex, uv1).r * 0.65 + texture(cloud_tex, uv2).g * 0.35;
 		float cmask = smoothstep(1.0 - cloud_cover - cloud_softness,
 				1.0 - cloud_cover + cloud_softness, n);
-		cmask *= smoothstep(-0.01, 0.12, h);
+		cmask *= smoothstep(-0.02, 0.05, h);
 
-		vec3 cloud_dark = vec3(0.32, 0.26, 0.34);
+		vec3 cloud_dark = vec3(0.20, 0.18, 0.28);
 		vec3 cloud_lit = mix(vec3(0.98, 0.62, 0.38), vec3(1.05, 0.85, 0.60), sun_amt);
-		vec3 cloud_col = mix(cloud_dark, cloud_lit, clamp(0.25 + sun_amt * 0.9, 0.0, 1.0));
-		cloud_col *= 0.85 + 0.3 * n;
-		sky_col = mix(sky_col, cloud_col, cmask * 0.85);
+		vec3 cloud_col = mix(cloud_dark, cloud_lit, clamp(0.10 + sun_amt * 0.9, 0.0, 1.0));
+		cloud_col *= 0.75 + 0.35 * n;
+		sky_col = mix(sky_col, cloud_col, cmask * 0.92);
 
 		// early stars: hashed direction cells, upper sky, clear of clouds
 		vec3 cell = floor(dir * 220.0);
