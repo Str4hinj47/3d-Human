@@ -584,6 +584,10 @@ func _capture(shot_name: String, cam_pos: Vector3, look_at: Vector3) -> void:
 	await get_tree().create_timer(2.5).timeout
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
+	var vc := get_viewport().get_camera_3d()
+	print("CAPTURE ", shot_name, " shot_cam=", shot_cam.global_position,
+		" view_cam=", str(vc), " view_pos=", vc.global_position if vc != null else Vector3.ZERO,
+		" player=", player.global_position)
 	var img := get_viewport().get_texture().get_image()
 	var dir := OS.get_executable_path().get_base_dir().path_join("shots")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -631,7 +635,7 @@ func _run_shots() -> void:
 	_pose(boss, "Sword_Heavy_Combo", boss.clip_length("Sword_Heavy_Combo") * 0.48)
 	_reset_actor(player, Vector3(171.5, cb + 0.3, -184), Vector3(-0.3, 0, 1))
 	_pose(player, "Sword_Block", 0.4)
-	await _capture("05_castle_ruins", Vector3(118, cb + 10.0, -132), Vector3(172, cb + 9.0, -198))
+	await _capture("05_castle_ruins", Vector3(160, cb + 9.0, -126), Vector3(172, cb + 8.0, -188))
 	# 06 wall-walk stairs: actor settles mid-flight (validates ramp colliders)
 	_reset_actor(player, Vector3(221.8, cb + 6.8, -226.0), Vector3(0, 0, -1))
 	_pose(player, "Sword_Idle", 0.6)
