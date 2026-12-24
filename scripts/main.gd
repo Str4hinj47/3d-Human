@@ -644,6 +644,10 @@ func _run_shots() -> void:
 	_reset_actor(player, Vector3(221.8, cb + 6.8, -226.0), Vector3(0, 0, -1))
 	_pose(player, "Sword_Idle", 0.6)
 	await _capture("06_wall_walk", Vector3(196.0, cb + 9.0, -214.0), Vector3(222.0, cb + 8.0, -226.0))
+	# 07 great hall interior: columns, long tables, throne, chandelier
+	_reset_actor(player, Vector3(168.0, cb, -255.5), Vector3(0, 0, -1))
+	_pose(player, "Sword_Idle", 0.6)
+	await _capture("07_great_hall", Vector3(158.5, cb + 3.6, -253.5), Vector3(174.0, cb + 2.4, -261.0))
 	print("SHOTS_DONE")
 	get_tree().quit(0)
 
