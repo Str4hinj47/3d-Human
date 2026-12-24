@@ -1,13 +1,13 @@
-total 138512
-drwxr-xr-x  2 runner runner      4096 Dec 24 19:17 .
-drwxr-xr-x 15 runner runner      4096 Dec 24 19:17 ..
--rw-r--r--  1 runner runner 137948424 Dec 24 19:17 EMBERFALL.exe
--rw-r--r--  1 runner runner   3878912 Dec 24 19:17 libterrain.windows.release.x86_64.dll
+total 136080
+drwxr-xr-x  2 runner runner      4096 Dec 24 19:22 .
+drwxr-xr-x 15 runner runner      4096 Dec 24 19:22 ..
+-rw-r--r--  1 runner runner 135454968 Dec 24 19:22 EMBERFALL.exe
+-rw-r--r--  1 runner runner   3878912 Dec 24 19:22 libterrain.windows.release.x86_64.dll
 ---
-total 112664
-drwxr-xr-x 3 runner runner      4096 Dec 24 19:18 .
-drwxr-xr-x 3 runner runner      4096 Dec 24 19:17 ..
--rwxr-xr-x 1 runner runner 111592984 Dec 24 19:17 EMBERFALL.x86_64
--rw-r--r-- 1 runner runner   3752608 Dec 24 19:17 libterrain.linux.release.x86_64.so
-drwxr-xr-x 2 runner runner      4096 Dec 24 19:19 shots
--rw-r--r-- 1 runner runner        74 Dec 24 19:17 smoke_result.txt
+total 110228
+drwxr-xr-x 3 runner runner      4096 Dec 24 19:24 .
+drwxr-xr-x 3 runner runner      4096 Dec 24 19:22 ..
+-rwxr-xr-x 1 runner runner 109099528 Dec 24 19:22 EMBERFALL.x86_64
+-rw-r--r-- 1 runner runner   3752608 Dec 24 19:22 libterrain.linux.release.x86_64.so
+drwxr-xr-x 2 runner runner      4096 Dec 24 19:26 shots
+-rw-r--r-- 1 runner runner        73 Dec 24 19:23 smoke_result.txt
