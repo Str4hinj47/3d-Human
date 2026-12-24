@@ -187,17 +187,6 @@ func _update_state(delta: float, wish: Vector3, sprinting: bool) -> void:
 	elif velocity.y < 0.0:
 		velocity.y = -0.6
 	move_and_slide()
-	_clamp_to_arena()
-
-
-func _clamp_to_arena() -> void:
-	var p := global_position
-	var flat := Vector2(p.x, p.z)
-	if flat.length() > 23.0:
-		flat = flat.normalized() * 23.0
-		global_position = Vector3(flat.x, p.y, flat.y)
-
-
 func _dir_to(target: Node3D) -> Vector3:
 	var d: Vector3 = target.global_position - global_position
 	d.y = 0.0
