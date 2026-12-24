@@ -33,7 +33,7 @@ POIS = [
     ("boss", 172.0, -232.0, 34.0),
 ]
 PATHS = [(0.0, 0.0, 52.0, -64.0), (0.0, 0.0, -132.0, 88.0),
-         (0.0, 0.0, 172.0, -232.0)]
+         (0.0, 0.0, 172.0, -176.0)]  # castle path ends at the drawbridge head
 
 
 def vnoise(res, rng, size=GRID):
@@ -98,6 +98,19 @@ def make_heightmap():
             d = np.sqrt((X - cx) ** 2 + (Z - cz) ** 2)
             w = smoothstep(7.0, 16.0, d)
             H = target * (1 - w) + H * w
+    # castle complex: flat plateau + moat ring (axis-aligned rect, boss POI).
+    # Rect half-extents match the curtain walls in scripts/world.gd; the
+    # moat band sits just outside the wall line, drawbridge spans it south.
+    CX0, CZ0, HX0, HZ0 = 172.0, -232.0, 52.0, 38.0
+    tc = sample(H, CX0, CZ0)
+    dxr = np.maximum(np.abs(X - CX0) - HX0, 0.0)
+    dzr = np.maximum(np.abs(Z - CZ0) - HZ0, 0.0)
+    dout = np.hypot(dxr, dzr)
+    moat = -3.4 * (smoothstep(2.5, 7.5, dout) - smoothstep(10.5, 15.5, dout))
+    base_c = tc + moat
+    w_out = smoothstep(15.5, 40.0, dout)
+    H = base_c * (1.0 - w_out) + H * w_out
+    print(f"castle plateau h={tc:.2f} moat floor {tc - 3.4:.2f}")
     return H
 
 
@@ -232,6 +245,15 @@ def make_terrain3d_assets(H):
         pdist = np.minimum(pdist, _seg_dist_grid(X, Z, x1, z1, x2, z2))
     path_w = 1.0 - smoothstep(1.1, 2.6, pdist)
     dm = np.maximum(dm, path_w * 0.92)
+    # castle: worn-dirt courtyard inside the walls, muddy moat banks
+    cdx = np.maximum(np.abs(X - 172.0) - 51.0, 0.0)
+    cdz = np.maximum(np.abs(Z + 232.0) - 37.0, 0.0)
+    cdout = np.hypot(cdx, cdz)
+    inside_c = ((np.abs(X - 172.0) <= 51.0)
+                & (np.abs(Z + 232.0) <= 37.0)).astype(np.float32)
+    dm = np.maximum(dm, inside_c * 0.85)
+    moat_band = smoothstep(1.0, 4.0, cdout) * (1.0 - smoothstep(13.0, 17.0, cdout))
+    dm = np.maximum(dm, moat_band * 0.6)
     rm = smoothstep(0.16, 0.36, slope + (n2 - 0.5) * 0.07)
     sm = (smoothstep(58.0, 88.0, H3 + (n3 - 0.5) * 26.0)
           * (1.0 - smoothstep(0.30, 0.55, slope)))

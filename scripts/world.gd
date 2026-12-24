@@ -630,6 +630,8 @@ func _scatter_point(max_r: float, min_h: float, max_h: float,
 			continue
 		if _near_poi(x, z, poi_margin):
 			continue
+		if absf(x - 172.0) < 78.0 and absf(z + 232.0) < 64.0:
+			continue  # castle complex + moat
 		if _path_dist(x, z) < path_margin:
 			continue
 		return Vector3(x, h, z)
@@ -1003,77 +1005,520 @@ func _build_camps() -> void:
 			ground_pos(-140.0, 94.0) + Vector3(0, 0.9, 0), deg_to_rad(-15.0))
 
 
+# --------------------------------------------------------------- castle
+# Great medieval castle at the boss POI (replaces the old ruined ring):
+# curtain walls with a walkable wall-walk, four roofed corner towers,
+# gatehouse with raised portcullis + drawbridge over the moat, great hall,
+# chapel, barracks, stables and smithy. Axis-aligned rect half-extents
+# (52 x 38) matching the plateau/moat carve in tools/prepare_world.py.
+# Local coords: x east, z south, origin at castle centre, y up from the
+# plateau height (_castle_base). Boss Vex stands in the courtyard at
+# local (0,-6) — keep that spot clear of props.
+const CASTLE_C := Vector2(172.0, -232.0)
+var _castle_base := 0.0
+
+
+func _cl(dx: float, dy: float, dz: float) -> Vector3:
+	return Vector3(CASTLE_C.x + dx, _castle_base + dy, CASTLE_C.y + dz)
+
+
+func _ccbox(size: Vector3, mat: Material, pos: Vector3, yaw: float = 0.0) -> MeshInstance3D:
+	var mi := _box(size, mat, pos, yaw)
+	_collide_box(size, pos, yaw)
+	return mi
+
+
+func _ccyl(r_top: float, r_bot: float, h: float, mat: Material, pos: Vector3,
+		segs: int = 16) -> MeshInstance3D:
+	var mi := _cyl(r_top, r_bot, h, mat, pos, 0.0, null, segs)
+	_collide_cyl((r_top + r_bot) * 0.5, h, pos)
+	return mi
+
+
+func _cbeam(a: Vector3, b: Vector3, r: float, mat: Material) -> MeshInstance3D:
+	var dir := b - a
+	var mi := _cyl(r, r, dir.length(), mat, (a + b) * 0.5, 0.0, null, 8)
+	mi.basis = Basis(Quaternion(Vector3.UP, dir.normalized()))
+	return mi
+
+
+func _cramp(width: float, thick: float, length: float, pos: Vector3,
+		yaw: float, pitch: float) -> void:
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(width, thick, length)
+	cs.shape = bs
+	cs.transform = Transform3D(
+		Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch), pos)
+	_prop_body.add_child(cs)
+
+
+# Stone flight: solid visual steps + one inclined ramp collider whose top
+# follows the tread-nosing line (CharacterBody3D has no step-up logic).
+func _cstairs(from_pos: Vector3, dir2: Vector2, rise: float, run: float,
+		width: float, mat: Material) -> void:
+	var d := dir2.normalized()
+	var yaw := atan2(d.x, d.y)
+	var n := maxi(2, int(run / 0.62))
+	var tread := run / float(n)
+	var step_h := rise / float(n)
+	for i in n:
+		var t := (float(i) + 0.5) * tread
+		var top_y := from_pos.y + step_h * float(i + 1)
+		var hgt := top_y - (from_pos.y - 0.5)
+		var p := from_pos + Vector3(d.x * t, 0, d.y * t)
+		_box(Vector3(width, hgt, tread + 0.18), mat,
+			Vector3(p.x, from_pos.y - 0.5 + hgt * 0.5, p.z), yaw)
+	var pitch := atan2(rise, run)
+	var mid := from_pos + Vector3(d.x * run * 0.5, rise * 0.5, d.y * run * 0.5)
+	_cramp(width, 0.55, run / cos(pitch) + 1.8, mid + Vector3(0, -0.24, 0), yaw, pitch)
+	var sup := _box(Vector3(width, 1.6, run / cos(pitch)), mat,
+		mid + Vector3(0, -1.5, 0), 0.0)
+	sup.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
+
+
+# One curtain-wall run between local points (ax,az)-(bx,bz), outward normal
+# out2. Includes parapet + merlons (outer) and a low inner curb with gaps
+# where flights land (curb_gaps: [start,end] distances along the run).
+func _cwall(ax: float, az: float, bx: float, bz: float, out2: Vector2,
+		wh: float, mat: Material, mat_d: Material, curb_gaps: Array = []) -> void:
+	var along_x := absf(bx - ax) >= absf(bz - az)
+	var start := _cl(ax, 0, az)
+	var delta := Vector3(bx - ax, 0, bz - az)
+	var dir := delta.normalized()
+	var length := delta.length()
+	var out3 := Vector3(out2.x, 0, out2.y)
+	var wall_size := Vector3(length, wh + 1.0, 3.0) if along_x else Vector3(3.0, wh + 1.0, length)
+	var wpos := start + delta * 0.5 + Vector3(0, wh * 0.5 - 0.5, 0)
+	_ccbox(wall_size, mat, wpos)
+	# parapet on the outer edge + merlons
+	var par_size := Vector3(length, 1.0, 0.5) if along_x else Vector3(0.5, 1.0, length)
+	_ccbox(par_size, mat_d, wpos + out3 * 1.22 + Vector3(0, wh * 0.5 + 0.5, 0))
+	var merl_size := Vector3(1.05, 0.75, 0.42) if along_x else Vector3(0.42, 0.75, 1.05)
+	var s := 1.3
+	while s < length - 0.8:
+		var mp := start + dir * s + out3 * 1.22
+		_box(merl_size, mat_d, Vector3(mp.x, _castle_base + wh + 1.38, mp.z))
+		s += 2.45
+	# inner curb (keeps the player from blundering off the courtyard side)
+	var cuts := [0.0, length]
+	for gp in curb_gaps:
+		cuts.append(float(gp[0]))
+		cuts.append(float(gp[1]))
+	cuts.sort()
+	for i in range(cuts.size() - 1):
+		var s0: float = cuts[i]
+		var s1: float = cuts[i + 1]
+		if s1 - s0 < 0.4:
+			continue
+		var cmid := (s0 + s1) * 0.5
+		var in_gap := false
+		for gp in curb_gaps:
+			if cmid > float(gp[0]) and cmid < float(gp[1]):
+				in_gap = true
+		if in_gap:
+			continue
+		var cp := start + dir * cmid - out3 * 1.28
+		var curb_size := Vector3(s1 - s0, 0.48, 0.34) if along_x else Vector3(0.34, 0.48, s1 - s0)
+		_ccbox(curb_size, mat_d, Vector3(cp.x, _castle_base + wh + 0.24, cp.z))
+	# arrow slits on the outer face
+	var slit_m := _plain("slit", Color(0.05, 0.045, 0.05), 1.0)
+	var slit_size := Vector3(0.26, 1.5, 0.16) if along_x else Vector3(0.16, 1.5, 0.26)
+	var s2 := 4.0
+	while s2 < length - 2.0:
+		var sp := start + dir * s2 + out3 * 1.53
+		_box(slit_size, slit_m, Vector3(sp.x, _castle_base + 9.0, sp.z))
+		s2 += 6.0
+
+
+# Roofed corner tower with a parapet platform; reached by a flight from the
+# wall-walk along the tower's courtyard face (gap left in the parapet).
+func _ctower(dx: float, dz: float, stone_m: Material, stone_d: Material,
+		slate_m: Material, wood_m: Material, iron_m: Material) -> void:
+	var sx := 1.0 if dx >= 0.0 else -1.0
+	var sz := 1.0 if dz >= 0.0 else -1.0
+	_ccyl(5.0, 5.9, 19.2, stone_m, _cl(dx, 9.1, dz), 20)
+	_cyl(5.9, 6.7, 2.4, stone_d, _cl(dx, 0.7, dz), 0.0, null, 20)
+	_cyl(6.25, 5.7, 1.1, stone_d, _cl(dx, 19.15, dz), 0.0, null, 20)
+	_ccyl(6.25, 6.25, 0.5, stone_d, _cl(dx, 19.45, dz), 20)
+	var plat := 19.7
+	var a_arr := atan2(-sz * 5.1, -sx * 2.2)
+	for i in 12:
+		var a := TAU * float(i) / 12.0
+		if absf(wrapf(a - a_arr, -PI, PI)) < 0.45:
+			continue
+		var pp := _cl(dx + cos(a) * 5.9, plat + 0.52, dz + sin(a) * 5.9)
+		_ccbox(Vector3(3.15, 1.05, 0.5), stone_d, pp, -a - PI * 0.5)
+	for k in 4:
+		var a := PI * 0.25 + float(k) * PI * 0.5
+		_ccyl(0.15, 0.18, 2.7, wood_m,
+			_cl(dx + cos(a) * 4.4, plat + 1.35, dz + sin(a) * 4.4), 8)
+	_cyl(0.35, 7.1, 5.4, slate_m, _cl(dx, plat + 5.4, dz), 0.0, null, 20)
+	_cyl(0.07, 0.07, 1.5, iron_m, _cl(dx, plat + 8.6, dz), 0.0, null, 6)
+	# arrow slits on the outward diagonal + decorative door facing inward
+	var slit_m := _plain("slit", Color(0.05, 0.045, 0.05), 1.0)
+	var a_out := atan2(sz, sx)
+	for da in [-0.5, 0.0, 0.5]:
+		var a := a_out + da
+		_box(Vector3(0.24, 1.5, 0.18), slit_m,
+			_cl(dx + cos(a) * 5.45, 11.0, dz + sin(a) * 5.45), PI * 0.5 - a)
+	var a_in := atan2(-sz, -sx)
+	_box(Vector3(1.7, 2.7, 0.18), wood_m,
+		_cl(dx + cos(a_in) * 5.8, 1.35, dz + sin(a_in) * 5.8), PI * 0.5 - a_in)
+	# flight from the wall-walk (y=+13) up to the platform (+19.7)
+	_cstairs(_cl(sx * 49.8, 13.0, sz * 22.0), Vector2(0, sz), 6.7, 10.9, 2.6, stone_d)
+
+
+# Simple stone building: 0.8-thick walls with one door gap (lintel above),
+# prism roof. Windows/furnishings are added by the caller.
+func _cbuilding(cx_l: float, cz_l: float, w: float, d: float, hgt: float,
+		door_side: String, roof_h: float, ridge_x: bool,
+		mat: Material, roof_mat: Material) -> void:
+	var t := 0.8
+	var whgt := hgt + 0.5
+	var cy := hgt * 0.5 - 0.25
+	# north + south walls (run along x at cz_l -/+ d/2)
+	for sgn in [-1.0, 1.0]:
+		var wz := cz_l + sgn * d * 0.5
+		var side := "N" if sgn < 0.0 else "S"
+		if side == door_side:
+			var seg := (w - 1.9) * 0.5
+			_ccbox(Vector3(seg, whgt, t), mat, _cl(cx_l - 0.95 - seg * 0.5, cy, wz))
+			_ccbox(Vector3(seg, whgt, t), mat, _cl(cx_l + 0.95 + seg * 0.5, cy, wz))
+			_ccbox(Vector3(1.9, hgt - 3.1 + 0.5, t), mat, _cl(cx_l, (3.1 + hgt) * 0.5 - 0.25, wz))
+		else:
+			_ccbox(Vector3(w, whgt, t), mat, _cl(cx_l, cy, wz))
+	# east + west walls (run along z at cx_l -/+ w/2)
+	for sgn in [-1.0, 1.0]:
+		var wx := cx_l + sgn * w * 0.5
+		var side := "W" if sgn < 0.0 else "E"
+		if side == door_side:
+			var seg := (d - 1.9) * 0.5
+			_ccbox(Vector3(t, whgt, seg), mat, _cl(wx, cy, cz_l - 0.95 - seg * 0.5))
+			_ccbox(Vector3(t, whgt, seg), mat, _cl(wx, cy, cz_l + 0.95 + seg * 0.5))
+			_ccbox(Vector3(t, hgt - 3.1 + 0.5, t * 2.4), mat, _cl(wx, (3.1 + hgt) * 0.5 - 0.25, cz_l))
+		else:
+			_ccbox(Vector3(t, whgt, d), mat, _cl(wx, cy, cz_l))
+	# floor slab (visual; top near plateau level so thresholds stay low)
+	_box(Vector3(w - 0.9, 0.3, d - 0.9), mat, _cl(cx_l, -0.1, cz_l))
+	# prism roof; ridge along x when ridge_x else along z
+	var roof := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	if ridge_x:
+		pm.size = Vector3(d + 1.6, roof_h, w + 1.6)
+	else:
+		pm.size = Vector3(w + 1.6, roof_h, d + 1.6)
+	roof.mesh = pm
+	roof.material_override = roof_mat
+	roof.position = _cl(cx_l, hgt + roof_h * 0.5 - 0.15, cz_l)
+	if ridge_x:
+		roof.rotation.y = PI * 0.5
+	add_child(roof)
+
+
+func _cwindow(pos: Vector3, yaw: float, w: float, h: float, mat: Material) -> void:
+	_box(Vector3(w, h, 1.05), mat, pos, yaw)
+
+
+func _cbanner(pos: Vector3, yaw: float, w: float, h: float) -> void:
+	var bm := StandardMaterial3D.new()
+	bm.albedo_texture = load("res://assets/textures/env/banner.png") as Texture2D
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var bf := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(w, h)
+	bf.mesh = qm
+	bf.material_override = bm
+	bf.position = pos
+	bf.rotation.y = yaw
+	add_child(bf)
+
+
+func _clantern_post(dx: float, dz: float, iron_m: Material, win_m: Material) -> void:
+	var p := _cl(dx, 0.0, dz)
+	_ccyl(0.05, 0.09, 3.4, iron_m, p + Vector3(0, 1.7, 0), 8)
+	_box(Vector3(0.34, 0.07, 0.34), iron_m, p + Vector3(0, 3.62, 0))
+	_box(Vector3(0.26, 0.34, 0.26), win_m, p + Vector3(0, 3.38, 0))
+	_box(Vector3(0.34, 0.07, 0.34), iron_m, p + Vector3(0, 3.18, 0))
+	_flame(p + Vector3(0, 3.02, 0), 0.5, 1.3, 9.5)
+
+
+func _cbarrel(dx: float, dz: float, wood_m: Material, iron_m: Material) -> void:
+	_ccyl(0.40, 0.48, 0.95, wood_m, _cl(dx, 0.48, dz), 12)
+	_cyl(0.47, 0.49, 0.09, iron_m, _cl(dx, 0.28, dz), 0.0, null, 12)
+	_cyl(0.43, 0.45, 0.09, iron_m, _cl(dx, 0.72, dz), 0.0, null, 12)
+
+
 func _build_castle() -> void:
-	var cx := 172.0
-	var cz := -232.0
-	var stone := _stone(Color(0.66, 0.63, 0.58))
+	_castle_base = ground_pos(CASTLE_C.x, CASTLE_C.y).y
+	var B := _castle_base
+	var stone_m := _stone(Color(0.72, 0.69, 0.64))
 	var stone_d := _stone(Color(0.55, 0.52, 0.48))
-	var ring_r := 24.0
-	var segs := 12
-	var to_village := atan2(0.0 - cz, 0.0 - cx)  # gate faces the village
-	for i in segs:
-		var a := TAU * float(i) / float(segs)
-		var d_ang := absf(wrapf(a - to_village, -PI, PI))
-		if d_ang < 0.30:
-			continue  # gate gap
-		if i == 8:
-			continue  # breach gap
-		var x := cx + cos(a) * ring_r
-		var z := cz + sin(a) * ring_r
-		var g := ground_pos(x, z)
-		var hgt := 5.2 if i % 3 != 0 else 3.6
-		var wall := _box(Vector3(12.8, hgt, 1.5), stone if i % 2 == 0 else stone_d,
-				g + Vector3(0, hgt * 0.5, 0), -a + PI * 0.5)
-		_collide_box(Vector3(12.8, hgt, 1.6), g + Vector3(0, hgt * 0.5, 0),
-				-a + PI * 0.5)
-	# corner towers (two standing, two broken)
-	var tower_data := [[45.0, 9.5], [135.0, 9.5], [225.0, 5.5], [315.0, 7.0]]
-	for td in tower_data:
-		var a := deg_to_rad(td[0])
-		var x := cx + cos(a) * ring_r
-		var z := cz + sin(a) * ring_r
-		var g := ground_pos(x, z)
-		var hh: float = td[1]
-		_cyl(2.7, 3.1, hh, stone, g + Vector3(0, hh * 0.5, 0), 0.0, null, 16)
-		_cyl(3.2, 3.2, 0.5, stone_d, g + Vector3(0, hh + 0.2, 0), 0.0, null, 16)
-		_collide_cyl(3.1, hh, g + Vector3(0, hh * 0.5, 0))
-	# gate pillars + lintel toward the village
-	var gate_dir := Vector2(0.0 - cx, 0.0 - cz).normalized()
-	var gate_pos := Vector2(cx, cz) + gate_dir * ring_r
-	var side := Vector2(-gate_dir.y, gate_dir.x)
-	for s in [-2.6, 2.6]:
-		var px: float = gate_pos.x + side.x * s
-		var pz: float = gate_pos.y + side.y * s
-		var g := ground_pos(px, pz)
-		_box(Vector3(1.5, 6.8, 1.5), stone, g + Vector3(0, 3.4, 0),
-				atan2(gate_dir.x, gate_dir.y))
-		_collide_box(Vector3(1.6, 6.8, 1.6), g + Vector3(0, 3.4, 0),
-				atan2(gate_dir.x, gate_dir.y))
-	var lg := ground_pos(gate_pos.x, gate_pos.y)
-	_box(Vector3(7.2, 1.1, 1.5), stone_d, lg + Vector3(0, 6.9, 0),
-			atan2(-gate_dir.x, -gate_dir.y))
-	# dais, braziers, banners, rubble, dead sentinels
-	var dg := ground_pos(cx, cz - 14.0)
-	_box(Vector3(7.0, 1.1, 4.0), stone, dg + Vector3(0, 0.55, 0))
-	_box(Vector3(5.0, 1.0, 3.0), stone_d, dg + Vector3(0, 1.6, 0))
-	_accents_brazier(cx - 6.0, cz - 8.0)
-	_accents_brazier(cx + 6.0, cz - 8.0)
-	_accents_brazier(gate_pos.x + side.x * 4.2, gate_pos.y + side.y * 4.2)
-	_accents_brazier(gate_pos.x - side.x * 4.2, gate_pos.y - side.y * 4.2)
-	_banner_pole(gate_pos.x + side.x * 3.4, gate_pos.y + side.y * 3.4,
-			atan2(gate_dir.x, gate_dir.y))
-	_banner_pole(cx - 5.0, cz - 16.0, deg_to_rad(180.0))
-	_rubble(cx, cz, 26, 20.0)
-	_torch(cx + 9.0, cz + 4.0)
-	_torch(cx - 9.0, cz + 4.0)
-	for dp in [Vector3(cx - 15.0, 0, cz + 10.0), Vector3(cx + 16.0, 0, cz - 12.0)]:
-		var ps := load(NATURE_DIR + "dead_tree_2.tscn") as PackedScene
-		if ps != null:
-			var inst := ps.instantiate()
-			var g := ground_pos(dp.x, dp.z)
-			inst.position = g + Vector3(0, -0.1, 0)
-			inst.rotation.y = _rng.randf_range(0.0, TAU)
-			add_child(inst)
+	var slate_m := _mat("slate", "res://assets/textures/env/stone_wall.jpg",
+		"res://assets/textures/env/stone_wall_normal.png", Color(0.38, 0.41, 0.52), 0.9, 0.45)
+	var wood_d := _wood(Color(0.40, 0.30, 0.20))
+	var wood_m := _wood(Color(0.56, 0.43, 0.29))
+	var iron_m := _plain("iron", Color(0.16, 0.15, 0.16), 0.6)
+	var cloth_red := _plain("cloth_red", Color(0.48, 0.13, 0.10), 0.95)
+	var straw_m := _plain("straw", Color(0.72, 0.60, 0.32), 1.0)
+	var gold_m := _plain("gold", Color(0.85, 0.65, 0.25), 0.4)
+	var win_m := StandardMaterial3D.new()
+	win_m.albedo_color = Color(1.0, 0.72, 0.35)
+	win_m.emission_enabled = true
+	win_m.emission = Color(1.0, 0.66, 0.30)
+	win_m.emission_energy_multiplier = 1.5
+	var win_pale := win_m.duplicate() as StandardMaterial3D
+	win_pale.albedo_color = Color(0.90, 0.85, 0.60)
+	win_pale.emission = Color(0.95, 0.85, 0.55)
+	# moat water: four strips at B-1.7 (hidden under plateau elsewhere)
+	var water_m := StandardMaterial3D.new()
+	water_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_m.albedo_color = Color(0.10, 0.23, 0.29, 0.88)
+	water_m.roughness = 0.15
+	water_m.metallic = 0.35
+	_box(Vector3(126, 0.15, 12), water_m, Vector3(CASTLE_C.x, B - 1.7, CASTLE_C.y + 46))
+	_box(Vector3(126, 0.15, 12), water_m, Vector3(CASTLE_C.x, B - 1.7, CASTLE_C.y - 46))
+	_box(Vector3(12, 0.15, 92), water_m, Vector3(CASTLE_C.x + 60, B - 1.72, CASTLE_C.y))
+	_box(Vector3(12, 0.15, 92), water_m, Vector3(CASTLE_C.x - 60, B - 1.72, CASTLE_C.y))
+	# curtain walls (13 m) with walkway; gate gap at south centre
+	_cwall(-52, -38, 52, -38, Vector2(0, -1), 13.0, stone_m, stone_d)
+	_cwall(52, -38, 52, 38, Vector2(1, 0), 13.0, stone_m, stone_d,
+		[[14.0, 22.0], [29.0, 35.0], [58.0, 66.0]])
+	_cwall(-52, 38, -52, -38, Vector2(-1, 0), 13.0, stone_m, stone_d,
+		[[14.0, 22.0], [29.0, 35.0], [58.0, 66.0]])
+	_cwall(-52, 38, -11, 38, Vector2(0, 1), 13.0, stone_m, stone_d,
+		[[39.0, 41.5]])
+	_cwall(11, 38, 52, 38, Vector2(0, 1), 13.0, stone_m, stone_d,
+		[[0.0, 1.3]])
+	# corner towers
+	for sx in [-52.0, 52.0]:
+		for sz in [-38.0, 38.0]:
+			_ctower(sx, sz, stone_m, stone_d, slate_m, wood_m, iron_m)
+	# south tower-platform braziers
+	for sx in [-1.0, 1.0]:
+		var bp := _cl(sx * 52.0, 19.7, 38.0)
+		_cyl(0.55, 0.3, 0.3, iron_m, bp + Vector3(0, 0.55, 0), 0.0, null, 12)
+		_flame(bp + Vector3(0, 0.72, 0), 0.9, 1.8, 11.0)
+	# flights from the courtyard up to the wall-walk (east rises north, west rises south)
+	_cstairs(_cl(49.8, 0.0, 18.0), Vector2(0, -1), 13.0, 24.0, 2.6, stone_d)
+	_cstairs(_cl(-49.8, 0.0, -18.0), Vector2(0, 1), 13.0, 24.0, 2.6, stone_d)
+	# ---------------- gatehouse (south centre) ----------------
+	for sgn in [-1.0, 1.0]:
+		var gx := sgn * 7.8
+		_ccyl(4.0, 4.7, 17.6, stone_m, _cl(gx, 8.3, 38), 18)
+		_cyl(5.05, 4.7, 1.0, stone_d, _cl(gx, 17.3, 38), 0.0, null, 18)
+		_ccyl(5.05, 5.05, 0.45, stone_d, _cl(gx, 18.0, 38), 18)
+		for i in 10:
+			var a := TAU * float(i) / 10.0
+			_ccbox(Vector3(2.95, 1.0, 0.5), stone_d,
+				_cl(gx + cos(a) * 4.72, 18.72, 38 + sin(a) * 4.72), -a - PI * 0.5)
+		for k in 4:
+			var a := PI * 0.25 + float(k) * PI * 0.5
+			_ccyl(0.14, 0.17, 2.4, wood_d, _cl(gx + cos(a) * 3.6, 19.42, 38 + sin(a) * 3.6), 8)
+		_cyl(0.3, 6.0, 4.8, slate_m, _cl(gx, 23.02, 38), 0.0, null, 18)
+		_cyl(0.07, 0.07, 1.3, iron_m, _cl(gx, 25.9, 38), 0.0, null, 6)
+		# gate jambs flanking the 6.6 m opening
+		_ccbox(Vector3(2.3, 8.2, 7.6), stone_m, _cl(sgn * 4.45, 3.6, 38))
+	# block over the gate; its roof is the wall-walk terrace (y=13)
+	_ccbox(Vector3(12.5, 5.4, 7.6), stone_m, _cl(0, 10.3, 38))
+	_ccbox(Vector3(12.5, 1.0, 0.45), stone_d, _cl(0, 13.5, 41.57))
+	for mx in range(-5, 6):
+		_box(Vector3(1.05, 0.8, 0.42), stone_d, _cl(float(mx) * 2.4, 14.35, 41.57))
+	# inner bridges from terrace to the south wall-walk ends (pass the towers)
+	for sgn in [-1.0, 1.0]:
+		_ccbox(Vector3(6.0, 0.45, 5.0), stone_d, _cl(sgn * 9.2, 12.78, 34.0))
+		_ccbox(Vector3(6.0, 0.9, 0.4), stone_d, _cl(sgn * 9.2, 13.3, 31.65))
+	# raised portcullis (bottom rail at y=3.5, walk underneath)
+	for i in 12:
+		_box(Vector3(0.13, 4.4, 0.13), iron_m, _cl(-3.0 + float(i) * 0.55, 5.7, 41.9))
+	for ry in [3.7, 5.2, 6.7]:
+		_box(Vector3(6.4, 0.16, 0.16), iron_m, _cl(0, ry, 41.9))
+	# open timber gates, flat against the jambs inside the passage
+	_ccbox(Vector3(0.18, 4.8, 3.2), wood_d, _cl(-3.18, 2.2, 39.9))
+	_ccbox(Vector3(0.18, 4.8, 3.2), wood_d, _cl(3.18, 2.2, 39.9))
+	_box(Vector3(1.7, 2.5, 0.15), wood_d, _cl(0, 11.9, 34.15))
+	for sgn in [-1.0, 1.0]:
+		_cwindow(_cl(sgn * 3.4, 10.8, 41.9), 0.0, 0.7, 1.6, win_m)
+		_box(Vector3(0.09, 0.09, 1.0), iron_m, _cl(sgn * 4.9, 4.55, 42.2))
+		_flame(_cl(sgn * 4.9, 4.25, 42.55), 0.6, 1.7, 11.0)
+		var tb := _cl(sgn * 5.2, 13.0, 41.2)
+		_cyl(0.55, 0.3, 0.35, iron_m, tb + Vector3(0, 0.45, 0), 0.0, null, 12)
+		_flame(tb + Vector3(0, 0.65, 0), 0.85, 1.9, 11.0)
+	_cbanner(_cl(0, 9.4, 42.1), 0.0, 2.6, 3.2)
+	# ---------------- drawbridge over the south moat ----------------
+	_ccbox(Vector3(7.5, 1.6, 2.6), stone_d, _cl(0, -0.7, 55.2))
+	_ccbox(Vector3(6.4, 0.35, 17.5), wood_d, _cl(0, -0.15, 47.75))
+	for sgn in [-1.0, 1.0]:
+		_box(Vector3(0.35, 0.5, 17.5), wood_m, _cl(sgn * 3.05, 0.18, 47.75))
+		_ccbox(Vector3(0.9, 3.4, 0.9), stone_m, _cl(sgn * 3.9, 1.2, 55.0))
+		_flame(_cl(sgn * 3.9, 3.15, 55.0), 0.65, 1.8, 11.0)
+		_cbeam(_cl(sgn * 3.0, 0.5, 54.5), _cl(sgn * 3.6, 9.5, 41.9), 0.07, iron_m)
+		_cbeam(_cl(sgn * 3.1, 0.4, 49.5), _cl(sgn * 3.6, 9.5, 41.9), 0.05, iron_m)
+	# low flanking walls along the approach causeway
+	for sgn in [-1.0, 1.0]:
+		_ccbox(Vector3(0.7, 2.6, 13), stone_d, _cl(sgn * 5.2, 0.8, 62))
+		_cyl(0.5, 0.62, 0.5, stone_m, _cl(sgn * 5.2, 2.3, 56.2), 0.0, null, 10)
+	# ---------------- great hall (north) ----------------
+	_cbuilding(0, -26, 34, 13, 8.5, "S", 5.0, true, stone_m, slate_m)
+	for gx in [-6.0, 6.0]:
+		for gz in [-30.0, -26.0, -22.0]:
+			_ccyl(0.5, 0.62, 8.5, stone_d, _cl(gx, 4.25, gz), 12)
+		_ccbox(Vector3(6.0, 0.9, 1.0), wood_d, _cl(gx, 0.45, -26))
+		_ccbox(Vector3(6.5, 0.16, 1.3), wood_m, _cl(gx, 0.98, -26))
+		_ccbox(Vector3(6.5, 0.45, 0.45), wood_d, _cl(gx, 0.22, -24.75))
+		_ccbox(Vector3(6.5, 0.45, 0.45), wood_d, _cl(gx, 0.22, -27.25))
+	_ccbox(Vector3(9, 0.55, 4.5), stone_d, _cl(0, 0.27, -30.3))
+	_ccbox(Vector3(5, 0.28, 1.1), stone_d, _cl(0, 0.14, -27.6))
+	_ccbox(Vector3(1.5, 0.55, 1.3), wood_d, _cl(0, 0.82, -31.0))
+	_ccbox(Vector3(1.5, 2.6, 0.35), wood_d, _cl(0, 2.1, -31.7))
+	_box(Vector3(1.25, 0.16, 1.05), cloth_red, _cl(0, 1.16, -31.0))
+	_brazier(CASTLE_C.x - 7.0, CASTLE_C.y - 29.0)
+	_brazier(CASTLE_C.x + 7.0, CASTLE_C.y - 29.0)
+	_brazier(CASTLE_C.x - 4.5, CASTLE_C.y - 17.0)
+	_brazier(CASTLE_C.x + 4.5, CASTLE_C.y - 17.0)
+	var chand := MeshInstance3D.new()
+	var tor := TorusMesh.new()
+	tor.inner_radius = 1.3
+	tor.outer_radius = 1.9
+	chand.mesh = tor
+	chand.material_override = iron_m
+	chand.position = _cl(0, 6.2, -26)
+	add_child(chand)
+	for i in 8:
+		var a := TAU * float(i) / 8.0
+		_box(Vector3(0.09, 0.3, 0.09), win_pale,
+			_cl(cos(a) * 1.6, 6.38, -26 + sin(a) * 1.6))
+	for k in 3:
+		var a := TAU * float(k) / 3.0 + 0.5
+		_cbeam(_cl(cos(a) * 1.6, 6.35, -26 + sin(a) * 1.6), _cl(0, 10.6, -26), 0.03, iron_m)
+	_flame(_cl(0, 6.35, -26), 0.85, 1.7, 13.0)
+	_cbanner(_cl(-11, 5.2, -31.55), 0.0, 1.6, 2.6)
+	_cbanner(_cl(11, 5.2, -31.55), 0.0, 1.6, 2.6)
+	for wx in [-10.0, 0.0, 10.0]:
+		_cwindow(_cl(wx, 5.6, -32.5), 0.0, 0.85, 1.9, win_m)
+	for sgn in [-1.0, 1.0]:
+		_cwindow(_cl(sgn * 17.0, 5.6, -29.5), PI * 0.5, 0.85, 1.9, win_m)
+		_cwindow(_cl(sgn * 17.0, 5.6, -22.5), PI * 0.5, 0.85, 1.9, win_m)
+		_box(Vector3(0.09, 0.09, 0.9), iron_m, _cl(sgn * 3.0, 3.8, -19.3))
+		_flame(_cl(sgn * 3.0, 3.45, -18.9), 0.6, 1.6, 10.0)
+	# ---------------- chapel (east) ----------------
+	_cbuilding(40, -4, 10, 16, 9.0, "W", 4.5, false, stone_m, slate_m)
+	_ccbox(Vector3(3.2, 1.1, 1.1), stone_d, _cl(40, 0.55, -10.5))
+	_box(Vector3(0.16, 1.7, 0.12), gold_m, _cl(40, 3.4, -11.55))
+	_box(Vector3(0.9, 0.16, 0.12), gold_m, _cl(40, 3.75, -11.55))
+	_flame(_cl(38.6, 1.3, -10.2), 0.4, 1.1, 6.0)
+	_flame(_cl(41.4, 1.3, -10.2), 0.4, 1.1, 6.0)
+	for pz in [-7.0, -4.5, -2.0, 0.5]:
+		_ccbox(Vector3(2.6, 0.5, 0.55), wood_d, _cl(38.2, 0.25, pz))
+		_ccbox(Vector3(2.6, 0.5, 0.55), wood_d, _cl(41.8, 0.25, pz))
+	for wz in [-9.0, -4.0, 1.0]:
+		_cwindow(_cl(45.0, 5.2, wz), PI * 0.5, 0.95, 3.0, win_pale)
+	for wz in [-8.0, 0.0]:
+		_cwindow(_cl(35.0, 5.2, wz), PI * 0.5, 0.95, 3.0, win_pale)
+	_cyl(1.6, 1.9, 5.0, stone_m, _cl(40, 12.5, -10.5), 0.0, null, 12)
+	_cyl(0.1, 2.2, 3.2, slate_m, _cl(40, 16.6, -10.5), 0.0, null, 12)
+	_cyl(0.06, 0.06, 1.6, gold_m, _cl(40, 18.6, -10.5), 0.0, null, 6)
+	_box(Vector3(0.8, 0.12, 0.12), gold_m, _cl(40, 18.85, -10.5))
+	# ---------------- barracks (west) ----------------
+	_cbuilding(-42, 4, 9, 22, 6.5, "E", 3.5, false, stone_m, slate_m)
+	for i in 4:
+		var bz := -4.0 + float(i) * 5.5
+		_ccbox(Vector3(1.05, 0.42, 2.2), wood_d, _cl(-45.6, 0.21, bz))
+		_box(Vector3(0.95, 0.18, 2.1), cloth_red if i % 2 == 0 else straw_m, _cl(-45.6, 0.5, bz))
+	_ccbox(Vector3(2.6, 0.8, 1.0), wood_d, _cl(-42, 0.4, 4))
+	_flame(_cl(-42, 3.3, 4), 0.5, 1.3, 8.0)
+	_cyl(0.04, 0.04, 2.6, iron_m, _cl(-42, 4.7, 4), 0.0, null, 6)
+	_cbarrel(-44.8, 13.2, wood_m, iron_m)
+	_cbarrel(-44.0, 13.9, wood_m, iron_m)
+	for wz in [-3.0, 4.0, 11.0]:
+		_cwindow(_cl(-37.5, 3.4, wz), PI * 0.5, 0.6, 0.9, win_m)
+		_cwindow(_cl(-46.5, 3.4, wz), PI * 0.5, 0.6, 0.9, win_m)
+	# ---------------- stables (south-east, open shelter) ----------------
+	_ccbox(Vector3(0.6, 3.6, 12), stone_d, _cl(40.5, 1.5, 24))
+	for pz in [18.5, 24.0, 29.5]:
+		_ccyl(0.14, 0.17, 3.6, wood_d, _cl(30.5, 1.55, pz), 8)
+		_ccyl(0.14, 0.17, 3.9, wood_d, _cl(40.2, 1.7, pz), 8)
+	var sroof := _box(Vector3(11.5, 0.18, 13.5), wood_d, _cl(35.4, 4.35, 24))
+	sroof.rotation.z = 0.14
+	for i in 3:
+		var hb := _cyl(0.55, 0.55, 1.15, straw_m, _cl(34 + float(i) * 2.6, 0.55, 21.5), 0.0, null, 12)
+		hb.rotation.z = PI * 0.5
+		_collide_box(Vector3(1.2, 1.1, 1.2), _cl(34 + float(i) * 2.6, 0.55, 21.5))
+	_ccbox(Vector3(0.12, 0.14, 7), wood_m, _cl(29.5, 0.7, 24))
+	_ccbox(Vector3(0.12, 0.14, 7), wood_m, _cl(29.5, 1.15, 24))
+	for pz in [20.5, 24.0, 27.5]:
+		_ccyl(0.09, 0.11, 1.3, wood_d, _cl(29.5, 0.6, pz), 8)
+	_ccbox(Vector3(2.2, 0.5, 0.7), wood_d, _cl(36, 0.25, 27.5))
+	# ---------------- smithy (north-east, open forge) ----------------
+	_ccbox(Vector3(13, 3.4, 0.6), stone_d, _cl(36, 1.45, -34.3))
+	_ccbox(Vector3(0.6, 3.4, 9), stone_d, _cl(42.6, 1.45, -30))
+	for px2 in [30.5, 36.0, 41.5]:
+		_ccyl(0.14, 0.17, 3.5, wood_d, _cl(px2, 1.5, -27.5), 8)
+	var froof := _box(Vector3(13.5, 0.18, 8.5), wood_d, _cl(36.5, 4.15, -30.8))
+	froof.rotation.x = 0.12
+	_ccbox(Vector3(2.4, 1.2, 2.0), stone_d, _cl(41.3, 0.6, -32.6))
+	_box(Vector3(1.5, 0.9, 0.15), _plain("soot", Color(0.05, 0.04, 0.04), 1.0), _cl(41.3, 0.75, -31.55))
+	_flame(_cl(41.3, 1.35, -31.3), 1.15, 2.6, 11.0)
+	_cyl(0.5, 1.5, 2.0, stone_d, _cl(41.3, 2.2, -32.6), 0.0, null, 12)
+	_ccbox(Vector3(0.9, 4.2, 0.9), stone_m, _cl(41.3, 3.6, -32.6))
+	_ccyl(0.32, 0.38, 0.7, wood_d, _cl(39.6, 0.35, -30.6), 10)
+	_ccbox(Vector3(0.95, 0.26, 0.34), iron_m, _cl(39.6, 0.83, -30.6))
+	_ccbox(Vector3(0.5, 0.2, 0.28), iron_m, _cl(39.6, 1.05, -30.6))
+	_ccbox(Vector3(3.0, 0.15, 1.1), wood_m, _cl(34.5, 0.95, -32.8))
+	_ccbox(Vector3(2.6, 0.85, 0.9), wood_d, _cl(34.5, 0.42, -32.8))
+	_cyl(0.25, 1.05, 0.85, _plain("coal", Color(0.08, 0.08, 0.09), 1.0), _cl(31.8, 0.42, -33.2), 0.0, null, 10)
+	_cbarrel(32.6, -28.8, wood_m, iron_m)
+	# ---------------- courtyard life ----------------
+	# well
+	_ccyl(1.15, 1.28, 1.05, stone_d, _cl(16, 0.52, 10), 14)
+	_cyl(0.95, 0.95, 0.1, _plain("well_dark", Color(0.04, 0.05, 0.06), 1.0), _cl(16, 0.82, 10), 0.0, null, 14)
+	for sgn in [-1.0, 1.0]:
+		_ccyl(0.09, 0.11, 2.6, wood_d, _cl(16 + sgn * 1.25, 1.3, 10), 8)
+	var wroof := MeshInstance3D.new()
+	var wpm := PrismMesh.new()
+	wpm.size = Vector3(2.6, 0.9, 3.4)
+	wroof.mesh = wpm
+	wroof.material_override = slate_m
+	wroof.position = _cl(16, 2.95, 10)
+	wroof.rotation.y = PI * 0.5
+	add_child(wroof)
+	var crank := _cyl(0.07, 0.07, 2.5, wood_m, _cl(16, 2.2, 10), 0.0, null, 8)
+	crank.rotation.z = PI * 0.5
+	# market stalls
+	for st in [[-14.0, 16.0], [20.0, 19.0]]:
+		var sx2: float = st[0]
+		var sz2: float = st[1]
+		for ox in [-1.5, 1.5]:
+			for oz in [-1.0, 1.0]:
+				_ccyl(0.09, 0.11, 2.5, wood_d, _cl(sx2 + ox, 1.25, sz2 + oz), 8)
+		var canopy := _box(Vector3(3.6, 0.12, 2.6), cloth_red, _cl(sx2, 2.62, sz2))
+		canopy.rotation.z = 0.12
+		_ccbox(Vector3(3.2, 0.12, 1.6), wood_m, _cl(sx2, 1.0, sz2))
+		_ccbox(Vector3(2.8, 0.9, 1.3), wood_d, _cl(sx2, 0.45, sz2))
+		_box(Vector3(0.7, 0.7, 0.7), wood_m, _cl(sx2 - 1.9, 0.35, sz2 + 0.4), 0.4)
+		_cbarrel(sx2 + 2.0, sz2 - 0.8, wood_m, iron_m)
+	# hay cart facing west
+	_ccbox(Vector3(3.6, 0.16, 1.8), wood_m, _cl(-20, 1.08, -6))
+	_ccbox(Vector3(3.6, 0.55, 0.12), wood_d, _cl(-20, 1.4, -6.85))
+	_ccbox(Vector3(3.6, 0.55, 0.12), wood_d, _cl(-20, 1.4, -5.15))
+	_box(Vector3(3.0, 0.65, 1.4), straw_m, _cl(-19.7, 1.5, -6))
+	for sgn in [-1.0, 1.0]:
+		var wheel := _cyl(0.78, 0.78, 0.16, wood_d, _cl(-20, 0.78, -6 + sgn * 1.02), 0.0, null, 14)
+		wheel.rotation.x = PI * 0.5
+		_cbeam(_cl(-21.7, 1.0, -6 + sgn * 0.55), _cl(-23.6, 0.12, -6 + sgn * 0.8), 0.06, wood_d)
+	_cbarrel(-24, -3.5, wood_m, iron_m)
+	_cbarrel(-24.8, -2.8, wood_m, iron_m)
+	_box(Vector3(0.8, 0.8, 0.8), wood_m, _cl(-17.5, 0.4, -2.5), 0.3)
+	_box(Vector3(0.65, 0.65, 0.65), wood_d, _cl(-17.5, 1.12, -2.5), 0.7)
+	# street lanterns from gate to hall (kept clear of the boss arena)
+	_clantern_post(3.4, 26.0, iron_m, win_m)
+	_clantern_post(-3.4, 12.0, iron_m, win_m)
+	_clantern_post(3.4, 2.0, iron_m, win_m)
+	_clantern_post(-3.4, -14.0, iron_m, win_m)
+	# gate passage lanterns just inside
+	for sgn in [-1.0, 1.0]:
+		_flame(_cl(sgn * 4.9, 4.25, 34.4), 0.6, 1.7, 11.0)
+		_box(Vector3(0.09, 0.09, 0.9), iron_m, _cl(sgn * 4.9, 4.55, 34.8))
 
 
 func _accents_brazier(x: float, z: float) -> void:
