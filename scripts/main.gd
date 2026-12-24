@@ -47,6 +47,7 @@ var _smoke_time: float = 0.0
 var _smoke_last_pos := Vector3.ZERO
 var _smoke_stuck_t: float = 0.0
 var _smoke_pos_init := false
+var _player_armed := false
 
 
 func _ready() -> void:
@@ -225,6 +226,11 @@ func _spawn_player() -> void:
 			},
 			"")
 	player.global_position = World.ground_pos(0.0, 10.0)
+	# Physics stays off until the first _process: Terrain3D only builds
+	# collision pages near its camera/clipmap targets, which world._process
+	# feeds on frame 1. Falling before pages exist drops the player under
+	# the heightfield, where he can never land (black-sky spawn bug).
+	player.set_physics_process(false)
 	player.rotation.y = player.yaw_for_direction(Vector3(52, 0, -74).normalized())
 	FX.play("swing", player.global_position, -20.0, 1.0)
 
@@ -261,6 +267,7 @@ func _spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 					"armor": Color(0.34, 0.34, 0.38, 1.0),
 				},
 				"Ashen Knight")
+	e.state = Enemy.State.DORMANT
 	e.target = player
 	e.global_position = pos
 	e.rotation.y = e.yaw_for_direction((player.global_position - pos).normalized())
@@ -453,10 +460,30 @@ func _physics_process(delta: float) -> void:
 		_end_timer -= delta
 		if _end_timer <= 0.0:
 			_show_end()
+	# Safety net: anything that ends up well under the terrain surface
+	# (boot race, tunneling) is lifted back onto it instead of falling forever.
+	if state != State.SHOTS and player != null and player.alive:
+		var pg := player.global_position
+		var pgy: float = World.height_at(pg.x, pg.z)
+		if pg.y < pgy - 3.0:
+			player.global_position = Vector3(pg.x, pgy + 0.3, pg.z)
+			player.velocity = Vector3.ZERO
+		for camp in _camps:
+			for e in camp["enemies"]:
+				var en: Enemy = e as Enemy
+				if en != null and is_instance_valid(en) and en.alive:
+					var eg := en.global_position
+					var egy: float = World.height_at(eg.x, eg.z)
+					if eg.y < egy - 3.0:
+						en.global_position = Vector3(eg.x, egy + 0.3, eg.z)
+						en.velocity = Vector3.ZERO
 	_update_hud()
 
 
 func _process(delta: float) -> void:
+	if not _player_armed and player != null:
+		_player_armed = true
+		player.set_physics_process(true)
 	if state != State.SHOTS:
 		_update_camera(delta)
 	for t in _torch_lights:
