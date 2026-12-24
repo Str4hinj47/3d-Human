@@ -1,0 +1,167 @@
+name: Build EMBERFALL (Windows native)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/4fb1f4d0-3d-human, main]
+    paths:
+      - "scripts/**"
+      - "project.godot"
+      - "export_presets.cfg"
+      - "main.tscn"
+      - "icon.png"
+      - "assets/**"
+      - "tools/**"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: emberfall-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Import, export Windows + Linux, smoke-test, screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.5 binaries
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: .godot-dist
+          key: godot-4.5-stable-v1
+
+      - name: Download Godot editor + templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .godot-dist
+          cd .godot-dist
+          curl -sL -o editor.zip https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_linux.x86_64.zip
+          curl -sL -o templates.tpz https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_export_templates.tpz
+          unzip -q -o editor.zip
+          chmod +x Godot_v4.5-stable_linux.x86_64
+          ls -lh
+
+      - name: Install export templates
+        run: |
+          GODOT_BIN="$PWD/.godot-dist/Godot_v4.5-stable_linux.x86_64"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.5.stable"
+          rm -rf .godot-dist/tpz && mkdir -p .godot-dist/tpz
+          unzip -q -o .godot-dist/templates.tpz -d .godot-dist/tpz
+          cp -r .godot-dist/tpz/templates/* "$HOME/.local/share/godot/export_templates/4.5.stable/"
+          ls "$HOME/.local/share/godot/export_templates/4.5.stable/" | head -20
+          "$GODOT_BIN" --version
+
+      - name: Import project (validates scripts + assets)
+        run: |
+          mkdir -p dist build/linux
+          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --import --quit 2>&1 | tee import.log
+          test -d .godot/imported
+          ls .godot/imported | head -5
+
+      - name: Export Windows .exe (native, embedded PCK)
+        run: |
+          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --export-release "Windows Desktop" dist/EMBERFALL.exe 2>&1 | tee export-windows.log
+          ls -lh dist/
+
+      - name: Export Linux build (for smoke + screenshots)
+        run: |
+          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --export-release "Linux" build/linux/EMBERFALL.x86_64 2>&1 | tee export-linux.log
+          ls -lh build/linux/
+
+      - name: Smoke test (Linux, headless autopilot combat)
+        run: |
+          timeout 300 ./build/linux/EMBERFALL.x86_64 --headless -- --smoke-test > smoke-linux.log 2>&1 || true
+          cat smoke-linux.log
+          grep -q "SMOKE_RESULT PASS" smoke-linux.log || { echo "SMOKE FAILED"; exit 1; }
+
+      - name: Ensure Xvfb for screenshots
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          fi
+
+      - name: Capture screenshots (Linux, llvmpipe)
+        run: |
+          timeout 300 xvfb-run -a -s "-screen 0 1280x800x24" ./build/linux/EMBERFALL.x86_64 --rendering-driver opengl3 -- --shots > shots.log 2>&1 || true
+          cat shots.log
+          ls -lh build/linux/shots/ || true
+          test -f build/linux/shots/01_hero_idle.png || { echo "SHOTS FAILED"; exit 1; }
+
+      - name: Upload Windows exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EMBERFALL-windows
+          path: dist/EMBERFALL.exe
+          if-no-files-found: error
+
+      - name: Upload screenshots + logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emberfall-shots-and-logs
+          path: |
+            build/linux/shots/
+            smoke-linux.log
+            shots.log
+            import.log
+            export-windows.log
+            export-linux.log
+          if-no-files-found: warn
+
+      - name: Commit screenshots + Windows build back to branch
+        run: |
+          git config user.name "emberfall-ci"
+          git config user.email "ci@emberfall.local"
+          mkdir -p screenshots
+          cp build/linux/shots/*.png screenshots/ 2>/dev/null || true
+          EXE_SIZE=$(stat -c%s dist/EMBERFALL.exe 2>/dev/null || echo 0)
+          echo "EXE size bytes: $EXE_SIZE"
+          git add screenshots/
+          if [ "$EXE_SIZE" -gt 0 ] && [ "$EXE_SIZE" -lt 100000000 ]; then
+            git add dist/EMBERFALL.exe
+          else
+            echo "WARNING: exe too large to commit back ($EXE_SIZE bytes); artifact only."
+          fi
+          if git diff --cached --quiet; then
+            echo "Nothing to commit back."
+          else
+            git commit -m "ci: screenshots + native Windows build (auto)"
+            git pull --rebase origin arena/4fb1f4d0-3d-human || true
+            git push origin HEAD:arena/4fb1f4d0-3d-human || echo "commit-back push failed (non-fatal)"
+          fi
+
+  windows-smoke:
+    name: Run the real Windows exe (headless autopilot)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download Windows exe artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: EMBERFALL-windows
+          path: dist
+
+      - name: Smoke-test EMBERFALL.exe on Windows
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path dist/EMBERFALL.exe).Path
+          $p = Start-Process -FilePath $exe -ArgumentList "--headless","--","--smoke-test" -PassThru -Wait
+          Write-Host "exit code: $($p.ExitCode)"
+          $report = Get-Content (Join-Path (Split-Path $exe) "smoke_result.txt") -ErrorAction SilentlyContinue
+          Write-Host "report: $report"
+          if ($report -notmatch "SMOKE_RESULT PASS") { exit 1 }
+
+      - name: Upload Windows smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-report
+          path: dist/smoke_result.txt
+          if-no-files-found: warn
