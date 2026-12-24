@@ -12,54 +12,18 @@ ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
    at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
 WARNING: All audio drivers failed, falling back to the dummy driver.
      at: initialize (servers/audio_server.cpp:244)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
-OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
-
-T3D regions=16 height_range=(-3.485505, 219.9897) castle_h=9.06997966766357 village_h=-0.20792536437511 assets=4
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(0.0, 0.243594, 0.0) basis_x=(1.0, 0.0, -0.000001) basis_y=(-0.0, 0.999513, -0.0312) basis_z=(0.000001, 0.0312, 0.999513)
-DIAG bone=Head rest_origin=(0.0, 0.082852, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.965115, -0.261826) basis_z=(0.0, 0.261826, 0.965115)
-DIAG bone=spine_03 rest_origin=(0.0, 0.133134, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.969154, -0.246455) basis_z=(0.0, 0.246455, 0.969154)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-DIAG rERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
-ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
-   at: get_global_transform (scene/3d/node_3d.cpp:621)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "a" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/world.gd:1162)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "wz" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/world.gd:1182)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "wx" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/world.gd:1193)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gx" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://scripts/world.gd:1307)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://scripts/main.gd:0)
+ERROR: Failed to load script "res://scripts/main.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:3041)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
    at: get_global_transform (scene/3d/node_3d.cpp:621)
 ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
@@ -68,61 +32,40 @@ ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES323Ge
    at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneGLES321GeometryInstanceGLES3E
    at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
-ERROR: 6 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
 ERROR: 1 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:836)
-ERROR: 6 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
 ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: Buffer with GL ID of 1625: leaked 4680 bytes.
+ERROR: Buffer with GL ID of 251: leaked 4680 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1626: leaked 1872 bytes.
+ERROR: Buffer with GL ID of 252: leaked 1872 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1627: leaked 2016 bytes.
+ERROR: Buffer with GL ID of 253: leaked 2016 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1628: leaked 4080 bytes.
+ERROR: Buffer with GL ID of 254: leaked 4080 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1629: leaked 1632 bytes.
+ERROR: Buffer with GL ID of 255: leaked 1632 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1630: leaked 2112 bytes.
+ERROR: Buffer with GL ID of 256: leaked 2112 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1631: leaked 6380 bytes.
+ERROR: Buffer with GL ID of 257: leaked 6380 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1632: leaked 2552 bytes.
+ERROR: Buffer with GL ID of 258: leaked 2552 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1633: leaked 3360 bytes.
+ERROR: Buffer with GL ID of 259: leaked 3360 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1990: leaked 4680 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1991: leaked 1872 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1992: leaked 2016 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1993: leaked 4080 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1994: leaked 1632 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1995: leaked 2112 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1996: leaked 6380 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1997: leaked 2552 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 1998: leaked 3360 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: 6 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2514)
-est_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
-DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
 DIAG rest_facing=(0.0, 0.0, 1.0)
-DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
-DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
-DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
+DIAG bone=hand_r rest_origin=(0.0, 0.243594, 0.0) basis_x=(1.0, 0.0, -0.000001) basis_y=(-0.0, 0.999513, -0.0312) basis_z=(0.000001, 0.0312, 0.999513)
+DIAG bone=Head rest_origin=(0.0, 0.082852, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.965115, -0.261826) basis_z=(0.0, 0.261826, 0.965115)
+DIAG bone=spine_03 rest_origin=(0.0, 0.133134, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.969154, -0.246455) basis_z=(0.0, 0.246455, 0.969154)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
-T3D camera+clipmap target set
 SHOT_SAVED 01_hero_idle ok=0 size=(1280, 720)
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
@@ -138,4 +81,5 @@ DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Ro
 SHOT_SAVED 03_boss_heavy ok=0 size=(1280, 720)
 SHOT_SAVED 04_arena_wide ok=0 size=(1280, 720)
 SHOT_SAVED 05_castle_ruins ok=0 size=(1280, 720)
+SHOT_SAVED 06_wall_walk ok=0 size=(1280, 720)
 SHOTS_DONE
