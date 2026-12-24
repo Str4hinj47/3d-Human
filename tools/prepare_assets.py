@@ -78,6 +78,14 @@ def build_character(src_dir, gltf_name, out_dir, tex_plan):
                     break
         process_texture(cand, os.path.join(out_dir, dst_name),
                         max_size, to_jpeg)
+        if os.path.basename(uri) in (
+                "T_Superhero_Male_Dark.png", "T_Superhero_Female_Dark.png",
+                "T_Superhero_Female_Dark_BaseColor.png",
+                "T_Superhero_Male_Dark_BaseColor.png"):
+            p = os.path.join(out_dir, dst_name)
+            recolor_skin_to_armor(Image.open(p)).save(
+                p, "JPEG" if to_jpeg else "PNG",
+                **({"quality": 90} if to_jpeg else {}))
         img["uri"] = dst_name
         name_map[uri] = dst_name
     base = os.path.splitext(gltf_name)[0].lower()
@@ -91,6 +99,37 @@ def build_character(src_dir, gltf_name, out_dir, tex_plan):
     with open(os.path.join(out_dir, out_gltf), "w", encoding="utf-8") as f:
         json.dump(gltf, f)
     return out_gltf
+
+
+def recolor_skin_to_armor(im):
+    """Recolour bare-skin texels of the base-character atlas into dark
+    steel-gambeson tones, keeping only the face (top-left of the atlas,
+    same layout for male and female). Hands become gloves, feet boots.
+    Luminance shading is preserved so muscle/padding detail still reads."""
+    arr = np.asarray(im.convert("RGB")).astype(np.float32) / 255.0
+    h, w = arr.shape[:2]
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    mx = arr.max(axis=2)
+    mn = arr.min(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+    skin = (r > 0.42) & (r - b > 0.07) & (sat > 0.16) & (sat < 0.85) & (mx > 0.3)
+    # face keep-mask: ellipse over the face region (top-left), feathered
+    yy, xx = np.mgrid[0:h, 0:w]
+    dx = (xx / w - 0.155) / 0.20
+    dy = (yy / h - 0.185) / 0.22
+    d = np.sqrt(dx * dx + dy * dy)
+    keep = np.clip((1.08 - d) / 0.22, 0.0, 1.0)
+    keep_img = Image.fromarray((keep * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(4))
+    keep = np.asarray(keep_img).astype(np.float32) / 255.0
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    base = np.array([0.36, 0.36, 0.42], np.float32)  # dark blue-steel gambeson
+    shade = (0.50 + 0.90 * lum)[..., None]
+    armored = base[None, None, :] * shade
+    armored *= (0.92 + 0.16 * r)[..., None]
+    blend = (skin.astype(np.float32) * (1.0 - keep))[..., None]
+    out = arr * (1.0 - blend) + np.clip(armored, 0, 1) * blend
+    return Image.fromarray((out * 255).astype(np.uint8))
 
 
 def normal_from_height(height, strength=2.0):
@@ -373,6 +412,8 @@ def main():
     body_plan = {
         "T_Superhero_Male_Dark.png": (2048, True),
         "T_Superhero_Female_Dark.png": (2048, True),
+        "T_Superhero_Female_Dark_BaseColor.png": (2048, True),
+        "T_Superhero_Male_Dark_BaseColor.png": (2048, True),
         "T_Superhero_Male_Normal.png": (2048, False),
         "T_Superhero_Female_Normal.png": (2048, False),
         "T_Superhero_Male_Roughness.png": (1024, False),

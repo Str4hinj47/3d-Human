@@ -8,6 +8,7 @@ extends CharacterBody3D
 ## children of the Skeleton3D, updated from bone_pose_changed + _process.
 
 signal died(who: Humanoid)
+signal damaged(amount: float, from_pos: Vector3, kind: String)
 
 const UAL_PATHS: Array[String] = [
 	"res://assets/models/ual1.glb",
@@ -63,8 +64,6 @@ var _diag_done: bool = false
 var _bar_root: Node3D = null
 var _hp_fg: Sprite3D = null
 var _name_label: Label3D = null
-
-static var _bar_texture: ImageTexture = null
 
 
 # --------------------------------------------------------------- static utils
@@ -172,13 +171,12 @@ func _build_nameplate() -> void:
 	_bar_root = Node3D.new()
 	_bar_root.position = Vector3(0, 2.08, 0)
 	add_child(_bar_root)
-	if _bar_texture == null:
-		var img := Image.create(64, 10, false, Image.FORMAT_RGBA8)
-		img.fill(Color.WHITE)
-		_bar_texture = ImageTexture.create_from_image(img)
+	var img := Image.create(64, 10, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	var tex := ImageTexture.create_from_image(img)
 	var bg := Sprite3D.new()
-	bg.texture = _bar_texture
-	bg.pixel_size = 0.0036
+	bg.texture = tex
+	bg.pixel_size = 0.0018
 	bg.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bg.shaded = false
 	bg.no_depth_test = true
@@ -186,13 +184,13 @@ func _build_nameplate() -> void:
 	bg.render_priority = 1
 	_bar_root.add_child(bg)
 	_hp_fg = Sprite3D.new()
-	_hp_fg.texture = _bar_texture
-	_hp_fg.pixel_size = 0.0036
+	_hp_fg.texture = tex
+	_hp_fg.pixel_size = 0.0018
 	_hp_fg.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_hp_fg.shaded = false
 	_hp_fg.no_depth_test = true
 	_hp_fg.centered = false
-	_hp_fg.position = Vector3(-0.115, 0, 0)
+	_hp_fg.position = Vector3(-0.0575, 0, 0)
 	_hp_fg.modulate = Color(0.78, 0.16, 0.12, 0.95)
 	_hp_fg.render_priority = 2
 	_bar_root.add_child(_hp_fg)
@@ -206,7 +204,7 @@ func _build_nameplate() -> void:
 		_name_label.outline_size = 12
 		_name_label.outline_modulate = Color(0, 0, 0, 0.8)
 		_name_label.no_depth_test = true
-		_name_label.position = Vector3(0, 0.22, 0)
+		_name_label.position = Vector3(0, 0.11, 0)
 		_bar_root.add_child(_name_label)
 
 
@@ -266,6 +264,30 @@ func _build_library() -> AnimationLibrary:
 		lib.add_animation(clip, anim)
 		_clip_lengths[clip] = anim.length
 	return lib
+
+
+## Recolour a subtree's materials (replace alpha channel too; used for hair).
+func _tint_override(root: Node, col: Color) -> void:
+	var cache: Dictionary = {}
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MeshInstance3D:
+			var mi := n as MeshInstance3D
+			if mi.mesh:
+				for s in mi.mesh.get_surface_count():
+					var orig: Material = mi.mesh.surface_get_material(s)
+					if orig == null:
+						continue
+					if not cache.has(orig):
+						var dup: Material = orig.duplicate()
+						if dup is BaseMaterial3D:
+							var bm := dup as BaseMaterial3D
+							bm.albedo_color = col * Color(1, 1, 1, bm.albedo_color.a)
+						cache[orig] = dup
+					mi.set_surface_override_material(s, cache[orig])
+		for ch in n.get_children():
+			stack.append(ch)
 
 
 func _apply_tint(tint: Color) -> void:
@@ -436,6 +458,8 @@ func _on_bone_pose_changed(_bone_idx: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _hp_fg != null and is_instance_valid(_hp_fg) and max_hp > 0.0:
+		_hp_fg.scale = Vector3(clampf(hp / max_hp, 0.0, 1.0), 1, 1)
 	if skeleton == null:
 		return
 	if _hair_node != null and is_instance_valid(_hair_node) and _hair_bone >= 0:
@@ -463,6 +487,7 @@ func _add_hair(hair_path: String) -> void:
 		push_warning("Missing hair: " + hair_path)
 		return
 	var hair: Node3D = (load(hair_path) as PackedScene).instantiate() as Node3D
+	_tint_override(hair, Color(0.38, 0.29, 0.22))
 	skeleton.add_child(hair)
 	_hair_node = hair
 	_hair_bone = skeleton.find_bone("Head")
@@ -564,7 +589,7 @@ func _attach_limb_armor(col: Color) -> void:
 			sph.radial_segments = 20
 			sph.rings = 12
 			mi.mesh = sph
-			mi.scale = Vector3(1.12, 0.92, 1.12)
+			mi.scale = Vector3(1.0, 0.55, 1.0)
 		else:
 			var cyl := CylinderMesh.new()
 			cyl.top_radius = float(pl[3]) * 0.92
@@ -572,7 +597,7 @@ func _attach_limb_armor(col: Color) -> void:
 			cyl.height = 0.26
 			cyl.radial_segments = 18
 			mi.mesh = cyl
-			mi.rotation = Vector3(0, 0, deg_to_rad(90.0))
+			mi.rotation = Vector3(deg_to_rad(90.0), 0, 0)
 		mi.material_override = mat
 		node.add_child(mi)
 		_add_follower(node, bone_name, Transform3D(Basis.IDENTITY, dir_b * float(pl[2])), 0.0)
@@ -798,7 +823,7 @@ func _cape_mesh() -> ArrayMesh:
 	var cols := 6
 	var rows := 9
 	var w := 0.62
-	var length := 1.08
+	var length := 0.72
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pts: Array = []
@@ -808,8 +833,8 @@ func _cape_mesh() -> ArrayMesh:
 		for i in cols + 1:
 			var u := float(i) / float(cols)
 			var x := (u - 0.5) * w * (0.55 + 0.55 * v)
-			var y := -v * length
-			var z := -0.05 - 0.16 * v * v - absf(u - 0.5) * 0.10 * v
+			var y := -v * v * length - v * 0.08
+			var z := -0.05 - 0.05 * v - absf(u - 0.5) * 0.10 * v
 			row.append(Vector3(x, y, z))
 		pts.append(row)
 	for j in rows:

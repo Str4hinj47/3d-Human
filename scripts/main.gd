@@ -683,7 +683,8 @@ func _build_sky_and_lights() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_energy = 0.72
+	env.ambient_light_energy = 0.42
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
 	env.set("glow_intensity", 0.55)
@@ -704,7 +705,7 @@ func _build_sky_and_lights() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-30, -128, 0)
 	sun.light_color = Color(1.0, 0.68, 0.45)
-	sun.light_energy = 1.25
+	sun.light_energy = 1.45
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.set("directional_shadow_max_distance", 140.0)
@@ -712,7 +713,7 @@ func _build_sky_and_lights() -> void:
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-50, 60, 0)
 	fill.light_color = Color(0.45, 0.55, 0.8)
-	fill.light_energy = 0.28
+	fill.light_energy = 0.18
 	fill.shadow_enabled = false
 	add_child(fill)
 
