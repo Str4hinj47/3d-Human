@@ -26,7 +26,6 @@ var _prop_body: StaticBody3D = null
 var _mat_cache: Dictionary = {}
 var _sky_mat: ShaderMaterial = null
 var _terrain_node: Terrain3D = null
-var _diag_frames := 0
 var _t3d_cam: Camera3D = null
 var _tree_colliders: int = 0
 
@@ -111,11 +110,6 @@ func _process(_delta: float) -> void:
 			_terrain_node.set_clipmap_target(vc)
 			if first:
 				print("T3D camera+clipmap target set")
-			_diag_frames += 1
-			if _diag_frames % 60 == 0:
-				print("T3D_DIAG target=", _terrain_node.get_clipmap_target_position(),
-						" cam=", vc.global_position,
-						" phys=", _terrain_node.is_physics_processing())
 	for f in _flames:
 		var l: OmniLight3D = f["light"]
 		if is_instance_valid(l):
