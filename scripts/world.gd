@@ -4,7 +4,7 @@ extends Node3D
 ## tools/prepare_world.py), custom dusk sky shader (sky_dusk.gdshader, clouds + stars), scattered
 ## Quaternius nature (CC0) with a procedural fallback, and built POIs
 ## (village, two camps, ruined watchtower, boss castle). Terrain approach
-## documented in docs/OPEN_WORLD.md (Terrain3D/HTerrain upgrade paths).
+## Terrain3D builds the heightfield mesh + collision (see docs/OPEN_WORLD.md).
 
 const GRID := 257
 const WORLD_SIZE := 1200.0
@@ -18,6 +18,7 @@ static var _heights := PackedFloat32Array()
 static var _pois: Array = []
 static var _paths: Array = []  # Vector4(x1, z1, x2, z2)
 static var _loaded := false
+static var _terrain_data = null  # Terrain3DData after import (see height_at)
 
 var _rng := RandomNumberGenerator.new()
 var _flames: Array = []
@@ -48,6 +49,8 @@ static func _load_data() -> void:
 
 
 static func height_at(x: float, z: float) -> float:
+	if _terrain_data != null:
+		return _terrain_data.get_height(Vector3(x, 0.0, z))
 	if not _loaded:
 		_load_data()
 	var fx := clampf((x + WORLD_SIZE * 0.5) / STEP, 0.0, float(GRID - 1))
@@ -139,7 +142,7 @@ func _build_sky_and_lights() -> void:
 	sm.set_shader_parameter("horizon_color", Color(0.88, 0.48, 0.26))
 	sm.set_shader_parameter("bottom_color", Color(0.16, 0.10, 0.08))
 	sm.set_shader_parameter("sun_color", Color(1.0, 0.55, 0.28))
-	sm.set_shader_parameter("cloud_cover", 0.42)
+	sm.set_shader_parameter("cloud_cover", 0.52)
 	sky.sky_material = sm
 	_sky_mat = sm
 	env.background_mode = Environment.BG_SKY
@@ -174,6 +177,25 @@ func _build_sky_and_lights() -> void:
 
 
 # --------------------------------------------------------------- terrain
+func _t3d_layer(nm: String, albedo: String, normal: String, uv_scale: float) -> Terrain3DTextureAsset:
+	var ta := Terrain3DTextureAsset.new()
+	ta.name = nm
+	ta.albedo_texture = load("res://assets/world/" + albedo) as Texture2D
+	ta.normal_texture = load("res://assets/world/" + normal) as Texture2D
+	ta.uv_scale = uv_scale
+	return ta
+
+
+func _load_raw_image(path: String, size: int, format: int) -> Image:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("missing raw terrain file: " + path)
+		return null
+	var bytes := f.get_buffer(size * size * 4)
+	f.close()
+	return Image.create_from_data(size, size, false, format, bytes)
+
+
 func _terrain_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://assets/world/terrain.gdshader") as Shader
@@ -196,71 +218,38 @@ func _terrain_material() -> ShaderMaterial:
 
 
 func _build_terrain() -> void:
-	var verts := PackedVector3Array()
-	verts.resize(GRID * GRID)
-	var norms := PackedVector3Array()
-	norms.resize(GRID * GRID)
-	var uvs := PackedVector2Array()
-	uvs.resize(GRID * GRID)
-	for iz in GRID:
-		var z := -WORLD_SIZE * 0.5 + float(iz) * STEP
-		for ix in GRID:
-			var x := -WORLD_SIZE * 0.5 + float(ix) * STEP
-			var i := iz * GRID + ix
-			verts[i] = Vector3(x, _heights[i], z)
-			var hl := _heights[iz * GRID + maxi(ix - 1, 0)]
-			var hr := _heights[iz * GRID + mini(ix + 1, GRID - 1)]
-			var hd := _heights[maxi(iz - 1, 0) * GRID + ix]
-			var hu := _heights[mini(iz + 1, GRID - 1) * GRID + ix]
-			norms[i] = Vector3(-(hr - hl) / (2.0 * STEP), 1.0,
-					-(hu - hd) / (2.0 * STEP)).normalized()
-			uvs[i] = Vector2(x, z) * 0.05
-	var idx := PackedInt32Array()
-	idx.resize((GRID - 1) * (GRID - 1) * 6)
-	var k := 0
-	for iz in GRID - 1:
-		for ix in GRID - 1:
-			var a := iz * GRID + ix
-			var b := a + 1
-			var c := a + GRID
-			var d := c + 1
-			idx[k] = a
-			idx[k + 1] = c
-			idx[k + 2] = b
-			idx[k + 3] = b
-			idx[k + 4] = c
-			idx[k + 5] = d
-			k += 6
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = norms
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	var tmat := _terrain_material()
-	mesh.surface_set_material(0, tmat)
-	mi.material_override = tmat
-	mi.custom_aabb = AABB(Vector3(-700.0, -60.0, -700.0), Vector3(1400.0, 340.0, 1400.0))
-	mi.extra_cull_margin = 200.0
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	# collision from the same sampled grid (mirrors the visual mesh exactly)
-	var body := StaticBody3D.new()
-	body.collision_layer = 1
-	body.collision_mask = 0
-	var cs := CollisionShape3D.new()
-	var hs := HeightMapShape3D.new()
-	hs.map_width = GRID
-	hs.map_depth = GRID
-	hs.map_data = _heights
-	cs.shape = hs
-	cs.scale = Vector3(STEP, 1.0, STEP)
-	body.add_child(cs)
-	add_child(body)
+	# Terrain3D (v1.1.0-stable; CI fetches the addon into addons/) builds
+	# the heightfield mesh + collision at runtime from baked 1024x1024
+	# height/control maps (tools/prepare_world.py -> heightmap_1024.f32 +
+	# control_1024.rgba). _terrain_data becomes the height source of truth
+	# for height_at() (placement, spawning, shots).
+	var terrain := Terrain3D.new()
+	terrain.name = "Terrain3D"
+	terrain.free_editor_textures = false
+	terrain.vertex_spacing = WORLD_SIZE / 1024.0
+	terrain.region_size = Terrain3D.SIZE_1024
+	add_child(terrain)
+	terrain.material.world_background = Terrain3DMaterial.NONE
+	terrain.material.auto_shader_enabled = true
+	terrain.material.set_shader_param("blend_sharpness", 0.92)
+	terrain.assets.set_texture_asset(0, _t3d_layer("grass",
+			"terrain_grass_albedo.jpg", "terrain_grass_normal.png", 0.14))
+	terrain.assets.set_texture_asset(1, _t3d_layer("dirt",
+			"terrain_dirt_albedo.jpg", "terrain_dirt_normal.png", 0.05))
+	terrain.assets.set_texture_asset(2, _t3d_layer("rock",
+			"terrain_rock_albedo.jpg", "terrain_rock_normal.png", 0.09))
+	terrain.assets.set_texture_asset(3, _t3d_layer("snow",
+			"terrain_snow_albedo.jpg", "terrain_snow_normal.png", 0.07))
+	var himg := _load_raw_image("res://assets/world/heightmap_1024.f32", 1024, Image.FORMAT_RF)
+	var cimg := _load_raw_image("res://assets/world/control_1024.rgba", 1024, Image.FORMAT_RGBA8)
+	terrain.data.import_images([himg, cimg, null],
+			Vector3(-WORLD_SIZE * 0.5, 0, -WORLD_SIZE * 0.5), 0.0, 1.0)
+	_terrain_data = terrain.data
+	terrain.collision.mode = Terrain3DCollision.FULL_GAME
+	print("T3D regions=", terrain.data.get_region_count(),
+			" height_range=", terrain.data.get_height_range(),
+			" castle_h=", terrain.data.get_height(Vector3(172, 0, -232)),
+			" village_h=", terrain.data.get_height(Vector3(0, 0, 0)))
 
 
 func _build_outer_ring() -> void:

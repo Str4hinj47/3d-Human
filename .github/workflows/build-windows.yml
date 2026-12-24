@@ -57,6 +57,22 @@ jobs:
           ls "$HOME/.local/share/godot/export_templates/4.5.stable/" | head -20
           "$GODOT_BIN" --version
 
+      - name: Fetch Terrain3D addon (v1.1.0-stable)
+        shell: bash
+        run: |
+          set -e
+          curl -fsSL -o /tmp/t3d.zip "https://github.com/TokisanGames/Terrain3D/releases/download/v1.1.0-stable/Terrain3D_v1.1.0-stable.zip"
+          mkdir -p /tmp/t3d && unzip -q -o /tmp/t3d.zip -d /tmp/t3d
+          GD=$(find /tmp/t3d -name "*.gdextension" | head -1)
+          echo "gdextension: $GD"
+          head -8 "$GD"
+          mkdir -p addons
+          rm -rf addons/terrain_3d
+          cp -r "$(dirname "$GD")" addons/terrain_3d
+          ls addons/terrain_3d/bin | head -20
+          test -f addons/terrain_3d/bin/libterrain.linux.release.x86_64.so
+          test -f addons/terrain_3d/bin/libterrain.windows.release.x86_64.dll
+
       - name: Import project (validates scripts + assets)
         run: |
           mkdir -p dist build/linux ci-logs
@@ -107,12 +123,17 @@ jobs:
             echo "SHOTS FAILED (see ci-logs/shots.log)"
           fi
 
+      - name: Record build outputs (diagnostics)
+        run: |
+          mkdir -p ci-logs
+          { ls -la dist; echo ---; ls -la build/linux; } > ci-logs/build-outputs.log 2>&1 || true
+
       - name: Upload Windows exe artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: EMBERFALL-windows
-          path: dist/EMBERFALL.exe
+          path: dist/
           if-no-files-found: warn
 
       - name: Upload screenshots + logs

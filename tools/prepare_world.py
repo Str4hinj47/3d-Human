@@ -200,10 +200,64 @@ def make_grass_blades():
     im.save(os.path.join(OUT, "grass_blade.png"))
 
 
+def _seg_dist_grid(X, Z, x1, z1, x2, z2):
+    dx, dz = x2 - x1, z2 - z1
+    L2 = dx * dx + dz * dz
+    t = np.clip(((X - x1) * dx + (Z - z1) * dz) / max(L2, 1e-6), 0.0, 1.0)
+    px, pz = x1 + t * dx, z1 + t * dz
+    return np.hypot(X - px, Z - pz)
+
+
+def make_terrain3d_assets(H):
+    """Bake 1024x1024 height (float32 metres, row-major, row 0 = z=-SIZE/2)
+    + RGBA control map (splat weights: grass, dirt, rock, snow) for the
+    Terrain3D runtime import in world.gd. Layer rules mirror the former
+    terrain.gdshader; POI paths bake in as worn dirt trails."""
+    S3 = 1024
+    sp = SIZE / (S3 - 1)
+    Himg = Image.fromarray(H.astype(np.float32), mode="F").resize(
+        (S3, S3), Image.BICUBIC)
+    H3 = np.asarray(Himg).astype(np.float32)
+    ax = np.linspace(-SIZE / 2, SIZE / 2, S3)
+    X, Z = np.meshgrid(ax, ax)
+    gy, gx = np.gradient(H3, sp)
+    slope = 1.0 - 1.0 / np.sqrt(1.0 + gx * gx + gy * gy)
+    rng = np.random.default_rng(SEED + 99)
+    n1 = pnoise(S3, rng, 1.4)
+    n2 = pnoise(S3, rng, 2.2)
+    n3 = pnoise(S3, rng, 3.0)
+    dm = smoothstep(0.52, 0.78, n1) * 0.85
+    pdist = np.full((S3, S3), 1e9, np.float32)
+    for (x1, z1, x2, z2) in PATHS:
+        pdist = np.minimum(pdist, _seg_dist_grid(X, Z, x1, z1, x2, z2))
+    path_w = 1.0 - smoothstep(1.1, 2.6, pdist)
+    dm = np.maximum(dm, path_w * 0.92)
+    rm = smoothstep(0.16, 0.36, slope + (n2 - 0.5) * 0.07)
+    sm = (smoothstep(58.0, 88.0, H3 + (n3 - 0.5) * 26.0)
+          * (1.0 - smoothstep(0.30, 0.55, slope)))
+    wg = 1.0 - dm
+    wd = dm
+    wg = wg * (1 - rm)
+    wd = wd * (1 - rm)
+    wr = rm
+    wg = wg * (1 - sm)
+    wd = wd * (1 - sm)
+    wr = wr * (1 - sm)
+    ws = sm
+    ctrl = (np.dstack([wg, wd, wr, ws]) * 255).astype(np.uint8)
+    H3.astype("<f4").tofile(os.path.join(OUT, "heightmap_1024.f32"))
+    ctrl.tofile(os.path.join(OUT, "control_1024.rgba"))
+    tot = ctrl.astype(np.float32).sum(axis=2) / 255.0
+    print(f"terrain3d assets: h {float(H3.min()):.1f}..{float(H3.max()):.1f} m, "
+          f"path px={int((path_w > 0.5).sum())}, snow px={int((ws > 0.5).sum())}, "
+          f"weight sum {float(tot.min()):.2f}..{float(tot.max()):.2f}")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     H = make_heightmap()
     H.astype("<f4").tofile(os.path.join(OUT, "heightmap.bin"))
+    make_terrain3d_assets(H)
     lo, hi = float(H.min()), float(H.max())
     prev = ((H - lo) / (hi - lo) * 255).astype(np.uint8)
     Image.fromarray(prev).resize((768, 768), Image.NEAREST).save(
