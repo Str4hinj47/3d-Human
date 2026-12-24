@@ -17,7 +17,7 @@ if (-not (Test-Path "project.godot")) {
 
 # --- 1. Locate the Godot 4.5 editor -----------------------------------------
 if (-not $Godot) {
-    $names = "godot.windows.editor.x86_64.exe", "Godot_v4.5-stable_win64.exe", "godot.exe"
+    $names = "godot.windows.editor.x86_64.exe", "Godot*_win64.exe", "godot.exe"
     $hit = Get-Command $names -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($hit) { $Godot = $hit.Source }
 }
@@ -29,7 +29,11 @@ if (-not $Godot -or -not (Test-Path $Godot)) {
     throw "Godot 4.5 editor not found. Install Godot 4.5.x, add it to PATH, or pass -Godot <path to godot.windows.editor.x86_64.exe>."
 }
 Write-Host "Godot: $Godot"
-& $Godot --version
+$ver = (& $Godot --version | Out-String).Trim()
+Write-Host "Version: $ver"
+if ($ver -notmatch "^4\.5\.") {
+    Write-Host "WARNING: this project is verified on Godot 4.5.x. Terrain3D v1.1.0's DLL was built against 4.6+; it usually still loads on newer 4.x, but if the import below shows terrain/GDExtension errors, switch to 4.5.x."
+}
 
 # --- 2. Terrain3D addon (v1.1.0-stable), only if missing --------------------
 $dll = "addons\terrain_3d\bin\libterrain.windows.release.x86_64.dll"
@@ -54,9 +58,9 @@ Write-Host "Importing project..."
 if (-not (Test-Path ".godot\imported")) { throw "Import failed - see errors above." }
 
 # --- 4. Export templates must be installed (one-time, in the editor) -------- 
-$tpl = Join-Path $env:APPDATA "Godot\export_templates\4.5.stable"
-if (-not (Test-Path "$tpl\windows_debug_x86_64.exe")) {
-    throw "Export templates for 4.5.stable not found in $tpl.`nOpen Godot once -> Editor -> Manage Export Templates -> Download and Install, then re-run."
+$tplExe = Get-ChildItem (Join-Path $env:APPDATA "Godot\export_templates") -Recurse -Filter "windows_debug_x86_64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $tplExe) {
+    throw "No export templates found under $env:APPDATA\Godot\export_templates.`nOpen Godot once -> Editor -> Manage Export Templates -> Download and Install, then re-run."
 }
 
 # --- 5. Export Windows build --------------------------------------------------
