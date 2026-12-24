@@ -23,6 +23,7 @@ uniform float snow_line = 58.0;
 uniform float noise_scale = 0.004;
 uniform float normal_depth = 0.85;
 uniform vec3 tint = vec3(1.06, 1.03, 0.97);
+uniform int debug_mode = 0;
 
 varying vec3 v_wp;
 varying vec3 v_wn;
@@ -74,6 +75,9 @@ void fragment() {
 			(1.0 - snow_m * 0.6));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wdn, 0.0)).xyz);
 
+	if (debug_mode == 5) {
+		col = vec3(snow_m, grass.g, clamp(wp.y * 0.02, 0.0, 1.0));
+	}
 	ALBEDO = col * tint;
 	ROUGHNESS = mix(mix(0.96, 0.82, rock_m), 0.62, snow_m);
 	SPECULAR = 0.22;

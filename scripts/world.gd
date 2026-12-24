@@ -188,7 +188,7 @@ func _build_sky_and_lights() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.75
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -203,7 +203,7 @@ func _build_sky_and_lights() -> void:
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-50, 60, 0)
 	fill.light_color = Color(0.45, 0.55, 0.8)
-	fill.light_energy = 0.18
+	fill.light_energy = 0.30
 	fill.shadow_enabled = false
 	add_child(fill)
 
@@ -225,6 +225,7 @@ func _terrain_material() -> ShaderMaterial:
 	m.set_shader_parameter("tex_snow",
 			load("res://assets/world/terrain_snow_albedo.jpg"))
 	m.set_shader_parameter("tex_noise", load("res://assets/world/noise.png"))
+	m.set_shader_parameter("debug_mode", 5)
 	return m
 
 
@@ -924,7 +925,7 @@ func _build_grass() -> void:
 func _build_village() -> void:
 	var plaster := Color(0.82, 0.74, 0.60)
 	_hut(-14.0, -10.0, deg_to_rad(52.0), plaster)
-	_hut(13.5, -13.0, deg_to_rad(-48.0), Color(0.76, 0.68, 0.54))
+	_hut(19.0, 4.0, deg_to_rad(-102.0), Color(0.76, 0.68, 0.54))
 	_hut(-16.5, 9.5, deg_to_rad(128.0), plaster)
 	_hut(15.0, 11.5, deg_to_rad(-128.0), Color(0.80, 0.70, 0.55))
 	_hut(0.5, -20.0, deg_to_rad(180.0), plaster)
@@ -950,9 +951,9 @@ func _build_village() -> void:
 	_torch(-6.0, 5.0)
 	_cyl(0.42, 0.48, 0.9, _wood(), ground_pos(-11.5, -6.5) + Vector3(0, 0.45, 0), 0.0, null, 10)
 	_box(Vector3(0.9, 0.9, 0.9), _wood(),
-			ground_pos(11.0, -9.0) + Vector3(0, 0.45, 0), 0.4)
+			ground_pos(16.5, 7.5) + Vector3(0, 0.45, 0), 0.4)
 	_box(Vector3(0.7, 0.7, 0.7), _wood(Color(0.6, 0.48, 0.34)),
-			ground_pos(11.3, -9.2) + Vector3(0, 1.25, 0), 0.9)
+			ground_pos(16.8, 7.2) + Vector3(0, 1.25, 0), 0.9)
 	# haystacks
 	for hp in [Vector3(-9, 0, 14), Vector3(18, 0, 4)]:
 		var hg := ground_pos(hp.x, hp.z)

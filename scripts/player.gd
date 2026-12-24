@@ -37,6 +37,9 @@ var _mana_delay: float = 0.0
 var _was_grounded: bool = true
 var _land_lock: float = 0.0
 var _smoke_timer: float = 0.0
+var _smoke_stall: float = 0.0
+var _smoke_evade_t: float = 0.0
+var _smoke_evade_side: float = 1.0
 var _wish_dir: Vector3 = Vector3.ZERO
 var _wish_speed: float = 0.0
 
@@ -436,6 +439,19 @@ func smoke_control(delta: float, target: Node3D) -> void:
 		_wish_dir = to.normalized()
 		_wish_speed = 6.4 if dist > 25.0 else 3.6
 		face_direction(to, delta, 9.0)
+		var hspeed := Vector2(velocity.x, velocity.z).length()
+		if _smoke_evade_t > 0.0:
+			_smoke_evade_t -= delta
+			var perp := Vector3(-_wish_dir.z, 0.0, _wish_dir.x) * _smoke_evade_side
+			_wish_dir = (_wish_dir + perp * 1.4).normalized()
+		elif dist > 4.0 and hspeed < 0.6:
+			_smoke_stall += delta
+			if _smoke_stall > 1.1:
+				_smoke_stall = 0.0
+				_smoke_evade_t = 0.9
+				_smoke_evade_side = -_smoke_evade_side
+		else:
+			_smoke_stall = 0.0
 	else:
 		face_direction(to, delta, 12.0)
 	_smoke_timer -= delta

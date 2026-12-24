@@ -146,10 +146,10 @@ float get_shooting_star(vec3 eyedir){
 	float shooting_star = 0.0;
 	for(int i = 0; i < 4; i++){
 		float base_rand = rand(float(i));
-		float time = TIME + base_rand * 2.0;
+		float tsec = TIME + base_rand * 2.0;
 		float duration = 0.5 + base_rand;
-		float seed = floor(time / duration) * duration + base_rand;
-		float progress = mod(time, duration) / duration;
+		float seed = floor(tsec / duration) * duration + base_rand;
+		float progress = mod(tsec, duration) / duration;
 		float rand_value = rand(seed + 100.0);
 		float rand_scale = base_rand * 10.0;
 		float a = rand_value * 0.8;

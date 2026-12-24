@@ -497,7 +497,7 @@ func _update_hud() -> void:
 		hud.set_boss(_boss_ref.hp / _boss_ref.max_hp, "KNIGHT-CAPTAIN VEX")
 	else:
 		hud.boss_box.visible = false
-	if state == State.PLAYING or state == State.SMOKE:
+	if state == State.PLAYING or state == State.SMOKE or state == State.SHOTS:
 		_update_objective()
 
 
@@ -605,7 +605,7 @@ func _run_shots() -> void:
 	_pose(boss, "Sword_Heavy_Combo", boss.clip_length("Sword_Heavy_Combo") * 0.48)
 	_reset_actor(player, Vector3(158, World.height_at(158.0, -222.0), -222), Vector3(0.8, 0, -0.6))
 	_pose(player, "Sword_Block", 0.4)
-	await _capture("05_castle_ruins", Vector3(149, World.height_at(149.0, -213.0) + 4.6, -212), Vector3(171, World.height_at(172.0, -232.0) + 2.2, -232))
+	await _capture("05_castle_ruins", Vector3(146, World.height_at(146.0, -199.0) + 5.5, -199), Vector3(173, World.height_at(172.0, -232.0) + 2.2, -234))
 	print("SHOTS_DONE")
 	get_tree().quit(0)
 
