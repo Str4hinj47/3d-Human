@@ -25,6 +25,8 @@ var _flames: Array = []
 var _prop_body: StaticBody3D = null
 var _mat_cache: Dictionary = {}
 var _sky_mat: ShaderMaterial = null
+var _terrain_node: Terrain3D = null
+var _t3d_cam: Camera3D = null
 var _tree_colliders: int = 0
 
 
@@ -96,6 +98,14 @@ func _process(_delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("shader_time", t)
+	if _terrain_node != null:
+		# Terrain3D picks its LOD camera once at ready (before any game
+		# camera exists in our build order) — keep it fed with the live
+		# viewport camera so LODs refine around the actual view.
+		var vc := get_viewport().get_camera_3d()
+		if vc != null and vc != _t3d_cam:
+			_t3d_cam = vc
+			_terrain_node.set_camera(vc)
 	for f in _flames:
 		var l: OmniLight3D = f["light"]
 		if is_instance_valid(l):
@@ -229,6 +239,7 @@ func _build_terrain() -> void:
 	terrain.vertex_spacing = WORLD_SIZE / 1024.0
 	terrain.region_size = Terrain3D.SIZE_1024
 	add_child(terrain)
+	_terrain_node = terrain
 	terrain.material.world_background = Terrain3DMaterial.NONE
 	terrain.material.auto_shader_enabled = true
 	terrain.material.set_shader_param("blend_sharpness", 0.92)
@@ -245,7 +256,7 @@ func _build_terrain() -> void:
 	terrain.data.import_images([himg, cimg, null],
 			Vector3(-WORLD_SIZE * 0.5, 0, -WORLD_SIZE * 0.5), 0.0, 1.0)
 	_terrain_data = terrain.data
-	terrain.collision.mode = Terrain3DCollision.FULL_GAME
+	terrain.collision.mode = Terrain3DCollision.DYNAMIC_GAME
 	print("T3D regions=", terrain.data.get_region_count(),
 			" height_range=", terrain.data.get_height_range(),
 			" castle_h=", terrain.data.get_height(Vector3(172, 0, -232)),

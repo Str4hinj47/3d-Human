@@ -186,6 +186,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
       - name: Download Windows exe artifact
         uses: actions/download-artifact@v4
         with:
@@ -196,9 +200,25 @@ jobs:
         shell: pwsh
         run: |
           $exe = (Resolve-Path dist/EMBERFALL.exe).Path
-          $p = Start-Process -FilePath $exe -ArgumentList "--headless","--","--smoke-test" -PassThru
+          $p = Start-Process -FilePath $exe -ArgumentList "--headless","--","--smoke-test" -PassThru -RedirectStandardOutput win_smoke.log -RedirectStandardError win_smoke_err.log
           if (-not $p.WaitForExit(240000)) { Write-Host "TIMEOUT - killing"; $p.Kill(); exit 1 }
           Write-Host "exit code: $($p.ExitCode)"
           $report = Get-Content (Join-Path (Split-Path $exe) "smoke_result.txt") -ErrorAction SilentlyContinue
           Write-Host "report: $report"
           if ($report -notmatch "SMOKE_RESULT PASS") { exit 1 }
+
+      - name: Commit Windows smoke log back
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "emberfall-ci"
+          git config user.email "ci@emberfall.local"
+          New-Item -ItemType Directory -Force ci-logs | Out-Null
+          Copy-Item win_smoke.log ci-logs/windows-smoke.log -ErrorAction SilentlyContinue
+          Copy-Item win_smoke_err.log ci-logs/windows-smoke-err.log -ErrorAction SilentlyContinue
+          git add ci-logs/
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "ci: windows smoke log (auto)"
+            git push origin "HEAD:$env:GITHUB_REF_NAME"
+          }
