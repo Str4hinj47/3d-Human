@@ -557,7 +557,7 @@ func _capture(shot_name: String, cam_pos: Vector3, look_at: Vector3) -> void:
 	shot_cam.global_position = cam_pos
 	shot_cam.look_at(look_at, Vector3.UP)
 	shot_cam.current = true
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(2.5).timeout
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()

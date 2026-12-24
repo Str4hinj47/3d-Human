@@ -104,8 +104,12 @@ func _process(_delta: float) -> void:
 		# viewport camera so LODs refine around the actual view.
 		var vc := get_viewport().get_camera_3d()
 		if vc != null and vc != _t3d_cam:
+			var first := _t3d_cam == null
 			_t3d_cam = vc
 			_terrain_node.set_camera(vc)
+			_terrain_node.set_clipmap_target(vc)
+			if first:
+				print("T3D camera+clipmap target set")
 	for f in _flames:
 		var l: OmniLight3D = f["light"]
 		if is_instance_valid(l):
@@ -238,6 +242,7 @@ func _build_terrain() -> void:
 	terrain.free_editor_textures = false
 	terrain.vertex_spacing = WORLD_SIZE / 1024.0
 	terrain.region_size = Terrain3D.SIZE_1024
+	terrain.mesh_lods = 5
 	add_child(terrain)
 	_terrain_node = terrain
 	terrain.material.world_background = Terrain3DMaterial.NONE
