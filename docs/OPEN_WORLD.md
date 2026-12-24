@@ -36,7 +36,7 @@ Terrain3D later (16-bit PNG/EXR per their heightmap docs).
 
 | Repo | ★ | License | Verdict |
 |---|---|---|---|
-| [gdquest-demos/godot-4-stylized-sky](https://github.com/gdquest-demos/godot-4-stylized-sky) | 315 | Shader/code **MIT** (art CC-BY-NC-SA) | **Adopted:** `stylized_sky.gdshader` vendored to `assets/world/` (license in `GDQUEST_SKY_LICENSE.txt`), parameters built in code (clouds via `NoiseTexture2D`, sun disc via `GradientTexture2D`, curve via `CurveTexture`). |
+| [gdquest-demos/godot-4-stylized-sky](https://github.com/gdquest-demos/godot-4-stylized-sky) | 315 | Shader/code **MIT** (art CC-BY-NC-SA) | **Vendored but bypassed:** `stylized_sky.gdshader` copied to `assets/world/` (license in `GDQUEST_SKY_LICENSE.txt`), but it fails to compile on Godot's GLES3 (Compatibility) backend — its helper functions use `TIME`, which the GLES3 sky translator does not provide, and its half-res pass hits a `samplerCube` error. The shipped game therefore uses the built-in `ProceduralSkyMaterial` with matched dusk colors. Shader kept in-repo for a future Forward+ port. |
 | [clayjohn/godot-volumetric-cloud-demo](https://github.com/clayjohn/godot-volumetric-cloud-demo) | 369 | MIT | Volumetric cloudscapes demo (2023); heavier than the GDQuest shader. Alternative if denser clouds are wanted. |
 
 ## Nature, buildings & textures
@@ -63,7 +63,7 @@ Terrain3D later (16-bit PNG/EXR per their heightmap docs).
   close to 55 m (or hit them), then engage. HUD objective shows the nearest
   uncleared camp + distance; clearing a camp heals you; clearing all three
   wins. Soft world bound at 555 m (invisible ring colliders + ridged slopes).
-- **Sky**: GDQuest stylized sky at dusk — warm horizon, sun disc, drifting
+- **Sky**: dusk gradient via built-in `ProceduralSkyMaterial` (warm horizon, low sun glow; GDQuest shader vendored but GLES3-incompatible, see table) — warm horizon, sun disc, drifting
   clouds, early stars — with distance fog tuned for vistas (80→1300 m).
 
 ## Upgrade path to Terrain3D (when wanted)

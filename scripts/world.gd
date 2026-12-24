@@ -132,7 +132,7 @@ func _build_sky_and_lights() -> void:
 	pm.sky_top_color = Color(0.08, 0.13, 0.33)
 	pm.sky_horizon_color = Color(0.88, 0.48, 0.26)
 	pm.sky_curve = 0.09
-	pm.sky_energy_multiplier = 1.2
+	pm.sky_energy_multiplier = 1.1
 	pm.ground_bottom_color = Color(0.05, 0.04, 0.06)
 	pm.ground_horizon_color = Color(0.38, 0.23, 0.18)
 	pm.ground_curve = 0.06
@@ -142,7 +142,7 @@ func _build_sky_and_lights() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.85
+	env.ambient_light_energy = 1.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -156,8 +156,8 @@ func _build_sky_and_lights() -> void:
 	add_child(sun)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-50, 60, 0)
-	fill.light_color = Color(0.45, 0.55, 0.8)
-	fill.light_energy = 0.35
+	fill.light_color = Color(0.62, 0.64, 0.78)
+	fill.light_energy = 0.55
 	fill.shadow_enabled = false
 	add_child(fill)
 
@@ -367,7 +367,7 @@ func _stone(tint: Color = Color(0.78, 0.75, 0.70)) -> StandardMaterial3D:
 			"res://assets/textures/env/stone_wall_normal.png", tint, 0.95, 0.35)
 
 
-func _wood(tint: Color = Color(0.72, 0.58, 0.42)) -> StandardMaterial3D:
+func _wood(tint: Color = Color(0.88, 0.72, 0.52)) -> StandardMaterial3D:
 	return _mat("wood", "res://assets/textures/env/wood.jpg", "", tint, 0.9, 0.5)
 
 
@@ -510,7 +510,7 @@ func _banner_pole(x: float, z: float, rot_y: float) -> void:
 
 func _hut(x: float, z: float, rot_y: float, plaster: Color) -> void:
 	var g := ground_pos(x, z)
-	var wall := _wood(plaster)
+	var wall := _wood(plaster.lightened(0.25))
 	var root := Node3D.new()
 	root.position = g
 	root.rotation.y = rot_y
@@ -520,7 +520,7 @@ func _hut(x: float, z: float, rot_y: float, plaster: Color) -> void:
 	var pm := PrismMesh.new()
 	pm.size = Vector3(4.3, 1.7, 3.4)
 	roof.mesh = pm
-	roof.material_override = _plain("roof", Color(0.30, 0.22, 0.16), 0.95)
+	roof.material_override = _plain("roof", Color(0.44, 0.32, 0.23), 0.95)
 	roof.position = Vector3(0, 3.35, 0)
 	root.add_child(roof)
 	_box(Vector3(0.95, 1.7, 0.08), _plain("door_dark", Color(0.12, 0.09, 0.06)),
@@ -902,7 +902,7 @@ func _build_village() -> void:
 	var wpm := PrismMesh.new()
 	wpm.size = Vector3(2.6, 0.8, 1.6)
 	wr.mesh = wpm
-	wr.material_override = _plain("roof", Color(0.30, 0.22, 0.16), 0.95)
+	wr.material_override = _plain("roof", Color(0.44, 0.32, 0.23), 0.95)
 	wr.position = wg + Vector3(0, 2.25, 0)
 	add_child(wr)
 	# fences: two arcs with path gaps
