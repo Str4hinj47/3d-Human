@@ -264,6 +264,9 @@ func _build_terrain() -> void:
 			Vector3(-WORLD_SIZE * 0.5, 0, -WORLD_SIZE * 0.5), 0.0, 1.0)
 	_terrain_data = terrain.data
 	terrain.collision.mode = Terrain3DCollision.DYNAMIC_GAME
+	# 128 m of collision around the camera: covers the 55 m wake radius
+	# plus knockback/spell travel for any awake fight.
+	terrain.collision_radius = 128
 	print("T3D regions=", terrain.data.get_region_count(),
 			" height_range=", terrain.data.get_height_range(),
 			" castle_h=", terrain.data.get_height(Vector3(172, 0, -232)),

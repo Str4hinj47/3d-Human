@@ -61,7 +61,13 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x += knockback_velocity.x
 	velocity.z += knockback_velocity.z
-	if not is_on_floor():
+	if state == State.DORMANT:
+		# Dormant knights may stand far outside the dynamic-collision
+		# radius (no terrain page there): rest exactly at spawn height
+		# instead of sinking through the world. Gravity resumes the
+		# frame they wake (dist < 55 m => collision page exists).
+		velocity.y = 0.0
+	elif not is_on_floor():
 		velocity.y -= gravity_amount * delta
 	elif velocity.y < 0.0:
 		velocity.y = -0.6
