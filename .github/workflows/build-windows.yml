@@ -59,26 +59,34 @@ jobs:
 
       - name: Import project (validates scripts + assets)
         run: |
-          mkdir -p dist build/linux
-          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --import --quit 2>&1 | tee import.log
-          test -d .godot/imported
-          ls .godot/imported | head -5
+          mkdir -p dist build/linux ci-logs
+          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --import --quit > ci-logs/import.log 2>&1 || true
+          tail -20 ci-logs/import.log
+          test -d .godot/imported || { echo "IMPORT FAILED"; exit 1; }
 
       - name: Export Windows .exe (native, embedded PCK)
         run: |
-          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --export-release "Windows Desktop" dist/EMBERFALL.exe 2>&1 | tee export-windows.log
-          ls -lh dist/
+          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --export-release "Windows Desktop" dist/EMBERFALL.exe > ci-logs/export-windows.log 2>&1 || true
+          tail -20 ci-logs/export-windows.log
+          ls -lh dist/ || true
 
       - name: Export Linux build (for smoke + screenshots)
         run: |
-          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --export-release "Linux" build/linux/EMBERFALL.x86_64 2>&1 | tee export-linux.log
-          ls -lh build/linux/
+          .godot-dist/Godot_v4.5-stable_linux.x86_64 --headless --export-release "Linux" build/linux/EMBERFALL.x86_64 > ci-logs/export-linux.log 2>&1 || true
+          tail -20 ci-logs/export-linux.log
+          ls -lh build/linux/ || true
 
       - name: Smoke test (Linux, headless autopilot combat)
+        id: smoke
         run: |
-          timeout 300 ./build/linux/EMBERFALL.x86_64 --headless -- --smoke-test > smoke-linux.log 2>&1 || true
-          cat smoke-linux.log
-          grep -q "SMOKE_RESULT PASS" smoke-linux.log || { echo "SMOKE FAILED"; exit 1; }
+          timeout 180 ./build/linux/EMBERFALL.x86_64 --headless -- --smoke-test > ci-logs/smoke-linux.log 2>&1 || true
+          tail -30 ci-logs/smoke-linux.log
+          if grep -q "SMOKE_RESULT PASS" ci-logs/smoke-linux.log; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "SMOKE FAILED (see ci-logs/smoke-linux.log)"
+          fi
 
       - name: Ensure Xvfb for screenshots
         run: |
@@ -87,18 +95,25 @@ jobs:
           fi
 
       - name: Capture screenshots (Linux, llvmpipe)
+        id: shots
         run: |
-          timeout 300 xvfb-run -a -s "-screen 0 1280x800x24" ./build/linux/EMBERFALL.x86_64 --rendering-driver opengl3 -- --shots > shots.log 2>&1 || true
-          cat shots.log
+          timeout 240 xvfb-run -a -s "-screen 0 1280x800x24" ./build/linux/EMBERFALL.x86_64 --rendering-driver opengl3 -- --shots > ci-logs/shots.log 2>&1 || true
+          tail -30 ci-logs/shots.log
           ls -lh build/linux/shots/ || true
-          test -f build/linux/shots/01_hero_idle.png || { echo "SHOTS FAILED"; exit 1; }
+          if [ -f build/linux/shots/01_hero_idle.png ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "SHOTS FAILED (see ci-logs/shots.log)"
+          fi
 
       - name: Upload Windows exe artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: EMBERFALL-windows
           path: dist/EMBERFALL.exe
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload screenshots + logs
         if: always()
@@ -107,38 +122,46 @@ jobs:
           name: emberfall-shots-and-logs
           path: |
             build/linux/shots/
-            smoke-linux.log
-            shots.log
-            import.log
-            export-windows.log
-            export-linux.log
+            ci-logs/
           if-no-files-found: warn
 
-      - name: Commit screenshots + Windows build back to branch
+      - name: Commit screenshots, build + logs back to branch
+        if: always()
         run: |
           git config user.name "emberfall-ci"
           git config user.email "ci@emberfall.local"
-          mkdir -p screenshots
+          mkdir -p screenshots ci-logs
           cp build/linux/shots/*.png screenshots/ 2>/dev/null || true
+          cp dist/smoke_result.txt ci-logs/smoke_result.txt 2>/dev/null || true
           EXE_SIZE=$(stat -c%s dist/EMBERFALL.exe 2>/dev/null || echo 0)
           echo "EXE size bytes: $EXE_SIZE"
-          git add screenshots/
+          git add screenshots/ ci-logs/
           if [ "$EXE_SIZE" -gt 0 ] && [ "$EXE_SIZE" -lt 100000000 ]; then
             git add dist/EMBERFALL.exe
           else
-            echo "WARNING: exe too large to commit back ($EXE_SIZE bytes); artifact only."
+            echo "WARNING: exe missing/too large to commit back ($EXE_SIZE bytes); artifact only."
           fi
           if git diff --cached --quiet; then
             echo "Nothing to commit back."
           else
-            git commit -m "ci: screenshots + native Windows build (auto)"
+            git commit -m "ci: screenshots + native Windows build + logs (auto)"
             git pull --rebase origin arena/4fb1f4d0-3d-human || true
             git push origin HEAD:arena/4fb1f4d0-3d-human || echo "commit-back push failed (non-fatal)"
           fi
 
+      - name: Gate (fail job if smoke or shots failed)
+        if: always()
+        run: |
+          if [ "${{ steps.smoke.outputs.ok }}" != "true" ] || [ "${{ steps.shots.outputs.ok }}" != "true" ]; then
+            echo "Gate failed: smoke=${{ steps.smoke.outputs.ok }} shots=${{ steps.shots.outputs.ok }}"
+            exit 1
+          fi
+          echo "Gate passed."
+
   windows-smoke:
     name: Run the real Windows exe (headless autopilot)
     needs: build
+    if: always()
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -157,11 +180,3 @@ jobs:
           $report = Get-Content (Join-Path (Split-Path $exe) "smoke_result.txt") -ErrorAction SilentlyContinue
           Write-Host "report: $report"
           if ($report -notmatch "SMOKE_RESULT PASS") { exit 1 }
-
-      - name: Upload Windows smoke report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-smoke-report
-          path: dist/smoke_result.txt
-          if-no-files-found: warn

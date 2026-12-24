@@ -284,8 +284,8 @@ func _apply_tint(tint: Color) -> void:
 					if not cache.has(orig):
 						var dup: Material = orig.duplicate()
 						if dup is BaseMaterial3D:
-							(dup as BaseMaterial3D).albedo_color =
-									(dup as BaseMaterial3D).albedo_color * tint
+							var bm := dup as BaseMaterial3D
+							bm.albedo_color = bm.albedo_color * tint
 						cache[orig] = dup
 					mi.set_surface_override_material(s, cache[orig])
 		for ch in n.get_children():

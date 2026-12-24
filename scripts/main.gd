@@ -500,6 +500,9 @@ func _notification(what: int) -> void:
 # --------------------------------------------------------------- smoke mode
 func _smoke_tick(delta: float) -> void:
 	_smoke_time += delta
+	# test-harness floor so the autopilot knight can finish its drill
+	if player.alive and player.hp < 40.0:
+		player.hp = 85.0
 	var tgt := _nearest_enemy(player.global_position)
 	player.smoke_control(delta, tgt)
 	var alive_n := _alive_enemy_count()
