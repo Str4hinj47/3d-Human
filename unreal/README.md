@@ -3,7 +3,9 @@
 `project/` **is** an Unreal Engine 5.9 project. Not a patch set, not a kit to copy into a template:
 its own `.uproject`, game module, plugin, config, editor scripts and docs.
 
-Read [`project/README.md`](project/README.md) for setup and the workflow, and
+Read **[`project/docs/RUNBOOK.md`](project/docs/RUNBOOK.md) first** — the step-by-step manual for
+both of you: what you install, what the agent types, who does what at each stage, how to get free art.
+Then [`project/README.md`](project/README.md) for technical reference and
 [`project/docs/TROUBLESHOOTING.md`](project/docs/TROUBLESHOOTING.md) for failures and fixes.
 
 ---
@@ -52,7 +54,7 @@ project/
   Content/Python/knightkit/    check / wire / discover / config / level / verify / smoke
   asset_manifest.json          every asset slot and every tuning number
   Config/                      GameMode, cheap renderer settings, legacy WASD/mouse/attack mappings
-  docs/                        agent runner prompt + troubleshooting
+  docs/                        RUNBOOK (human + agent, start here) + troubleshooting
 ```
 
 ## Short version of the flow
