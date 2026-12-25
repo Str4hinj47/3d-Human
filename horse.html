@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#8b8d8f" />
+    <title>Arabian horse</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/src/horse/main.js"></script>
+  </head>
+  <body>
+    <canvas id="view" aria-label="The horse. Drag to turn, scroll to zoom."></canvas>
+    <nav id="views" aria-label="Views">
+      <button type="button" data-view="whole">Whole horse</button>
+      <button type="button" data-view="head">Head</button>
+      <button type="button" data-view="side">Side</button>
+      <button type="button" data-view="back">Behind</button>
+      <button type="button" id="turn" aria-pressed="false">Turn slowly</button>
+    </nav>
+    <nav id="clips" aria-label="Animations" hidden></nav>
+    <div id="player" hidden>
+      <button type="button" id="play">Pause</button>
+      <input type="range" id="scrub" min="0" max="1" step="0.001" value="0" aria-label="Position in the animation" />
+      <output id="time"></output>
+      <button type="button" id="speed" aria-label="Speed 1">1×</button>
+    </div>
+    <div id="animated">
+      <p id="note">This copy stands still. An animated one can be opened here.</p>
+      <button type="button" id="fetch">Load animated horse</button>
+      <button type="button" id="open">Open a GLB file</button>
+      <input type="file" id="file" accept=".glb" hidden />
+    </div>
+    <p id="status" role="status" hidden></p>
+  </body>
+</html>

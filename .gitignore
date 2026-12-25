@@ -1,0 +1,8 @@
+node_modules
+dist
+
+# MetaHuman-based models: usable in the app, not cleared for a public repo. See README, "People".
+public/people/*.person
+public/castle/*.person
+public/king/*.person
+models/*.glb

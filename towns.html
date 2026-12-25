@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4b5054" />
+    <title>The towns of the valley</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/towns-view/style.css" />
+    <script type="module" src="/src/towns-view/main.js"></script>
+  </head>
+  <body>
+    <canvas id="view" aria-label="The towns of the valley. Drag to turn, scroll to zoom, right-drag to pan."></canvas>
+    <header>
+      <h1>The towns of the valley</h1>
+      <p>Drag to look around · scroll to zoom · right-drag to pan</p>
+    </header>
+    <nav id="views" aria-label="Views">
+      <button type="button" data-view="aldmere">Aldmere</button>
+      <button type="button" data-view="stoneford">Stoneford</button>
+      <button type="button" data-view="hightown">Hightown</button>
+      <button type="button" data-view="capital">The capital's outer ward</button>
+      <button type="button" data-view="valley">The whole valley</button>
+    </nav>
+    <p id="status" role="status">Loading the towns…</p>
+  </body>
+</html>

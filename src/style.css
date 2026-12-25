@@ -1,0 +1,62 @@
+:root {
+  --paper: #1b1b1ce0;
+  --ink: #f3f2ef;
+  --clay: #f3f2ef;
+  font-family: 'Instrument Sans Variable', sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #1d1a17; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+#view:active { cursor: grabbing; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--clay); outline-offset: -3px; }
+
+#hint {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; translate: -50% 0;
+  width: max-content; max-width: min(calc(100vw - 32px), 620px); margin: 0; padding: 10px 16px;
+  background: var(--paper); border-radius: 8px; font-size: 15px; line-height: 1.4; text-align: center; text-wrap: balance;
+  pointer-events: none; transition: opacity .5s;
+}
+#hint.done { opacity: 0; }
+
+#loading {
+  position: fixed; top: 50%; left: 50%; translate: -50% -50%; width: 240px; max-width: calc(100vw - 32px); padding: 14px 16px;
+  background: var(--paper); border-radius: 8px; font-size: 15px; line-height: 1.4; visibility: hidden; pointer-events: none;
+}
+#loading.on, #loading.failed { visibility: visible; }
+#loading b { display: block; height: 4px; margin-top: 10px; border-radius: 2px; background: #ffffff2e; overflow: hidden; }
+#loading b i { display: block; width: 0; height: 100%; background: var(--clay); }
+#loading.failed b { display: none; }
+
+#controls {
+  position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0;
+  max-width: calc(100vw - 20px); display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+#tabs, #tray { background: var(--paper); border-radius: 10px; }
+#tabs { display: flex; padding: 4px; }
+#tabs button { min-width: 84px; min-height: 44px; padding: 0 16px; border-radius: 7px; font-size: 15px; font-weight: 550; }
+#tabs button[aria-expanded='true'] { background: var(--ink); color: #1b1b1c; }
+#tray { display: flex; gap: 2px; max-width: 100%; padding: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+#tray::-webkit-scrollbar { display: none; }
+#tray button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 7px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+#tray button[aria-pressed='true'] { background: var(--clay); color: #1b1b1c; }
+#tray[data-tab='people'] button { display: grid; justify-items: center; gap: 5px; width: 88px; padding: 5px 5px 8px; font-size: 13px; line-height: 1.2; white-space: normal; align-content: start; }
+#tray img { display: block; width: 78px; height: 90px; object-fit: cover; border-radius: 5px; background: #3a3a3b; }
+@media (hover: hover) {
+  #tabs button[aria-expanded='false']:hover, #tray button:not([aria-pressed='true']):hover { background: #ffffff1f; }
+  #tray button:active { background: #ffffff33; }
+}
+
+#stick {
+  display: none; position: fixed; left: 84px; top: calc(100% - 178px); width: 104px; height: 104px; margin: -52px 0 0 -52px;
+  border-radius: 50%; border: 2px solid rgb(255 255 255 / .7); background: rgb(0 0 0 / .2); pointer-events: none; opacity: .7;
+}
+#stick i { position: absolute; inset: 28px; border-radius: 50%; background: #fff; }
+#stick.live { opacity: 1; }
+@media (pointer: coarse) {
+  #stick { display: block; }
+  /* an open tray sits where the resting stick is; the stick still appears under a thumb */
+  body:has(#tray:not([hidden])) #stick:not(.live) { opacity: 0; }
+}

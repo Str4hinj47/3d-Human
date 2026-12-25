@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#14110f" />
+    <title>Hold the Gate</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/src/knight/main.js"></script>
+  </head>
+  <body data-screen="loading">
+    <canvas id="view" aria-label="A knight in a valley with a castle"></canvas>
+    <div id="hurt"></div>
+    <div id="marks" aria-hidden="true"></div>
+
+    <div class="fight">
+      <div id="self">
+        <i id="health" class="bar" role="img" aria-label="Your health"><u></u><b></b></i>
+        <i id="stamina" class="bar" role="img" aria-label="Your stamina"><b></b></i>
+        <span id="arrows"><svg viewBox="0 0 40 12" aria-hidden="true"><path d="M8 6h26M34 6l-5-3v6zM2 2l6 4-6 4M6 2l6 4-6 4"/></svg><b></b> arrows</span>
+      </div>
+      <p id="purse"></p>
+      <div id="rivals"></div>
+      <button type="button" id="pause" aria-label="Pause"><i></i></button>
+      <div class="pad">
+        <div id="stick" aria-hidden="true"><i></i></div>
+        <button type="button" id="attack">Attack</button>
+        <button type="button" id="guard">Shield</button>
+        <button type="button" id="dodge">Roll</button>
+        <button type="button" id="ride">Horse</button>
+        <button type="button" id="weapon">Bow</button>
+        <button type="button" id="shield">Shield off</button>
+        <button type="button" id="armour">Armour off</button>
+      </div>
+    </div>
+    <div id="cross" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="bout"><small></small><b></b><span></span></div>
+    <div id="goal"><span></span></div>
+    <p id="hint" role="status"></p>
+    <p id="prompt"><kbd>E</kbd><span></span></p>
+
+    <section id="menu" class="panel">
+      <h1>Hold the Gate</h1>
+      <p>The king has bled this valley dry. Rob him, free his prisoners, raise an army, and storm his castle. You start in patched clothes, with your sword only — choose the banner your horse will carry.</p>
+      <div id="coats" role="group" aria-label="Banner"></div>
+      <button type="button" id="start" class="main">Set out</button>
+      <button type="button" id="anew" class="plain" hidden>Start over</button>
+      <button type="button" class="plain quality"></button>
+      <dl id="keys"></dl>
+    </section>
+    <section id="over" class="panel">
+      <h2></h2>
+      <p></p>
+      <div class="row"><button type="button" id="again" class="main"></button><button type="button" class="plain quit">Main menu</button></div>
+    </section>
+    <section id="paused" class="panel">
+      <h2>Paused</h2>
+      <div class="row"><button type="button" id="resume" class="main">Resume</button><button type="button" id="sound" class="plain"></button><button type="button" class="plain quality"></button><button type="button" class="plain quit">Main menu</button></div>
+    </section>
+
+    <section id="shop" class="panel" aria-label="Shop">
+      <header>
+        <div>
+          <small id="shop-place"></small>
+          <h2 id="shop-title"></h2>
+          <p id="shop-keeper"></p>
+        </div>
+        <b id="shop-purse"></b>
+      </header>
+      <p id="shop-blurb"></p>
+      <button type="button" id="shop-haggle"></button>
+      <div id="shop-stock"></div>
+      <h3 id="shop-sell-title">Sell your goods</h3>
+      <div id="shop-sell"></div>
+      <h3 id="shop-mend-title">Mend &amp; sharpen</h3>
+      <div id="shop-mend"></div>
+      <p id="shop-note" role="status"></p>
+      <div class="row"><button type="button" id="shop-leave" class="main">Leave</button></div>
+    </section>
+
+    <div id="curtain"></div>
+    <div id="loading" role="status"><span id="loading-text">Loading</span><b><i id="loading-bar"></i></b><button type="button" id="reload" class="main" hidden onclick="location.reload()">Try again</button></div>
+  </body>
+</html>

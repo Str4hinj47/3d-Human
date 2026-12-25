@@ -1,0 +1,84 @@
+{
+ "note": "The animation shortlist of docs/catalog.md: the upstream clip id without f_/m_, the readable name it gets in the built GLB, its category in the demo, and whether it loops.",
+ "fps": 30,
+ "clips": [
+  {
+   "source": "idle_neutral_01",
+   "name": "idle",
+   "category": "idle",
+   "loop": true
+  },
+  {
+   "source": "idle_look_around_01",
+   "name": "look",
+   "category": "idle",
+   "loop": true
+  },
+  {
+   "source": "walk_neutral_01",
+   "name": "walk",
+   "category": "walk",
+   "loop": true
+  },
+  {
+   "source": "run_neutral_01",
+   "name": "run",
+   "category": "walk",
+   "loop": true
+  },
+  {
+   "source": "run_fast_01",
+   "name": "sprint",
+   "category": "walk",
+   "loop": true
+  },
+  {
+   "source": "wave_01",
+   "name": "wave",
+   "category": "gesture",
+   "loop": false
+  },
+  {
+   "source": "gestic_talk_neutral_01",
+   "name": "talk",
+   "category": "gesture",
+   "loop": true
+  },
+  {
+   "source": "gestic_laugh_loud",
+   "name": "laugh",
+   "category": "gesture",
+   "loop": false
+  },
+  {
+   "source": "claphands_01",
+   "name": "clap",
+   "category": "gesture",
+   "loop": true
+  },
+  {
+   "source": "cheer_01",
+   "name": "cheer",
+   "category": "gesture",
+   "loop": false
+  },
+  {
+   "source": "dancing_cool",
+   "name": "dance",
+   "category": "gesture",
+   "loop": true
+  },
+  {
+   "source": "dancing_silly",
+   "name": "silly",
+   "category": "gesture",
+   "loop": true
+  },
+  {
+   "source": "gestic_talk_angry_01",
+   "name": "angry",
+   "category": "gesture",
+   "loop": false
+  }
+ ]
+}

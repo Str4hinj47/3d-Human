@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4b5054" />
+    <title>The king's castle and his outer ward</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/king-view/style.css" />
+    <script type="module" src="/src/king-view/main.js"></script>
+  </head>
+  <body>
+    <canvas id="view" aria-label="The king's castle and the capital's outer ward. Drag to turn, scroll to zoom, right-drag to pan."></canvas>
+    <header>
+      <h1>The king's castle</h1>
+      <p>Drag to look around · scroll to zoom · right-drag to pan</p>
+    </header>
+    <nav id="views" aria-label="Views">
+      <button type="button" data-view="front">From the front</button>
+      <button type="button" data-view="east">East wall</button>
+      <button type="button" data-view="aerial">From above</button>
+      <button type="button" data-view="keep">The keep</button>
+      <button type="button" data-view="ward">The outer ward</button>
+      <button type="button" data-view="gate">The grand south gate</button>
+      <button type="button" id="bridge">Raise the drawbridge</button>
+    </nav>
+    <p id="status" role="status">Loading the king's castle…</p>
+  </body>
+</html>

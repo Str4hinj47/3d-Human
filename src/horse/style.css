@@ -1,0 +1,16 @@
+@import '../characters/style.css';
+
+#views { left: 16px; }
+#animated { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 6px; padding: 6px; background: var(--panel); border-radius: 10px; font-size: 15px; }
+#animated p { margin: 0; padding: 6px 12px; max-width: 420px; line-height: 1.35; }
+#animated a { color: inherit; }
+#animated button { flex: none; min-height: 44px; padding: 0 14px; font-weight: 550; }
+#fetch { background: #ffffff24; }
+body.dropping #view { outline: 4px solid var(--ink); outline-offset: -8px; }
+
+@media (max-width: 760px) {
+  #views { top: 10px; overflow-x: auto; }
+  #animated { bottom: 10px; width: calc(100% - 20px); max-width: none; flex-wrap: wrap; }
+  #animated p { width: 100%; }
+  #animated button { flex: 1; padding: 0 8px; }
+}
