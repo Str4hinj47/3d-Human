@@ -1,46 +1,54 @@
 Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org
 
 T3D regions=16 height_range=(-3.485505, 219.9897) castle_h=9.06997966766357 village_h=-0.20792716741562 assets=4
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(0.0, 0.243594, 0.0) basis_x=(1.0, 0.0, -0.000001) basis_y=(-0.0, 0.999513, -0.0312) basis_z=(0.000001, 0.0312, 0.999513)
 DIAG bone=Head rest_origin=(0.0, 0.082852, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.965115, -0.261826) basis_z=(0.0, 0.261826, 0.965115)
 DIAG bone=spine_03 rest_origin=(0.0, 0.133134, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(0.0, 0.969154, -0.246455) basis_z=(0.0, 0.246455, 0.969154)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
+DIAG missing wanted clips: ["Idle_Loop", "Walk_Loop", "Walk_Formal_Loop", "Jog_Fwd_Loop", "Sprint_Loop", "Sword_Regular_C_Rec", "Idle_Shield_Loop", "Spell_Simple_Idle_Loop", "Jump_Loop", "Crouch_Idle_Loop", "Crouch_Fwd_Loop", "Dance_Loop", "Idle_Torch_Loop", "Idle_FoldArms_Loop", "Idle_No_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Idle_Loop", "NinjaJump_Idle_Loop"]
 DIAG rest_facing=(0.0, 0.0, 1.0)
 DIAG bone=hand_r rest_origin=(-0.0, 0.249304, 0.0) basis_x=(1.0, -0.0, -0.000005) basis_y=(-0.0, 0.998999, -0.044741) basis_z=(0.000005, 0.044741, 0.998999)
 DIAG bone=Head rest_origin=(-0.0, 0.071191, 0.0) basis_x=(1.0, 0.0, 0.0) basis_y=(-0.0, 0.916216, -0.400684) basis_z=(-0.0, 0.400684, 0.916216)
 DIAG bone=spine_03 rest_origin=(0.0, 0.126401, 0.0) basis_x=(1.0, -0.0, -0.0) basis_y=(0.0, 0.979599, -0.200962) basis_z=(0.0, 0.200962, 0.979599)
 DIAG clips=34 Sword_Regular_A_len=0.43333333730698 Heavy_len=4.33333349227905 Roll_len=1.46666669845581 SpellShoot_len=0.5 Death_len=2.40000009536743
 T3D camera+clipmap target set
-DIAG2 player_pos=(44.12567, -0.356261, -57.20232) rot_y=-2.36555027961731 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.32292, 0.648556, -0.137786)
-SMOKE_RESULT PASS damage=62 enemies_left=7 player_hp=60 sim_seconds=12.3
+DIAG2 player_pos=(41.35445, -0.23571, -45.02058) rot_y=-0.59821903705597 hand_rest=(0.0, 0.243594, 0.0) hand_global_rest=(-0.706487, 1.4555, -0.0654) hand_global_pose=(-0.32292, 0.648556, -0.137786)
+SMOKE_RESULT PASS damage=70 enemies_left=7 player_hp=80 sim_seconds=7.2
