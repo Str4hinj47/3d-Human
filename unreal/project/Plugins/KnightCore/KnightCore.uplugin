@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Knight Core",
+	"Description": "Data-driven melee combat core: knight character, stamina, combo windows, hit detection, roaming enemy AI.",
+	"Category": "Gameplay",
+	"CreatedBy": "",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "KnightCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

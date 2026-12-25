@@ -1,0 +1,32 @@
+# Unreal project artifacts - never commit these
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Content is huge and often per-seat licensed (Fab/Marketplace). Keep it local.
+Content/*
+
+# Keep the Python tooling in version control
+!Content/Python/
+
+# IDE / OS noise
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.VC.db
+*.VC.opendb
+.DS_Store
+Thumbs.db
+
+# backups written by the wire/discover steps
+*.bak
+*.kk.bak
+
+# python bytecode from editor runs
+__pycache__/
+*.pyc
