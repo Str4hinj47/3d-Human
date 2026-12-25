@@ -105,6 +105,13 @@ static func _find_animation_player(root: Node) -> AnimationPlayer:
 	return null
 
 
+static func _collect_animation_players(n: Node, out: Array[AnimationPlayer]) -> void:
+	if n is AnimationPlayer:
+		out.append(n as AnimationPlayer)
+	for ch in n.get_children():
+		_collect_animation_players(ch, out)
+
+
 static func _load_source_clips() -> void:
 	if not _source_clips.is_empty():
 		return
@@ -114,8 +121,9 @@ static func _load_source_clips() -> void:
 			continue
 		var ps: PackedScene = load(path)
 		var inst: Node = ps.instantiate()
-		var ap := _find_animation_player(inst)
-		if ap:
+		var players: Array[AnimationPlayer] = []
+		_collect_animation_players(inst, players)
+		for ap in players:
 			var libs: Array[String] = [""]
 			if ap.has_method("get_animation_library_list"):
 				var listed: PackedStringArray = ap.get_animation_library_list()
@@ -269,6 +277,12 @@ func _build_library() -> AnimationLibrary:
 			anim.loop_mode = Animation.LOOP_LINEAR
 		lib.add_animation(clip, anim)
 		_clip_lengths[clip] = anim.length
+	var missing: Array[String] = []
+	for clip in WANTED_CLIPS:
+		if not lib.has_animation(clip):
+			missing.append(clip)
+	if not missing.is_empty():
+		print("DIAG missing wanted clips: ", missing)
 	return lib
 
 
@@ -343,7 +357,7 @@ func get_bone_global_position(bone_name: String) -> Vector3:
 
 
 func _skel_dir_to_bone(bone_idx: int, dir_skel: Vector3) -> Vector3:
-	var rest := skeleton.get_bone_rest(bone_idx)
+	var rest := _bone_chain_transform(bone_idx, true)
 	return (rest.basis.inverse() * dir_skel).normalized()
 
 
@@ -419,6 +433,10 @@ func seek_anim(clip: String, time: float) -> void:
 		_current_clip = clip
 
 
+func _has_clip(clip: String) -> bool:
+	return anim_player != null and anim_player.has_animation(clip)
+
+
 func update_locomotion_animation(flat_speed: float, grounded: bool, vy: float) -> void:
 	if not alive:
 		return
@@ -433,7 +451,27 @@ func update_locomotion_animation(flat_speed: float, grounded: bool, vy: float) -
 		clip = "Jog_Fwd_Loop"
 	else:
 		clip = "Sprint_Loop"
-	play_anim(clip, 0.16)
+	# Fallback chain: a missing clip must never freeze the locomotion on
+	# Idle while the body translates (gliding with stiff legs).
+	if not _has_clip(clip):
+		if clip == "Walk_Loop":
+			clip = "Jog_Fwd_Loop" if _has_clip("Jog_Fwd_Loop") else "Walk_Formal_Loop"
+		elif clip == "Jog_Fwd_Loop":
+			clip = "Walk_Loop" if _has_clip("Walk_Loop") else "Sprint_Loop"
+		elif clip == "Sprint_Loop":
+			clip = "Jog_Fwd_Loop" if _has_clip("Jog_Fwd_Loop") else "Walk_Loop"
+		elif clip == "Jump_Loop":
+			clip = "Sword_Idle" if combat_stance else "Idle_Loop"
+	var nominal := 3.2
+	match clip:
+		"Walk_Loop", "Walk_Formal_Loop":
+			nominal = 1.6
+		"Sprint_Loop":
+			nominal = 5.0
+	var spd := 1.0
+	if flat_speed > 0.3:
+		spd = clampf(flat_speed / nominal, 0.75, 1.75)
+	play_anim(clip, 0.16, spd)
 
 
 # ------------------------------------------------------------------- gearing
@@ -514,6 +552,7 @@ func _build_gear(gear: Dictionary) -> void:
 	var armor_col: Color = gear.get("armor", Color(0, 0, 0, 0))
 	if armor_col.a > 0.01:
 		_attach_limb_armor(armor_col)
+		_attach_body_armor(armor_col)
 	var cape_col: Color = gear.get("cape", Color(0, 0, 0, 0))
 	if cape_col.a > 0.01:
 		_attach_cape(cape_col)
@@ -568,20 +607,25 @@ func _attach_helmet(boss: bool) -> void:
 	var z_axis: Vector3 = face_b
 	var x_axis: Vector3 = up_b.cross(z_axis).normalized()
 	var y_axis: Vector3 = z_axis.cross(x_axis).normalized()
-	var center_skel: Vector3 = rest.origin + up_skel * 0.085
-	var center_bone: Vector3 = rest.affine_inverse() * center_skel
+	var rest_g := _bone_chain_transform(head_idx, true)
+	var center_skel: Vector3 = rest_g.origin + up_skel * 0.085
+	var center_bone: Vector3 = rest_g.affine_inverse() * center_skel
 	_add_follower(helm, "Head", Transform3D(Basis(x_axis, y_axis, z_axis), center_bone), 0.0)
 
 
 func _attach_limb_armor(col: Color) -> void:
 	var mat := metal_mat(col, 0.58)
 	var places := [
-		["upperarm_l", "lowerarm_l", 0.055, 0.088],
-		["upperarm_r", "lowerarm_r", 0.055, 0.088],
-		["forearm_l", "hand_l", 0.15, 0.062],
-		["forearm_r", "hand_r", 0.15, 0.062],
-		["calf_l", "foot_l", 0.17, 0.072],
-		["calf_r", "foot_r", 0.17, 0.072],
+		["upperarm_l", "lowerarm_l", 0.055, 0.088, 0.0],
+		["upperarm_r", "lowerarm_r", 0.055, 0.088, 0.0],
+		["forearm_l", "hand_l", 0.15, 0.062, 0.26],
+		["forearm_r", "hand_r", 0.15, 0.062, 0.26],
+		["thigh_l", "calf_l", 0.30, 0.098, 0.34],
+		["thigh_r", "calf_r", 0.30, 0.098, 0.34],
+		["calf_l", "foot_l", 0.17, 0.072, 0.28],
+		["calf_r", "foot_r", 0.17, 0.072, 0.28],
+		["hand_l", "middle_01_l", 0.035, 0.054, 0.0],
+		["hand_r", "middle_01_r", 0.035, 0.054, 0.0],
 	]
 	for pl in places:
 		var bone_name: String = pl[0]
@@ -596,24 +640,64 @@ func _attach_limb_armor(col: Color) -> void:
 		var z_ax: Vector3 = x_ax.cross(y_ax).normalized()
 		var node := Node3D.new()
 		var mi := MeshInstance3D.new()
-		if bone_name.begins_with("upperarm"):
+		if bone_name.begins_with("upperarm") or bone_name.begins_with("hand"):
 			var sph := SphereMesh.new()
 			sph.radius = float(pl[3])
 			sph.height = float(pl[3]) * 2.0
 			sph.radial_segments = 20
 			sph.rings = 12
 			mi.mesh = sph
-			mi.scale = Vector3(1.05, 0.62, 1.05)
+			if bone_name.begins_with("hand"):
+				mi.scale = Vector3(0.95, 1.3, 0.95)
+			else:
+				mi.scale = Vector3(1.05, 0.62, 1.05)
 		else:
 			var cyl := CylinderMesh.new()
 			cyl.top_radius = float(pl[3]) * 0.92
 			cyl.bottom_radius = float(pl[3])
-			cyl.height = 0.26
+			cyl.height = float(pl[4])
 			cyl.radial_segments = 18
 			mi.mesh = cyl
 		mi.material_override = mat
 		node.add_child(mi)
 		_add_follower(node, bone_name, Transform3D(Basis(x_ax, y_ax, z_ax), dir_b * float(pl[2])), 0.0)
+
+
+func _attach_body_armor(col: Color) -> void:
+	var mat := metal_mat(col, 0.42)
+	_body_shell("spine_02", "spine_03", mat, 0.20, 0.21, 0.38, 0.64, 0.02)
+	_body_shell("pelvis", "spine_01", mat, 0.19, 0.245, 0.24, 0.72, -0.04)
+
+
+func _body_shell(bone_name: String, child_name: String, mat: Material,
+		r_top: float, r_bot: float, height: float, squash_z: float, along: float) -> void:
+	var bi := skeleton.find_bone(bone_name)
+	var ci := skeleton.find_bone(child_name)
+	if bi < 0 or ci < 0:
+		return
+	var rest_g := _bone_chain_transform(bi, true)
+	var rest_c := _bone_chain_transform(ci, true)
+	var inv_skel: Basis = _skel_global().basis.inverse()
+	var face_skel: Vector3 = (inv_skel * rest_facing).normalized()
+	var y_skel: Vector3 = (rest_c.origin - rest_g.origin).normalized()
+	var center_skel: Vector3 = rest_g.origin + y_skel * along
+	var center_bone: Vector3 = rest_g.affine_inverse() * center_skel
+	var y_b: Vector3 = (rest_g.basis.inverse() * y_skel).normalized()
+	var z_b: Vector3 = (rest_g.basis.inverse() * face_skel).normalized()
+	var x_b: Vector3 = y_b.cross(z_b).normalized()
+	z_b = x_b.cross(y_b).normalized()
+	var node := Node3D.new()
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = r_top
+	cyl.bottom_radius = r_bot
+	cyl.height = height
+	cyl.radial_segments = 24
+	mi.mesh = cyl
+	mi.scale = Vector3(1.0, 1.0, squash_z)
+	mi.material_override = mat
+	node.add_child(mi)
+	_add_follower(node, bone_name, Transform3D(Basis(x_b, y_b, z_b), center_bone), 0.0)
 
 
 func _attach_cape(col: Color) -> void:
@@ -630,8 +714,9 @@ func _attach_cape(col: Color) -> void:
 	var z_axis: Vector3 = -face_b  # cape normal points backward
 	var x_axis: Vector3 = up_b.cross(z_axis).normalized()
 	var y_axis: Vector3 = z_axis.cross(x_axis).normalized()
-	var origin_skel: Vector3 = rest.origin + up_skel * 0.17 - face_skel * 0.14
-	var origin_bone: Vector3 = rest.affine_inverse() * origin_skel
+	var rest_g := _bone_chain_transform(idx, true)
+	var origin_skel: Vector3 = rest_g.origin + up_skel * 0.17 - face_skel * 0.14
+	var origin_bone: Vector3 = rest_g.affine_inverse() * origin_skel
 	_add_follower(cape, "spine_03", Transform3D(Basis(x_axis, y_axis, z_axis), origin_bone), 7.0)
 
 

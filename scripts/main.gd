@@ -244,7 +244,7 @@ func _spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 		e.block_skill = 0.55
 		e.init_stats(240.0)
 		e.setup("res://assets/models/hero_female/superhero_female_fullbody.gltf", "",
-				Color(0.40, 0.38, 0.45),
+				Color(0.66, 0.62, 0.72),
 				{
 					"sword": true,
 					"sword_tint": Color(0.5, 0.52, 0.58),
@@ -259,7 +259,7 @@ func _spawn_enemy(kind: String, pos: Vector3) -> Enemy:
 		e.block_skill = 0.32
 		e.init_stats(115.0)
 		e.setup("res://assets/models/hero_female/superhero_female_fullbody.gltf", "",
-				Color(0.52, 0.46, 0.52),
+				Color(0.80, 0.74, 0.82),
 				{
 					"sword": true,
 					"sword_tint": Color(0.55, 0.57, 0.62),
