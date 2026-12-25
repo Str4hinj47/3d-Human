@@ -122,6 +122,11 @@ need this.
 6. This file (`INTEGRATION.md`).
 7. `run-local.cmd` / `setup-windows.ps1` — Windows starters (PowerShell 5.1
    has no `&&`; the `.cmd` is double-clickable).
+8. `src/content/body-presets.js` — Evan's default groom is thicker and
+   matter (`width:180, gloss:10, frizz:0, clump:4` vs the generic side-part
+   132/28/2/8), which avoids the thin, wet-strand look at close zoom. Only
+   affects newly opened Evan projects; existing projects keep their saved
+   hair settings (adjust them in Hair → Edit hairstyle).
 
 Everything else — `src/`, `services/`, `scripts/`, `companion/`, `deploy/`,
 `tests/`, `docs/`, `public/` (thumbs/licences included) — is upstream at the

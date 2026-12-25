@@ -37,6 +37,10 @@ test('Evan carries editable tape inputs, face proportions and procedural hair wi
   assert.ok(presets.evan[28]<-1.6)
   assert.deepEqual(state.targets,{})
   assert.equal(state.look.groom.cut,'sidePart')
+  // Fork (3d-Human): Evan starts with thicker, matter strands (see body-presets.js).
+  assert.equal(state.look.groom.width,180)
+  assert.equal(state.look.groom.gloss,10)
+  assert.equal(state.look.groom.frizz,0)
   assert.equal(state.attachments.groom,undefined)
   assert.equal(state.head.values.jawWidth,52)
   state.head.values.jawWidth=14

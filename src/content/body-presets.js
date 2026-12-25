@@ -41,7 +41,9 @@ export const evan={
     eyeSize:-13,eyeDepth:-14,eyeOpen:-9,noseWidth:19,noseLength:24,noseDepth:15,bridge:29,
     cheekVolume:-18,cheekbone:21,jawWidth:52,jawHeight:-29,chinWidth:37,chinLength:21,chinDepth:21,
     mouthWidth:18,upperLip:-15,lowerLip:-13},
-  hair:{color:'#332720',groom:{cut:'sidePart'}},outfit:[]
+  // Fork (3d-Human): thicker, matter strands than the generic side-part
+  // defaults (132% width, 28% gloss), which look thin and wet at close zoom.
+  hair:{color:'#332720',groom:{cut:'sidePart',width:180,gloss:10,frizz:0,clump:4}},outfit:[]
 }
 
 export const builtInBodies=[petite,anime,evan]
