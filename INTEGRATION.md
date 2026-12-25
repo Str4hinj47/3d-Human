@@ -60,6 +60,22 @@ npm run dev           # http://localhost:5848 — choose "New Project" (Petite)
 Desktop Chrome/Edge recommended. Editor guide: [`docs/editor.md`](docs/editor.md).
 Exports: GLB and OBJ from **Save and Export**.
 
+#### Windows (PowerShell 5.1 note)
+
+The built-in Windows PowerShell does **not** understand `&&` (that's
+bash/cmd.exe syntax) — you will get
+`The token '&&' is not a valid statement separator in this version`.
+Either press Enter after each command on its own line, or just
+**double-click [`run-local.cmd`](run-local.cmd)** in the project folder:
+it runs `npm ci`, `npm run setup:local` and `npm run dev` in order and
+checks for Node.js 22.12+ first. [`setup-windows.ps1`](setup-windows.ps1)
+does the same from PowerShell (if Windows blocks the downloaded script:
+`powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1`).
+During setup, press Enter for the default folder (outside this checkout),
+review the Epic terms, then type `I agree`. When the editor says it is
+ready, open <http://localhost:5848/> in desktop Chrome or Edge and choose
+**New Project**.
+
 ### Editor shell only (no assets — CI, sandboxes, quick UI check)
 
 ```sh
@@ -104,6 +120,8 @@ need this.
    package audit forbids every `.env*` path, `.env.example` included, so the
    template is named `env.example` — copy it to `.env.local` and fill it in.)
 6. This file (`INTEGRATION.md`).
+7. `run-local.cmd` / `setup-windows.ps1` — Windows starters (PowerShell 5.1
+   has no `&&`; the `.cmd` is double-clickable).
 
 Everything else — `src/`, `services/`, `scripts/`, `companion/`, `deploy/`,
 `tests/`, `docs/`, `public/` (thumbs/licences included) — is upstream at the
