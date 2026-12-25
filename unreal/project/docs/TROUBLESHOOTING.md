@@ -1,5 +1,8 @@
 # Troubleshooting
 
+For the stage-by-stage procedure this belongs to — who runs what, in what order — see
+[`RUNBOOK.md`](RUNBOOK.md). This file is the failure index for it.
+
 Ordered by where you will hit it. Each entry is a symptom you can actually see, the cause, and the
 fix. If the fix is not here, the error text plus the `[KK]` lines above it is what I need.
 

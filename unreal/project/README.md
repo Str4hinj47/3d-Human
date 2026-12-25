@@ -1,5 +1,9 @@
 # KnightGame
 
+**Starting from zero?** Open [`docs/RUNBOOK.md`](docs/RUNBOOK.md). It is the step-by-step manual:
+what you install, what the agent types, and who does what at each stage. The rest of this file is
+technical reference.
+
 A medieval knight prototype for **Unreal Engine 5.9**: stamina-driven melee, a 3-hit combo with
 input buffering, arc hit detection, roaming guards, a boss, and a greybox castle — **playable before
 a single art asset exists.**
@@ -133,9 +137,9 @@ Epic ships **Unreal MCP** in 5.8+: enable `Unreal MCP` + `All Toolsets`, run
 `ModelContextProtocol.StartServer`, and the editor becomes an MCP server on `127.0.0.1:8000/mcp`.
 Experimental, loopback-only, **no authentication** — never widen the bind address.
 
-Use it to run scripts and read state, not to author. Paste
-[`docs/AGENT_RUNNER_PROMPT.md`](docs/AGENT_RUNNER_PROMPT.md) into the agent: its job is to run one
-step, read the `[KK]` lines, report green/yellow/red, and stop.
+Use it to run scripts and read state, not to author. [`docs/RUNBOOK.md`](docs/RUNBOOK.md) is the
+operating manual for both halves of the job — the human's stages and the agent's brief (§10, the part
+to paste into the agent). Its job is to run one step, read the `[KK]` lines, report, and stop.
 
 ---
 
