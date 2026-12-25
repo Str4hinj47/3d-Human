@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "engine": "5.9",
+  "about": [
+    "This file is the CONTRACT between the C++ gameplay core and the downloaded art packs.",
+    "The C++ never guesses an asset path: it reads these slots through the DataAssets.",
+    "Only 'resolved' values are ever used. Fill them by running the discover step and",
+    "confirming the suggestions, or by pasting a path you found in the Content Browser",
+    "(right click an asset -> Copy Reference, then paste the /Game/... part).",
+    "Nothing is committed to git from here except this file."
+  ],
+  "slots": {
+    "player.mesh": {
+      "type": "skeletal_mesh",
+      "resolved": null,
+      "match": "knight|mannequin|SKM_|hero|warrior",
+      "notes": "UE5 template mannequin works. A real knight pack later just replaces this value."
+    },
+    "player.anim_class": {
+      "type": "anim_instance_class",
+      "resolved": null,
+      "match": "ABP_|AnimBP|Mannequin|Manny|Quinn|Locomotion",
+      "notes": "Anim Blueprint CLASS path, ends with _C. Must use the same skeleton as player.mesh."
+    },
+    "player.weapon_mesh": {
+      "type": "static_mesh",
+      "resolved": "/Engine/BasicShapes/Cube.Cube",
+      "match": "sword|blade|axe|mace",
+      "notes": "Engine cube by default = grey box sword. Swap for a real weapon mesh when you have one."
+    },
+    "enemy.mesh": {
+      "type": "skeletal_mesh",
+      "resolved": null,
+      "fallback": "player.mesh",
+      "match": "knight|skeleton|soldier|goblin|mannequin",
+      "notes": "Falls back to player.mesh when empty: same mesh, different colour later."
+    },
+    "enemy.anim_class": {
+      "type": "anim_instance_class",
+      "resolved": null,
+      "fallback": "player.anim_class",
+      "match": "ABP_|AnimBP|Locomotion"
+    },
+    "anims.attack_1": {
+      "type": "anim_montage",
+      "resolved": null,
+      "match": "attack|slash|swing|melee|combo_?1",
+      "notes": "Montages only. If empty, combat still works - swings are timer-driven, no animation."
+    },
+    "anims.attack_2": { "type": "anim_montage", "resolved": null, "match": "attack2|slash2|swing2|combo_?2" },
+    "anims.attack_3": { "type": "anim_montage", "resolved": null, "match": "attack3|slash3|swing3|combo_?3" },
+    "anims.hit_react": { "type": "anim_montage", "resolved": null, "match": "hit|impact|react|flinch" },
+    "anims.death": { "type": "anim_montage", "resolved": null, "match": "death|die|dead" }
+  },
+  "tuning": {
+    "player": {
+      "display_name": "Knight",
+      "max_health": 120.0,
+      "max_stamina": 100.0,
+      "walk_speed": 420.0,
+      "incoming_damage_multiplier": 1.0
+    },
+    "enemy": {
+      "display_name": "Castle Guard",
+      "max_health": 70.0,
+      "max_stamina": 60.0,
+      "walk_speed": 300.0,
+      "incoming_damage_multiplier": 1.0,
+      "aggro_radius": 1800.0,
+      "attack_range": 190.0,
+      "attack_cooldown": 1.35,
+      "aggression_chance": 0.7
+    },
+    "boss": {
+      "display_name": "The Fallen Warden",
+      "max_health": 420.0,
+      "max_stamina": 140.0,
+      "walk_speed": 330.0,
+      "incoming_damage_multiplier": 0.6,
+      "aggro_radius": 2600.0,
+      "attack_range": 240.0,
+      "attack_cooldown": 1.5,
+      "aggression_chance": 0.85
+    },
+    "combo": [
+      { "name": "Light1", "impact_delay": 0.26, "total_length": 0.62, "reach": 200.0, "half_angle": 75.0, "damage": 18.0, "stamina_cost": 14.0, "knockback": 260.0 },
+      { "name": "Light2", "impact_delay": 0.24, "total_length": 0.58, "reach": 200.0, "half_angle": 85.0, "damage": 20.0, "stamina_cost": 15.0, "knockback": 280.0 },
+      { "name": "Heavy",  "impact_delay": 0.42, "total_length": 0.95, "reach": 230.0, "half_angle": 55.0, "damage": 38.0, "stamina_cost": 26.0, "knockback": 520.0 }
+    ]
+  },
+  "layout": {
+    "courtyard_size_m": 44,
+    "wall_height_m": 6,
+    "wall_thickness_m": 1.2,
+    "pillars": 8,
+    "enemies": 8,
+    "boss": true,
+    "seed": 1337,
+    "spawn_player_start": true
+  },
+  "discovered": {}
+}
