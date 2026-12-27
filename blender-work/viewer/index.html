@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human Base Mesh Viewer</title>
+<style>
+  html,body{margin:0;height:100%;background:#1b1d22;color:#ddd;font-family:system-ui,sans-serif;overflow:hidden}
+  #info{position:absolute;top:10px;left:12px;font-size:13px;line-height:1.5;background:rgba(0,0,0,.45);padding:8px 10px;border-radius:6px;max-width:460px}
+  select{background:#2a2d35;color:#ddd;border:1px solid #444;border-radius:4px;padding:3px}
+  #stats{opacity:.8}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="info">
+  <div><b>Human Base Mesh</b> (CC0 – derived from Blender Studio Human Base Meshes v1.4.1)</div>
+  <div>Model:
+    <select id="model">
+      <option value="meshes/body-male.glb">body-male.glb</option>
+      <option value="meshes/body-female.glb">body-female.glb</option>
+    </select>
+    <label><input type="checkbox" id="wire"> wireframe</label>
+    <button id="face">face close-up</button> <button id="full">full body</button>
+  </div>
+  <div id="stats">loading…</div>
+  <div style="opacity:.6">Drag to orbit · scroll to zoom · right-drag to pan</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b1d22);
+const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.01, 100);
+camera.position.set(0, 1.0, 4.0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0);
+controls.update();
+
+// Studio lighting: soft key, fill, rim
+scene.add(new THREE.HemisphereLight(0xfff4ec, 0x3a3a48, 1.2));
+const key = new THREE.DirectionalLight(0xfff1e6, 2.6);
+key.position.set(1.8, 2.6, 3.0);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xc8d8ff, 0.8);
+fill.position.set(-3, 1.2, 2.0);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.4);
+rim.position.set(0.5, 2.5, -3.0);
+scene.add(rim);
+scene.add(new THREE.GridHelper(4, 40, 0x444850, 0x2c2f36));
+
+// ---------- shared GLSL noise ----------
+const NOISE_GLSL = `
+float hash13(vec3 p){ p = fract(p*0.1031); p += dot(p, p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float vnoise(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  f = f*f*(3.0-2.0*f);
+  float n000=hash13(i), n100=hash13(i+vec3(1,0,0)), n010=hash13(i+vec3(0,1,0)), n110=hash13(i+vec3(1,1,0));
+  float n001=hash13(i+vec3(0,0,1)), n101=hash13(i+vec3(1,0,1)), n011=hash13(i+vec3(0,1,1)), n111=hash13(i+vec3(1,1,1));
+  return mix(mix(mix(n000,n100,f.x),mix(n010,n110,f.x),f.y), mix(mix(n001,n101,f.x),mix(n011,n111,f.x),f.y), f.z);
+}
+float fbm(vec3 p){
+  float a=0.5, s=0.0;
+  for(int i=0;i<5;i++){ s+=a*vnoise(p); p=p*2.03+17.1; a*=0.5; }
+  return s;
+}
+// Worley-style cell distance, used for pore pattern
+float cellPores(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  float d = 8.0;
+  for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++) for(int z=-1;z<=1;z++){
+    vec3 g = vec3(float(x),float(y),float(z));
+    vec3 o = vec3(hash13(i+g), hash13(i+g+vec3(7.1,3.3,5.7)), hash13(i+g+vec3(2.9,8.3,1.1)));
+    d = min(d, length(g + o - f));
+  }
+  return d;
+}
+`;
+
+// Shared: perturb a view-space normal from a scalar height using screen-space derivatives (no UVs needed)
+const PERTURB_GLSL = `
+vec3 perturbFromHeight(vec3 surfPos, vec3 surfNorm, float h){
+  vec3 dSdx = dFdx(surfPos), dSdy = dFdy(surfPos);
+  float dHdx = dFdx(h), dHdy = dFdy(h);
+  vec3 r1 = cross(dSdy, surfNorm), r2 = cross(surfNorm, dSdx);
+  float det = dot(dSdx, r1);
+  vec3 grad = sign(det) * (dHdx * r1 + dHdy * r2);
+  return normalize(abs(det) * surfNorm - grad);
+}
+`;
+
+// ---------- SKIN ----------
+const SKIN_TONE = new THREE.Color(0xd9a488);
+const skinTex = new THREE.TextureLoader().load('textures/skin_albedo_clean.jpg', (t) => {
+  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; // edges match: no seam lines
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+});
+const skinMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.5,
+  metalness: 0.0,
+  sheen: 0.08,
+  sheenRoughness: 0.6,
+  sheenColor: new THREE.Color(0xff9a7a),
+  clearcoat: 0.0,
+});
+skinMat.userData.uniforms = {
+  uSkinTex: { value: skinTex },
+  uTone:    { value: SKIN_TONE },
+  uBump:    { value: 0.0 },
+  uScale:   { value: 6.0 },
+};
+skinMat.onBeforeCompile = (shader) => {
+  Object.assign(shader.uniforms, skinMat.userData.uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;\nvarying vec3 vObjNrm;')
+    .replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvObjPos = transformed;')
+    .replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>\nvObjNrm = objectNormal;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+varying vec3 vObjPos;
+varying vec3 vObjNrm;
+uniform sampler2D uSkinTex; uniform vec3 uTone; uniform float uBump; uniform float uScale;
+// triplanar projection of the skin photo: no UVs needed
+${NOISE_GLSL}
+// lips: soft mask around the mouth on the front of the face (object space, mesh measured at y 1.56, z 0.15)
+float lipMask(vec3 P){
+  // shape traced from the user's outline: upper lip with cupid's bow, fuller lower lip, tapered corners
+  float dy = P.y - 1.505;                                  // 0 = mouth seam
+  float u = abs(P.x) / 0.030;                              // 0 centre, 1 mouth corner
+  float side = 1.0 - smoothstep(0.98, 1.06, u);
+  float yt = 0.0092 * (1.0 - 0.75 * u * u);                // upper lip top edge
+  float yb = 0.0135 * (1.0 - 0.70 * u * u);                // lower lip bottom edge
+  float up = (1.0 - smoothstep(yt - 0.0016, yt + 0.0006, dy)) * step(0.0, dy);
+  float lo = (1.0 - smoothstep(yb - 0.0016, yb + 0.0006, -dy)) * step(0.0, -dy);
+  return max(up, lo) * side * smoothstep(0.08, 0.12, P.z);
+}
+// pore layer: triplanar photo with default mip (no tiling seams in tone)
+vec3 triSample(vec3 p, vec3 n, float s){
+  vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z);
+  vec3 cx = texture2D(uSkinTex, p.zy * s).rgb;
+  vec3 cy = texture2D(uSkinTex, p.xz * s).rgb;
+  vec3 cz = texture2D(uSkinTex, p.xy * s).rgb;
+  return cx * w.x + cy * w.y + cz * w.z;
+}
+// broad tone from non-tiling noise (no repeat boundaries, so no bands); pores added on top
+vec3 skinSample(vec3 p, vec3 n){
+  float broad = fbm(p * 3.0);
+  vec3 hi = triSample(p + vec3(0.37, 0.21, 0.55), n, uScale * 2.7);
+  vec3 base = vec3(0.86, 0.66, 0.55) * (0.94 + 0.12 * broad);
+  return base * (1.0 + (hi - vec3(0.72, 0.6, 0.55)) * 1.4);
+}
+${PERTURB_GLSL}
+`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  vec3 n = normalize(vObjNrm);
+  vec3 tex = skinSample(vObjPos, n);
+  vec3 tint = mix(vec3(1.0), uTone / vec3(0.85, 0.66, 0.55), 0.5);
+  diffuseColor.rgb = tex * tint;
+  float lm = lipMask(vObjPos);
+  if (lm > 0.0) {
+    float dy = vObjPos.y - 1.505;
+    float seam = 1.0 - smoothstep(0.0, 0.0016, abs(dy));                  // closed mouth line
+    vec3 lipBase = (dy > 0.0) ? vec3(0.50, 0.21, 0.19) : vec3(0.46, 0.18, 0.16);
+    float lines = vnoise(vec3(vObjPos.x * 380.0, vObjPos.y * 380.0, 3.0)); // soft, isotropic lip texture
+    float sheen = smoothstep(0.006, 0.0, abs(vObjPos.y - 1.514)) * (1.0 - smoothstep(0.0, 0.02, abs(vObjPos.x)));
+    vec3 lip = lipBase * (0.95 + 0.07 * lines) + sheen * 0.02;
+    lip = mix(lip, vec3(0.20, 0.08, 0.08), seam * 0.9);
+    diffuseColor.rgb = mix(diffuseColor.rgb, lip, lm);
+  }
+}`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, 0.42, lipMask(vObjPos));`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec3 n = normalize(vObjNrm);
+  float lum = dot(skinSample(vObjPos, n), vec3(0.299, 0.587, 0.114));
+  normal = perturbFromHeight(-vViewPosition, normal, (lum - 0.5) * uBump * 60.0);
+}`);
+};
+
+// ---------- EYES ----------
+const irisTex = new THREE.TextureLoader().load('textures/iris.jpg', (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+const eyeMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.12,
+  metalness: 0.0,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.03,
+  ior: 1.376,
+});
+eyeMat.userData.uniforms = {
+  uEyeL: { value: new THREE.Vector3() },
+  uEyeR: { value: new THREE.Vector3() },
+  uEyeRad: { value: 0.012 },
+  uIris: { value: new THREE.Color(0x5a3a1e) },
+  uIrisTex: { value: irisTex },
+};
+eyeMat.onBeforeCompile = (shader) => {
+  Object.assign(shader.uniforms, eyeMat.userData.uniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;')
+    .replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvObjPos = transformed;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+varying vec3 vObjPos;
+uniform vec3 uEyeL; uniform vec3 uEyeR; uniform float uEyeRad; uniform vec3 uIris; uniform sampler2D uIrisTex;
+${NOISE_GLSL}
+`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  vec3 c = (vObjPos.x < 0.0) ? uEyeL : uEyeR;
+  vec3 d = normalize(vObjPos - c);
+  float rho = acos(clamp(d.z, -1.0, 1.0));        // angle from the forward axis
+  float ang = atan(d.y, d.x);
+  // iris: photo mapped in polar coordinates (texture disc = iris disc)
+  vec2 iuv = vec2(0.5) + vec2(cos(ang), sin(ang)) * (min(rho, 0.44) / 0.42) * 0.48;
+  vec3 iris = texture2D(uIrisTex, iuv).rgb;
+  // sclera: off-white with fine red veins
+  vec3 sclera = vec3(0.84, 0.79, 0.74);                // warm, not paper-white
+  float vn = fbm(vec3(ang*60.0, rho*2.5, 1.0));          // long radial streaks, not rings
+  float veins = smoothstep(0.55, 0.8, vn) * smoothstep(0.5, 1.0, rho);
+  sclera = mix(sclera, vec3(0.72, 0.22, 0.22), veins * 0.55);
+  sclera *= 0.92 + 0.12 * fbm(vec3(ang*2.0, rho*8.0, 7.0));  // gentle mottling
+  sclera *= mix(1.0, 0.5, smoothstep(0.75, 1.5, rho));        // shadowed toward the lids
+  float irisMask = 1.0 - smoothstep(0.38, 0.43, rho);        // feathered limbal edge
+  vec3 col = mix(sclera, iris, irisMask);
+  float pupilR = 0.16 + 0.05*fbm(vec3(ang*4.0, 0.0, 5.0));
+  col = mix(col, vec3(0.005), 1.0 - smoothstep(pupilR-0.01, pupilR+0.01, rho));
+  diffuseColor.rgb = col;
+}`);
+};
+
+// ---------- loading ----------
+let current = null;
+let eyeInfo = null;
+const loader = new GLTFLoader();
+const stats = document.getElementById('stats');
+const wire = document.getElementById('wire');
+
+function eyeCentres(geom) {
+  const pos = geom.attributes.position;
+  const groups = { L: [], R: [] };
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    (x < 0 ? groups.L : groups.R).push([x, y, z]);
+  }
+  const out = {};
+  for (const k of ['L', 'R']) {
+    const g = groups[k];
+    const c = [0, 0, 0];
+    g.forEach(p => { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; });
+    c[0] /= g.length; c[1] /= g.length; c[2] /= g.length;
+    let r = 0;
+    g.forEach(p => { r = Math.max(r, Math.hypot(p[0]-c[0], p[1]-c[1], p[2]-c[2])); });
+    out[k] = { c, r };
+  }
+  return out;
+}
+
+// Eyebrows and eyelashes as real hair strands, built with the layout used for game hair cards:
+// many fine strands, varied root directions, brows in layers, lashes grown from the lid margin and curled up/out.
+function addHair(info) {
+  return; // disabled: procedural brows/lashes not good enough yet
+  const old = current.getObjectByName('hair');
+  if (old) current.remove(old);
+  const group = new THREE.Group();
+  group.name = 'hair';
+  const browMat = new THREE.MeshStandardMaterial({ color: 0x3a2619, roughness: 0.55 });
+  const lashMat = new THREE.MeshStandardMaterial({ color: 0x1a110c, roughness: 0.5 });
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const strand = (p0, p1, p2, radius, mat) => {
+    const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, radius, 4, false), mat));
+  };
+  for (const side of ['L', 'R']) {
+    const c = info[side].c, r = info[side].r, sg = Math.sign(c[0]);
+    // eyebrow: inner end sits near the nose, arch peaks over the outer iris, tail runs toward the temple
+    const brow = (count, lenMin, lenMax, lift, radius) => {
+      for (let i = 0; i < count; i++) {
+        const t = rnd(0, 1);
+        const arch = Math.sin(Math.PI * Math.min(1, t * 1.1));
+        const base = V(c[0] + sg * (-0.55 + 1.9 * t) * r, c[1] + r * (1.25 + lift * arch), c[2] + 0.75 * r);
+        // root direction varies: inner strands point up, outer strands point toward the temple
+        const up = 0.9 - 0.8 * t;
+        const d = V(sg * (0.2 + 0.7 * t) + rnd(-0.1, 0.1), up + rnd(-0.15, 0.15), rnd(0.05, 0.25)).normalize();
+        const L = r * rnd(lenMin, lenMax);
+        const mid = base.clone().addScaledVector(d, L * 0.5);
+        const end = base.clone().addScaledVector(d, L).add(V(0, -0.08 * L, 0));
+        strand(base, mid, end, radius, browMat);
+      }
+    };
+    brow(260, 0.35, 0.6, 0.18, 0.00022);   // base layer: short and dense
+    brow(120, 0.7, 1.0, 0.32, 0.00024);    // top layer: longer, more arch
+    // upper lashes: grown from the lid margin, longer toward the outer corner, curling up and out
+    for (let i = 0; i < 60; i++) {
+      const u = rnd(-1, 1);
+      const outer = (u * sg + 1) / 2;                   // 1 = outer corner
+      const base = V(c[0] + u * 0.92 * r, c[1] + 0.3 * r + 0.08 * r * (1 - u * u), c[2] + 0.88 * r);
+      const L = r * (0.45 + 0.35 * outer) * rnd(0.85, 1.1);
+      const d = V(u * 0.6 + rnd(-0.1, 0.1), rnd(0.45, 0.75), rnd(0.5, 0.8)).normalize();
+      const mid = base.clone().addScaledVector(d, L * 0.5);
+      const end = mid.clone().addScaledVector(V(d.x * 1.1, d.y + 0.35, d.z).normalize(), L * 0.5);   // curl up and out
+      strand(base, mid, end, 0.00019, lashMat);
+    }
+    // lower lashes: fewer and shorter, pointing down and out
+    for (let i = 0; i < 14; i++) {
+      const u = rnd(-1, 1);
+      const base = V(c[0] + u * 0.85 * r, c[1] - 0.28 * r, c[2] + 0.85 * r);
+      const L = r * rnd(0.22, 0.34);
+      const d = V(u * 0.5, -0.8, rnd(0.4, 0.7)).normalize();
+      strand(base, base.clone().addScaledVector(d, L * 0.5), base.clone().addScaledVector(d, L), 0.00016, lashMat);
+    }
+  }
+  current.add(group);
+}
+
+function load(url) {
+  stats.textContent = 'loading ' + url + ' …';
+  loader.load(url, (gltf) => {
+    if (current) scene.remove(current);
+    eyeInfo = null;
+    current = gltf.scene;
+    let tris = 0, verts = 0;
+    current.traverse((o) => {
+      if (!o.isMesh) return;
+      const name = (o.material && o.material.name) || '';
+      const g = o.geometry;
+      verts += g.attributes.position.count;
+      tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      if (name === 'Eyes') {
+        o.material = eyeMat;
+        const ec = eyeCentres(g);
+        eyeInfo = ec;
+        eyeMat.userData.uniforms.uEyeL.value.set(...ec.L.c);
+        eyeMat.userData.uniforms.uEyeR.value.set(...ec.R.c);
+        eyeMat.userData.uniforms.uEyeRad.value = Math.max(ec.L.r, ec.R.r);
+      } else {
+        o.material = skinMat;
+      }
+      o.castShadow = false;
+    });
+    scene.add(current);
+    if (eyeInfo) addHair(eyeInfo);
+    const box = new THREE.Box3().setFromObject(current);
+    const size = box.getSize(new THREE.Vector3());
+    stats.textContent = `${url} — ${verts.toLocaleString()} verts, ${Math.round(tris).toLocaleString()} tris · skin: photo texture (triplanar) · eyes: iris/sclera · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m`;
+  }, undefined, (err) => { stats.textContent = 'Failed to load ' + url + ': ' + err; });
+}
+
+document.getElementById('model').addEventListener('change', (e) => load(e.target.value));
+function view(pos, tgt) { camera.position.set(...pos); controls.target.set(...tgt); controls.update(); }
+document.getElementById('face').addEventListener('click', () => view([0, 1.62, 0.9], [0, 1.6, 0]));
+document.getElementById('full').addEventListener('click', () => view([0, 1.0, 4.0], [0, 0.95, 0]));
+wire.addEventListener('change', () => {
+  if (!current) return;
+  current.traverse((o) => { if (o.isMesh) o.material.wireframe = wire.checked; });
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+load(document.getElementById('model').value);
+</script>
+</body>
+</html>

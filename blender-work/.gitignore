@@ -1,0 +1,12 @@
+venv/
+node_modules/
+headless/al2/
+headless/al2023/
+headless/al2.tar
+headless/al2023.tar
+headless/*.png
+headless/*.jpg
+blob.json
+human_base_meshes.blend
+headless/npm.log
+viewer/textures/skin_albedo.jpg
