@@ -1,0 +1,6 @@
+node_modules/
+viewer/node_modules/
+assets/.human_male_rigged_*.glb
+.DS_Store
+__pycache__/
+*.pyc

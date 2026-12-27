@@ -1,0 +1,464 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "iso_front",
+      "label": "ISO 3/4 FRONT",
+      "style": "clay",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/base_human_male/views/00_iso_front.png",
+      "render_sec": 13.431,
+      "camera": {
+        "location": [
+          1.9239,
+          -2.4968,
+          2.2967
+        ],
+        "target": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "distance": 3.4482,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "iso_back",
+      "label": "ISO 3/4 BACK",
+      "style": "clay",
+      "az": -142.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/base_human_male/views/01_iso_back.png",
+      "render_sec": 12.136,
+      "camera": {
+        "location": [
+          -1.9242,
+          2.4284,
+          2.2967
+        ],
+        "target": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "distance": 3.4482,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": -0.788,
+            "sy": 0.2602,
+            "depth": 0.558
+          },
+          "y": {
+            "sx": -0.6157,
+            "sy": -0.333,
+            "depth": -0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "front",
+      "label": "FRONT (-Y -> +Y)",
+      "style": "clay",
+      "az": 0.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/base_human_male/views/02_front.png",
+      "render_sec": 5.233,
+      "camera": {
+        "location": [
+          -0.0002,
+          -3.4143,
+          0.8394
+        ],
+        "target": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "distance": 3.3801,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": 1.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "right",
+      "label": "RIGHT (+X -> -X)",
+      "style": "clay",
+      "az": 90.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/base_human_male/views/03_right.png",
+      "render_sec": 3.23,
+      "camera": {
+        "location": [
+          3.3799,
+          -0.0342,
+          0.8394
+        ],
+        "target": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "distance": 3.3801,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          },
+          "y": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "top",
+      "label": "TOP (+Z -> -Z)",
+      "style": "clay",
+      "az": 0.0,
+      "el": 90.0,
+      "path": "/home/user/3d-Human/renders/base_human_male/views/04_top.png",
+      "render_sec": 13.303,
+      "camera": {
+        "location": [
+          -0.0002,
+          -0.0342,
+          4.2195
+        ],
+        "target": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "distance": 3.3801,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wireframe",
+      "label": "WIREFRAME ISO",
+      "style": "wireframe",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/base_human_male/views/05_wireframe.png",
+      "render_sec": 1.311,
+      "camera": {
+        "location": [
+          1.9239,
+          -2.4968,
+          2.2967
+        ],
+        "target": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "distance": 3.4482,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/assets/human_base_meshes/blender-human-male.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 3,
+    "total_vertices": 46694,
+    "total_edges": 132460,
+    "total_faces": 86856,
+    "total_triangles": 86856,
+    "bbox_min": [
+      -0.4415,
+      -0.1798,
+      -0.0056
+    ],
+    "bbox_max": [
+      0.4412,
+      0.1113,
+      1.6844
+    ],
+    "dimensions": [
+      0.8827,
+      0.2911,
+      1.69
+    ],
+    "center": [
+      -0.0002,
+      -0.0342,
+      0.8394
+    ],
+    "bounding_radius": 0.9644,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "GEO-body_male_realistic",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.4415,
+          -0.1798,
+          -0.0056
+        ],
+        "bbox_max": [
+          0.4412,
+          0.1113,
+          1.6844
+        ],
+        "dimensions": [
+          0.8827,
+          0.2911,
+          1.69
+        ],
+        "center": [
+          -0.0002,
+          -0.0342,
+          0.8394
+        ],
+        "vertices": 42342,
+        "edges": 127020,
+        "faces": 84680,
+        "triangles": 84680,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.067859
+      },
+      {
+        "name": "GEO-body_male_realistic.eye.L",
+        "type": "MESH",
+        "location": [
+          0.0329,
+          -0.1218,
+          1.5737
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.8617,
+          0.8617,
+          0.8617
+        ],
+        "bbox_min": [
+          0.0209,
+          -0.1338,
+          1.5617
+        ],
+        "bbox_max": [
+          0.0449,
+          -0.1099,
+          1.5857
+        ],
+        "dimensions": [
+          0.024,
+          0.0239,
+          0.024
+        ],
+        "center": [
+          0.0329,
+          -0.1218,
+          1.5737
+        ],
+        "vertices": 2176,
+        "edges": 2720,
+        "faces": 1088,
+        "triangles": 1088,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 2176,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-body_male_realistic.eye.R",
+        "type": "MESH",
+        "location": [
+          -0.0329,
+          -0.1218,
+          1.5737
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.8617,
+          0.8617,
+          0.8617
+        ],
+        "bbox_min": [
+          -0.0449,
+          -0.1338,
+          1.5617
+        ],
+        "bbox_max": [
+          -0.0209,
+          -0.1099,
+          1.5857
+        ],
+        "dimensions": [
+          0.024,
+          0.0239,
+          0.024
+        ],
+        "center": [
+          -0.0329,
+          -0.1218,
+          1.5737
+        ],
+        "vertices": 2176,
+        "edges": 2720,
+        "faces": 1088,
+        "triangles": 1088,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 2176,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "studio_auto",
+  "grid_step": 0.25,
+  "grid_z": 0.0,
+  "timings": {
+    "total_sec": 49.244,
+    "render_sec": 48.718
+  },
+  "peak_rss_mb": 652.1,
+  "diagnostics": {
+    "status": "warning",
+    "error_count": 0,
+    "warning_count": 1,
+    "info_count": 0,
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "MISSING_MATERIALS",
+        "message": "3/3 object(s) have no material assigned: GEO-body_male_realistic, GEO-body_male_realistic.eye.L, GEO-body_male_realistic.eye.R.",
+        "objects": [
+          "GEO-body_male_realistic",
+          "GEO-body_male_realistic.eye.L",
+          "GEO-body_male_realistic.eye.R"
+        ],
+        "fix_hint": "Assign a Principled BSDF material via obj.data.materials.append(mat)."
+      }
+    ]
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/base_human_male/contact_sheet.png"
+}

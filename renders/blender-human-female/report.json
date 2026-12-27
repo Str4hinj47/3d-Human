@@ -1,0 +1,221 @@
+{
+  "success": true,
+  "views": [],
+  "load": {
+    "source": "/home/user/3d-Human/assets/human_base_meshes/blender-human-female.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 3,
+    "total_vertices": 46694,
+    "total_edges": 132460,
+    "total_faces": 86856,
+    "total_triangles": 86856,
+    "bbox_min": [
+      -0.4212,
+      -0.1674,
+      0.002
+    ],
+    "bbox_max": [
+      0.4211,
+      0.1165,
+      1.6413
+    ],
+    "dimensions": [
+      0.8423,
+      0.2839,
+      1.6394
+    ],
+    "center": [
+      -0.0,
+      -0.0255,
+      0.8217
+    ],
+    "bounding_radius": 0.9324,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "GEO-body_female_realistic",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.4212,
+          -0.1674,
+          0.002
+        ],
+        "bbox_max": [
+          0.4211,
+          0.1165,
+          1.6413
+        ],
+        "dimensions": [
+          0.8423,
+          0.2839,
+          1.6394
+        ],
+        "center": [
+          -0.0,
+          -0.0255,
+          0.8217
+        ],
+        "vertices": 42342,
+        "edges": 127020,
+        "faces": 84680,
+        "triangles": 84680,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 5,
+        "loose_verts": 0,
+        "signed_volume": 0.052547
+      },
+      {
+        "name": "GEO-body_female_realistic.eye.L",
+        "type": "MESH",
+        "location": [
+          0.0329,
+          -0.1216,
+          1.5344
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.8617,
+          0.8617,
+          0.8617
+        ],
+        "bbox_min": [
+          0.0209,
+          -0.1335,
+          1.5224
+        ],
+        "bbox_max": [
+          0.0449,
+          -0.1097,
+          1.5464
+        ],
+        "dimensions": [
+          0.024,
+          0.0239,
+          0.024
+        ],
+        "center": [
+          0.0329,
+          -0.1216,
+          1.5344
+        ],
+        "vertices": 2176,
+        "edges": 2720,
+        "faces": 1088,
+        "triangles": 1088,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 2176,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-body_female_realistic.eye.R",
+        "type": "MESH",
+        "location": [
+          -0.0328,
+          -0.1202,
+          1.5344
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.8617,
+          0.8617,
+          0.8617
+        ],
+        "bbox_min": [
+          -0.0449,
+          -0.1334,
+          1.5224
+        ],
+        "bbox_max": [
+          -0.0209,
+          -0.1095,
+          1.5464
+        ],
+        "dimensions": [
+          0.024,
+          0.0239,
+          0.024
+        ],
+        "center": [
+          -0.0329,
+          -0.1214,
+          1.5344
+        ],
+        "vertices": 2176,
+        "edges": 2720,
+        "faces": 1088,
+        "triangles": 1088,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 2176,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "timings": {
+    "total_sec": 0.42,
+    "render_sec": 0.0
+  },
+  "peak_rss_mb": 314.6,
+  "diagnostics": {
+    "status": "warning",
+    "error_count": 0,
+    "warning_count": 1,
+    "info_count": 1,
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "MISSING_MATERIALS",
+        "message": "3/3 object(s) have no material assigned: GEO-body_female_realistic, GEO-body_female_realistic.eye.L, GEO-body_female_realistic.eye.R.",
+        "objects": [
+          "GEO-body_female_realistic",
+          "GEO-body_female_realistic.eye.L",
+          "GEO-body_female_realistic.eye.R"
+        ],
+        "fix_hint": "Assign a Principled BSDF material via obj.data.materials.append(mat)."
+      },
+      {
+        "severity": "info",
+        "code": "DEGENERATE_FACES",
+        "message": "Zero-area faces detected on: GEO-body_female_realistic (5).",
+        "objects": [
+          "GEO-body_female_realistic (5)"
+        ],
+        "fix_hint": "Run bmesh.ops.dissolve_degenerate or merge_by_distance to clean geometry."
+      }
+    ]
+  }
+}

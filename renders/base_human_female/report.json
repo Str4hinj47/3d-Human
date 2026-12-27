@@ -1,0 +1,391 @@
+{
+  "success": true,
+  "views": [
+    {
+      "name": "iso_front",
+      "label": "ISO 3/4 FRONT",
+      "style": "clay",
+      "az": 38.0,
+      "el": 25.0,
+      "path": "/home/user/3d-Human/renders/base_human_female/views/00_iso_front.png",
+      "render_sec": 13.164,
+      "camera": {
+        "location": [
+          1.865,
+          -2.4125,
+          2.2342
+        ],
+        "target": [
+          -0.0,
+          -0.0255,
+          0.8217
+        ],
+        "distance": 3.3423,
+        "ortho": false,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.788,
+            "sy": -0.2602,
+            "depth": -0.558
+          },
+          "y": {
+            "sx": 0.6157,
+            "sy": 0.333,
+            "depth": 0.7142
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.9063,
+            "depth": -0.4226
+          }
+        }
+      }
+    },
+    {
+      "name": "front",
+      "label": "FRONT (-Y -> +Y)",
+      "style": "clay",
+      "az": 0.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/base_human_female/views/01_front.png",
+      "render_sec": 4.305,
+      "camera": {
+        "location": [
+          -0.0,
+          -3.3042,
+          0.8217
+        ],
+        "target": [
+          -0.0,
+          -0.0255,
+          0.8217
+        ],
+        "distance": 3.2787,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": 1.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "right",
+      "label": "RIGHT (+X -> -X)",
+      "style": "clay",
+      "az": 90.0,
+      "el": 0.0,
+      "path": "/home/user/3d-Human/renders/base_human_female/views/02_right.png",
+      "render_sec": 2.907,
+      "camera": {
+        "location": [
+          3.2787,
+          -0.0255,
+          0.8217
+        ],
+        "target": [
+          0.0,
+          -0.0255,
+          0.8217
+        ],
+        "distance": 3.2787,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          },
+          "y": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "top",
+      "label": "TOP (+Z -> -Z)",
+      "style": "clay",
+      "az": 0.0,
+      "el": 90.0,
+      "path": "/home/user/3d-Human/renders/base_human_female/views/03_top.png",
+      "render_sec": 18.464,
+      "camera": {
+        "location": [
+          -0.0,
+          -0.0255,
+          4.1004
+        ],
+        "target": [
+          -0.0,
+          -0.0255,
+          0.8217
+        ],
+        "distance": 3.2787,
+        "ortho": true,
+        "lens_mm": 52.0,
+        "axes_2d": {
+          "x": {
+            "sx": 1.0,
+            "sy": 0.0,
+            "depth": 0.0
+          },
+          "y": {
+            "sx": 0.0,
+            "sy": 1.0,
+            "depth": 0.0
+          },
+          "z": {
+            "sx": 0.0,
+            "sy": 0.0,
+            "depth": -1.0
+          }
+        }
+      }
+    }
+  ],
+  "load": {
+    "source": "/home/user/3d-Human/assets/human_base_meshes/blender-human-female.glb",
+    "source_type": "glb"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 3,
+    "total_vertices": 46694,
+    "total_edges": 132460,
+    "total_faces": 86856,
+    "total_triangles": 86856,
+    "bbox_min": [
+      -0.4212,
+      -0.1674,
+      0.002
+    ],
+    "bbox_max": [
+      0.4211,
+      0.1165,
+      1.6413
+    ],
+    "dimensions": [
+      0.8423,
+      0.2839,
+      1.6394
+    ],
+    "center": [
+      -0.0,
+      -0.0255,
+      0.8217
+    ],
+    "bounding_radius": 0.9324,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "GEO-body_female_realistic",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.4212,
+          -0.1674,
+          0.002
+        ],
+        "bbox_max": [
+          0.4211,
+          0.1165,
+          1.6413
+        ],
+        "dimensions": [
+          0.8423,
+          0.2839,
+          1.6394
+        ],
+        "center": [
+          -0.0,
+          -0.0255,
+          0.8217
+        ],
+        "vertices": 42342,
+        "edges": 127020,
+        "faces": 84680,
+        "triangles": 84680,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 5,
+        "loose_verts": 0,
+        "signed_volume": 0.052547
+      },
+      {
+        "name": "GEO-body_female_realistic.eye.L",
+        "type": "MESH",
+        "location": [
+          0.0329,
+          -0.1216,
+          1.5344
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.8617,
+          0.8617,
+          0.8617
+        ],
+        "bbox_min": [
+          0.0209,
+          -0.1335,
+          1.5224
+        ],
+        "bbox_max": [
+          0.0449,
+          -0.1097,
+          1.5464
+        ],
+        "dimensions": [
+          0.024,
+          0.0239,
+          0.024
+        ],
+        "center": [
+          0.0329,
+          -0.1216,
+          1.5344
+        ],
+        "vertices": 2176,
+        "edges": 2720,
+        "faces": 1088,
+        "triangles": 1088,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 2176,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-body_female_realistic.eye.R",
+        "type": "MESH",
+        "location": [
+          -0.0328,
+          -0.1202,
+          1.5344
+        ],
+        "rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          0.8617,
+          0.8617,
+          0.8617
+        ],
+        "bbox_min": [
+          -0.0449,
+          -0.1334,
+          1.5224
+        ],
+        "bbox_max": [
+          -0.0209,
+          -0.1095,
+          1.5464
+        ],
+        "dimensions": [
+          0.024,
+          0.0239,
+          0.024
+        ],
+        "center": [
+          -0.0329,
+          -0.1214,
+          1.5344
+        ],
+        "vertices": 2176,
+        "edges": 2720,
+        "faces": 1088,
+        "triangles": 1088,
+        "materials": [],
+        "modifiers": [],
+        "non_manifold_edges": 2176,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "engine_used": "CYCLES",
+  "lighting": "studio_auto",
+  "grid_step": 0.25,
+  "grid_z": 0.0,
+  "timings": {
+    "total_sec": 39.468,
+    "render_sec": 38.873
+  },
+  "peak_rss_mb": 652.1,
+  "diagnostics": {
+    "status": "warning",
+    "error_count": 0,
+    "warning_count": 1,
+    "info_count": 1,
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "MISSING_MATERIALS",
+        "message": "3/3 object(s) have no material assigned: GEO-body_female_realistic, GEO-body_female_realistic.eye.L, GEO-body_female_realistic.eye.R.",
+        "objects": [
+          "GEO-body_female_realistic",
+          "GEO-body_female_realistic.eye.L",
+          "GEO-body_female_realistic.eye.R"
+        ],
+        "fix_hint": "Assign a Principled BSDF material via obj.data.materials.append(mat)."
+      },
+      {
+        "severity": "info",
+        "code": "DEGENERATE_FACES",
+        "message": "Zero-area faces detected on: GEO-body_female_realistic (5).",
+        "objects": [
+          "GEO-body_female_realistic (5)"
+        ],
+        "fix_hint": "Run bmesh.ops.dissolve_degenerate or merge_by_distance to clean geometry."
+      }
+    ]
+  },
+  "contact_sheet": "/home/user/3d-Human/renders/base_human_female/contact_sheet.png"
+}

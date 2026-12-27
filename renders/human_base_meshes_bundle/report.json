@@ -1,0 +1,6946 @@
+{
+  "success": true,
+  "views": [],
+  "load": {
+    "source": "/home/user/3d-Human/assets/human_base_meshes/human_base_meshes_bundle.obj",
+    "source_type": "obj"
+  },
+  "scene": {
+    "blender_version": "4.3.0",
+    "object_count": 135,
+    "total_vertices": 33883,
+    "total_edges": 66632,
+    "total_faces": 33042,
+    "total_triangles": 66084,
+    "bbox_min": [
+      -0.0711,
+      -0.1766,
+      -0.4453
+    ],
+    "bbox_max": [
+      0.1964,
+      0.0846,
+      0.1453
+    ],
+    "dimensions": [
+      0.2675,
+      0.2612,
+      0.5906
+    ],
+    "center": [
+      0.0627,
+      -0.046,
+      -0.15
+    ],
+    "bounding_radius": 0.3495,
+    "user_lights": [],
+    "user_cameras": [],
+    "objects": [
+      {
+        "name": "GEO-skeletion.arm_humerus.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0236,
+          -0.0299,
+          -0.288
+        ],
+        "bbox_max": [
+          0.1798,
+          0.0526,
+          0.0269
+        ],
+        "dimensions": [
+          0.2034,
+          0.0825,
+          0.3148
+        ],
+        "center": [
+          0.0781,
+          0.0114,
+          -0.1305
+        ],
+        "vertices": 337,
+        "edges": 670,
+        "faces": 335,
+        "triangles": 670,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.000233
+      },
+      {
+        "name": "GEO-skeletion.arm_humerus.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0236,
+          -0.0299,
+          -0.288
+        ],
+        "bbox_max": [
+          0.1798,
+          0.0526,
+          0.0269
+        ],
+        "dimensions": [
+          0.2034,
+          0.0825,
+          0.3148
+        ],
+        "center": [
+          0.0781,
+          0.0114,
+          -0.1305
+        ],
+        "vertices": 337,
+        "edges": 670,
+        "faces": 335,
+        "triangles": 670,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.000233
+      },
+      {
+        "name": "GEO-skeletion.arm_radius.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0184,
+          -0.0607,
+          -0.2266
+        ],
+        "bbox_max": [
+          0.0929,
+          0.0372,
+          0.0143
+        ],
+        "dimensions": [
+          0.1114,
+          0.0979,
+          0.2408
+        ],
+        "center": [
+          0.0372,
+          -0.0118,
+          -0.1061
+        ],
+        "vertices": 178,
+        "edges": 352,
+        "faces": 176,
+        "triangles": 352,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8.5e-05
+      },
+      {
+        "name": "GEO-skeletion.arm_radius.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0184,
+          -0.0607,
+          -0.2266
+        ],
+        "bbox_max": [
+          0.0929,
+          0.0372,
+          0.0143
+        ],
+        "dimensions": [
+          0.1114,
+          0.0979,
+          0.2408
+        ],
+        "center": [
+          0.0372,
+          -0.0118,
+          -0.1061
+        ],
+        "vertices": 178,
+        "edges": 352,
+        "faces": 176,
+        "triangles": 352,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8.5e-05
+      },
+      {
+        "name": "GEO-skeletion.arm_ulna.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0192,
+          -0.0845,
+          -0.214
+        ],
+        "bbox_max": [
+          0.1048,
+          0.0132,
+          0.0097
+        ],
+        "dimensions": [
+          0.0857,
+          0.0977,
+          0.2237
+        ],
+        "center": [
+          0.062,
+          -0.0357,
+          -0.1022
+        ],
+        "vertices": 204,
+        "edges": 404,
+        "faces": 202,
+        "triangles": 404,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5.2e-05
+      },
+      {
+        "name": "GEO-skeletion.arm_ulna.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0192,
+          -0.0845,
+          -0.214
+        ],
+        "bbox_max": [
+          0.1048,
+          0.0132,
+          0.0097
+        ],
+        "dimensions": [
+          0.0857,
+          0.0977,
+          0.2237
+        ],
+        "center": [
+          0.062,
+          -0.0357,
+          -0.1022
+        ],
+        "vertices": 204,
+        "edges": 404,
+        "faces": 202,
+        "triangles": 404,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5.2e-05
+      },
+      {
+        "name": "GEO-skeletion.clavicle.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.015,
+          -0.101,
+          0.0557
+        ],
+        "bbox_max": [
+          0.1741,
+          -0.043,
+          0.0938
+        ],
+        "dimensions": [
+          0.1592,
+          0.0581,
+          0.038
+        ],
+        "center": [
+          0.0946,
+          -0.072,
+          0.0748
+        ],
+        "vertices": 78,
+        "edges": 152,
+        "faces": 76,
+        "triangles": 152,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2.7e-05
+      },
+      {
+        "name": "GEO-skeletion.clavicle.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.015,
+          -0.101,
+          0.0557
+        ],
+        "bbox_max": [
+          0.1741,
+          -0.043,
+          0.0938
+        ],
+        "dimensions": [
+          0.1592,
+          0.0581,
+          0.038
+        ],
+        "center": [
+          0.0946,
+          -0.072,
+          0.0748
+        ],
+        "vertices": 78,
+        "edges": 152,
+        "faces": 76,
+        "triangles": 152,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2.7e-05
+      },
+      {
+        "name": "GEO-skeletion.coccygeal",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          0.0309,
+          -0.1215
+        ],
+        "bbox_max": [
+          0.0123,
+          0.0605,
+          -0.0958
+        ],
+        "dimensions": [
+          0.0123,
+          0.0296,
+          0.0257
+        ],
+        "center": [
+          0.0062,
+          0.0457,
+          -0.1087
+        ],
+        "vertices": 75,
+        "edges": 137,
+        "faces": 63,
+        "triangles": 126,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 22,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.distal.1.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0089,
+          -0.0258,
+          -0.0079
+        ],
+        "bbox_max": [
+          0.0102,
+          0.0043,
+          0.0078
+        ],
+        "dimensions": [
+          0.019,
+          0.0301,
+          0.0157
+        ],
+        "center": [
+          0.0006,
+          -0.0108,
+          -0.0001
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3e-06
+      },
+      {
+        "name": "GEO-skeletion.distal.1.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0089,
+          -0.0258,
+          -0.0079
+        ],
+        "bbox_max": [
+          0.0102,
+          0.0043,
+          0.0078
+        ],
+        "dimensions": [
+          0.019,
+          0.0301,
+          0.0157
+        ],
+        "center": [
+          0.0006,
+          -0.0108,
+          -0.0001
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3e-06
+      },
+      {
+        "name": "GEO-skeletion.distal.2.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0052,
+          -0.0141,
+          -0.0024
+        ],
+        "bbox_max": [
+          0.0053,
+          0.0015,
+          0.0055
+        ],
+        "dimensions": [
+          0.0105,
+          0.0156,
+          0.0078
+        ],
+        "center": [
+          0.0001,
+          -0.0063,
+          0.0016
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.2.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0052,
+          -0.0141,
+          -0.0024
+        ],
+        "bbox_max": [
+          0.0053,
+          0.0015,
+          0.0055
+        ],
+        "dimensions": [
+          0.0105,
+          0.0156,
+          0.0078
+        ],
+        "center": [
+          0.0001,
+          -0.0063,
+          0.0016
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.3.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0052,
+          -0.0139,
+          -0.0024
+        ],
+        "bbox_max": [
+          0.0055,
+          0.0017,
+          0.0054
+        ],
+        "dimensions": [
+          0.0107,
+          0.0157,
+          0.0078
+        ],
+        "center": [
+          0.0001,
+          -0.0061,
+          0.0015
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.3.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0052,
+          -0.0139,
+          -0.0024
+        ],
+        "bbox_max": [
+          0.0055,
+          0.0017,
+          0.0054
+        ],
+        "dimensions": [
+          0.0107,
+          0.0157,
+          0.0078
+        ],
+        "center": [
+          0.0001,
+          -0.0061,
+          0.0015
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.4.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0052,
+          -0.0139,
+          -0.0026
+        ],
+        "bbox_max": [
+          0.0055,
+          0.0019,
+          0.0052
+        ],
+        "dimensions": [
+          0.0107,
+          0.0157,
+          0.0078
+        ],
+        "center": [
+          0.0001,
+          -0.006,
+          0.0013
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.4.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0052,
+          -0.0139,
+          -0.0026
+        ],
+        "bbox_max": [
+          0.0055,
+          0.0019,
+          0.0052
+        ],
+        "dimensions": [
+          0.0107,
+          0.0157,
+          0.0078
+        ],
+        "center": [
+          0.0001,
+          -0.006,
+          0.0013
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.5.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0043,
+          -0.0116,
+          -0.004
+        ],
+        "bbox_max": [
+          0.0041,
+          0.0015,
+          0.0042
+        ],
+        "dimensions": [
+          0.0084,
+          0.0131,
+          0.0082
+        ],
+        "center": [
+          -0.0001,
+          -0.005,
+          0.0001
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.5.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0043,
+          -0.0116,
+          -0.004
+        ],
+        "bbox_max": [
+          0.0041,
+          0.0015,
+          0.0042
+        ],
+        "dimensions": [
+          0.0084,
+          0.0131,
+          0.0082
+        ],
+        "center": [
+          -0.0001,
+          -0.005,
+          0.0001
+        ],
+        "vertices": 64,
+        "edges": 124,
+        "faces": 62,
+        "triangles": 124,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.index.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0109,
+          -0.0067,
+          -0.0139
+        ],
+        "bbox_max": [
+          0.0013,
+          0.0035,
+          0.0022
+        ],
+        "dimensions": [
+          0.0122,
+          0.0102,
+          0.0161
+        ],
+        "center": [
+          -0.0048,
+          -0.0016,
+          -0.0058
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.index.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0109,
+          -0.0067,
+          -0.0139
+        ],
+        "bbox_max": [
+          0.0013,
+          0.0035,
+          0.0022
+        ],
+        "dimensions": [
+          0.0122,
+          0.0102,
+          0.0161
+        ],
+        "center": [
+          -0.0048,
+          -0.0016,
+          -0.0058
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.little.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.009,
+          -0.0035,
+          -0.0111
+        ],
+        "bbox_max": [
+          0.0015,
+          0.003,
+          0.0014
+        ],
+        "dimensions": [
+          0.0105,
+          0.0065,
+          0.0125
+        ],
+        "center": [
+          -0.0037,
+          -0.0003,
+          -0.0048
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.little.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.009,
+          -0.0035,
+          -0.0111
+        ],
+        "bbox_max": [
+          0.0015,
+          0.003,
+          0.0014
+        ],
+        "dimensions": [
+          0.0105,
+          0.0065,
+          0.0125
+        ],
+        "center": [
+          -0.0037,
+          -0.0003,
+          -0.0048
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.middle.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0096,
+          -0.0069,
+          -0.0148
+        ],
+        "bbox_max": [
+          0.0015,
+          0.0033,
+          0.0018
+        ],
+        "dimensions": [
+          0.011,
+          0.0102,
+          0.0167
+        ],
+        "center": [
+          -0.004,
+          -0.0018,
+          -0.0065
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.middle.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0096,
+          -0.0069,
+          -0.0148
+        ],
+        "bbox_max": [
+          0.0015,
+          0.0033,
+          0.0018
+        ],
+        "dimensions": [
+          0.011,
+          0.0102,
+          0.0167
+        ],
+        "center": [
+          -0.004,
+          -0.0018,
+          -0.0065
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.ring.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0101,
+          -0.0059,
+          -0.015
+        ],
+        "bbox_max": [
+          0.002,
+          0.0036,
+          0.0015
+        ],
+        "dimensions": [
+          0.0121,
+          0.0095,
+          0.0165
+        ],
+        "center": [
+          -0.0041,
+          -0.0011,
+          -0.0068
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.ring.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0101,
+          -0.0059,
+          -0.015
+        ],
+        "bbox_max": [
+          0.002,
+          0.0036,
+          0.0015
+        ],
+        "dimensions": [
+          0.0121,
+          0.0095,
+          0.0165
+        ],
+        "center": [
+          -0.0041,
+          -0.0011,
+          -0.0068
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.distal.thumb.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0079,
+          -0.0152,
+          -0.0158
+        ],
+        "bbox_max": [
+          0.0051,
+          0.0024,
+          0.0026
+        ],
+        "dimensions": [
+          0.013,
+          0.0176,
+          0.0184
+        ],
+        "center": [
+          -0.0014,
+          -0.0064,
+          -0.0066
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.distal.thumb.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0079,
+          -0.0152,
+          -0.0158
+        ],
+        "bbox_max": [
+          0.0051,
+          0.0024,
+          0.0026
+        ],
+        "dimensions": [
+          0.013,
+          0.0176,
+          0.0184
+        ],
+        "center": [
+          -0.0014,
+          -0.0064,
+          -0.0066
+        ],
+        "vertices": 66,
+        "edges": 128,
+        "faces": 64,
+        "triangles": 128,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.foot_calcaneus.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0294,
+          -0.0369,
+          -0.0349
+        ],
+        "bbox_max": [
+          0.0268,
+          0.0416,
+          0.0245
+        ],
+        "dimensions": [
+          0.0562,
+          0.0786,
+          0.0593
+        ],
+        "center": [
+          -0.0013,
+          0.0023,
+          -0.0052
+        ],
+        "vertices": 85,
+        "edges": 166,
+        "faces": 83,
+        "triangles": 166,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8.1e-05
+      },
+      {
+        "name": "GEO-skeletion.foot_calcaneus.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0294,
+          -0.0369,
+          -0.0349
+        ],
+        "bbox_max": [
+          0.0268,
+          0.0416,
+          0.0245
+        ],
+        "dimensions": [
+          0.0562,
+          0.0786,
+          0.0593
+        ],
+        "center": [
+          -0.0013,
+          0.0023,
+          -0.0052
+        ],
+        "vertices": 85,
+        "edges": 166,
+        "faces": 83,
+        "triangles": 166,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8.1e-05
+      },
+      {
+        "name": "GEO-skeletion.foot_center.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0321,
+          -0.0349,
+          -0.0296
+        ],
+        "bbox_max": [
+          0.03,
+          0.0249,
+          0.0284
+        ],
+        "dimensions": [
+          0.0622,
+          0.0598,
+          0.058
+        ],
+        "center": [
+          -0.0011,
+          -0.005,
+          -0.0006
+        ],
+        "vertices": 255,
+        "edges": 490,
+        "faces": 245,
+        "triangles": 490,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5e-05
+      },
+      {
+        "name": "GEO-skeletion.foot_center.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0321,
+          -0.0349,
+          -0.0296
+        ],
+        "bbox_max": [
+          0.03,
+          0.0249,
+          0.0284
+        ],
+        "dimensions": [
+          0.0622,
+          0.0598,
+          0.058
+        ],
+        "center": [
+          -0.0011,
+          -0.005,
+          -0.0006
+        ],
+        "vertices": 255,
+        "edges": 490,
+        "faces": 245,
+        "triangles": 490,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5e-05
+      },
+      {
+        "name": "GEO-skeletion.foot_talus.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0223,
+          -0.0302,
+          -0.0192
+        ],
+        "bbox_max": [
+          0.024,
+          0.0347,
+          0.0212
+        ],
+        "dimensions": [
+          0.0463,
+          0.0649,
+          0.0404
+        ],
+        "center": [
+          0.0009,
+          0.0022,
+          0.001
+        ],
+        "vertices": 139,
+        "edges": 274,
+        "faces": 137,
+        "triangles": 274,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 4.3e-05
+      },
+      {
+        "name": "GEO-skeletion.foot_talus.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0223,
+          -0.0302,
+          -0.0192
+        ],
+        "bbox_max": [
+          0.024,
+          0.0347,
+          0.0212
+        ],
+        "dimensions": [
+          0.0463,
+          0.0649,
+          0.0404
+        ],
+        "center": [
+          0.0009,
+          0.0022,
+          0.001
+        ],
+        "vertices": 139,
+        "edges": 274,
+        "faces": 137,
+        "triangles": 274,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 4.3e-05
+      },
+      {
+        "name": "GEO-skeletion.hand_center.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0192,
+          -0.0313,
+          -0.023
+        ],
+        "bbox_max": [
+          0.0173,
+          0.0299,
+          0.0201
+        ],
+        "dimensions": [
+          0.0365,
+          0.0612,
+          0.0431
+        ],
+        "center": [
+          -0.001,
+          -0.0007,
+          -0.0014
+        ],
+        "vertices": 530,
+        "edges": 1032,
+        "faces": 516,
+        "triangles": 1032,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2.4e-05
+      },
+      {
+        "name": "GEO-skeletion.hand_center.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0192,
+          -0.0313,
+          -0.023
+        ],
+        "bbox_max": [
+          0.0173,
+          0.0299,
+          0.0201
+        ],
+        "dimensions": [
+          0.0365,
+          0.0612,
+          0.0431
+        ],
+        "center": [
+          -0.001,
+          -0.0007,
+          -0.0014
+        ],
+        "vertices": 530,
+        "edges": 1032,
+        "faces": 516,
+        "triangles": 1032,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2.4e-05
+      },
+      {
+        "name": "GEO-skeletion.hip",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0008,
+          -0.0912,
+          -0.1629
+        ],
+        "bbox_max": [
+          0.1445,
+          0.0713,
+          0.054
+        ],
+        "dimensions": [
+          0.1437,
+          0.1625,
+          0.2169
+        ],
+        "center": [
+          0.0727,
+          -0.01,
+          -0.0545
+        ],
+        "vertices": 648,
+        "edges": 1296,
+        "faces": 648,
+        "triangles": 1296,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.000384
+      },
+      {
+        "name": "GEO-skeletion.leg_femur.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0223,
+          -0.0227,
+          -0.4453
+        ],
+        "bbox_max": [
+          0.0693,
+          0.0547,
+          0.0205
+        ],
+        "dimensions": [
+          0.0917,
+          0.0775,
+          0.4658
+        ],
+        "center": [
+          0.0235,
+          0.016,
+          -0.2124
+        ],
+        "vertices": 291,
+        "edges": 578,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.00048
+      },
+      {
+        "name": "GEO-skeletion.leg_femur.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0223,
+          -0.0227,
+          -0.4453
+        ],
+        "bbox_max": [
+          0.0693,
+          0.0547,
+          0.0205
+        ],
+        "dimensions": [
+          0.0917,
+          0.0775,
+          0.4658
+        ],
+        "center": [
+          0.0235,
+          0.016,
+          -0.2124
+        ],
+        "vertices": 291,
+        "edges": 578,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.00048
+      },
+      {
+        "name": "GEO-skeletion.leg_fibula.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0243,
+          -0.0032,
+          -0.4382
+        ],
+        "bbox_max": [
+          0.0592,
+          0.0412,
+          -0.0327
+        ],
+        "dimensions": [
+          0.0349,
+          0.0444,
+          0.4055
+        ],
+        "center": [
+          0.0417,
+          0.019,
+          -0.2354
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 6.7e-05
+      },
+      {
+        "name": "GEO-skeletion.leg_fibula.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0243,
+          -0.0032,
+          -0.4382
+        ],
+        "bbox_max": [
+          0.0592,
+          0.0412,
+          -0.0327
+        ],
+        "dimensions": [
+          0.0349,
+          0.0444,
+          0.4055
+        ],
+        "center": [
+          0.0417,
+          0.019,
+          -0.2354
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 6.7e-05
+      },
+      {
+        "name": "GEO-skeletion.leg_patella.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0201,
+          -0.0125,
+          -0.0215
+        ],
+        "bbox_max": [
+          0.0201,
+          0.0099,
+          0.0251
+        ],
+        "dimensions": [
+          0.0402,
+          0.0224,
+          0.0466
+        ],
+        "center": [
+          -0.0,
+          -0.0013,
+          0.0018
+        ],
+        "vertices": 35,
+        "edges": 66,
+        "faces": 33,
+        "triangles": 66,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1.5e-05
+      },
+      {
+        "name": "GEO-skeletion.leg_patella.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0201,
+          -0.0125,
+          -0.0215
+        ],
+        "bbox_max": [
+          0.0201,
+          0.0099,
+          0.0251
+        ],
+        "dimensions": [
+          0.0402,
+          0.0224,
+          0.0466
+        ],
+        "center": [
+          -0.0,
+          -0.0013,
+          0.0018
+        ],
+        "vertices": 35,
+        "edges": 66,
+        "faces": 33,
+        "triangles": 66,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1.5e-05
+      },
+      {
+        "name": "GEO-skeletion.leg_tibula.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0355,
+          -0.0332,
+          -0.4245
+        ],
+        "bbox_max": [
+          0.0473,
+          0.0446,
+          -0.0071
+        ],
+        "dimensions": [
+          0.0828,
+          0.0778,
+          0.4174
+        ],
+        "center": [
+          0.0059,
+          0.0057,
+          -0.2158
+        ],
+        "vertices": 242,
+        "edges": 480,
+        "faces": 240,
+        "triangles": 480,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.000447
+      },
+      {
+        "name": "GEO-skeletion.leg_tibula.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0355,
+          -0.0332,
+          -0.4245
+        ],
+        "bbox_max": [
+          0.0473,
+          0.0446,
+          -0.0071
+        ],
+        "dimensions": [
+          0.0828,
+          0.0778,
+          0.4174
+        ],
+        "center": [
+          0.0059,
+          0.0057,
+          -0.2158
+        ],
+        "vertices": 242,
+        "edges": 480,
+        "faces": 240,
+        "triangles": 480,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.000447
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.index.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0086,
+          -0.0344,
+          -0.0646
+        ],
+        "bbox_max": [
+          0.0202,
+          0.0048,
+          0.0016
+        ],
+        "dimensions": [
+          0.0288,
+          0.0393,
+          0.0663
+        ],
+        "center": [
+          0.0058,
+          -0.0148,
+          -0.0315
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.index.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0086,
+          -0.0344,
+          -0.0646
+        ],
+        "bbox_max": [
+          0.0202,
+          0.0048,
+          0.0016
+        ],
+        "dimensions": [
+          0.0288,
+          0.0393,
+          0.0663
+        ],
+        "center": [
+          0.0058,
+          -0.0148,
+          -0.0315
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.little.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0071,
+          -0.0133,
+          -0.0583
+        ],
+        "bbox_max": [
+          0.0176,
+          0.0054,
+          0.0004
+        ],
+        "dimensions": [
+          0.0248,
+          0.0186,
+          0.0586
+        ],
+        "center": [
+          0.0052,
+          -0.0039,
+          -0.029
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.little.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0071,
+          -0.0133,
+          -0.0583
+        ],
+        "bbox_max": [
+          0.0176,
+          0.0054,
+          0.0004
+        ],
+        "dimensions": [
+          0.0248,
+          0.0186,
+          0.0586
+        ],
+        "center": [
+          0.0052,
+          -0.0039,
+          -0.029
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 5e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.middle.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0088,
+          -0.0262,
+          -0.0672
+        ],
+        "bbox_max": [
+          0.0215,
+          0.0059,
+          0.0011
+        ],
+        "dimensions": [
+          0.0303,
+          0.0321,
+          0.0683
+        ],
+        "center": [
+          0.0063,
+          -0.0102,
+          -0.0331
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.middle.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0088,
+          -0.0262,
+          -0.0672
+        ],
+        "bbox_max": [
+          0.0215,
+          0.0059,
+          0.0011
+        ],
+        "dimensions": [
+          0.0303,
+          0.0321,
+          0.0683
+        ],
+        "center": [
+          0.0063,
+          -0.0102,
+          -0.0331
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.ring.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.008,
+          -0.0197,
+          -0.064
+        ],
+        "bbox_max": [
+          0.0225,
+          0.0059,
+          0.0009
+        ],
+        "dimensions": [
+          0.0305,
+          0.0255,
+          0.0649
+        ],
+        "center": [
+          0.0073,
+          -0.0069,
+          -0.0316
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 7e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.ring.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.008,
+          -0.0197,
+          -0.064
+        ],
+        "bbox_max": [
+          0.0225,
+          0.0059,
+          0.0009
+        ],
+        "dimensions": [
+          0.0305,
+          0.0255,
+          0.0649
+        ],
+        "center": [
+          0.0073,
+          -0.0069,
+          -0.0316
+        ],
+        "vertices": 86,
+        "edges": 168,
+        "faces": 84,
+        "triangles": 168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 7e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.thumb.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0086,
+          -0.0385,
+          -0.026
+        ],
+        "bbox_max": [
+          0.0097,
+          0.0037,
+          0.0069
+        ],
+        "dimensions": [
+          0.0182,
+          0.0422,
+          0.0329
+        ],
+        "center": [
+          0.0005,
+          -0.0174,
+          -0.0095
+        ],
+        "vertices": 100,
+        "edges": 196,
+        "faces": 98,
+        "triangles": 196,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 4e-06
+      },
+      {
+        "name": "GEO-skeletion.metacarpal.thumb.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0086,
+          -0.0385,
+          -0.026
+        ],
+        "bbox_max": [
+          0.0097,
+          0.0037,
+          0.0069
+        ],
+        "dimensions": [
+          0.0182,
+          0.0422,
+          0.0329
+        ],
+        "center": [
+          0.0005,
+          -0.0174,
+          -0.0095
+        ],
+        "vertices": 100,
+        "edges": 196,
+        "faces": 98,
+        "triangles": 196,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 4e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.1.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0138,
+          -0.0593,
+          -0.0464
+        ],
+        "bbox_max": [
+          0.0131,
+          0.0138,
+          0.0091
+        ],
+        "dimensions": [
+          0.0269,
+          0.0731,
+          0.0555
+        ],
+        "center": [
+          -0.0004,
+          -0.0227,
+          -0.0186
+        ],
+        "vertices": 142,
+        "edges": 280,
+        "faces": 140,
+        "triangles": 280,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2.2e-05
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.1.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0138,
+          -0.0593,
+          -0.0464
+        ],
+        "bbox_max": [
+          0.0131,
+          0.0138,
+          0.0091
+        ],
+        "dimensions": [
+          0.0269,
+          0.0731,
+          0.0555
+        ],
+        "center": [
+          -0.0004,
+          -0.0227,
+          -0.0186
+        ],
+        "vertices": 142,
+        "edges": 280,
+        "faces": 140,
+        "triangles": 280,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2.2e-05
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.2.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0105,
+          -0.0648,
+          -0.0462
+        ],
+        "bbox_max": [
+          0.0092,
+          0.011,
+          0.0126
+        ],
+        "dimensions": [
+          0.0197,
+          0.0758,
+          0.0588
+        ],
+        "center": [
+          -0.0007,
+          -0.0269,
+          -0.0168
+        ],
+        "vertices": 107,
+        "edges": 210,
+        "faces": 105,
+        "triangles": 210,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 9e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.2.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0105,
+          -0.0648,
+          -0.0462
+        ],
+        "bbox_max": [
+          0.0092,
+          0.011,
+          0.0126
+        ],
+        "dimensions": [
+          0.0197,
+          0.0758,
+          0.0588
+        ],
+        "center": [
+          -0.0007,
+          -0.0269,
+          -0.0168
+        ],
+        "vertices": 107,
+        "edges": 210,
+        "faces": 105,
+        "triangles": 210,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 9e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.3.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0119,
+          -0.0689,
+          -0.0389
+        ],
+        "bbox_max": [
+          0.0131,
+          0.0046,
+          0.006
+        ],
+        "dimensions": [
+          0.025,
+          0.0734,
+          0.045
+        ],
+        "center": [
+          0.0006,
+          -0.0322,
+          -0.0165
+        ],
+        "vertices": 107,
+        "edges": 210,
+        "faces": 105,
+        "triangles": 210,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 9e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.3.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0119,
+          -0.0689,
+          -0.0389
+        ],
+        "bbox_max": [
+          0.0131,
+          0.0046,
+          0.006
+        ],
+        "dimensions": [
+          0.025,
+          0.0734,
+          0.045
+        ],
+        "center": [
+          0.0006,
+          -0.0322,
+          -0.0165
+        ],
+        "vertices": 107,
+        "edges": 210,
+        "faces": 105,
+        "triangles": 210,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 9e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.4.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0104,
+          -0.0658,
+          -0.0306
+        ],
+        "bbox_max": [
+          0.0161,
+          0.0044,
+          0.0062
+        ],
+        "dimensions": [
+          0.0265,
+          0.0702,
+          0.0368
+        ],
+        "center": [
+          0.0028,
+          -0.0307,
+          -0.0122
+        ],
+        "vertices": 107,
+        "edges": 210,
+        "faces": 105,
+        "triangles": 210,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 7e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.4.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0104,
+          -0.0658,
+          -0.0306
+        ],
+        "bbox_max": [
+          0.0161,
+          0.0044,
+          0.0062
+        ],
+        "dimensions": [
+          0.0265,
+          0.0702,
+          0.0368
+        ],
+        "center": [
+          0.0028,
+          -0.0307,
+          -0.0122
+        ],
+        "vertices": 107,
+        "edges": 210,
+        "faces": 105,
+        "triangles": 210,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 7e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.5.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0063,
+          -0.0646,
+          -0.0229
+        ],
+        "bbox_max": [
+          0.0238,
+          0.0055,
+          0.0055
+        ],
+        "dimensions": [
+          0.0301,
+          0.0701,
+          0.0284
+        ],
+        "center": [
+          0.0088,
+          -0.0296,
+          -0.0087
+        ],
+        "vertices": 99,
+        "edges": 194,
+        "faces": 97,
+        "triangles": 194,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.metatarsal.5.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0063,
+          -0.0646,
+          -0.0229
+        ],
+        "bbox_max": [
+          0.0238,
+          0.0055,
+          0.0055
+        ],
+        "dimensions": [
+          0.0301,
+          0.0701,
+          0.0284
+        ],
+        "center": [
+          0.0088,
+          -0.0296,
+          -0.0087
+        ],
+        "vertices": 99,
+        "edges": 194,
+        "faces": 97,
+        "triangles": 194,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.2.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0062,
+          -0.0171,
+          -0.0081
+        ],
+        "bbox_max": [
+          0.0068,
+          0.0038,
+          0.0037
+        ],
+        "dimensions": [
+          0.013,
+          0.0209,
+          0.0118
+        ],
+        "center": [
+          0.0003,
+          -0.0066,
+          -0.0022
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.2.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0062,
+          -0.0171,
+          -0.0081
+        ],
+        "bbox_max": [
+          0.0068,
+          0.0038,
+          0.0037
+        ],
+        "dimensions": [
+          0.013,
+          0.0209,
+          0.0118
+        ],
+        "center": [
+          0.0003,
+          -0.0066,
+          -0.0022
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.3.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0061,
+          -0.0166,
+          -0.008
+        ],
+        "bbox_max": [
+          0.0074,
+          0.0035,
+          0.0037
+        ],
+        "dimensions": [
+          0.0135,
+          0.0201,
+          0.0117
+        ],
+        "center": [
+          0.0006,
+          -0.0065,
+          -0.0021
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.3.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0061,
+          -0.0166,
+          -0.008
+        ],
+        "bbox_max": [
+          0.0074,
+          0.0035,
+          0.0037
+        ],
+        "dimensions": [
+          0.0135,
+          0.0201,
+          0.0117
+        ],
+        "center": [
+          0.0006,
+          -0.0065,
+          -0.0021
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.4.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.006,
+          -0.012,
+          -0.0077
+        ],
+        "bbox_max": [
+          0.0075,
+          0.0032,
+          0.0036
+        ],
+        "dimensions": [
+          0.0135,
+          0.0153,
+          0.0113
+        ],
+        "center": [
+          0.0008,
+          -0.0044,
+          -0.002
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.4.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.006,
+          -0.012,
+          -0.0077
+        ],
+        "bbox_max": [
+          0.0075,
+          0.0032,
+          0.0036
+        ],
+        "dimensions": [
+          0.0135,
+          0.0153,
+          0.0113
+        ],
+        "center": [
+          0.0008,
+          -0.0044,
+          -0.002
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.5.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.005,
+          -0.0097,
+          -0.0059
+        ],
+        "bbox_max": [
+          0.005,
+          0.0034,
+          0.0032
+        ],
+        "dimensions": [
+          0.01,
+          0.0131,
+          0.0091
+        ],
+        "center": [
+          0.0,
+          -0.0031,
+          -0.0014
+        ],
+        "vertices": 54,
+        "edges": 104,
+        "faces": 52,
+        "triangles": 104,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.middle.5.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.005,
+          -0.0097,
+          -0.0059
+        ],
+        "bbox_max": [
+          0.005,
+          0.0034,
+          0.0032
+        ],
+        "dimensions": [
+          0.01,
+          0.0131,
+          0.0091
+        ],
+        "center": [
+          0.0,
+          -0.0031,
+          -0.0014
+        ],
+        "vertices": 54,
+        "edges": 104,
+        "faces": 52,
+        "triangles": 104,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.middle.index.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0101,
+          -0.0108,
+          -0.021
+        ],
+        "bbox_max": [
+          0.0021,
+          0.0046,
+          0.0016
+        ],
+        "dimensions": [
+          0.0121,
+          0.0154,
+          0.0225
+        ],
+        "center": [
+          -0.004,
+          -0.0031,
+          -0.0097
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.index.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0101,
+          -0.0108,
+          -0.021
+        ],
+        "bbox_max": [
+          0.0021,
+          0.0046,
+          0.0016
+        ],
+        "dimensions": [
+          0.0121,
+          0.0154,
+          0.0225
+        ],
+        "center": [
+          -0.004,
+          -0.0031,
+          -0.0097
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.little.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0101,
+          -0.0048,
+          -0.0188
+        ],
+        "bbox_max": [
+          0.0021,
+          0.004,
+          0.0004
+        ],
+        "dimensions": [
+          0.0121,
+          0.0088,
+          0.0191
+        ],
+        "center": [
+          -0.004,
+          -0.0004,
+          -0.0092
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.middle.little.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0101,
+          -0.0048,
+          -0.0188
+        ],
+        "bbox_max": [
+          0.0021,
+          0.004,
+          0.0004
+        ],
+        "dimensions": [
+          0.0121,
+          0.0088,
+          0.0191
+        ],
+        "center": [
+          -0.004,
+          -0.0004,
+          -0.0092
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.0
+      },
+      {
+        "name": "GEO-skeletion.middle.middle.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0095,
+          -0.0106,
+          -0.0244
+        ],
+        "bbox_max": [
+          0.0022,
+          0.0047,
+          0.0008
+        ],
+        "dimensions": [
+          0.0117,
+          0.0153,
+          0.0253
+        ],
+        "center": [
+          -0.0036,
+          -0.0029,
+          -0.0118
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.middle.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0095,
+          -0.0106,
+          -0.0244
+        ],
+        "bbox_max": [
+          0.0022,
+          0.0047,
+          0.0008
+        ],
+        "dimensions": [
+          0.0117,
+          0.0153,
+          0.0253
+        ],
+        "center": [
+          -0.0036,
+          -0.0029,
+          -0.0118
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.ring.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0115,
+          -0.0089,
+          -0.0245
+        ],
+        "bbox_max": [
+          0.0025,
+          0.0049,
+          0.0005
+        ],
+        "dimensions": [
+          0.014,
+          0.0138,
+          0.025
+        ],
+        "center": [
+          -0.0045,
+          -0.002,
+          -0.012
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.middle.ring.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0115,
+          -0.0089,
+          -0.0245
+        ],
+        "bbox_max": [
+          0.0025,
+          0.0049,
+          0.0005
+        ],
+        "dimensions": [
+          0.014,
+          0.0138,
+          0.025
+        ],
+        "center": [
+          -0.0045,
+          -0.002,
+          -0.012
+        ],
+        "vertices": 102,
+        "edges": 200,
+        "faces": 100,
+        "triangles": 200,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.1.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0127,
+          -0.0311,
+          -0.0121
+        ],
+        "bbox_max": [
+          0.0128,
+          0.0094,
+          0.0112
+        ],
+        "dimensions": [
+          0.0255,
+          0.0405,
+          0.0232
+        ],
+        "center": [
+          0.0001,
+          -0.0108,
+          -0.0004
+        ],
+        "vertices": 94,
+        "edges": 184,
+        "faces": 92,
+        "triangles": 184,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.1.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0127,
+          -0.0311,
+          -0.0121
+        ],
+        "bbox_max": [
+          0.0128,
+          0.0094,
+          0.0112
+        ],
+        "dimensions": [
+          0.0255,
+          0.0405,
+          0.0232
+        ],
+        "center": [
+          0.0001,
+          -0.0108,
+          -0.0004
+        ],
+        "vertices": 94,
+        "edges": 184,
+        "faces": 92,
+        "triangles": 184,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 8e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.2.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0082,
+          -0.0319,
+          -0.0061
+        ],
+        "bbox_max": [
+          0.0096,
+          0.003,
+          0.0072
+        ],
+        "dimensions": [
+          0.0178,
+          0.0349,
+          0.0132
+        ],
+        "center": [
+          0.0007,
+          -0.0145,
+          0.0005
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.2.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0082,
+          -0.0319,
+          -0.0061
+        ],
+        "bbox_max": [
+          0.0096,
+          0.003,
+          0.0072
+        ],
+        "dimensions": [
+          0.0178,
+          0.0349,
+          0.0132
+        ],
+        "center": [
+          0.0007,
+          -0.0145,
+          0.0005
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.3.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0071,
+          -0.0282,
+          -0.0055
+        ],
+        "bbox_max": [
+          0.0106,
+          0.0023,
+          0.0074
+        ],
+        "dimensions": [
+          0.0178,
+          0.0305,
+          0.013
+        ],
+        "center": [
+          0.0017,
+          -0.013,
+          0.001
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.3.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0071,
+          -0.0282,
+          -0.0055
+        ],
+        "bbox_max": [
+          0.0106,
+          0.0023,
+          0.0074
+        ],
+        "dimensions": [
+          0.0178,
+          0.0305,
+          0.013
+        ],
+        "center": [
+          0.0017,
+          -0.013,
+          0.001
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.4.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0057,
+          -0.0236,
+          -0.0046
+        ],
+        "bbox_max": [
+          0.0114,
+          0.0025,
+          0.0055
+        ],
+        "dimensions": [
+          0.0171,
+          0.0262,
+          0.01
+        ],
+        "center": [
+          0.0028,
+          -0.0105,
+          0.0005
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.4.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0057,
+          -0.0236,
+          -0.0046
+        ],
+        "bbox_max": [
+          0.0114,
+          0.0025,
+          0.0055
+        ],
+        "dimensions": [
+          0.0171,
+          0.0262,
+          0.01
+        ],
+        "center": [
+          0.0028,
+          -0.0105,
+          0.0005
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.5.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0058,
+          -0.0238,
+          -0.0046
+        ],
+        "bbox_max": [
+          0.0107,
+          0.0023,
+          0.0058
+        ],
+        "dimensions": [
+          0.0164,
+          0.0261,
+          0.0103
+        ],
+        "center": [
+          0.0024,
+          -0.0108,
+          0.0006
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.5.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0058,
+          -0.0238,
+          -0.0046
+        ],
+        "bbox_max": [
+          0.0107,
+          0.0023,
+          0.0058
+        ],
+        "dimensions": [
+          0.0164,
+          0.0261,
+          0.0103
+        ],
+        "center": [
+          0.0024,
+          -0.0108,
+          0.0006
+        ],
+        "vertices": 74,
+        "edges": 144,
+        "faces": 72,
+        "triangles": 144,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.index.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0102,
+          -0.0166,
+          -0.0345
+        ],
+        "bbox_max": [
+          0.0037,
+          0.0056,
+          0.0018
+        ],
+        "dimensions": [
+          0.0138,
+          0.0222,
+          0.0363
+        ],
+        "center": [
+          -0.0032,
+          -0.0055,
+          -0.0163
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.index.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0102,
+          -0.0166,
+          -0.0345
+        ],
+        "bbox_max": [
+          0.0037,
+          0.0056,
+          0.0018
+        ],
+        "dimensions": [
+          0.0138,
+          0.0222,
+          0.0363
+        ],
+        "center": [
+          -0.0032,
+          -0.0055,
+          -0.0163
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.little.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0099,
+          -0.0064,
+          -0.0285
+        ],
+        "bbox_max": [
+          0.0038,
+          0.0065,
+          0.0006
+        ],
+        "dimensions": [
+          0.0136,
+          0.0129,
+          0.0291
+        ],
+        "center": [
+          -0.003,
+          0.0,
+          -0.014
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.little.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0099,
+          -0.0064,
+          -0.0285
+        ],
+        "bbox_max": [
+          0.0038,
+          0.0065,
+          0.0006
+        ],
+        "dimensions": [
+          0.0136,
+          0.0129,
+          0.0291
+        ],
+        "center": [
+          -0.003,
+          0.0,
+          -0.014
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 1e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.middle.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0109,
+          -0.0177,
+          -0.041
+        ],
+        "bbox_max": [
+          0.005,
+          0.0075,
+          0.0016
+        ],
+        "dimensions": [
+          0.0158,
+          0.0252,
+          0.0426
+        ],
+        "center": [
+          -0.0029,
+          -0.0051,
+          -0.0197
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.middle.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0109,
+          -0.0177,
+          -0.041
+        ],
+        "bbox_max": [
+          0.005,
+          0.0075,
+          0.0016
+        ],
+        "dimensions": [
+          0.0158,
+          0.0252,
+          0.0426
+        ],
+        "center": [
+          -0.0029,
+          -0.0051,
+          -0.0197
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.ring.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0086,
+          -0.0097,
+          -0.0389
+        ],
+        "bbox_max": [
+          0.0042,
+          0.0074,
+          0.0007
+        ],
+        "dimensions": [
+          0.0128,
+          0.017,
+          0.0396
+        ],
+        "center": [
+          -0.0022,
+          -0.0012,
+          -0.0191
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.ring.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0086,
+          -0.0097,
+          -0.0389
+        ],
+        "bbox_max": [
+          0.0042,
+          0.0074,
+          0.0007
+        ],
+        "dimensions": [
+          0.0128,
+          0.017,
+          0.0396
+        ],
+        "center": [
+          -0.0022,
+          -0.0012,
+          -0.0191
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 3e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.thumb.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0103,
+          -0.0261,
+          -0.0217
+        ],
+        "bbox_max": [
+          0.0084,
+          0.0034,
+          0.0046
+        ],
+        "dimensions": [
+          0.0187,
+          0.0295,
+          0.0264
+        ],
+        "center": [
+          -0.001,
+          -0.0114,
+          -0.0086
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.proximal.thumb.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0103,
+          -0.0261,
+          -0.0217
+        ],
+        "bbox_max": [
+          0.0084,
+          0.0034,
+          0.0046
+        ],
+        "dimensions": [
+          0.0187,
+          0.0295,
+          0.0264
+        ],
+        "center": [
+          -0.001,
+          -0.0114,
+          -0.0086
+        ],
+        "vertices": 82,
+        "edges": 160,
+        "faces": 80,
+        "triangles": 160,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 2e-06
+      },
+      {
+        "name": "GEO-skeletion.ripcage",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.1766,
+          -0.2163
+        ],
+        "bbox_max": [
+          0.1466,
+          0.0375,
+          0.1227
+        ],
+        "dimensions": [
+          0.1466,
+          0.2141,
+          0.3389
+        ],
+        "center": [
+          0.0733,
+          -0.0696,
+          -0.0468
+        ],
+        "vertices": 2135,
+        "edges": 4193,
+        "faces": 2084,
+        "triangles": 4168,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 50,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.sacral",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0004,
+          -0.0143,
+          -0.0978
+        ],
+        "bbox_max": [
+          0.0571,
+          0.0711,
+          0.0199
+        ],
+        "dimensions": [
+          0.0575,
+          0.0853,
+          0.1177
+        ],
+        "center": [
+          0.0284,
+          0.0284,
+          -0.039
+        ],
+        "vertices": 590,
+        "edges": 1175,
+        "faces": 569,
+        "triangles": 1138,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 74,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.shoulder_scapula.L",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0785,
+          -0.0675,
+          -0.0522
+        ],
+        "bbox_max": [
+          0.1964,
+          0.0275,
+          0.0969
+        ],
+        "dimensions": [
+          0.1179,
+          0.095,
+          0.1492
+        ],
+        "center": [
+          0.1375,
+          -0.02,
+          0.0223
+        ],
+        "vertices": 384,
+        "edges": 764,
+        "faces": 382,
+        "triangles": 764,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 4,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.shoulder_scapula.R",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0785,
+          -0.0675,
+          -0.0522
+        ],
+        "bbox_max": [
+          0.1964,
+          0.0275,
+          0.0969
+        ],
+        "dimensions": [
+          0.1179,
+          0.095,
+          0.1492
+        ],
+        "center": [
+          0.1375,
+          -0.02,
+          0.0223
+        ],
+        "vertices": 384,
+        "edges": 764,
+        "faces": 382,
+        "triangles": 764,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 4,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.skull",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          -0.0711,
+          -0.1224,
+          -0.0686
+        ],
+        "bbox_max": [
+          0.0711,
+          0.078,
+          0.1453
+        ],
+        "dimensions": [
+          0.1422,
+          0.2004,
+          0.214
+        ],
+        "center": [
+          0.0,
+          -0.0222,
+          0.0383
+        ],
+        "vertices": 11682,
+        "edges": 23268,
+        "faces": 11634,
+        "triangles": 23268,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 0,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": 0.001068
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c1",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0052,
+          -0.0131
+        ],
+        "bbox_max": [
+          0.026,
+          0.038,
+          0.0052
+        ],
+        "dimensions": [
+          0.026,
+          0.0432,
+          0.0183
+        ],
+        "center": [
+          0.013,
+          0.0164,
+          -0.004
+        ],
+        "vertices": 179,
+        "edges": 353,
+        "faces": 172,
+        "triangles": 344,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 18,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c2",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0075,
+          -0.02
+        ],
+        "bbox_max": [
+          0.0243,
+          0.0481,
+          0.0165
+        ],
+        "dimensions": [
+          0.0243,
+          0.0556,
+          0.0365
+        ],
+        "center": [
+          0.0122,
+          0.0203,
+          -0.0018
+        ],
+        "vertices": 297,
+        "edges": 578,
+        "faces": 279,
+        "triangles": 558,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 40,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c3",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0056,
+          -0.0211
+        ],
+        "bbox_max": [
+          0.0248,
+          0.0505,
+          0.0148
+        ],
+        "dimensions": [
+          0.0248,
+          0.0561,
+          0.0359
+        ],
+        "center": [
+          0.0124,
+          0.0225,
+          -0.0032
+        ],
+        "vertices": 306,
+        "edges": 597,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c4",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0056,
+          -0.0211
+        ],
+        "bbox_max": [
+          0.0248,
+          0.0505,
+          0.0148
+        ],
+        "dimensions": [
+          0.0248,
+          0.0561,
+          0.0359
+        ],
+        "center": [
+          0.0124,
+          0.0225,
+          -0.0032
+        ],
+        "vertices": 306,
+        "edges": 597,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0056,
+          -0.0211
+        ],
+        "bbox_max": [
+          0.0248,
+          0.0505,
+          0.0148
+        ],
+        "dimensions": [
+          0.0248,
+          0.0561,
+          0.0359
+        ],
+        "center": [
+          0.0124,
+          0.0225,
+          -0.0032
+        ],
+        "vertices": 306,
+        "edges": 597,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c6",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0056,
+          -0.0211
+        ],
+        "bbox_max": [
+          0.0248,
+          0.0505,
+          0.0148
+        ],
+        "dimensions": [
+          0.0248,
+          0.0561,
+          0.0359
+        ],
+        "center": [
+          0.0124,
+          0.0225,
+          -0.0032
+        ],
+        "vertices": 306,
+        "edges": 597,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_cervical_c7",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0056,
+          -0.0211
+        ],
+        "bbox_max": [
+          0.0248,
+          0.0505,
+          0.0148
+        ],
+        "dimensions": [
+          0.0248,
+          0.0561,
+          0.0359
+        ],
+        "center": [
+          0.0124,
+          0.0225,
+          -0.0032
+        ],
+        "vertices": 306,
+        "edges": 597,
+        "faces": 289,
+        "triangles": 578,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l1",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0104,
+          -0.034
+        ],
+        "bbox_max": [
+          0.0437,
+          0.0752,
+          0.0328
+        ],
+        "dimensions": [
+          0.0437,
+          0.0857,
+          0.0668
+        ],
+        "center": [
+          0.0218,
+          0.0324,
+          -0.0006
+        ],
+        "vertices": 256,
+        "edges": 494,
+        "faces": 238,
+        "triangles": 476,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 36,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l1.5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0,
+          -0.0128
+        ],
+        "bbox_max": [
+          0.0241,
+          0.0314,
+          0.0132
+        ],
+        "dimensions": [
+          0.0241,
+          0.0314,
+          0.026
+        ],
+        "center": [
+          0.012,
+          0.0157,
+          0.0002
+        ],
+        "vertices": 58,
+        "edges": 107,
+        "faces": 50,
+        "triangles": 100,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 14,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l2",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0104,
+          -0.034
+        ],
+        "bbox_max": [
+          0.0437,
+          0.0752,
+          0.0328
+        ],
+        "dimensions": [
+          0.0437,
+          0.0857,
+          0.0668
+        ],
+        "center": [
+          0.0218,
+          0.0324,
+          -0.0006
+        ],
+        "vertices": 256,
+        "edges": 494,
+        "faces": 238,
+        "triangles": 476,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 36,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l2.5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0,
+          -0.0128
+        ],
+        "bbox_max": [
+          0.0241,
+          0.0314,
+          0.0132
+        ],
+        "dimensions": [
+          0.0241,
+          0.0314,
+          0.026
+        ],
+        "center": [
+          0.012,
+          0.0157,
+          0.0002
+        ],
+        "vertices": 58,
+        "edges": 107,
+        "faces": 50,
+        "triangles": 100,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 14,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l3",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0104,
+          -0.034
+        ],
+        "bbox_max": [
+          0.0437,
+          0.0752,
+          0.0328
+        ],
+        "dimensions": [
+          0.0437,
+          0.0857,
+          0.0668
+        ],
+        "center": [
+          0.0218,
+          0.0324,
+          -0.0006
+        ],
+        "vertices": 256,
+        "edges": 494,
+        "faces": 238,
+        "triangles": 476,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 36,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l3.5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0,
+          -0.0128
+        ],
+        "bbox_max": [
+          0.0241,
+          0.0314,
+          0.0132
+        ],
+        "dimensions": [
+          0.0241,
+          0.0314,
+          0.026
+        ],
+        "center": [
+          0.012,
+          0.0157,
+          0.0002
+        ],
+        "vertices": 58,
+        "edges": 107,
+        "faces": 50,
+        "triangles": 100,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 14,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l4",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0144,
+          -0.034
+        ],
+        "bbox_max": [
+          0.0451,
+          0.0846,
+          0.0287
+        ],
+        "dimensions": [
+          0.0451,
+          0.0991,
+          0.0627
+        ],
+        "center": [
+          0.0226,
+          0.0351,
+          -0.0027
+        ],
+        "vertices": 256,
+        "edges": 494,
+        "faces": 238,
+        "triangles": 476,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 36,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l4.5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0,
+          -0.0128
+        ],
+        "bbox_max": [
+          0.0241,
+          0.0314,
+          0.0132
+        ],
+        "dimensions": [
+          0.0241,
+          0.0314,
+          0.026
+        ],
+        "center": [
+          0.012,
+          0.0157,
+          0.0002
+        ],
+        "vertices": 58,
+        "edges": 107,
+        "faces": 50,
+        "triangles": 100,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 14,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_lumbar_l5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0119,
+          -0.0374
+        ],
+        "bbox_max": [
+          0.0384,
+          0.0812,
+          0.031
+        ],
+        "dimensions": [
+          0.0384,
+          0.0931,
+          0.0684
+        ],
+        "center": [
+          0.0192,
+          0.0347,
+          -0.0032
+        ],
+        "vertices": 259,
+        "edges": 500,
+        "faces": 241,
+        "triangles": 482,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 36,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_10",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0091,
+          -0.035
+        ],
+        "bbox_max": [
+          0.0413,
+          0.0726,
+          0.025
+        ],
+        "dimensions": [
+          0.0413,
+          0.0817,
+          0.06
+        ],
+        "center": [
+          0.0206,
+          0.0317,
+          -0.005
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_2",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0066,
+          -0.0209
+        ],
+        "bbox_max": [
+          0.0284,
+          0.0525,
+          0.0175
+        ],
+        "dimensions": [
+          0.0284,
+          0.0591,
+          0.0384
+        ],
+        "center": [
+          0.0142,
+          0.023,
+          -0.0017
+        ],
+        "vertices": 274,
+        "edges": 528,
+        "faces": 254,
+        "triangles": 508,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 40,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_4",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0066,
+          -0.0209
+        ],
+        "bbox_max": [
+          0.0284,
+          0.0525,
+          0.0175
+        ],
+        "dimensions": [
+          0.0284,
+          0.0591,
+          0.0384
+        ],
+        "center": [
+          0.0142,
+          0.023,
+          -0.0017
+        ],
+        "vertices": 274,
+        "edges": 528,
+        "faces": 254,
+        "triangles": 508,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 40,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_5",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0066,
+          -0.0209
+        ],
+        "bbox_max": [
+          0.0284,
+          0.0525,
+          0.0175
+        ],
+        "dimensions": [
+          0.0284,
+          0.0591,
+          0.0384
+        ],
+        "center": [
+          0.0142,
+          0.023,
+          -0.0017
+        ],
+        "vertices": 274,
+        "edges": 528,
+        "faces": 254,
+        "triangles": 508,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 40,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_6",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0095,
+          -0.0294
+        ],
+        "bbox_max": [
+          0.0344,
+          0.0754,
+          0.021
+        ],
+        "dimensions": [
+          0.0344,
+          0.085,
+          0.0503
+        ],
+        "center": [
+          0.0172,
+          0.0329,
+          -0.0042
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_7",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0095,
+          -0.0294
+        ],
+        "bbox_max": [
+          0.0344,
+          0.0754,
+          0.021
+        ],
+        "dimensions": [
+          0.0344,
+          0.085,
+          0.0503
+        ],
+        "center": [
+          0.0172,
+          0.0329,
+          -0.0042
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_8",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0095,
+          -0.0294
+        ],
+        "bbox_max": [
+          0.0344,
+          0.0754,
+          0.021
+        ],
+        "dimensions": [
+          0.0344,
+          0.085,
+          0.0503
+        ],
+        "center": [
+          0.0172,
+          0.0329,
+          -0.0042
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_9",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0095,
+          -0.0294
+        ],
+        "bbox_max": [
+          0.0344,
+          0.0754,
+          0.021
+        ],
+        "dimensions": [
+          0.0344,
+          0.085,
+          0.0503
+        ],
+        "center": [
+          0.0172,
+          0.0329,
+          -0.0042
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_t1",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.006,
+          -0.0208
+        ],
+        "bbox_max": [
+          0.0274,
+          0.0523,
+          0.019
+        ],
+        "dimensions": [
+          0.0274,
+          0.0584,
+          0.0398
+        ],
+        "center": [
+          0.0137,
+          0.0231,
+          -0.0009
+        ],
+        "vertices": 274,
+        "edges": 528,
+        "faces": 254,
+        "triangles": 508,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 40,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_t11",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0091,
+          -0.04
+        ],
+        "bbox_max": [
+          0.0403,
+          0.074,
+          0.031
+        ],
+        "dimensions": [
+          0.0403,
+          0.0831,
+          0.071
+        ],
+        "center": [
+          0.0202,
+          0.0324,
+          -0.0045
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_t12",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0091,
+          -0.04
+        ],
+        "bbox_max": [
+          0.0403,
+          0.074,
+          0.031
+        ],
+        "dimensions": [
+          0.0403,
+          0.0831,
+          0.071
+        ],
+        "center": [
+          0.0202,
+          0.0324,
+          -0.0045
+        ],
+        "vertices": 266,
+        "edges": 513,
+        "faces": 247,
+        "triangles": 494,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 38,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      },
+      {
+        "name": "GEO-skeletion.spine_thoracic_t3",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_deg": [
+          90.0,
+          -0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "bbox_min": [
+          0.0,
+          -0.0066,
+          -0.0209
+        ],
+        "bbox_max": [
+          0.0284,
+          0.0525,
+          0.0175
+        ],
+        "dimensions": [
+          0.0284,
+          0.0591,
+          0.0384
+        ],
+        "center": [
+          0.0142,
+          0.023,
+          -0.0017
+        ],
+        "vertices": 274,
+        "edges": 528,
+        "faces": 254,
+        "triangles": 508,
+        "materials": [
+          "Material"
+        ],
+        "modifiers": [],
+        "non_manifold_edges": 40,
+        "degenerate_faces": 0,
+        "loose_verts": 0,
+        "signed_volume": null
+      }
+    ]
+  },
+  "timings": {
+    "total_sec": 0.252,
+    "render_sec": 0.0
+  },
+  "peak_rss_mb": 278.7,
+  "diagnostics": {
+    "status": "ok",
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 1,
+    "issues": [
+      {
+        "severity": "info",
+        "code": "PARTIALLY_BELOW_GROUND",
+        "message": "Model extends 0.445m below Z=0 (min_z=-0.445m).",
+        "objects": [],
+        "fix_hint": "Translate upward so min_z == 0 if you want it resting on the Z=0 floor."
+      }
+    ]
+  }
+}
