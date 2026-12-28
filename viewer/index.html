@@ -3727,7 +3727,7 @@
       return new THREE.Quaternion().setFromRotationMatrix(m);
     })();
 
-    fetch('/sword_anims.json?v=sword6')
+    fetch('/sword_anims.json?v=sword8')
       .then((r) => r.ok ? r.json() : null)
       .then((d) => { swordAnimData = d; })
       .catch((e) => console.warn('sword_anims.json load failed:', e));
@@ -3751,7 +3751,7 @@
         ensureWardrobePiece('knight_sword'),
       ]);
       if (!swordAnimData) {
-        const resp = await fetch('/sword_anims.json?v=sword6');
+        const resp = await fetch('/sword_anims.json?v=sword8');
         swordAnimData = await resp.json();
       }
       if (action === 'draw') {

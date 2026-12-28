@@ -194,19 +194,21 @@ def orient_hand_basis(side, blade_dir_W, edge_dir_W, max_bend=42.0):
 
 def set_fingers_curl(side, curl_deg, thumb_extra=0.0):
     s = 'L' if side == 'L' else 'R'
+    # Visually verified on /tmp/thumb_axis_test.png:
+    #   .R: NEGATIVE X curls fingers inward; NEGATIVE X + NEGATIVE Z wraps thumb across front of fingers!
+    #   .L: POSITIVE X curls fingers inward; POSITIVE X + POSITIVE Z wraps thumb across front of fingers!
     fx_sgn = -1.0 if s == 'R' else 1.0
-    tz_sgn =  1.0 if s == 'R' else -1.0
+    tz_sgn = -1.0 if s == 'R' else 1.0
     for fn, mult in [('index', 1.02), ('middle', 1.06), ('ring', 1.08), ('pinky', 1.12)]:
         for seg, sm in [('01', 0.85), ('02', 1.08), ('03', 0.72)]:
             bn = f'{fn}.{seg}.{s}'
             if bn in pb:
                 rotate_bone_local_euler(bn, fx_sgn * curl_deg * mult * sm, 0, 0)
-    # Firm opposing thumb wrap over index/middle knuckles when gripping!
-    t_deg = max(4.0, curl_deg + thumb_extra)
-    for seg, rz_m, rx_m in [('01', 0.72, 0.22), ('02', 0.85, -0.22), ('03', 0.65, -0.14)]:
+    t_scale = max(0.05, min(1.0, (curl_deg + thumb_extra) / 76.0))
+    for seg, rx, rz in [('01', 0.0, 34.0), ('02', 22.0, 16.0), ('03', 26.0, 8.0)]:
         bn = f'thumb.{seg}.{s}'
         if bn in pb:
-            rotate_bone_local_euler(bn, fx_sgn * t_deg * rx_m, 0, tz_sgn * t_deg * rz_m)
+            rotate_bone_local_euler(bn, fx_sgn * rx * t_scale, 0, tz_sgn * rz * t_scale)
 
 def compute_fist_socket(side='R'):
     s = 'L' if side == 'L' else 'R'
