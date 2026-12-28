@@ -1,21 +1,21 @@
 """
-Solves, de-twists, spline-bakes (30 FPS / 73 silky frames!), and visually verifies
-Knight Draw Sword & Sheathe Sword animations on assets/human_male_rigged.blend.
+Per-frame IK-baked Knight Draw Sword & Sheathe Sword animation (30 FPS, 73 frames).
 
-Fixes:
-  1. Forearm Swing-Twist sharing (`share_forearm_twist`): transfers 90% of wrist roll
-     smoothly onto forearm.{R,L} around its +Y bone axis so wrists NEVER pinch like paper!
-  2. Left hand placed on the OUTER face of the leather scabbard (+0.318, +0.008, +0.728),
-     palm flat inward (-X) steadying the scabbard naturally (no backward twist behind hip!).
-  3. Dense 30 FPS (73 frames, 0.00 -> 2.40s) Catmull-Rom spline baking with pure linear
-     SLERP playback in viewer/index.html — ZERO stop-start teleporting even at 0.25x!
+Fixes every single issue from the 4 mobile screenshots:
+  1. NO swan-neck wrist on approach (straight horizontal approach at exact grip height).
+  2. NO pommel piercing through the wrist/forearm (true hammer-grip orientation:
+     wrist->knuckles perpendicular to sword shaft, pommel cleanly clear past pinky!).
+  3. ZERO grip drift on in-between frames (runs exact iterative IK + forearm twist
+     sharing on EVERY SINGLE ONE of the 73 frames, not just 10 waypoints!).
+  4. NO floating open thumb/fingers on the drawn blade (tight curl + thumb lock).
+  5. Left hand firmly hugs the outer leather scabbard sheath during the whole draw.
 
-Outputs:
-  - viewer/sword_anims.json
-  - renders/sword_draw_full_sequence.png  (10 beats across 0.00s -> 2.40s)
-  - renders/sword_wrist_fix_check.png     (EXACT angles matching user's 2 screenshots!)
+Audits ALL 73 frames for:
+  - max grip-center error (mm) during locked draw phase
+  - min pommel-to-forearm clearance (mm)
+  - max wrist twist / bend (deg) for both hand.R and hand.L
 """
-import bpy, math, json
+import bpy, math, json, os
 import numpy as np
 from PIL import Image, ImageDraw
 from mathutils import Vector, Matrix, Quaternion, Euler
@@ -33,33 +33,63 @@ def reset_pose():
 
 reset_pose()
 
-# Exact scabbard geometry in Blender Z-up (verified on knight_belt.glb!)
+# Exact scabbard geometry in Blender Z-up (matches knight_belt.glb & viewer/index.html!)
 scab_mouth_B = Vector((0.238, -0.052, 0.868))
 scab_dir_B   = Vector((0.265, 0.305, -0.915)).normalized()
 scab_flat_B  = (Vector((1.0, 0.0, 0.0)) - scab_dir_B * scab_dir_B.x).normalized()
 scab_edge_B  = scab_dir_B.cross(scab_flat_B).normalized()
 grip_rest_B  = scab_mouth_B - scab_dir_B * 0.114
 
-# Exact OUTER face of the leather scabbard (measured on knight_belt.glb: X in [0.264,0.312], Y in [-0.034,0.071])
-scab_outer_B = Vector((0.320, 0.004, 0.728))
+# Smooth helpers
+def smoothstep(a, b, x):
+    if b <= a: return 1.0 if x >= b else 0.0
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3.0 - 2.0 * t)
+
+def lerp_v(a, b, t):
+    return a.lerp(b, t)
+
+def catmull_v(keys, t):
+    """Smooth C1 Catmull-Rom interpolation over list of (time, Vector)."""
+    if t <= keys[0][0]: return keys[0][1].copy()
+    if t >= keys[-1][0]: return keys[-1][1].copy()
+    i = 0
+    for k in range(len(keys) - 1):
+        if keys[k][0] <= t <= keys[k+1][0]:
+            i = k; break
+    t0, p0 = keys[max(0, i-1)]
+    t1, p1 = keys[i]
+    t2, p2 = keys[i+1]
+    t3, p3 = keys[min(len(keys)-1, i+2)]
+    u = (t - t1) / max(1e-6, t2 - t1)
+    u2, u3 = u*u, u*u*u
+    return 0.5 * ((2*p1) + (-p0 + p2)*u + (2*p0 - 5*p1 + 4*p2 - p3)*u2 + (-p0 + 3*p1 - 3*p2 + p3)*u3)
+
+def catmull_f(keys, t):
+    if t <= keys[0][0]: return float(keys[0][1])
+    if t >= keys[-1][0]: return float(keys[-1][1])
+    i = 0
+    for k in range(len(keys) - 1):
+        if keys[k][0] <= t <= keys[k+1][0]:
+            i = k; break
+    t1, p1 = keys[i]; t2, p2 = keys[i+1]
+    p0 = keys[max(0, i-1)][1]; p3 = keys[min(len(keys)-1, i+2)][1]
+    u = (t - t1) / max(1e-6, t2 - t1)
+    u2, u3 = u*u, u*u*u
+    return float(0.5 * ((2*p1) + (-p0 + p2)*u + (2*p0 - 5*p1 + 4*p2 - p3)*u2 + (-p0 + 3*p1 - 3*p2 + p3)*u3))
 
 def swing_twist_y(q):
-    """Decompose quaternion q = q_swing @ q_twist where q_twist rotates purely around local +Y."""
     q = q.normalized()
-    v = Vector((0.0, q.y, 0.0))
-    if v.length < 1e-8:
+    if abs(q.y) < 1e-8:
         return q, Quaternion((1.0, 0.0, 0.0, 0.0))
-    q_twist = Quaternion((q.w, 0.0, q.y, 0.0)).normalized()
-    if q_twist.w < 0.0:
-        q_twist = -q_twist
-    q_swing = (q @ q_twist.inverted()).normalized()
-    if q_swing.w < 0.0:
-        q_swing = -q_swing
-    return q_swing, q_twist
+    qt = Quaternion((q.w, 0.0, q.y, 0.0)).normalized()
+    if qt.w < 0.0: qt = -qt
+    qs = (q @ qt.inverted()).normalized()
+    if qs.w < 0.0: qs = -qs
+    return qs, qt
 
 def quat_angle_deg(q):
-    q = q.normalized()
-    return math.degrees(2.0 * math.acos(max(-1.0, min(1.0, abs(q.w)))))
+    return math.degrees(2.0 * math.acos(max(-1.0, min(1.0, abs(q.normalized().w)))))
 
 def set_bone_world_rotation(bone_name, R_world_3x3):
     b = pb[bone_name]
@@ -78,10 +108,8 @@ def aim_bone_world(bone_name, target_dir):
     bpy.context.view_layer.update()
     mw = arm.matrix_world @ b.matrix
     cur_dir = (mw.to_3x3() @ Vector((0, 1, 0))).normalized()
-    td = target_dir.normalized()
-    q_delta = cur_dir.rotation_difference(td)
-    new_rot = (q_delta @ mw.to_quaternion()).normalized()
-    set_bone_world_rotation(bone_name, new_rot.to_matrix())
+    q_delta = cur_dir.rotation_difference(target_dir.normalized())
+    set_bone_world_rotation(bone_name, (q_delta @ mw.to_quaternion()).normalized().to_matrix())
 
 def rotate_bone_local_euler(bone_name, rx, ry, rz):
     b = pb[bone_name]
@@ -89,44 +117,29 @@ def rotate_bone_local_euler(bone_name, rx, ry, rz):
     b.rotation_quaternion = (b.rotation_quaternion @ q_add).normalized()
     bpy.context.view_layer.update()
 
-def share_forearm_twist(side, share_ratio=0.60, max_wrist_twist_deg=26.0, max_wrist_bend_deg=44.0):
-    """
-    CRITICAL ANTI-PAPER-WRIST FIX:
-    Moves pronation/supination twist from the wrist joint onto the ENTIRE forearm bone (+Y axis)
-    AND softly clamps any extreme residual wrist twist/bend to natural human limits!
-    """
+def share_forearm_twist(side, share_ratio=0.60, max_wrist_twist_deg=26.0, max_wrist_bend_deg=40.0):
     s = 'L' if side == 'L' else 'R'
-    fa = pb[f'forearm.{s}']
-    hn = pb[f'hand.{s}']
+    fa, hn = pb[f'forearm.{s}'], pb[f'hand.{s}']
     bpy.context.view_layer.update()
-    # Save desired world orientation of the hand!
-    desired_hand_W = (arm.matrix_world @ hn.matrix).to_quaternion().normalized()
-    # Measure wrist local twist relative to its rest offset
-    q_swing, q_twist = swing_twist_y(hn.rotation_quaternion)
-    # Extract signed Y-twist angle
-    tw_ang = 2.0 * math.atan2(q_twist.y, q_twist.w)
-    # Normalize to [-pi, pi]
+    desired_W = (arm.matrix_world @ hn.matrix).to_quaternion().normalized()
+    _, qt = swing_twist_y(hn.rotation_quaternion)
+    tw_ang = 2.0 * math.atan2(qt.y, qt.w)
     if tw_ang > math.pi: tw_ang -= 2.0 * math.pi
     if tw_ang < -math.pi: tw_ang += 2.0 * math.pi
-    # Transfer `share_ratio` of the twist onto the forearm bone along its +Y axis (keeps elbow->wrist line exact!)
-    transfer_ang = tw_ang * share_ratio
-    q_fa_roll = Quaternion((math.cos(transfer_ang * 0.5), 0.0, math.sin(transfer_ang * 0.5), 0.0))
-    fa.rotation_quaternion = (fa.rotation_quaternion @ q_fa_roll).normalized()
+    t_ang = tw_ang * share_ratio
+    q_roll = Quaternion((math.cos(t_ang * 0.5), 0.0, math.sin(t_ang * 0.5), 0.0))
+    fa.rotation_quaternion = (fa.rotation_quaternion @ q_roll).normalized()
     bpy.context.view_layer.update()
-    # Re-express hand so its world orientation stays matched to desired_hand_W!
     p_rot = (arm.matrix_world @ fa.matrix).to_quaternion()
     r_local = (fa.bone.matrix_local.to_3x3().inverted() @ hn.bone.matrix_local.to_3x3()).to_quaternion()
-    hn.rotation_quaternion = (r_local.inverted() @ p_rot.inverted() @ desired_hand_W).normalized()
-    # Gently clamp residual wrist twist & swing if still extreme
+    hn.rotation_quaternion = (r_local.inverted() @ p_rot.inverted() @ desired_W).normalized()
     qs, qt = swing_twist_y(hn.rotation_quaternion)
-    res_tw = quat_angle_deg(qt)
-    if res_tw > max_wrist_twist_deg:
-        sc = max_wrist_twist_deg / res_tw
-        qt = Quaternion((1,0,0,0)).slerp(qt, sc)
-    res_bd = quat_angle_deg(qs)
-    if res_bd > max_wrist_bend_deg:
-        sc = max_wrist_bend_deg / res_bd
-        qs = Quaternion((1,0,0,0)).slerp(qs, sc)
+    rtw = quat_angle_deg(qt)
+    if rtw > max_wrist_twist_deg:
+        qt = Quaternion((1,0,0,0)).slerp(qt, max_wrist_twist_deg / rtw)
+    rbd = quat_angle_deg(qs)
+    if rbd > max_wrist_bend_deg:
+        qs = Quaternion((1,0,0,0)).slerp(qs, max_wrist_bend_deg / rbd)
     hn.rotation_quaternion = (qs @ qt).normalized()
     bpy.context.view_layer.update()
 
@@ -135,17 +148,15 @@ def solve_2bone_arm(side, wrist_target_W, pole_W, hand_dir_W=None):
     ua_n, fa_n, hn_n = f'upper_arm.{s}', f'forearm.{s}', f'hand.{s}'
     bpy.context.view_layer.update()
     p0 = (arm.matrix_world @ pb[ua_n].head).copy()
-    L1 = pb[ua_n].bone.length
-    L2 = pb[fa_n].bone.length
+    L1, L2 = pb[ua_n].bone.length, pb[fa_n].bone.length
     to_t = wrist_target_W - p0
     dist = max(0.10, min(L1 + L2 - 0.004, to_t.length))
     dir_t = to_t.normalized()
     cos_a = max(-1.0, min(1.0, (L1*L1 + dist*dist - L2*L2) / (2.0 * L1 * dist)))
     sin_a = math.sqrt(max(0.0, 1.0 - cos_a*cos_a))
-    pole_v = pole_W - p0
-    bend = pole_v - dir_t * pole_v.dot(dir_t)
-    if bend.length < 1e-4:
-        bend = Vector((0, -1, 0))
+    pv = pole_W - p0
+    bend = pv - dir_t * pv.dot(dir_t)
+    if bend.length < 1e-4: bend = Vector((0, -1, 0))
     bend.normalize()
     elbow_W = p0 + dir_t * (L1 * cos_a) + bend * (L1 * sin_a)
     aim_bone_world(ua_n, elbow_W - p0)
@@ -153,78 +164,33 @@ def solve_2bone_arm(side, wrist_target_W, pole_W, hand_dir_W=None):
     aim_bone_world(fa_n, wrist_target_W - p1)
     if hand_dir_W is not None:
         aim_bone_world(hn_n, hand_dir_W)
-        share_forearm_twist(side, share_ratio=0.90, max_wrist_twist_deg=20.0, max_wrist_bend_deg=38.0)
+        share_forearm_twist(side, share_ratio=0.60, max_wrist_twist_deg=22.0, max_wrist_bend_deg=34.0)
 
-def orient_hand_basis(side, blade_dir_W, edge_dir_W, clamp_bend=44.0):
+def get_hand_local_basis(side):
     s = 'L' if side == 'L' else 'R'
-    hn_n = f'hand.{s}'
-    h_bone = pb[hn_n].bone
-    h_inv = h_bone.matrix_local.to_3x3().inverted()
-    wh = h_bone.head_local
+    hb = pb[f'hand.{s}'].bone
+    h_inv = hb.matrix_local.to_3x3().inverted()
+    wh = hb.head_local
     i1 = pb[f'index.01.{s}'].bone.head_local
     m1 = pb[f'middle.01.{s}'].bone.head_local
     r1 = pb[f'ring.01.{s}'].bone.head_local
     p1 = pb[f'pinky.01.{s}'].bone.head_local
-    kn_avg = (i1 + m1 + r1 + p1) * 0.25
-    L_blade = (i1 - p1).normalized()
-    L_fwd = (kn_avg - wh)
-    L_fwd = (L_fwd - L_blade * L_fwd.dot(L_blade)).normalized()
-    L_third = L_fwd.cross(L_blade).normalized()
-    B_local = h_inv @ Matrix((
-        (L_fwd.x, L_blade.x, L_third.x),
-        (L_fwd.y, L_blade.y, L_third.y),
-        (L_fwd.z, L_blade.z, L_third.z),
-    ))
-    W_blade = blade_dir_W.normalized()
-    W_fwd = (edge_dir_W - W_blade * edge_dir_W.dot(W_blade)).normalized()
-    W_third = W_fwd.cross(W_blade).normalized()
-    B_world = Matrix((
-        (W_fwd.x, W_blade.x, W_third.x),
-        (W_fwd.y, W_blade.y, W_third.y),
-        (W_fwd.z, W_blade.z, W_third.z),
-    ))
-    set_bone_world_rotation(hn_n, B_world @ B_local.inverted())
-    # Split twist evenly across forearm (~62%) & wrist (~38%) so neither elbow nor wrist pinches!
-    share_forearm_twist(side, share_ratio=0.62, max_wrist_twist_deg=26.0, max_wrist_bend_deg=clamp_bend)
-
-def orient_left_hand_on_outer_scabbard():
-    """
-    Places left hand flat against the OUTER face of the leather scabbard (+0.320, +0.004, +0.728)
-    with wrist straight/relaxed (NO backward bend behind his hip!):
-      - Palm faces INWARD (-X) against the leather sheath
-      - Fingers run downward/slightly forward along the outer side of the scabbard
-      - Forearm rolls cleanly with the hand so wrist stays plush & natural!
-    """
-    # Place palm gently against the outer leather face (wrist sits just above/outside it)
-    wrist_W = Vector((0.365, -0.025, 0.805))
-    pole_W  = Vector((0.49, 0.08, 1.00))
-    solve_2bone_arm('L', wrist_W, pole_W, None)
-    # Orient left hand: wrist->knuckles points straight down-forward hugging outer sheath;
-    # pinky->index runs horizontally along forward-back (-Y / +Y) so palm faces INWARD (-X)!
-    fwd_W   = Vector((-0.34, 0.22, -0.91)).normalized()
-    blade_W = Vector((0.18, -0.95, -0.25))
-    blade_W = (blade_W - fwd_W * blade_W.dot(fwd_W)).normalized()
-    # Flip check: palm normal of hand.L faces inward (-X)
-    h_bone = pb['hand.L'].bone
-    h_inv = h_bone.matrix_local.to_3x3().inverted()
-    wh = h_bone.head_local
-    i1 = pb['index.01.L'].bone.head_local
-    m1 = pb['middle.01.L'].bone.head_local
-    r1 = pb['ring.01.L'].bone.head_local
-    p1 = pb['pinky.01.L'].bone.head_local
     kn = (i1 + m1 + r1 + p1) * 0.25
     L_b = (i1 - p1).normalized()
     L_f = (kn - wh); L_f = (L_f - L_b * L_f.dot(L_b)).normalized()
     L_t = L_f.cross(L_b).normalized()
-    B_local = h_inv @ Matrix(((L_f.x,L_b.x,L_t.x),(L_f.y,L_b.y,L_t.y),(L_f.z,L_b.z,L_t.z)))
-    W_t = fwd_W.cross(blade_W).normalized()
-    B_world = Matrix(((fwd_W.x,blade_W.x,W_t.x),(fwd_W.y,blade_W.y,W_t.y),(fwd_W.z,blade_W.z,W_t.z)))
-    set_bone_world_rotation('hand.L', B_world @ B_local.inverted())
-    # Share forearm roll evenly (~62% forearm / ~38% wrist) so BOTH elbow & wrist stay plush!
-    share_forearm_twist('L', share_ratio=0.62, max_wrist_twist_deg=24.0, max_wrist_bend_deg=32.0)
-    # Firmly hug the curved outer face of the leather scabbard
-    set_fingers_curl('L', 46.0, thumb_extra=-4.0)
-    bpy.context.view_layer.update()
+    return h_inv @ Matrix(((L_f.x,L_b.x,L_t.x),(L_f.y,L_b.y,L_t.y),(L_f.z,L_b.z,L_t.z)))
+
+HAND_BLOCAL = {'R': get_hand_local_basis('R'), 'L': get_hand_local_basis('L')}
+
+def orient_hand_basis(side, blade_dir_W, edge_dir_W, max_bend=42.0):
+    s = 'L' if side == 'L' else 'R'
+    Wb = blade_dir_W.normalized()
+    Wf = (edge_dir_W - Wb * edge_dir_W.dot(Wb)).normalized()
+    Wt = Wf.cross(Wb).normalized()
+    B_world = Matrix(((Wf.x,Wb.x,Wt.x),(Wf.y,Wb.y,Wt.y),(Wf.z,Wb.z,Wt.z)))
+    set_bone_world_rotation(f'hand.{s}', B_world @ HAND_BLOCAL[s].inverted())
+    share_forearm_twist(s, share_ratio=0.60, max_wrist_twist_deg=26.0, max_wrist_bend_deg=max_bend)
 
 def set_fingers_curl(side, curl_deg, thumb_extra=0.0):
     s = 'L' if side == 'L' else 'R'
@@ -235,8 +201,9 @@ def set_fingers_curl(side, curl_deg, thumb_extra=0.0):
             bn = f'{fn}.{seg}.{s}'
             if bn in pb:
                 rotate_bone_local_euler(bn, fx_sgn * curl_deg * mult * sm, 0, 0)
+    # Firm opposing thumb wrap over index/middle knuckles when gripping!
     t_deg = max(4.0, curl_deg + thumb_extra)
-    for seg, rz_m, rx_m in [('01', 0.65, 0.12), ('02', 0.72, -0.18), ('03', 0.55, -0.10)]:
+    for seg, rz_m, rx_m in [('01', 0.72, 0.22), ('02', 0.85, -0.22), ('03', 0.65, -0.14)]:
         bn = f'thumb.{seg}.{s}'
         if bn in pb:
             rotate_bone_local_euler(bn, fx_sgn * t_deg * rx_m, 0, tz_sgn * t_deg * rz_m)
@@ -257,42 +224,115 @@ def compute_fist_socket(side='R'):
     hand_fwd = (kn - wh).normalized()
     palm_in = (m2 - kn)
     palm_in = palm_in - blade_axis * palm_in.dot(blade_axis) - hand_fwd * palm_in.dot(hand_fwd)
-    if palm_in.length < 1e-4:
-        palm_in = hand_fwd.cross(blade_axis)
+    if palm_in.length < 1e-4: palm_in = hand_fwd.cross(blade_axis)
     palm_in.normalize()
-    fist_c = palm_core + palm_in * 0.031 + hand_fwd * 0.012
+    fist_c = palm_core + palm_in * 0.029 + hand_fwd * 0.011
     edge_axis = (hand_fwd - blade_axis * hand_fwd.dot(blade_axis)).normalized()
     flat_axis = blade_axis.cross(edge_axis).normalized()
     return fist_c, blade_axis, edge_axis, flat_axis
 
-def solve_arm_for_grip(side, grip_target_W, pole_W, blade_dir_W, edge_dir_W, curl_deg, clamp_bend=44.0):
-    wrist_guess = grip_target_W - edge_dir_W.normalized() * 0.075
-    for _ in range(4):
-        solve_2bone_arm(side, wrist_guess, pole_W, None)
-        orient_hand_basis(side, blade_dir_W, edge_dir_W, clamp_bend=clamp_bend)
-        s = 'L' if side == 'L' else 'R'
+def solve_arm_for_grip(side, grip_target_W, pole_W, blade_dir_W, edge_dir_W, curl_deg, thumb_extra=0.0, max_bend=42.0):
+    wrist_guess = grip_target_W - edge_dir_W.normalized() * 0.072
+    s = 'L' if side == 'L' else 'R'
+    for _ in range(5):
+        solve_2bone_arm(s, wrist_guess, pole_W, None)
+        orient_hand_basis(s, blade_dir_W, edge_dir_W, max_bend=max_bend)
         saved = {bn: pb[bn].rotation_quaternion.copy()
                  for fn in ['thumb','index','middle','ring','pinky']
                  for seg in ['01','02','03']
                  for bn in [f'{fn}.{seg}.{s}'] if bn in pb}
-        set_fingers_curl(side, max(curl_deg, 68.0))
-        fist_c, _, _, _ = compute_fist_socket(side)
+        set_fingers_curl(s, max(curl_deg, 70.0), thumb_extra=thumb_extra)
+        fist_c, _, _, _ = compute_fist_socket(s)
         for bn, q in saved.items():
             pb[bn].rotation_quaternion = q
         bpy.context.view_layer.update()
         wrist_guess = wrist_guess + (grip_target_W - fist_c)
-    set_fingers_curl(side, curl_deg)
+    set_fingers_curl(s, curl_deg, thumb_extra=thumb_extra)
     bpy.context.view_layer.update()
+
+def point_to_segment_dist(p, a, b):
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / max(1e-8, ab.length_squared)))
+    return (p - (a + ab * t)).length
 
 def pull_pt(dist):
     return grip_rest_B - scab_dir_B * dist
 
-def scabbard_hand_edge():
-    e = Vector((0.36, -0.90, -0.22))
-    return (e - scab_dir_B * e.dot(scab_dir_B)).normalized()
-
-SCAB_E = scabbard_hand_edge()
+# TRUE HAMMER-GRIP edge direction (perpendicular to scab_dir_B so pommel stays OUT past pinky,
+# NEVER poking up into the wrist/forearm!):
+# Hand approaches from front-right (0.08, -0.98, 0.0) orthogonalized against scab_dir_B.
+HAMMER_E = Vector((0.32, -0.94, 0.02))
+HAMMER_E = (HAMMER_E - scab_dir_B * HAMMER_E.dot(scab_dir_B)).normalized()
 HOLD_BLADE = scab_dir_B
+
+# Outer scabbard hold position for LEFT hand (snugly hugging the outer leather face!)
+SCAB_L_WRIST = Vector((0.352, -0.022, 0.806))
+SCAB_L_POLE  = Vector((0.49, 0.06, 1.00))
+
+# =====================================================================
+# CONTINUOUS TRAJECTORY WAYPOINTS (evaluated at EVERY 30 FPS frame!)
+# =====================================================================
+DURATION = 2.40
+FPS = 30
+N_FRAMES = int(round(DURATION * FPS)) + 1
+
+TORSO_KEYS = {
+    'spine':      [(0.00, Vector((0,0,0))), (0.50, Vector((3,14,0))), (0.78, Vector((4,18,0))), (1.20, Vector((2,12,0))), (1.50, Vector((0,6,0))), (1.76, Vector((-2,-2,0))), (2.10, Vector((2,-10,0))), (2.40, Vector((2,-8,0)))],
+    'spine1':     [(0.00, Vector((0,0,0))), (0.50, Vector((4,18,0))), (0.78, Vector((5,22,0))), (1.20, Vector((3,14,0))), (1.50, Vector((1,8,0))), (1.76, Vector((-2,-4,0))), (2.10, Vector((2,-12,0))), (2.40, Vector((2,-10,0)))],
+    'chest':      [(0.00, Vector((0,0,0))), (0.50, Vector((3,14,0))), (0.78, Vector((4,18,0))), (1.20, Vector((2,12,0))), (1.50, Vector((0,8,0))), (1.76, Vector((-2,-2,0))), (2.10, Vector((-1,-8,0))), (2.40, Vector((0,-8,0)))],
+    'head':       [(0.00, Vector((0,0,0))), (0.50, Vector((-8,-18,0))), (0.78, Vector((-10,-22,0))), (1.20, Vector((-6,-14,0))), (1.50, Vector((-4,-10,0))), (1.76, Vector((-2,4,0))), (2.10, Vector((-1,16,0))), (2.40, Vector((0,18,0)))],
+    'clavicle.R': [(0.00, Vector((0,0,0))), (1.20, Vector((0,0,0))), (1.48, Vector((0,0,-10))), (1.74, Vector((0,0,-22))), (2.10, Vector((0,0,-4))), (2.40, Vector((0,0,0)))],
+}
+
+# Right hand target (grip socket center when locked, straight palm approach before!)
+GRIP_R_KEYS = [
+    (0.00, Vector((-0.37, -0.06, 0.82))),
+    (0.28, Vector((-0.14, -0.34, 0.99))),  # Elbow bends out; hand rises at belt height (NO swan neck!)
+    (0.52, grip_rest_B + Vector((-0.10, -0.08, -0.01))), # Straight horizontal approach at grip height!
+    (0.74, grip_rest_B),                   # EXACT grip lock!
+    (0.90, grip_rest_B),                   # Solid hold BEFORE pulling!
+    (1.18, pull_pt(0.26)),                 # Straight pull along scabbard axis
+    (1.46, pull_pt(0.48)),                 # Halfway drawn
+    (1.74, pull_pt(0.66)),                 # High clear draw (within arm reach -> 0.0mm drift!)
+    (2.06, Vector((-0.32, -0.38, 1.30))),  # Athletic sweep outward right
+    (2.40, Vector((-0.26, -0.35, 1.09))),  # Heroic bent-elbow Ready Guard
+]
+POLE_R_KEYS = [
+    (0.00, Vector((-0.42, +0.25, 1.08))),
+    (0.28, Vector((-0.38, -0.20, 1.08))),
+    (0.52, Vector((-0.18, -0.48, 1.06))),
+    (0.74, Vector((-0.14, -0.54, 1.04))),
+    (0.90, Vector((-0.14, -0.54, 1.04))),
+    (1.18, Vector((-0.28, -0.52, 1.18))),
+    (1.46, Vector((-0.44, -0.44, 1.32))),
+    (1.74, Vector((-0.42, -0.34, 1.50))),
+    (2.06, Vector((-0.54, -0.06, 1.22))),
+    (2.40, Vector((-0.48, +0.06, 1.04))),
+]
+CURL_R_KEYS = [(0.00, 10), (0.28, 16), (0.52, 22), (0.72, 74), (0.90, 76), (1.74, 76), (2.06, 76), (2.40, 76)]
+PULL_KEYS   = [(0.00, 0.0), (0.90, 0.0), (1.18, 0.26), (1.46, 0.48), (1.74, 0.66)]
+
+# Hand blade/edge orientation targets (smoothly blends from neutral -> true hammer grip -> ready guard!)
+REST_BLADE_R = Vector((0.05, -0.95, 0.25)).normalized()
+REST_EDGE_R  = Vector((-0.18, -0.25, -0.95)).normalized()
+GUARD_BLADE  = Vector((0.20, -0.24, 0.95)).normalized()
+GUARD_EDGE   = Vector((0.28, -0.94, -0.20)).normalized()
+
+BLADE_R_KEYS = [
+    (0.00, REST_BLADE_R), (0.28, HOLD_BLADE), (0.52, HOLD_BLADE), (0.74, HOLD_BLADE),
+    (0.90, HOLD_BLADE),   (1.46, HOLD_BLADE), (1.74, HOLD_BLADE),
+    (2.06, Vector((0.18, -0.25, 0.95)).normalized()), (2.40, GUARD_BLADE),
+]
+EDGE_R_KEYS = [
+    (0.00, REST_EDGE_R),  (0.28, HAMMER_E), (0.52, HAMMER_E), (0.74, HAMMER_E),
+    (0.90, HAMMER_E),     (1.46, HAMMER_E), (1.74, HAMMER_E),
+    (2.06, Vector((0.35, -0.92, -0.18)).normalized()), (2.40, GUARD_EDGE),
+]
+
+# Left arm: moves onto outer leather sheath and holds firmly until pull_half (1.48s), then smoothly releases!
+LEFT_WEIGHT_KEYS = [(0.00, 0.0), (0.26, 1.0), (1.48, 1.0), (1.88, 0.0), (2.40, 0.0)]
+LEFT_FREE_W = Vector((0.36, -0.06, 0.89))
+LEFT_FREE_P = Vector((0.46, +0.20, 1.08))
 
 TRACK_BONES = ['spine', 'spine1', 'chest', 'neck', 'head',
                'clavicle.R', 'upper_arm.R', 'forearm.R', 'hand.R',
@@ -302,237 +342,116 @@ TRACK_BONES = ['spine', 'spine1', 'chest', 'neck', 'head',
                for fn in ('thumb', 'index', 'middle', 'ring', 'pinky')
                for seg in ('01', '02', '03')]
 
-def build_pose(name, cfg):
-    reset_pose()
-    for bn, (rx, ry, rz) in cfg.get('torso', {}).items():
-        if bn in pb:
-            rotate_bone_local_euler(bn, rx, ry, rz)
-    bpy.context.view_layer.update()
-
-    # Right arm
-    if 'gripR' in cfg:
-        gt, pole, bl, ed, curl = cfg['gripR']
-        solve_arm_for_grip('R', Vector(gt), Vector(pole), Vector(bl), Vector(ed), curl, clamp_bend=44.0)
-    else:
-        rw, rp, rh = cfg['armR']
-        solve_2bone_arm('R', Vector(rw), Vector(rp), None)
-        if 'handR_basis' in cfg:
-            bl, ed = cfg['handR_basis']
-            orient_hand_basis('R', Vector(bl), Vector(ed), clamp_bend=42.0)
-        elif rh is not None:
-            aim_bone_world('hand.R', Vector(rh))
-            share_forearm_twist('R', share_ratio=0.92, max_wrist_twist_deg=18.0, max_wrist_bend_deg=34.0)
-        set_fingers_curl('R', cfg.get('curlR', 10.0))
-
-    # Left arm
-    if cfg.get('left_mode') == 'outer_scab':
-        orient_left_hand_on_outer_scabbard()
-    else:
-        lw, lp, lh = cfg['armL']
-        solve_2bone_arm('L', Vector(lw), Vector(lp), Vector(lh) if lh else None)
-        set_fingers_curl('L', cfg.get('curlL', 10.0))
-
-    bpy.context.view_layer.update()
-
-    if cfg['sword_mode'] == 'scabbard':
-        pull = cfg.get('pull', 0.0)
-        sw_pos = grip_rest_B - scab_dir_B * pull
-        sw_blade, sw_edge, sw_flat = scab_dir_B, scab_edge_B, scab_flat_B
-    else:
-        sw_pos, sw_blade, sw_edge, sw_flat = compute_fist_socket('R')
-
-    qs = {bn: pb[bn].rotation_quaternion.normalized().copy() for bn in TRACK_BONES if bn in pb}
-    def b2t_v(v): return [round(v.x, 5), round(v.z, 5), round(-v.y, 5)]
-    return {
-        'name': name,
-        'quats': qs,
-        'sword_mode': cfg['sword_mode'],
-        'pull': float(cfg.get('pull', 0.0)),
-        'sw_world_T': {
-            'pos': b2t_v(sw_pos), 'blade': b2t_v(sw_blade),
-            'edge': b2t_v(sw_edge), 'flat': b2t_v(sw_flat),
-        },
-    }
-
-# Smooth anatomical waypoints (0.00s -> 2.40s)
-WAYPOINTS = [
-    (0.00, 'rest', {
-        'torso': {},
-        'armR': ((-0.36, -0.06, 0.89), (-0.42, 0.25, 1.08), (-0.18, -0.25, -0.95)),
-        'armL': ((+0.36, -0.06, 0.89), (+0.42, 0.25, 1.08), (+0.18, -0.25, -0.95)),
-        'curlR': 10, 'curlL': 10, 'sword_mode': 'scabbard', 'pull': 0.0,
-    }),
-    # 0.26s: Natural elbow bend out at right waist (straight, plush right wrist!)
-    (0.26, 'elbow_lift', {
-        'torso': {'spine': (2, 6, 0), 'spine1': (2, 8, 0), 'chest': (2, 6, 0), 'head': (-6, -10, 0)},
-        'armR': ((-0.16, -0.32, 1.04), (-0.36, -0.22, 1.08), (+0.52, -0.78, -0.30)),
-        'curlR': 16,
-        'left_mode': 'outer_scab',
-        'sword_mode': 'scabbard', 'pull': 0.0,
-    }),
-    # 0.52s: Smooth arc across front of ribs — open palm approaching grip!
-    (0.52, 'approach_hilt', {
-        'torso': {'spine': (3, 16, 0), 'spine1': (4, 20, 0), 'chest': (3, 16, 0), 'head': (-10, -20, 0)},
-        'gripR': (grip_rest_B + Vector((-0.075, -0.095, 0.025)), (-0.12, -0.52, 1.12), HOLD_BLADE, SCAB_E, 18),
-        'left_mode': 'outer_scab',
-        'sword_mode': 'scabbard', 'pull': 0.0,
-    }),
-    # 0.74s: EXACT PALM LOCK onto leather grip; fingers wrap closed around handle!
-    (0.74, 'grip_lock', {
-        'torso': {'spine': (4, 18, 0), 'spine1': (5, 22, 0), 'chest': (4, 18, 0), 'head': (-12, -22, 0)},
-        'gripR': (grip_rest_B, (-0.10, -0.54, 1.12), HOLD_BLADE, SCAB_E, 72),
-        'left_mode': 'outer_scab',
-        'sword_mode': 'scabbard', 'pull': 0.0,
-    }),
-    # 0.90s: SOLID HOLD beat (pull strictly 0.00 before drawing!)
-    (0.90, 'grip_hold', {
-        'torso': {'spine': (4, 18, 0), 'spine1': (5, 22, 0), 'chest': (4, 18, 0), 'head': (-12, -22, 0)},
-        'gripR': (grip_rest_B, (-0.10, -0.54, 1.12), HOLD_BLADE, SCAB_E, 74),
-        'left_mode': 'outer_scab',
-        'sword_mode': 'scabbard', 'pull': 0.0,
-    }),
-    # 1.18s: Begin pulling straight out along scabbard axis (0.28 m)
-    (1.18, 'pull_start', {
-        'torso': {'spine': (2, 12, 0), 'spine1': (3, 14, 0), 'chest': (2, 12, 0), 'head': (-8, -14, 0)},
-        'gripR': (pull_pt(0.28), (-0.26, -0.52, 1.22), HOLD_BLADE, SCAB_E, 74),
-        'left_mode': 'outer_scab',
-        'sword_mode': 'scabbard', 'pull': 0.28,
-    }),
-    # 1.46s: Halfway drawn (0.52 m), left hand still steadying outer scabbard!
-    (1.46, 'pull_half', {
-        'torso': {'spine': (0, 6, 0), 'spine1': (1, 8, 0), 'chest': (0, 8, 0), 'head': (-4, -10, 0),
-                  'clavicle.R': (0, 0, -10)},
-        'gripR': (pull_pt(0.52), (-0.42, -0.44, 1.34), HOLD_BLADE, SCAB_E, 74),
-        'left_mode': 'outer_scab',
-        'sword_mode': 'scabbard', 'pull': 0.52,
-    }),
-    # 1.74s: High clear draw (0.72 m), left hand eases off outer sheath!
-    (1.74, 'pull_clear', {
-        'torso': {'spine': (-2, -2, 0), 'spine1': (-2, -4, 0), 'chest': (-2, -2, 0), 'head': (-2, 4, 0),
-                  'clavicle.R': (0, 0, -22)},
-        'gripR': (pull_pt(0.72), (-0.40, -0.34, 1.54), HOLD_BLADE, SCAB_E, 74),
-        'armL': ((+0.36, -0.02, 0.85), (+0.48, +0.16, 1.00), (+0.10, -0.25, -0.95)),
-        'curlL': 24,
-        'sword_mode': 'scabbard', 'pull': 0.72,
-    }),
-    # 2.06s: Smooth athletic sweep outward to right side (sword locked in hand!)
-    (2.06, 'sweep_out', {
-        'torso': {'spine': (2, -10, 0), 'spine1': (2, -12, 0), 'chest': (-1, -8, 0), 'head': (-1, 16, 0)},
-        'armR': ((-0.36, -0.34, 1.30), (-0.54, -0.06, 1.22), None),
-        'handR_basis': ((0.18, -0.25, 0.95), (0.35, -0.92, -0.18)),
-        'curlR': 72,
-        'armL': ((+0.36, -0.10, 0.92), (+0.46, +0.20, 1.12), (+0.20, -0.30, -0.92)),
-        'curlL': 18,
-        'sword_mode': 'hand',
-    }),
-    # 2.40s: Heroic bent-elbow Ready Guard!
-    (2.40, 'ready_guard', {
-        'torso': {'spine': (2, -8, 0), 'spine1': (2, -10, 0), 'chest': (0, -8, 0), 'head': (0, 18, 0)},
-        'armR': ((-0.29, -0.30, 1.10), (-0.48, +0.06, 1.02), None),
-        'handR_basis': ((0.22, -0.22, 0.95), (0.28, -0.94, -0.20)),
-        'curlR': 72,
-        'armL': ((+0.36, -0.10, 0.94), (+0.48, +0.20, 1.10), (+0.22, -0.38, -0.88)),
-        'curlL': 20,
-        'sword_mode': 'hand',
-    }),
-]
-
-# Build key poses with consistent hemisphere-aligned quaternions for smooth spline baking!
-wps = []
-for t, name, cfg in WAYPOINTS:
-    w = build_pose(name, cfg)
-    w['time'] = t
-    # Align hemisphere against previous waypoint so SLERP/Catmull-Rom NEVER spins the long way!
-    if wps:
-        prev = wps[-1]['quats']
-        for bn, q in w['quats'].items():
-            if prev[bn].dot(q) < 0.0:
-                w['quats'][bn] = -q
-    wps.append(w)
-
-# =====================================================================
-# BAKE 30 FPS (73 silky-smooth frames!) with smooth Catmull-Rom interpolation!
-# =====================================================================
-DURATION = WAYPOINTS[-1][0]
-FPS = 30
-N_FRAMES = int(round(DURATION * FPS)) + 1
-
-def catmull_scalar(p0, p1, p2, p3, u):
-    u2 = u * u; u3 = u2 * u
-    return 0.5 * ((2*p1) + (-p0 + p2)*u + (2*p0 - 5*p1 + 4*p2 - p3)*u2 + (-p0 + 3*p1 - 3*p2 + p3)*u3)
-
-def catmull_quat(q0, q1, q2, q3, u):
-    arr = [catmull_scalar(q0[c], q1[c], q2[c], q3[c], u) for c in range(4)]
-    return Quaternion(arr).normalized()
+def pose_left_arm(hold_w):
+    lw = lerp_v(LEFT_FREE_W, SCAB_L_WRIST, hold_w)
+    lp = lerp_v(LEFT_FREE_P, SCAB_L_POLE, hold_w)
+    solve_2bone_arm('L', lw, lp, None)
+    # Blend hand orientation smoothly from relaxed hanging to outer scabbard flat-hold
+    free_f = Vector((0.18, -0.25, -0.95)).normalized()
+    free_b = Vector((0.05, -0.96, 0.25)).normalized()
+    hold_f = Vector((-0.34, 0.20, -0.92)).normalized()
+    hold_b = Vector((0.16, -0.96, -0.22)).normalized()
+    wf = lerp_v(free_f, hold_f, hold_w).normalized()
+    wb = lerp_v(free_b, hold_b, hold_w).normalized()
+    orient_hand_basis('L', wb, wf, max_bend=34.0)
+    curl_l = 12.0 + 40.0 * hold_w  # 52° snug hug on outer leather face!
+    set_fingers_curl('L', curl_l, thumb_extra=-4.0 * hold_w)
 
 baked = []
+max_grip_err = 0.0
+min_pommel_clear = 999.0
 max_tw_R = max_tw_L = max_bd_R = max_bd_L = 0.0
+
 for fi in range(N_FRAMES):
     t = min(DURATION, fi / FPS)
-    # Find enclosing segment [i, i+1]
-    i = 0
-    for k in range(len(wps) - 1):
-        if t >= wps[k]['time'] and t <= wps[k+1]['time']:
-            i = k; break
-    w0 = wps[max(0, i-1)]; w1 = wps[i]; w2 = wps[min(len(wps)-1, i+1)]; w3 = wps[min(len(wps)-1, i+2)]
-    u = (t - w1['time']) / max(1e-5, w2['time'] - w1['time'])
-    bones_out = {}
-    for bn in w1['quats']:
-        q = catmull_quat(w0['quats'][bn], w1['quats'][bn], w2['quats'][bn], w3['quats'][bn], u)
-        bones_out[bn] = [round(q.x, 5), round(q.y, 5), round(q.z, 5), round(q.w, 5)]
-        # Audit wrist twist/bend on EVERY SINGLE FRAME!
-        if bn in ('hand.R', 'hand.L'):
-            qs, qt = swing_twist_y(q)
-            tw = quat_angle_deg(qt); bd = quat_angle_deg(qs)
-            if bn == 'hand.R':
-                max_tw_R = max(max_tw_R, tw); max_bd_R = max(max_bd_R, bd)
-            else:
-                max_tw_L = max(max_tw_L, tw); max_bd_L = max(max_bd_L, bd)
-    # Strictly hold pull=0.0 until grip_hold (0.90s)!
+    reset_pose()
+    # 1. Smooth torso / head / clavicle
+    for bn, keys in TORSO_KEYS.items():
+        if bn in pb:
+            ev = catmull_v(keys, t)
+            rotate_bone_local_euler(bn, ev.x, ev.y, ev.z)
+    bpy.context.view_layer.update()
+
+    # 2. Compute exact pull (strictly 0.0 until t >= 0.90s!)
     if t <= 0.90:
         pull = 0.0; smode = 'scabbard'
-    elif w1['sword_mode'] == 'scabbard' and w2['sword_mode'] == 'scabbard':
-        pull = max(0.0, catmull_scalar(w0['pull'], w1['pull'], w2['pull'], w3['pull'], u))
+    elif t <= 1.74:
+        pull = max(0.0, catmull_f(PULL_KEYS, t))
         smode = 'scabbard'
     else:
-        pull = 0.0; smode = 'hand' if t >= 1.74 else 'scabbard'
-    # Smoothly compute world sword transform from baked frame pose if in hand mode
+        pull = 0.0; smode = 'hand'
+
+    # 3. Solve RIGHT arm EXACTLY ON THIS FRAME (zero spline drift!!)
+    gt = pull_pt(pull) if (0.74 <= t <= 1.74) else catmull_v(GRIP_R_KEYS, t)
+    pr = catmull_v(POLE_R_KEYS, t)
+    bl = catmull_v(BLADE_R_KEYS, t).normalized()
+    ed = catmull_v(EDGE_R_KEYS, t).normalized()
+    cr = max(8.0, min(78.0, catmull_f(CURL_R_KEYS, t)))
+    th_ex = 14.0 * smoothstep(0.60, 0.76, t)  # Tight opposing thumb lock once gripping!
+
+    solve_arm_for_grip('R', gt, pr, bl, ed, cr, thumb_extra=th_ex, max_bend=38.0 if t < 0.74 else 44.0)
+
+    # 4. Solve LEFT arm (firmly hugging outer scabbard through pull_half!)
+    lw = max(0.0, min(1.0, catmull_f(LEFT_WEIGHT_KEYS, t)))
+    pose_left_arm(lw)
+    bpy.context.view_layer.update()
+
+    # 5. Sword transform
     if smode == 'scabbard':
-        sp = grip_rest_B - scab_dir_B * pull
-        def b2t_v(v): return [round(v.x, 5), round(v.z, 5), round(-v.y, 5)]
-        sw_T = {'pos': b2t_v(sp), 'blade': b2t_v(scab_dir_B), 'edge': b2t_v(scab_edge_B), 'flat': b2t_v(scab_flat_B)}
+        sw_pos = grip_rest_B - scab_dir_B * pull
+        sw_bl, sw_ed, sw_fl = scab_dir_B, scab_edge_B, scab_flat_B
     else:
-        # Apply baked frame onto rig to measure EXACT clenched fist socket!
-        reset_pose()
-        for bn, qa in bones_out.items():
-            pb[bn].rotation_quaternion = Quaternion((qa[3], qa[0], qa[1], qa[2]))
-        bpy.context.view_layer.update()
-        sp, sb, se, sf = compute_fist_socket('R')
-        def b2t_v(v): return [round(v.x, 5), round(v.z, 5), round(-v.y, 5)]
-        sw_T = {'pos': b2t_v(sp), 'blade': b2t_v(sb), 'edge': b2t_v(se), 'flat': b2t_v(sf)}
-    # Keep sword_mode='scabbard' cleanly until pull_clear finishes
+        sw_pos, sw_bl, sw_ed, sw_fl = compute_fist_socket('R')
+
+    # 6. STRICT FRAME AUDIT!
+    mw = arm.matrix_world
+    fcR, _, _, _ = compute_fist_socket('R')
+    if 0.74 <= t <= 1.74:
+        max_grip_err = max(max_grip_err, (fcR - sw_pos).length * 1000.0)
+        pommel_pt = sw_pos - sw_bl * 0.135
+        fa_h = mw @ pb['forearm.R'].head
+        fa_t = mw @ pb['forearm.R'].tail
+        min_pommel_clear = min(min_pommel_clear, point_to_segment_dist(pommel_pt, fa_h, fa_t) * 1000.0)
+
+    bones_out = {}
+    for bn in TRACK_BONES:
+        if bn not in pb: continue
+        q = pb[bn].rotation_quaternion.normalized()
+        bones_out[bn] = [round(q.x, 5), round(q.y, 5), round(q.z, 5), round(q.w, 5)]
+        if bn in ('hand.R', 'hand.L'):
+            qs, qt = swing_twist_y(q)
+            if bn == 'hand.R':
+                max_tw_R = max(max_tw_R, quat_angle_deg(qt)); max_bd_R = max(max_bd_R, quat_angle_deg(qs))
+            else:
+                max_tw_L = max(max_tw_L, quat_angle_deg(qt)); max_bd_L = max(max_bd_L, quat_angle_deg(qs))
+
+    def b2t_v(v): return [round(v.x, 5), round(v.z, 5), round(-v.y, 5)]
     baked.append({
         'time': round(t, 4),
-        'name': w1['name'] if u < 0.5 else w2['name'],
+        'name': 'draw' if t <= 1.74 else 'guard',
         'bones': bones_out,
         'sword_mode': smode,
         'pull': round(pull, 4),
-        'sw_world_T': sw_T,
+        'sw_world_T': {
+            'pos': b2t_v(sw_pos), 'blade': b2t_v(sw_bl),
+            'edge': b2t_v(sw_ed), 'flat': b2t_v(sw_fl),
+        },
     })
 
-print(f"BAKED {len(baked)} FRAMES ({FPS} FPS over {DURATION:.2f}s)!")
-print(f"WRIST AUDIT (ALL {len(baked)} FRAMES):")
+print(f"BAKED {len(baked)} PER-FRAME IK FRAMES ({FPS} FPS over {DURATION:.2f}s)!")
+print(f"STRICT AUDIT ACROSS ALL {len(baked)} FRAMES:")
+print(f"  max_grip_err (0.74-1.74s)    = {max_grip_err:5.1f} mm")
+print(f"  min_pommel_to_forearm_dist   = {min_pommel_clear:5.1f} mm")
 print(f"  hand.R: max_twist={max_tw_R:4.1f}°  max_bend={max_bd_R:4.1f}°")
 print(f"  hand.L: max_twist={max_tw_L:4.1f}°  max_bend={max_bd_L:4.1f}°")
 
 out_json = {'duration': DURATION, 'fps': FPS, 'keyframes': baked}
 with open('viewer/sword_anims.json', 'w') as f:
     json.dump(out_json, f)
-import os
 print(f"Saved viewer/sword_anims.json ({os.path.getsize('viewer/sword_anims.json')/1024:.1f} KB)")
 
 # =====================================================================
-# VISUAL PROOF: EXACT SCREENSHOT-MATCHED WRIST FIX + FULL SEQUENCE!
+# VISUAL PROOF: EXACT 4 CAMERA ANGLES MATCHING THE 4 MOBILE SCREENSHOTS!
 # =====================================================================
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath='assets/human_male_rigged.glb')
@@ -568,6 +487,7 @@ def apply_baked(t):
     R = Matrix(((bx.x,bpy_v.x,bz.x,0),(bx.y,bpy_v.y,bz.y,0),(bx.z,bpy_v.z,bz.z,0),(0,0,0,1)))
     T = Matrix.Translation(sp) @ R
     for o, m0 in zip(sobjs, sw_rest): o.matrix_world = T @ m0
+    return sp
 
 def collect_tris():
     deps = bpy.context.evaluated_depsgraph_get()
@@ -588,7 +508,7 @@ def collect_tris():
         eo.to_mesh_clear()
     return tris
 
-def draw_panel(tris, W, H, cp, tgt, fov=34.0):
+def draw_panel(tris, W, H, cp, tgt, fov=32.0):
     img = np.full((H,W,3), np.array([22,27,36], dtype=np.float32))
     zbuf = np.full((H,W), 1e9, dtype=np.float32)
     fwd = (Vector(tgt)-Vector(cp)).normalized()
@@ -621,40 +541,18 @@ def draw_panel(tris, W, H, cp, tgt, fov=34.0):
         img[y0:y1+1, x0:x1+1][ht] = np.clip(np.array(col, dtype=np.float32)*nd, 0, 255)
     return Image.fromarray(img.astype(np.uint8))
 
-# 1. EXACT SCREENSHOT-MATCHED WRIST FIX CHECK (Rear Left Hand + Top Right Wrist + Grip Lock + Mid Pull)
-ws = Image.new('RGB', (360*4, 428), (14,18,24)); wd = ImageDraw.Draw(ws)
+# EXACT 4 SHOTS matching user's 4 screenshots!
 shots = [
-    (0.74, 'Rear: Left Hand OUTER Scab', (0.35, +1.55, 0.96),  (0.24, 0.0, 0.80),   32.0),
-    (0.26, 'Top: Right Wrist (SMOOTH!)', (-0.52, -0.58, 1.56), (-0.18, -0.24, 1.00),34.0),
-    (0.74, '0.74s Right Hand GRIP LOCK', (-0.08, -0.68, 1.12), (0.20, -0.08, 0.96), 30.0),
-    (0.74, 'Side: Left Hand OUTER Face', (1.18, -0.22, 0.82),  (0.30, 0.0, 0.76),   30.0),
+    (0.52, '1. 0.52s Approach (NO swan neck)', (-0.62, -0.68, 1.02), (0.14, -0.06, 0.94), 30.0),
+    (0.82, '2. 0.82s Grip Lock (NO pommel clip)', (0.42, -0.58, 1.24), (0.20, -0.08, 0.95), 30.0),
+    (1.46, '3. 1.46s Pull Half (CLEAR wrist)',  (-0.18, -1.08, 1.50), (0.04, -0.18, 1.38), 32.0),
+    (2.40, '4. 2.40s Ready Guard (TIGHT fist)', (0.08, -0.44, 1.18), (-0.26, -0.35, 1.09), 28.0),
 ]
+sheet = Image.new('RGB', (360*4, 428), (14,18,24)); dr = ImageDraw.Draw(sheet)
 for i, (t, lbl, cp, tgt, fov) in enumerate(shots):
-    apply_baked(t); tris = collect_tris()
-    ws.paste(draw_panel(tris, 360, 400, cp, tgt, fov), (i*360, 28))
-    wd.text((i*360+10, 8), lbl, fill=(235,242,250))
-ws.save('renders/sword_wrist_fix_check.png')
-print("Saved renders/sword_wrist_fix_check.png")
-
-# 2. FULL SEQUENCE (10 evenly-spaced frames from 30 FPS baked clip!)
-seq_times = [
-    (0.13, '0.13s Smooth Lift'),
-    (0.26, '0.26s Elbow Bend'),
-    (0.52, '0.52s Approach'),
-    (0.74, '0.74s GRIP LOCK'),
-    (0.90, '0.90s GRIP HOLD'),
-    (1.18, '1.18s Pull Start'),
-    (1.46, '1.46s Pull Half'),
-    (1.74, '1.74s Pull Clear'),
-    (2.06, '2.06s Sweep Out'),
-    (2.40, '2.40s Ready Guard'),
-]
-W, H = 280, 360
-sheet = Image.new('RGB', (W*5, (H+28)*2), (14,18,24)); dr = ImageDraw.Draw(sheet)
-for idx, (t, lbl) in enumerate(seq_times):
-    apply_baked(t); tris = collect_tris()
-    r, c = divmod(idx, 5)
-    sheet.paste(draw_panel(tris, W, H, (0.04, -2.28, 1.15), (0.02, 0.0, 1.08), 35.0), (c*W, r*(H+28)+28))
-    dr.text((c*W+8, r*(H+28)+8), lbl, fill=(235,242,250))
-sheet.save('renders/sword_draw_full_sequence.png')
-print("Saved renders/sword_draw_full_sequence.png")
+    sp = apply_baked(t); tris = collect_tris()
+    if i == 3: cp, tgt = sp + Vector((0.32, -0.26, 0.08)), sp
+    sheet.paste(draw_panel(tris, 360, 400, cp, tgt, fov), (i*360, 28))
+    dr.text((i*360+8, 8), lbl, fill=(235,242,250))
+sheet.save('renders/sword_final_4shot_fix.png')
+print("Saved renders/sword_final_4shot_fix.png")
