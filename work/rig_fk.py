@@ -39,7 +39,10 @@ SPEC = {
     'chest':     [('flexn', -20, 30), ('lateral', -22, 22), ('yaw_z', -50, 50)],
     'neck':      [('flexn', -30, 35), ('lateral', -25, 25), ('yaw_z', -45, 45)],
     'clavicle':  [('twist', -28, 28), ('lateral', -22, 22)],
-    'upper_arm': [('flexn', -100, 170), ('abd', -18, 105), ('twist', -80, 80)],
+    # 105 deg of abduction let the solver splay both arms straight out sideways when the
+    # elbows are occluded by the torso (a footballer never does that). 62 deg is still a
+    # wide arm; flexn was capped from 170 to 120 for the same reason.
+    'upper_arm': [('flexn', -70, 120), ('abd', -18, 62), ('twist', -70, 70)],
     'forearm':   [('flexn', 0, 145)],
     'hand':      [('flex', -55, 55), ('twist', -35, 35)],
     'thigh':     [('flexn', -32, 128), ('abd', -12, 30), ('twist', -25, 25)],
@@ -217,12 +220,15 @@ def landmark_spec(rig):
         (8, 'head', np.array([-0.075, -0.020, 1.545]), 0.12),
         (11, 'upper_arm.L', h('upper_arm.L'), 1.00),
         (12, 'upper_arm.R', h('upper_arm.R'), 1.00),
-        (13, 'forearm.L', h('forearm.L'), 0.85),
-        (14, 'forearm.R', h('forearm.R'), 0.85),
-        (15, 'hand.L', h('hand.L'), 0.45),
-        (16, 'hand.R', h('hand.R'), 0.45),
-        (19, 'hand.L', t('hand.L'), 0.20),
-        (20, 'hand.R', t('hand.R'), 0.20),
+        # elbows/wrists seen from behind are frequently occluded by the torso; at 0.85
+        # the solver happily splayed the arms to satisfy them. The shoulder still
+        # carries the arm, the rest is left to the joint limits.
+        (13, 'forearm.L', h('forearm.L'), 0.55),
+        (14, 'forearm.R', h('forearm.R'), 0.55),
+        (15, 'hand.L', h('hand.L'), 0.30),
+        (16, 'hand.R', h('hand.R'), 0.30),
+        (19, 'hand.L', t('hand.L'), 0.15),
+        (20, 'hand.R', t('hand.R'), 0.15),
         (23, 'thigh.L', h('thigh.L'), 1.00),
         (24, 'thigh.R', h('thigh.R'), 1.00),
         (25, 'shin.L', h('shin.L'), 1.00),

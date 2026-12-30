@@ -1,5 +1,47 @@
 # Neymar stepovers → 3D rigged human (motion capture & retargeting)
 
+**Revision 8 — it was never Neymar.** The rig was being fitted to a body that changed person
+mid-shot. `mp.solutions.pose` is a *one-person* detector: on every frame it returns whichever person
+its detector scores highest. In this clip Neymar is surrounded by a red-shirted defender, Davies
+(#19) in the foreground and a goalkeeper, and on frames ~60 and ~80 the landmarks are drawn on the
+**red defender** -- verified by overlaying the skeleton on the pixels (`tracker_compare2.jpg`). A
+second, independent symptom: the tracked shoulder width collapses to 18 px while the body height
+stays above 320 px (frames 198-204), i.e. a skeleton folded onto the wrong subject. That is why the
+limbs appeared to teleport and why nothing matched his motion; no amount of smoothing can repair it.
+
+*The replacement tracker.* `work/track_subject.py` adds the two things the one-stage pass had
+missing:
+
+1. **identity persistence** -- the torso patch from a reference frame is matched forward with
+   normalised cross-correlation over a small search window and four scales, with camera motion
+   removed by phase correlation (this clip pans hard) and a velocity prediction. The torso is used
+   because it does not deform the way arms and legs do.
+2. **an identity test** -- the fraction of navy (PSG) versus red (Bayern) pixels inside the matched
+   patch. A match that lands on a red torso is rejected, and rejected frames are marked rather than
+   trusted: 220 of 304 frames lock onto Neymar, and all 220 inside the stepover window (0-146).
+3. **top-down landmarks** -- the pose network runs on a 512x512 crop of that box instead of the full
+   1080p frame, so the body is roughly three times larger in its 256x256 input. This is the standard
+   top-down layout (HRNet/RTMPose/AlphaPose/MMPose all do it) and it is the only part of the
+   professional pipeline that is reachable here (see the note below).
+
+With those landmarks the fit is a different animation: the ball stays with his real dribble and the
+feet step over it, instead of sliding across the grass (`neymar_subject_vs_source.mp4`, source left,
+render right). Arm abduction was also capped from 105 to 62 deg, because from behind the elbows are
+regularly occluded and the solver was splaying both arms straight out sideways to satisfy them.
+
+*Why not a "proper" 3D tracker.* Every single-view 3D human system worth using -- GVHMR, WHAM, TRAM,
+4D-Human, MotionBERT, RTMW/MMPose -- needs both a GPU and weights hosted on huggingface, openmmlab or
+Google Drive; this sandbox has 2 CPU cores, 3 GB of RAM, no CUDA, and outbound access to pypi, github
+and codeload only. `download.openmmlab.com` and `huggingface.co` both fail to connect, and GitHub
+release assets redirect to `objects.githubusercontent.com`, which is also blocked -- verified, not
+assumed. MediaPipe's bundled BlazePose is the only pose network that can actually be run here, so the
+work went into the parts around it that were wrong: identity, resolution, and the fit.
+
+*What is still imperfect.* The 2D reprojection residual stays at ~30 px median / 80 px p90, so this is
+a faithful skeleton, not a rotoscope: when the arms are occluded (frames ~46-52) they still spread too
+wide, and the last few frames of the window collapse when the defender crosses in front. Trimming the
+window to 70 frames removes the tail.
+
 **Revision 7 — the twitching, and a second version to choose between.** The rendered motion was
 still wrong in a way no still frame shows: the solved root jumped by up to 25 cm *between frames*
 (180 m/s^2 of acceleration) and the joint angles carried ~9 deg of second difference. At 30 fps that
