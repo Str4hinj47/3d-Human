@@ -44,7 +44,7 @@ SPEC = {
     'hand':      [('flex', -55, 55), ('twist', -35, 35)],
     'thigh':     [('flexn', -32, 128), ('abd', -12, 30), ('twist', -25, 25)],
     'shin':      [('flexp', 0, 152)],
-    'foot':      [('flexn', -50, 58), ('lateral', -30, 30)],
+    'foot':      [('flexn', -34, 50), ('lateral', -30, 30)],
     'toe':       [('flexp', 0, 58)],
 }
 
@@ -219,10 +219,10 @@ def landmark_spec(rig):
         (12, 'upper_arm.R', h('upper_arm.R'), 1.00),
         (13, 'forearm.L', h('forearm.L'), 0.85),
         (14, 'forearm.R', h('forearm.R'), 0.85),
-        (15, 'hand.L', h('hand.L'), 0.75),
-        (16, 'hand.R', h('hand.R'), 0.75),
-        (19, 'hand.L', t('hand.L'), 0.30),
-        (20, 'hand.R', t('hand.R'), 0.30),
+        (15, 'hand.L', h('hand.L'), 0.45),
+        (16, 'hand.R', h('hand.R'), 0.45),
+        (19, 'hand.L', t('hand.L'), 0.20),
+        (20, 'hand.R', t('hand.R'), 0.20),
         (23, 'thigh.L', h('thigh.L'), 1.00),
         (24, 'thigh.R', h('thigh.R'), 1.00),
         (25, 'shin.L', h('shin.L'), 1.00),

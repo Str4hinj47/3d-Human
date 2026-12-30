@@ -41,6 +41,7 @@ SIGMA_PX = 7.0          # landmark s.d. in pixels
 SIG_CONTACT = 3.0       # pixel s.d. for the planted-foot no-slide term
 LIMIT_W = 26.0          # hardness of the joint-limit walls
 CONT_W = 3.2            # temporal continuity (per radian)
+ROOT_W = 7.5            # temporal continuity of the root translation (per metre)
 PRIOR = {'abd': 0.85, 'twist': 0.55}   # keep limbs swinging in a plane
 ADDUCT_W = 1.6          # extra cost for thigh adduction (knock-knees / frog legs)
 EXT_PRIOR = 0.5         # extra cost for thigh extension (leg trailing behind hip)
@@ -53,7 +54,16 @@ YAW_PRIOR = 0.55        # keep the pelvis facing away from camera (clip is from 
 TARGET_PRIORS = [
     ('upper_arm', 'abd', 0.16, 1.60),
     ('upper_arm', 'flexn', 0.10, 0.40),
-    ('forearm', 'flexn', 0.70, 0.60),
+    # a runner's elbows are bent ~75-90 deg. Under an orthographic camera the
+    # elbow angle is almost invisible (a bent arm and a straight arm pointing at
+    # the lens project to nearly the same hand pixel), and left to the landmarks
+    # alone the fit keeps both arms straight - which is what made the character
+    # walk around with his hands held out in front of him.
+    ('forearm', 'flexn', 1.25, 1.80),
+    # the ankle is nearly as ambiguous: the foot should stay roughly flat unless
+    # he is really pushing off, and without this one foot sat pegged at the
+    # "toes down" limit for the whole clip, so he was up on one toe.
+    ('foot', 'flexn', 0.0, 0.70),
     ('thigh', 'abd', 0.05, 0.9),
     # a thigh's axial twist is almost invisible to one camera - it only spins the
     # knee - so it is not worth solving for and it is the first channel the
@@ -126,8 +136,8 @@ DIR_WEIGHT = {'chest': 1.20, 'neck': 1.30,
 # it here.
 DIR_MASK_LEGS = np.array([0.0, 1.0, 1.0])
 K_PRIOR = 0.055         # log-scale prior width (weak absolute anchor)
-K_ANCHOR = 0.35         # weight of the absolute log-scale anchor row
-K_SMOOTH = 9.0          # weight of the frame-to-frame log-scale smoothness
+K_ANCHOR = 1.60         # weight of the per-frame image-measured scale anchor
+K_SMOOTH = 4.0          # weight of the frame-to-frame log-scale smoothness
 K0 = 385.0              # calibrated pixels per metre (player height in frame)
 FOOT_Y_W = 8.0          # cost per metre of foot depth outside the body plane
 FOOT_Y_TOL = 0.25       # ...and how far outside that plane a foot may be
@@ -281,6 +291,19 @@ def main():
     soles = sole_spec(rig)
     M = len(lm_spec)
     idxs, uv, vis, W, H = load_targets(args.pose, args.cam, args.start, args.end, args.stride)
+    # Temporally smooth the 2D targets. MediaPipe's ankle and wrist landmarks
+    # jitter by 10-20 px between neighbouring frames even when the foot is
+    # planted; the solver faithfully follows that jitter (the foot slid 6 cm per
+    # frame) and the result reads as skating. A 5-frame Savitzky-Golay keeps the
+    # motion while removing the noise; gaps are interpolated first.
+    if len(idxs) > 9:
+        for mi in range(uv.shape[1]):
+            for ax in (0, 1):
+                col = uv[:, mi, ax]
+                ok = np.isfinite(col)
+                if ok.sum() > 9:
+                    col[~ok] = np.interp(np.flatnonzero(~ok), np.flatnonzero(ok), col[ok])
+                    uv[:, mi, ax] = savgol_filter(col, 5, 2, mode='interp')
     cam = np.array(json.loads(Path(args.cam).read_text())['T'])
     n = len(idxs)
     cx, cy = W / 2.0, H * 0.55
@@ -383,9 +406,41 @@ def main():
     hip_rest = rig.hip_mid0
 
     K_LO, K_HI = np.log(330.0), np.log(430.0)
+    # ---- per-frame scale anchor measured from the image -------------------
+    # The single-camera fit cannot separate "player is far away" from "player is
+    # crouching": both make him shorter in the image, and the root translation
+    # (tz) can absorb either. Pinning one scale for the whole clip makes the pair
+    # impossible - the player really does run towards and away from the lens, so
+    # the solver had to bend his knees (and, when even that ran out, plant him on
+    # his toes) to explain a leg that looked short. Leaving the scale free is
+    # worse: it just crouches. So the scale is *measured* every frame instead,
+    # from the most extended leg - during stance a leg is nearly straight, and
+    # the hip-to-ankle pixel distance then gives pixels-per-metre directly.
+    HIP_ANKLE_M = 0.75
+    kof = {mi: k for k, (mi, _, _, _) in enumerate(lm_spec)}
+    hip_px = np.nanmean(tgt[:, [kof[23], kof[24]], :], axis=1)
+    kmeas = np.full(n, np.nan)
+    for t in range(n):
+        d = [np.linalg.norm(hip_px[t] - tgt[t, kof[mi]]) for mi in (27, 28)
+             if np.isfinite(tgt[t, kof[mi], 0])]
+        if d and np.isfinite(hip_px[t, 0]):
+            kmeas[t] = max(d) / HIP_ANKLE_M
+    good = np.isfinite(kmeas)
+    if good.sum() > 8:
+        kmeas[~good] = np.interp(np.flatnonzero(~good), np.flatnonzero(good), kmeas[good])
+        win = min(15, (good.sum() // 2) * 2 - 1)
+        if win >= 5:
+            kmeas = savgol_filter(kmeas, win, 2, mode='interp')
+        kmeas = np.clip(kmeas, np.exp(K_LO), np.exp(K_HI))
+        log_kmeas = np.log(kmeas)
+        log('scale anchor from the image: %.0f .. %.0f px/m (median %.0f)'
+            % (kmeas.min(), kmeas.max(), np.median(kmeas)))
+    else:
+        log_kmeas = np.full(n, np.log(K0))
+
     if args.fix_scale:
         K_LO, K_HI = np.log(float(args.scale)) - 1e-6, np.log(float(args.scale)) + 1e-6
-    PER = 2 * M + NP + NP + 1 + NP + 4 + 4 + 2 + NTGT + NGT + 3 * NDIR
+    PER = 2 * M + NP + NP + 1 + NP + 2 + 4 + 4 + 2 + NTGT + NGT + 3 * NDIR
     NROWS = n * (PER + 1) + 1
 
     def make_fun(nt, prev_last, cw, tgt_b, wts_b, gt_b, dt_b, prev_k=None, t0=0):
@@ -412,8 +467,19 @@ def main():
             if nt > 1:
                 out[1:, r:r + NP] = CONT_WV * (pose[1:] - pose[:-1])
             if prev_last is not None:
-                out[0, r:r + NP] = CONT_WV * (pose[0] - prev_last)
+                out[0, r:r + NP] = CONT_WV * (pose[0] - prev_last[2:])
             r += NP
+            # root-translation continuity. Without this the root is completely
+            # free frame to frame (it was never part of any continuity term), so
+            # it jumped to satisfy the ankle landmarks and the planted foot slid
+            # up to 23 cm per frame - 2 m/s of visible skating.
+            if nt > 1:
+                out[1:, r] = ROOT_W * (tx[1:] - tx[:-1])
+                out[1:, r + 1] = ROOT_W * (tz[1:] - tz[:-1])
+            if prev_last is not None:
+                out[0, r] = ROOT_W * (tx[0] - prev_last[0])
+                out[0, r + 1] = ROOT_W * (tz[0] - prev_last[1])
+            r += 2
             # thigh extension prior (negative=dorsal? positive = thigh behind hip)
             out[:, r] = EXT_PRIOR * np.maximum(-pose[:, thighL_i], 0.0)
             out[:, r + 1] = EXT_PRIOR * np.maximum(-pose[:, thighR_i], 0.0)
@@ -469,10 +535,12 @@ def main():
             krows = np.zeros(nt)
             lk = x[nt * NF:]
             for t in range(nt):
+                anchor_k = K_ANCHOR * (lk[t] - log_kmeas[min(t0 + t, n - 1)])
                 if t0 + t == 0 or prev_k is None:
-                    krows[t] = K_ANCHOR * (lk[t] - np.log(K0))
+                    smooth_k = K_SMOOTH * (lk[t] - (lk[t - 1] if t > 0 else lk[t]))
                 else:
-                    krows[t] = K_SMOOTH * (lk[t] - (lk[t - 1] if t > 0 else prev_k))
+                    smooth_k = K_SMOOTH * (lk[t] - (lk[t - 1] if t > 0 else prev_k))
+                krows[t] = np.hypot(anchor_k, smooth_k)
             return np.concatenate([out.ravel(), krows])
         return fun
 
@@ -485,7 +553,7 @@ def main():
             prev = list(range((t - 1) * NF, (t - 1) * NF + NF)) if t > 0 else []
             kcols = list(range(nt * NF, ncol))
             blocks = [(2 * M, cur + kcols), (NP, cur), (NP, cur), (1, cur),
-                      (NP, cur + prev), (4, cur), (4, cur + prev + kcols),
+                      (NP, cur + prev), (2, cur + prev), (4, cur), (4, cur + prev + kcols),
                       (2, cur),
                       (NTGT, cur), (NGT, cur), (3 * NDIR, cur), (1, kcols)]
             for cnt, cols in blocks:
@@ -510,12 +578,22 @@ def main():
         return sol.x
 
     def contact_weights(feat):
+        """How much each foot is carrying weight in each frame.
+
+        Heights are taken *within* the frame (relative to that frame's lower
+        foot), not against a global threshold: the root's vertical offset moves
+        with the broadcast camera, so an absolute cut-off marks every frame as
+        "in contact" or none of them - the no-slide term was silently inactive,
+        which is exactly why the character skated across the pitch. The lower
+        foot of a frame is the one bearing weight; a foot more than 5 cm above it
+        is treated as airborne.
+        """
         Q, Hh = rig.fk_batch(feat[:, 2:])
         sole = sole_batch(rig, Q, Hh, soles)
-        wz = sole[:, :, 2] + feat[:, 1][:, None]
+        wz = sole[:, :, 2]
         fz = np.stack([wz[:, 0:3].min(axis=1), wz[:, 3:6].min(axis=1)], axis=1)
-        thr = np.percentile(fz, 12, axis=0) + 0.045
-        cw = np.clip((thr[None, :] - fz) / 0.045, 0.0, 1.0)
+        rel = fz - fz.min(axis=1, keepdims=True)
+        cw = np.clip((0.05 - rel) / 0.05, 0.0, 1.0)
         return cw
 
     # ---------------- stage 1: independent per-frame fits (warm start) ----------
@@ -554,7 +632,7 @@ def main():
         for b0 in range(0, n, args.block):
             b1 = min(n, b0 + args.block)
             nt = b1 - b0
-            prev_last = feat[b0 - 1][2:] if b0 > 0 else None
+            prev_last = feat[b0 - 1] if b0 > 0 else None
             prev_k = k_all[b0 - 1] if b0 > 0 else None
             x = solve_block(feat[b0:b1], prev_last, k_all[b0:b1], cw[b0:b1], 22,
                             t0=b0, prev_k=prev_k)

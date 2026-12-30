@@ -1,5 +1,29 @@
 # Neymar stepovers → 3D rigged human (motion capture & retargeting)
 
+**Revision 5 — the foot contact term was dead.** Revision 4 improved the legs, but the figure
+still *skated*: the planted foot travelled forward with the body instead of sticking to the pitch.
+Three defects, all in the solver's bookkeeping rather than in the pose model:
+
+* **The no-slide term never ran.** Contact weights were computed from the soles' *absolute* height
+  with a global threshold, but the root's vertical offset moves with the broadcast camera, so the
+  threshold sat below every frame and every weight came out zero. A foot now counts as planted if
+  it is within 5 cm of that frame's *other* foot - i.e. the lower foot of the pair carries the
+  weight. With the term alive the stance foot stays put and the body travels over it.
+* **The root translation had no temporal continuity at all** - it was excluded from the continuity
+  block, so it was free to jump every frame to please the ankle landmarks. That is now penalised.
+* **The scale is measured, not guessed.** With one pinned scale the fit had to bend the knees (and
+  finally stand him on one toe) to explain a leg that looked short because he had run away from the
+  lens; with a free scale it simply crouched. It is now measured every frame from the image - the
+  hip-to-ankle pixel distance of the more extended leg, which during stance is a near-straight
+  0.75 m - smoothed and used as an anchor (median 350 px/m over the clip, 330-430 band).
+* MediaPipe's ankle and wrist landmarks jitter by 10-20 px frame to frame even on a planted foot, so
+  the 2D targets are smoothed with a 5-frame Savitzky-Golay before the solve instead of being
+  followed to the pixel.
+* Two priors stop the remaining single-camera degeneracies: the elbow is pulled toward a runner's
+  ~72 deg carriage (an orthographic camera cannot tell a bent elbow from a straight arm aimed at the
+  lens) and the ankle toward flat (one foot had been pegged at the "toes down" limit for the whole
+  clip).
+
 **Revision 4 — the running legs.** Revision 3 fixed the mirrored fit, but the parts where he
 runs still read badly: the right leg looked stiff and splayed, and from any side view the body was
 sitting back on its heels with both legs stretched out in front of it (invisible from the broadcast
@@ -80,13 +104,13 @@ Sanity metrics of the delivered solve:
 | Check | Value |
 |---|---|
 | bone stretch (max, all bones, all frames) | **0.00000 m** |
-| deformed-mesh lowest vertex per frame | **−0.018 … +0.021 m** (never floats, never sinks) |
-| pelvis height above the pitch | 0.64 – 0.89 m |
-| knee flexion | −1° … 105° left / 75° right (median 43° / 33°) |
+| deformed-mesh lowest vertex per frame | **−0.019 … +0.019 m** (never floats, never sinks) |
+| pelvis height above the pitch | 0.67 – 0.91 m |
+| knee flexion | 0° … 103° (median 42°) |
 | left/right knee correlation during the gait | r = 0.58 at a 6-frame lag (alternating stride) |
-| per-frame pixels-per-metre scale | 339 – 405 (max step 12 px/m between frames) |
-| thigh abduction / axial twist | ≤ 31° / ≤ 27° (was pegged at 40°) |
-| 2D reprojection error of the fitted skeleton | median 26 px, p90 62 px on a 1080p frame (player ≈ 628 px tall) |
+| pixels-per-metre scale | measured per frame from the image (median 350) |
+| foot contact | 81 of 116 frames on the left foot, 39 on the right (no double support on most frames) |
+| 2D reprojection error of the fitted skeleton | median 27 px, p90 69 px on a 1080p frame (player ≈ 628 px tall) |
 
 The reprojection error is deliberately allowed to be a few percent of body height: the depth
 evidence (GHUM directions, joint limits, contacts) is what makes the *motion* read correctly, and
@@ -158,7 +182,9 @@ python work/make_previews.py && python work/make_sheets.py
 A single broadcast camera is still ill-posed in depth, so the pose leans on GHUM's estimated 3D
 directions (for the trunk and arms) and on the foot-contact, knee-angle and foot-depth terms (for the
 legs). What is left is honest monocular ambiguity rather than a broken rig: the arms (wrist
-landmarks are the noisiest part of the track) are the least certain, the head tips back a little on
+landmarks are the noisiest part of the track) are the least certain, the ball-side shuffles still
+allow the planted foot a few centimetres of slide per frame because MediaPipe's ankles move by that
+much between frames, the head tips back a little on
 the frames where his face is fully hidden, and fine depth details (how far a knee drives past the
 body) are approximate. For production-grade world-grounded motion, replace steps 1–3 with
 GVHMR (SMPL-X in a world frame) and keep `bake_pose.py`:
