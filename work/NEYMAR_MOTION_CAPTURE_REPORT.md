@@ -1,5 +1,39 @@
 # Neymar stepovers → 3D rigged human (motion capture & retargeting)
 
+**Revision 9 — no more estimation: kit, boots, proportions, keyed motion.** The capture route is
+kept below for the record, but the deliverable no longer runs through it. Two new scripts:
+
+*`work/build_kit.py` -- the kit is cut out of the body surface.* Each garment is a copy of the body
+faces in a region, pushed off the skin along its own normals, solidified, and it inherits the body's
+vertex groups, so it deforms with every joint instead of intersecting the shoulder or knee.
+Jersey: height band 0.935-1.385 m, short sleeves cut square to the upper arm at 11.5 cm, collar by a
+neck-radius exclusion. Shorts to mid-thigh, socks to the knee with a white cuff, boots below the
+ankle. Hems and cuffs are trimmed with real bisect planes, because a weight-based boundary is a
+zig-zag of triangles that reads as a scalloped edge however much you smooth it. Build is also
+corrected to 1.75 m and 6% slimmer in X/Y: the asset is a generic 1.705 m male and Neymar is a lean
+1.75.
+
+*`work/key_neymar.py` -- the move is keyed, not fitted.* Six touches at 15 frames each (2 per second,
+his cadence), each swing foot starting outside the ball, lifting its knee over it (86 deg thigh,
+104 deg knee) and landing inside, thigh abduction 18 -> -8 deg, pelvis yaw 11 deg with the feet and
+the chest counter-rotating 9, neck flexed so his eyes are on the ball, arms hanging with 20 deg
+elbows so the hands stay at the hips. Knee flexion peaks at 131 deg. Two rig-specific traps that had
+bitten every previous round are handled explicitly in the code with comments: positive `neck.flexn`
+tips the head *back* on this rig, and elbow flexion *lifts the hand* to chest height, so a "bent"
+elbow has to be a small one.
+
+The feet are planted by measurement, not by eye: after keying, the pose goes through the rig's FK,
+the lowest sole is found per frame, and the root is dropped by exactly that, so the bob comes from
+the knees. (Doing it the other way -- a sine on the root -- floats him above the pitch, because the
+rig has no IK.)
+
+Deliverables: `neymar_keyed_broadcast.mp4`, `neymar_keyed_front.mp4`, `neymar_keyed_views.mp4`
+(side by side), `neymar_keyed_sheet.jpg`, `neymar_keyed_kit.blend` (rigged, dressed, 90-frame action).
+
+*Known defects:* the jersey's shoulder and sleeve boundaries still show ragged edges where the shell
+crosses the bone-weight boundaries, and the collar reads a little low from behind; the face is the
+generic asset's. Both are geometry-polish work, not motion work.
+
 **Revision 8 — it was never Neymar.** The rig was being fitted to a body that changed person
 mid-shot. `mp.solutions.pose` is a *one-person* detector: on every frame it returns whichever person
 its detector scores highest. In this clip Neymar is surrounded by a red-shirted defender, Davies

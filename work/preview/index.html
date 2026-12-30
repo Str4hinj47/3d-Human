@@ -54,7 +54,7 @@
 <header>
   <div>
     <h1>Neymar Stepovers → 3D Rigged Human</h1>
-    <div class="sub">Revision 7 · motion smoothed so the root stops twitching · two versions: the fitted capture and a clean procedural stepover · tracked ball on a mown pitch · fixed bone lengths &amp; joint limits · 55-bone naked rig</div>
+    <div class="sub">Revision 9 · kit, boots, keyed motion ·  Revision 7 · motion smoothed so the root stops twitching · two versions: the fitted capture and a clean procedural stepover · tracked ball on a mown pitch · fixed bone lengths &amp; joint limits · 55-bone naked rig</div>
   </div>
   <div class="badges">
     <span class="badge">116 frames @ 30 fps</span>
@@ -67,6 +67,18 @@
 </header>
 
 <main>
+<section>
+  <h2 style="margin:0 0 6px">Revision 9 — kit, boots, keyed motion</h2>
+  <div class="sub" style="margin:0 0 14px">The move is keyed at Neymar's cadence rather than estimated from pixels: six touches, each foot starting outside the ball, its knee lifting over it and landing inside. Garments are cut from the body surface and skinned to the same rig, so the kit deforms with the joints. Build corrected to 1.75 m and slimmer.</div>
+  <video src="outputs/neymar_keyed_views.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#0b0f14"></video>
+  <div style="display:flex;gap:14px;margin-top:14px;flex-wrap:wrap">
+    <div style="flex:1;min-width:280px"><div class="sub" style="margin:0 0 6px">Broadcast (behind)</div>
+      <video src="outputs/neymar_keyed_broadcast.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:10px;background:#0b0f14"></video></div>
+    <div style="flex:1;min-width:280px"><div class="sub" style="margin:0 0 6px">Front</div>
+      <video src="outputs/neymar_keyed_front.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:10px;background:#0b0f14"></video></div>
+  </div>
+</section>
+
 <section>
   <h2 style="margin:0 0 6px">Two versions — which one do you want?</h2>
   <div class="sub" style="margin:0 0 14px">Left is the <strong>fitted capture</strong>: every pose comes from the broadcast pixels, so it follows Neymar's actual timing, but a 640-px-tall track cannot resolve limb depth and the fit keeps landing on poses a footballer never adopts. Right is a <strong>procedural stepover</strong>, hand-authored as joint angles: a repeatable two-step cycle over a stationary ball, feet that actually lift, hands at the hips. It is not his exact motion — it is a clean read of the move.</div>
