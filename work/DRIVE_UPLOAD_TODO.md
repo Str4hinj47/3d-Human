@@ -31,3 +31,19 @@ Upload with `google_drive.update_file` (file_id + file_path, `upload_type: resum
 
 Upload one or two files per reply and pause ~20 s between them; the transfer cap is per reply.
 The zip is 100,025,068 bytes (just under the 100 MiB transfer cap).
+
+## Revision 7 upload (done)
+
+Updated in place: `neymar_stepovers_comparison.mp4`, `neymar_stepovers_broadcast.mp4`,
+`neymar_stepovers.glb`, `neymar_stepovers.blend`, `comparison_sheet.jpg`,
+`NEYMAR_MOTION_CAPTURE_REPORT.md`.
+
+New files:
+
+| file | file_id |
+|---|---|
+| neymar_stepovers_vs_procedural.mp4 | 1Hom-VHq9oI1go3MgwJpbDDtki-NP9Zb4 |
+| neymar_stepovers_procedural.mp4 | 1Rk_AJZcwhIN7tsEMFxpmCBhO3A4z3sWZ |
+| procedural_sheet.jpg | 1P_JJLSlcw8VhQaYEgxy_g6sUEEXgycEz |
+| neymar_procedural.glb | 1JSndpGIBJsNE99YBGzg4eYCynrdzyrtx |
+| neymar_procedural.blend | 1OI1A1pKO_lTVmIf38R08WNeJxfOrT6Wa |
