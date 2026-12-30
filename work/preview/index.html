@@ -54,7 +54,7 @@
 <header>
   <div>
     <h1>Neymar Stepovers → 3D Rigged Human</h1>
-    <div class="sub">Revision 3 · corrected screen mapping (the earlier fit was mirrored) + GHUM depth directions · fixed bone lengths &amp; joint limits · 55-bone naked rig · Blender Vision full frame × angle audit</div>
+    <div class="sub">Revision 4 · mirrored fit corrected · per-frame scale + foot-depth prior so the running legs alternate instead of sitting back · fixed bone lengths &amp; joint limits · 55-bone naked rig · Blender Vision full frame × angle audit</div>
   </div>
   <div class="badges">
     <span class="badge">116 frames @ 30 fps</span>
@@ -69,7 +69,7 @@
 <main>
 <section>
   <h2>Side-by-side: original Neymar clip vs. 3D rig retarget</h2>
-  <div class="sub" style="margin:-4px 0 12px">Solved against the 2D landmarks plus MediaPipe's GHUM <em>directions</em> (never its joint positions, so the body cannot be stretched). Zero bone stretch; lowest mesh vertex within ±2 cm of the pitch on every frame; the first two revisions were secretly fitting a mirror image, which is what looked crooked.</div>
+  <div class="sub" style="margin:-4px 0 12px">Solved against the 2D landmarks plus MediaPipe's GHUM <em>directions</em> (never its joint positions, so the body cannot be stretched). Zero bone stretch; lowest mesh vertex within ±2 cm of the pitch on every frame; the pixels-per-metre scale is free per frame, because the player runs towards and away from the lens.</div>
   <div class="grid2">
     <div>
       <video id="compare" src="outputs/neymar_stepovers_comparison.mp4" controls playsinline preload="metadata"></video>

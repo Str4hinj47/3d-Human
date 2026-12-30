@@ -55,6 +55,10 @@ TARGET_PRIORS = [
     ('upper_arm', 'flexn', 0.10, 0.40),
     ('forearm', 'flexn', 0.70, 0.60),
     ('thigh', 'abd', 0.05, 0.9),
+    # a thigh's axial twist is almost invisible to one camera - it only spins the
+    # knee - so it is not worth solving for and it is the first channel the
+    # optimizer abuses (it was pegged at the +-40 deg limit for most of the clip).
+    ('thigh', 'twist', 0.00, 1.60),
     ('neck', 'flexn', -0.10, 2.20),
     # a mild preference for extended legs: a monocular fit can explain a
     # foreshortened leg either by real knee flexion or by a deep crouch, and
@@ -97,14 +101,36 @@ GHUM_ANGLE_TARGETS = [('shin.L', 'flexp', (23, 25, 27), 1.30),
 # space) roughly right even when the player is only a few hundred pixels tall.
 # Comparing directions - not positions - means the rig's own bone lengths still
 # rule, so the body can never be stretched to match a noisy GHUM joint.
+# The LEGS are deliberately left out. For a distant, back-facing running figure
+# GHUM's world model cannot tell fore/aft swing from a sideways one, and its
+# thigh direction flips between roughly +-0.6 laterally from frame to frame. At a
+# weight this high that noise wins over the image, and the solver satisfies it by
+# twisting the thigh to its limit - which swings the whole lower leg out sideways
+# (the right foot ended up 0.6 m off the midline). Leg depth is handled instead by
+# the knee-angle targets, the foot-contact term and the thigh priors/bounds.
 DIR_WEIGHT = {'chest': 1.20, 'neck': 1.30,
-              'thigh.L': 2.50, 'thigh.R': 2.50, 'shin.L': 2.50, 'shin.R': 2.50,
+              # legs get less than half the trunk/arm weight: GHUM's thigh
+              # direction is worth having as a depth hint, but at full strength
+              # its frame-to-frame lateral flip-flop (~+-0.6) beats the image and
+              # the solver satisfies it by twisting the thigh to its limit, which
+              # swings the whole lower leg out sideways.
+              'thigh.L': 0.90, 'thigh.R': 0.90, 'shin.L': 0.90, 'shin.R': 0.90,
               'upper_arm.L': 2.00, 'upper_arm.R': 2.00,
               'forearm.L': 2.00, 'forearm.R': 2.00}
+# ...but for the LEGS only the depth (y) and vertical (z) components of that
+# direction are used. GHUM's fore/aft swing is what the 2D fit cannot see, and it
+# is worth having; its *lateral* estimate is the one that flip-flops by +-0.6 from
+# frame to frame on a distant back view, and chasing it is what twisted the right
+# thigh to its limit and swung the foot 0.6 m off the midline. The lateral
+# direction is also directly visible in the image, so nothing is lost by dropping
+# it here.
+DIR_MASK_LEGS = np.array([0.0, 1.0, 1.0])
 K_PRIOR = 0.055         # log-scale prior width (weak absolute anchor)
 K_ANCHOR = 0.35         # weight of the absolute log-scale anchor row
 K_SMOOTH = 9.0          # weight of the frame-to-frame log-scale smoothness
-K0 = 418.0              # calibrated pixels per metre (player height in frame)
+K0 = 385.0              # calibrated pixels per metre (player height in frame)
+FOOT_Y_W = 8.0          # cost per metre of foot depth outside the body plane
+FOOT_Y_TOL = 0.25       # ...and how far outside that plane a foot may be
 
 
 def log(*a):
@@ -238,6 +264,9 @@ def main():
                     help='+1/-1: whether GHUM +z points away from / towards the camera')
     ap.add_argument('--dir-w', type=float, default=1.0,
                     help='global scale on the GHUM 3D direction targets (0 disables)')
+    ap.add_argument('--dirs-no-leg-lateral', action='store_true',
+                    help='ignore the lateral component of the GHUM leg directions '
+                         '(keeps their depth, drops the noise that splays the legs)')
     ap.add_argument('--yaw', type=float, default=180.0,
                     help='yaw applied to the rig before solving: the clip is shot '
                          'from behind the player, so the rig is turned to face away '
@@ -329,12 +358,14 @@ def main():
         tgtf_params.append((2 + a + k, tw))
     NGT = len(tgtf_params)
     ghum_t = ghum_angle_targets(args.pose, idxs)
-    dir_spec = []                       # (bone index, unit rest direction, weight)
+    dir_spec = []                       # (bone index, unit rest direction, weight, mask)
     for b, w in DIR_WEIGHT.items():
         bi = rig.index[b]
         u = rig.tail0[bi] - rig.head0[bi]
         u = u / np.linalg.norm(u)
-        dir_spec.append((bi, u, w * args.dir_w))
+        mask = (DIR_MASK_LEGS if args.dirs_no_leg_lateral else np.ones(3)) \
+            if b.split('.')[0] in ('thigh', 'shin') else np.ones(3)
+        dir_spec.append((bi, u, w * args.dir_w, mask))
     NDIR = len(dir_spec)
     dir_t = ghum_dir_targets(args.pose, idxs, args.dir_sign)
     # arm channels carry the noisiest landmarks (wrists/hands), so they get a
@@ -351,10 +382,10 @@ def main():
     hip_k = next(k for k, (mi, _, _, _) in enumerate(lm_spec) if mi == 23)
     hip_rest = rig.hip_mid0
 
-    K_LO, K_HI = np.log(385.0), np.log(458.0)
+    K_LO, K_HI = np.log(330.0), np.log(430.0)
     if args.fix_scale:
         K_LO, K_HI = np.log(float(args.scale)) - 1e-6, np.log(float(args.scale)) + 1e-6
-    PER = 2 * M + NP + NP + 1 + NP + 4 + 4 + NTGT + NGT + 3 * NDIR
+    PER = 2 * M + NP + NP + 1 + NP + 4 + 4 + 2 + NTGT + NGT + 3 * NDIR
     NROWS = n * (PER + 1) + 1
 
     def make_fun(nt, prev_last, cw, tgt_b, wts_b, gt_b, dt_b, prev_k=None, t0=0):
@@ -406,6 +437,16 @@ def main():
                 if prev_last is not None:
                     pass
             r += 4
+            # foot depth: the root carries no y (depth) translation, so it is the
+            # feet that have to stay in the body's vertical plane. A single camera
+            # cannot see this at all - sliding both feet forward and dropping the
+            # pelvis costs almost nothing in reprojection - and left free the
+            # solver "sits down" during the run: the front view still reads as a
+            # run, while every side view shows him leaning back on his heels with
+            # his legs stretched out in front of him.
+            ay = Hh[:, [rig.index['foot.L'], rig.index['foot.R']], 1]
+            out[:, r:r + 2] = FOOT_Y_W * np.maximum(np.abs(ay) - FOOT_Y_TOL, 0.0)
+            r += 2
             for jj, (pi, tv, tw) in enumerate(tgt_params):
                 out[:, r + jj] = tw * (pose[:, pi - 2] - tv)
             r += NTGT
@@ -414,12 +455,12 @@ def main():
                 out[:, r + jj] = tw * (pose[:, pi - 2] - gt_b[:, jj])
             r += NGT
             # 3D bone directions (this is what disambiguates depth)
-            for jj, (bi, u, w) in enumerate(dir_spec):
+            for jj, (bi, u, w, mask) in enumerate(dir_spec):
                 if w <= 0.0:
                     out[:, r:r + 3] = 0.0
                 else:
                     d = Q[:, bi] @ u
-                    out[:, r:r + 3] = w * (d - dt_b[:, jj])
+                    out[:, r:r + 3] = (w * mask) * (d - dt_b[:, jj])
                 r += 3
             # scale rows: a weak anchor keeps the absolute scale honest, a stiff
             # smoothness term lets each frame adapt to the player's own distance
@@ -445,6 +486,7 @@ def main():
             kcols = list(range(nt * NF, ncol))
             blocks = [(2 * M, cur + kcols), (NP, cur), (NP, cur), (1, cur),
                       (NP, cur + prev), (4, cur), (4, cur + prev + kcols),
+                      (2, cur),
                       (NTGT, cur), (NGT, cur), (3 * NDIR, cur), (1, kcols)]
             for cnt, cols in blocks:
                 for i in range(cnt):

@@ -1,14 +1,27 @@
 # Neymar stepovers → 3D rigged human (motion capture & retargeting)
 
-**Revision 3 — the mirrored fit.** Two earlier revisions of this job produced a body that
-looked *crooked*: crouched, twisted, arms crossing, legs splayed. The rig and the bake were both
-fine. The bug was in the fit's screen mapping: image-right was mapped to −X, so every solve was
-the **mirror image** of the real motion. A mirror fits a single view almost perfectly (under an
-orthographic camera depth is invisible), which is why the 2D residual looked good while the
-rendered 3D was nonsense — the body had to cross itself to satisfy the landmarks, and no amount of
-prior tuning could fix that. With the mapping corrected (+X to image-right, rig yawed 180° because
-the shot is from behind) and with MediaPipe's GHUM *directions* used as depth evidence, the same
-player now reads as a runner from every angle.
+**Revision 4 — the running legs.** Revision 3 fixed the mirrored fit, but the parts where he
+runs still read badly: the right leg looked stiff and splayed, and from any side view the body was
+sitting back on its heels with both legs stretched out in front of it (invisible from the broadcast
+angle, obvious from everywhere else). Four separate causes, all of them leg-specific:
+
+* **the pixels-per-metre scale was pinned to one value**, but the player runs towards and away from
+  the lens, so his apparent height changes by ~20% over the clip. With one scale the only way to
+  explain a short leg in the image is to bend the knee, so both knees were permanently bent
+  (median 41°) *and* the pelvis had to drop to stay consistent. The scale is now one free, smoothly
+  varying number per frame (339–405 px/m over the clip);
+* **GHUM's thigh/shin *directions* were being trusted at full weight.** Their fore/aft component is
+  genuinely useful (the 2D fit is blind to depth) but their *lateral* component flip-flops by ±0.6
+  from frame to frame on a distant back view — and at that weight the noise beat the image: the
+  solver satisfied it by twisting the thigh to its limit, which swung the whole lower leg out
+  sideways. The right foot ended up 0.6 m off the midline. Legs now get less than half the weight of
+  the trunk and arms, the thigh's axial twist (invisible to one camera, only spins the knee) is
+  bounded to ±25° and priors toward zero;
+* **nothing kept the feet in the body's plane.** The root carries no depth translation, so sliding
+  both feet forward while lowering the pelvis costs almost nothing in reprojection — that was the
+  "sitting" pose. Each foot now pays a penalty for depth outside a 0.25 m band;
+* the tucked-leg stance survived because the knee-angle targets are the only signal that says
+  "bent knee" rather than "leg pointing at the camera", and they were being overridden.
 
 ## 1. Best open-source video → 3D skeleton movement tracking
 
@@ -67,12 +80,13 @@ Sanity metrics of the delivered solve:
 | Check | Value |
 |---|---|
 | bone stretch (max, all bones, all frames) | **0.00000 m** |
-| deformed-mesh lowest vertex per frame | **−0.016 … +0.022 m** (never floats, never sinks) |
-| pelvis height above the pitch | 0.66 – 0.89 m |
-| lowest sole height per frame | 0.00 – 0.04 m |
-| knee flexion | 2° … 85° (median 41°) |
-| 2D reprojection error of the fitted skeleton | median 28 px, p90 71 px on a 1080p frame (player ≈ 628 px tall) |
-| joint-angle jitter (2nd difference, 95th pct) | 6° at 30 fps |
+| deformed-mesh lowest vertex per frame | **−0.018 … +0.021 m** (never floats, never sinks) |
+| pelvis height above the pitch | 0.64 – 0.89 m |
+| knee flexion | −1° … 105° left / 75° right (median 43° / 33°) |
+| left/right knee correlation during the gait | r = 0.58 at a 6-frame lag (alternating stride) |
+| per-frame pixels-per-metre scale | 339 – 405 (max step 12 px/m between frames) |
+| thigh abduction / axial twist | ≤ 31° / ≤ 27° (was pegged at 40°) |
+| 2D reprojection error of the fitted skeleton | median 26 px, p90 62 px on a 1080p frame (player ≈ 628 px tall) |
 
 The reprojection error is deliberately allowed to be a few percent of body height: the depth
 evidence (GHUM directions, joint limits, contacts) is what makes the *motion* read correctly, and
@@ -116,7 +130,7 @@ Full reproducible chain:
 python work/extract_pose.py  --video "work/assets/Neymar Step Overs vs Bayern - NoxFut (1080p_ h264_ mute).mp4" --out work/outputs
 python work/dump_rig.py     work/assets/human_male_rigged.glb work/outputs/rig_rest.json
 python work/stabilize_video.py
-python work/solve_pose.py   --block 26 --fix-scale --scale 396 --dir-w 8 --dir-sign -1
+python work/solve_pose.py   --block 26 --dir-w 8 --dir-sign -1
 python work/bake_pose.py
 python work/animation_vision.py work/outputs/neymar_stepovers.blend --clip Neymar_Stepovers \
        --frames all --orbit 8 --elevations 15 --scene-fps 30 --ground 0 --size 320 --samples 6 \
@@ -142,7 +156,8 @@ python work/make_previews.py && python work/make_sheets.py
 ## 5. Remaining limits / upgrade path
 
 A single broadcast camera is still ill-posed in depth, so the pose leans on GHUM's estimated 3D
-directions. What is left is honest monocular ambiguity rather than a broken rig: the arms (wrist
+directions (for the trunk and arms) and on the foot-contact, knee-angle and foot-depth terms (for the
+legs). What is left is honest monocular ambiguity rather than a broken rig: the arms (wrist
 landmarks are the noisiest part of the track) are the least certain, the head tips back a little on
 the frames where his face is fully hidden, and fine depth details (how far a knee drives past the
 body) are approximate. For production-grade world-grounded motion, replace steps 1–3 with

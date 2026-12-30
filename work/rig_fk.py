@@ -42,7 +42,7 @@ SPEC = {
     'upper_arm': [('flexn', -100, 170), ('abd', -18, 105), ('twist', -80, 80)],
     'forearm':   [('flexn', 0, 145)],
     'hand':      [('flex', -55, 55), ('twist', -35, 35)],
-    'thigh':     [('flexn', -32, 128), ('abd', -20, 46), ('twist', -40, 40)],
+    'thigh':     [('flexn', -32, 128), ('abd', -12, 30), ('twist', -25, 25)],
     'shin':      [('flexp', 0, 152)],
     'foot':      [('flexn', -50, 58), ('lateral', -30, 30)],
     'toe':       [('flexp', 0, 58)],
