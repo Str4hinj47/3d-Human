@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neymar Stepovers → 3D Rig · Live Preview</title>
+<style>
+  :root { --bg:#0e1319; --panel:#161e27; --panel2:#1c2632; --line:#2a3747; --text:#e9f0f7; --muted:#91a3b8; --accent:#5ee0b0; --accent2:#7cb3ff; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif }
+  a { color:var(--accent2); text-decoration:none }
+  a:hover { text-decoration:underline }
+  header { padding:22px 28px; border-bottom:1px solid var(--line); background:linear-gradient(120deg,#14202c,#0e1319); display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between }
+  h1 { margin:0; font-size:22px; letter-spacing:.2px }
+  h2 { font-size:17px; margin:0 0 12px; color:var(--text) }
+  .sub { color:var(--muted); font-size:13px; margin-top:3px }
+  .badges { display:flex; gap:8px; flex-wrap:wrap }
+  .badge { background:#20303f; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; color:var(--accent) }
+  main { max-width:1400px; margin:0 auto; padding:24px 28px 60px }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:22px }
+  .grid2 { display:grid; grid-template-columns:1.5fr 1fr; gap:20px }
+  @media (max-width:980px) { .grid2 { grid-template-columns:1fr } }
+  video { width:100%; border-radius:10px; background:#000; display:block }
+  img { max-width:100%; border-radius:8px; display:block }
+  .viewer-wrap { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(260px,.6fr); gap:18px; align-items:start }
+  @media (max-width:980px) { .viewer-wrap { grid-template-columns:1fr } }
+  .stage { background:#090d12; border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center }
+  .stage img { margin:0 auto; width:100%; max-width:520px; image-rendering:auto }
+  .controls { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:16px }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px }
+  button { background:#243344; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; font:inherit; font-size:13px }
+  button:hover { border-color:var(--accent); color:var(--accent) }
+  button.active { background:#1d4038; border-color:var(--accent); color:var(--accent); font-weight:600 }
+  button.primary { background:var(--accent); color:#08120e; border-color:var(--accent); font-weight:700 }
+  button.primary:hover { filter:brightness(1.08); color:#08120e }
+  input[type=range] { width:100%; accent-color:var(--accent) }
+  .readout { font-variant-numeric:tabular-nums; color:var(--accent); font-size:13px; margin-top:6px }
+  .angles { display:grid; grid-template-columns:repeat(4,1fr); gap:6px }
+  .angles button { padding:7px 4px; font-size:12px }
+  .thumbs { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-top:14px }
+  .thumbs img { width:100%; aspect-ratio:1; object-fit:contain; background:#0b1016; border:1px solid var(--line); border-radius:6px; cursor:pointer }
+  .thumbs img.active { border:2px solid var(--accent) }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px }
+  .card { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px }
+  .card a { display:block; color:var(--muted); font-size:13px; margin-top:8px }
+  .downloads { display:flex; flex-wrap:wrap; gap:10px }
+  .downloads a { background:#223242; border:1px solid var(--line); border-radius:8px; padding:9px 14px; font-size:13px }
+  .downloads a:hover { border-color:var(--accent); text-decoration:none }
+  .note { color:var(--muted); font-size:13px; margin-top:10px }
+  code { background:#0c1218; padding:2px 6px; border-radius:5px; color:var(--accent) }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Neymar Stepovers → 3D Rigged Human</h1>
+    <div class="sub">Revision 3 · corrected screen mapping (the earlier fit was mirrored) + GHUM depth directions · fixed bone lengths &amp; joint limits · 55-bone naked rig · Blender Vision full frame × angle audit</div>
+  </div>
+  <div class="badges">
+    <span class="badge">116 frames @ 30 fps</span>
+    <span class="badge">928 renders (116 × 8)</span>
+    <span class="badge">26-angle keyframe sweep</span>
+    <span class="badge">max bone stretch 0.000 mm</span>
+    <span class="badge">feet grounded ±2 cm</span>
+    <a class="badge" href="https://drive.google.com/drive/folders/1tdINvBp4H9kpfg1ZLBjEtbGd68aEP8h6" target="_blank">Google Drive folder ↗</a>
+  </div>
+</header>
+
+<main>
+<section>
+  <h2>Side-by-side: original Neymar clip vs. 3D rig retarget</h2>
+  <div class="sub" style="margin:-4px 0 12px">Solved against the 2D landmarks plus MediaPipe's GHUM <em>directions</em> (never its joint positions, so the body cannot be stretched). Zero bone stretch; lowest mesh vertex within ±2 cm of the pitch on every frame; the first two revisions were secretly fitting a mirror image, which is what looked crooked.</div>
+  <div class="grid2">
+    <div>
+      <video id="compare" src="outputs/neymar_stepovers_comparison.mp4" controls playsinline preload="metadata"></video>
+      <div class="note">Left: cropped original broadcast clip (Neymar #10). Right: baked motion on your naked 55-bone rig from the matching camera angle. Re-solved from the 2D landmarks with the rig's own bone lengths and human joint limits, so the body keeps its shape.</div>
+    </div>
+    <div>
+      <video src="outputs/neymar_stepovers_broadcast.mp4" controls playsinline preload="metadata"></video>
+      <div class="note">3D rig only · broadcast camera direction (az 0°). <a href="outputs/comparison_sheet.jpg" target="_blank">Open full comparison sheet ↗</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Interactive Frame × Angle Explorer</h2>
+  <div class="sub" style="margin-bottom:14px">Scrub all 116 frames of the Blender Vision capture from any of 8 azimuths (45° steps, 15° elevation). Use Play for motion, or Turntable to orbit angles as it plays.</div>
+  <div class="viewer-wrap">
+    <div>
+      <div class="stage"><img id="hero" alt="Animation frame"></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+    <div class="controls">
+      <div class="row">
+        <button id="play" class="primary">▶ Play</button>
+        <button id="orbit">⟳ Turntable</button>
+        <button id="prev">◀ Frame</button>
+        <button id="next">Frame ▶</button>
+      </div>
+      <label for="frameSlider" style="font-size:13px;color:var(--muted)">Frame</label>
+      <input type="range" id="frameSlider" min="1" max="116" value="1">
+      <div class="readout" id="readout">Frame 1 / 116 · t = 0.00 s · az 0°</div>
+      <div style="margin:16px 0 8px;font-size:13px;color:var(--muted)">Camera azimuth (elevation 15°)</div>
+      <div class="angles" id="angles"></div>
+      <div class="note" style="margin-top:16px">Screen-space constant-scale follow camera from the upgraded <code>animation_vision.py</code>. Arrow keys step frames.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Full-capture sheets</h2>
+  <div class="gallery">
+    <div class="card">
+      <a href="outputs/full_360_contact_sheet.jpg" target="_blank"><img src="outputs/full_360_contact_sheet.jpg" alt="Full 360 contact sheet"></a>
+      <a href="outputs/full_360_contact_sheet.jpg" target="_blank">Master 24-frame × 8-angle summary ↗</a>
+    </div>
+    <div class="card">
+      <a href="outputs/sample_26_angles_frame48.jpg" target="_blank"><img src="outputs/sample_26_angles_frame48.jpg" alt="26 angles"></a>
+      <a href="outputs/sample_26_angles_frame48.jpg" target="_blank">Exhaustive 26-angle sweep at frame 48 ↗</a>
+    </div>
+    <div class="card">
+      <a href="outputs/comparison_sheet.jpg" target="_blank"><img src="outputs/comparison_sheet.jpg" alt="Comparison sheet"></a>
+      <a href="outputs/comparison_sheet.jpg" target="_blank">Original vs. retarget timing sheet ↗</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Downloads &amp; tool</h2>
+  <div class="downloads">
+    <a href="outputs/neymar_stepovers.blend" download>.blend (baked Action)</a>
+    <a href="outputs/neymar_stepovers.glb" download>.glb (animated)</a>
+    <a href="outputs/neymar_stepovers_comparison.mp4" download>Comparison MP4</a>
+    <a href="outputs/neymar_stepovers_broadcast.mp4" download>3D-only MP4</a>
+    <a href="outputs/animation_report.json" target="_blank">animation_report.json</a>
+    <a href="outputs/frames_manifest.csv" target="_blank">frames_manifest.csv (928 rows)</a>
+    <a href="animation_vision.py" target="_blank">animation_vision.py (upgraded)</a>
+    <a href="ANIMATION_GUIDE.md" target="_blank">ANIMATION_GUIDE.md</a>
+    <a href="NEYMAR_MOTION_CAPTURE_REPORT.md" target="_blank">Full technical report</a>
+  </div>
+  <div class="note">Method: MediaPipe BlazePose GHUM-3D (Apache-2.0, offline CPU) → foot-contact-anchored root + analytic 2-bone IK → 55-bone rig → Blender Vision full 360° audit. For GPU-grade world-grounded motion, see the GVHMR upgrade path in the report.</div>
+</section>
+</main>
+
+<script>
+const angles = [
+  {name:'az000p0_el15p0', label:'0° (broadcast)'},
+  {name:'az045p0_el15p0', label:'45°'},
+  {name:'az090p0_el15p0', label:'90°'},
+  {name:'az135p0_el15p0', label:'135°'},
+  {name:'az180p0_el15p0', label:'180°'},
+  {name:'az-135p0_el15p0', label:'-135°'},
+  {name:'az-90p0_el15p0', label:'-90°'},
+  {name:'az-45p0_el15p0', label:'-45°'}
+];
+const N = 116;
+let frame = 1, ai = 0, playing = false, turntable = false, timer = null;
+const hero = document.getElementById('hero');
+const slider = document.getElementById('frameSlider');
+const readout = document.getElementById('readout');
+const playBtn = document.getElementById('play');
+const orbitBtn = document.getElementById('orbit');
+const anglesEl = document.getElementById('angles');
+const thumbsEl = document.getElementById('thumbs');
+const pad = n => String(n).padStart(4,'0');
+const url = (f,a) => `outputs/neymar_full_360_blend/f${pad(f)}.000_${angles[a].name}.png`;
+
+angles.forEach((a,i) => {
+  const b = document.createElement('button');
+  b.textContent = a.label; b.onclick = () => { ai = i; render(); };
+  anglesEl.appendChild(b);
+  const im = document.createElement('img');
+  im.alt = a.label; im.onclick = () => { ai = i; render(); };
+  im.dataset.i = i;
+  thumbsEl.appendChild(im);
+});
+
+function render() {
+  hero.src = url(frame, ai);
+  slider.value = frame;
+  readout.textContent = `Frame ${frame} / ${N} · t = ${((frame-1)/30).toFixed(2)} s · ${angles[ai].label}`;
+  [...anglesEl.children].forEach((b,i) => b.classList.toggle('active', i === ai));
+  [...thumbsEl.children].forEach((im,i) => {
+    im.src = url(frame, i);
+    im.classList.toggle('active', i === ai);
+  });
+}
+function step() {
+  frame = frame >= N ? 1 : frame + 1;
+  if (turntable) ai = (ai + 1) % angles.length;
+  render();
+}
+function togglePlay() {
+  playing = !playing;
+  playBtn.textContent = playing ? '❚❚ Pause' : '▶ Play';
+  if (playing) timer = setInterval(step, 1000/30);
+  else clearInterval(timer);
+}
+playBtn.onclick = togglePlay;
+orbitBtn.onclick = () => { turntable = !turntable; orbitBtn.classList.toggle('active', turntable); };
+document.getElementById('prev').onclick = () => { frame = Math.max(1, frame-1); render(); };
+document.getElementById('next').onclick = () => { frame = Math.min(N, frame+1); render(); };
+slider.oninput = e => { frame = +e.target.value; render(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { frame = Math.min(N, frame+1); render(); }
+  if (e.key === 'ArrowLeft') { frame = Math.max(1, frame-1); render(); }
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+render();
+</script>
+</body>
+</html>

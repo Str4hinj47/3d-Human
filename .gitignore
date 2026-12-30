@@ -1,0 +1,6 @@
+work/.venv/
+work/outputs/
+work/assets/
+__pycache__/
+*.pyc
+*.blend1
