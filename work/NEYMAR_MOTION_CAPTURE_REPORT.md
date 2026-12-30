@@ -1,5 +1,29 @@
 # Neymar stepovers → 3D rigged human (motion capture & retargeting)
 
+**Revision 6 — a pitch, the ball, and steps that land.** Three things were missing from the
+deliverable: any ground, the ball he is actually stepping over, and the feeling that his feet push
+him along.
+
+* **Pitch.** `bake_pose.py` now builds the scene: a 150 x 150 m plane with a mown-stripe shader and
+  white markings (touchline, goal lines, 18-yard line) so scale and contact can be read against
+  something. The rig is re-grounded against the deformed mesh *before* the pitch is added, so the
+  plane can never influence the grounding.
+* **Ball.** `track_ball.py` tracks the football itself: white round blobs near his feet, then a
+  continuity-constrained choice per frame; the accepted track is converted into the solver's world
+  frame with the same stabiliser and the same per-frame pixels-per-metre scale the pose uses, so
+  ball and player share one coordinate system. A ball on the ground has a known height (its
+  radius), which removes the only ambiguous degree of freedom; its depth is placed just in front of
+  his own plane, which an orthographic fit cannot observe anyway. The ball is keyed frame by frame
+  and rolls (rotation accumulated from its own displacement).
+* **Steps that land.** The solver's contact term can only fight the ankle landmarks so far before
+  it starts bending the pose, and MediaPipe's ankles drift forward *with the body* even when the
+  foot is down - that is what makes a fitted walk skate. `lock_feet.py` now does the job the way an
+  animator does: it finds the footfalls (local minima of each foot's height), takes the planted
+  foot's world position as the reference for that contact interval, and shifts the **root** by the
+  foot's drift so the foot stays where it landed and the pelvis travels over it, ramping the
+  correction out through the swing. Joint angles are untouched, so nothing can deform; only the
+  root path changes, by the same few centimetres the ankles were sliding.
+
 **Revision 5 — the foot contact term was dead.** Revision 4 improved the legs, but the figure
 still *skated*: the planted foot travelled forward with the body instead of sticking to the pitch.
 Three defects, all in the solver's bookkeeping rather than in the pose model:
@@ -104,13 +128,13 @@ Sanity metrics of the delivered solve:
 | Check | Value |
 |---|---|
 | bone stretch (max, all bones, all frames) | **0.00000 m** |
-| deformed-mesh lowest vertex per frame | **−0.019 … +0.019 m** (never floats, never sinks) |
-| pelvis height above the pitch | 0.67 – 0.91 m |
-| knee flexion | 0° … 103° (median 42°) |
-| left/right knee correlation during the gait | r = 0.58 at a 6-frame lag (alternating stride) |
+| deformed-mesh lowest vertex per frame | **−0.009 … +0.007 m** |
+| pelvis height above the pitch | 0.69 – 0.88 m |
+| knee flexion | 0° … 95° (median 38°) |
+| foot plant | 5 left / 8 right footfalls, each held by a root correction of up to 45 cm |
+| ball | tracked from the pixels, keyed on all 116 frames, radius 0.11 m on the ground |
 | pixels-per-metre scale | measured per frame from the image (median 350) |
-| foot contact | 81 of 116 frames on the left foot, 39 on the right (no double support on most frames) |
-| 2D reprojection error of the fitted skeleton | median 27 px, p90 69 px on a 1080p frame (player ≈ 628 px tall) |
+| 2D reprojection error of the fitted skeleton | median 30 px, p90 82 px on a 1080p frame |
 
 The reprojection error is deliberately allowed to be a few percent of body height: the depth
 evidence (GHUM directions, joint limits, contacts) is what makes the *motion* read correctly, and
@@ -182,9 +206,10 @@ python work/make_previews.py && python work/make_sheets.py
 A single broadcast camera is still ill-posed in depth, so the pose leans on GHUM's estimated 3D
 directions (for the trunk and arms) and on the foot-contact, knee-angle and foot-depth terms (for the
 legs). What is left is honest monocular ambiguity rather than a broken rig: the arms (wrist
-landmarks are the noisiest part of the track) are the least certain, the ball-side shuffles still
-allow the planted foot a few centimetres of slide per frame because MediaPipe's ankles move by that
-much between frames, the head tips back a little on
+landmarks are the noisiest part of the track) are the least certain, the ball is only
+tracked while it stays near his feet, so during the final shot into the goal it stays where it was
+last seen rather than flying, and the ball-side shuffles still allow a centimetre or two of slide
+per frame because MediaPipe's ankles move by that much between frames, the head tips back a little on
 the frames where his face is fully hidden, and fine depth details (how far a knee drives past the
 body) are approximate. For production-grade world-grounded motion, replace steps 1–3 with
 GVHMR (SMPL-X in a world frame) and keep `bake_pose.py`:

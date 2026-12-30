@@ -38,7 +38,8 @@ from rig_fk import (Rig, landmark_spec, PIDX, NPOSE, SPEC, LAYOUT, D2R,
                     fk_landmarks_batch, sole_batch, sole_spec)
 
 SIGMA_PX = 7.0          # landmark s.d. in pixels
-SIG_CONTACT = 3.0       # pixel s.d. for the planted-foot no-slide term
+SIG_CONTACT = 1.20      # pixel s.d. for the planted-foot no-slide term (tight: a
+                        # planted foot may not travel; the landmarks have to give)
 LIMIT_W = 26.0          # hardness of the joint-limit walls
 CONT_W = 3.2            # temporal continuity (per radian)
 ROOT_W = 7.5            # temporal continuity of the root translation (per metre)
@@ -593,7 +594,7 @@ def main():
         wz = sole[:, :, 2]
         fz = np.stack([wz[:, 0:3].min(axis=1), wz[:, 3:6].min(axis=1)], axis=1)
         rel = fz - fz.min(axis=1, keepdims=True)
-        cw = np.clip((0.05 - rel) / 0.05, 0.0, 1.0)
+        cw = np.clip((0.035 - rel) / 0.035, 0.0, 1.0)
         return cw
 
     # ---------------- stage 1: independent per-frame fits (warm start) ----------

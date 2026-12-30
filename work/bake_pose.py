@@ -35,6 +35,8 @@ def main():
     ap.add_argument('--out-glb', default='work/outputs/neymar_stepovers.glb')
     ap.add_argument('--fps', type=int, default=30)
     ap.add_argument('--yaw', type=float, default=180.0)
+    ap.add_argument('--ball', default='work/outputs/ball_path.json')
+    ap.add_argument('--no-pitch', action='store_true')
     args = ap.parse_args()
 
     sol = np.load(args.npz)
@@ -186,6 +188,87 @@ def main():
     for o in list(scene.objects):
         if o.name == 'Icosphere' and o.type == 'MESH' and len(o.data.vertices) < 100:
             bpy.data.objects.remove(o, do_unlink=True)
+
+    # ---------------------------------------------------------------- pitch
+    def mat_principled(name, rgb, rough=0.9, metal=0.0):
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = (*rgb, 1.0)
+        b.inputs['Roughness'].default_value = rough
+        b.inputs['Metallic'].default_value = metal
+        return m
+
+    if not args.no_pitch:
+        bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0, -0.002))
+        pitch = bpy.context.active_object
+        pitch.name = 'Pitch'
+        pitch.scale = (150.0, 150.0, 1.0)
+        grass = mat_principled('Grass', (0.055, 0.20, 0.045), 0.95)
+        # mown stripes, in shader space so they survive a tighter camera
+        nt = grass.node_tree
+        bsdf = nt.nodes['Principled BSDF']
+        wave = nt.nodes.new('ShaderNodeTexWave')
+        wave.inputs['Scale'].default_value = 0.30
+        wave.inputs['Distortion'].default_value = 0.0
+        wave.bands_direction = 'Y'
+        ramp = nt.nodes.new('ShaderNodeValToRGB')
+        ramp.color_ramp.elements[0].color = (0.045, 0.165, 0.038, 1.0)
+        ramp.color_ramp.elements[1].color = (0.070, 0.245, 0.055, 1.0)
+        nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac'])
+        nt.links.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
+        pitch.data.materials.append(grass)
+        # white markings: a touchline and a goal line, so scale and contact read
+        line_mat = mat_principled('PitchLine', (0.86, 0.87, 0.85), 0.85)
+        for i, (loc, scale) in enumerate((((0.0, 7.0, 0.0), (30.0, 0.06, 1.0)),
+                                          ((14.0, 0.0, 0.0), (0.06, 30.0, 1.0)),
+                                          ((-14.0, 0.0, 0.0), (0.06, 30.0, 1.0)),
+                                          ((0.0, -9.0, 0.0), (30.0, 0.06, 1.0)))):
+            bpy.ops.mesh.primitive_plane_add(size=1.0, location=loc)
+            ln = bpy.context.active_object
+            ln.name = 'PitchLine%d' % i
+            ln.scale = (scale[0] * 1.0, scale[1] * 1.0, 1.0)
+            ln.data.materials.append(line_mat)
+
+    # ----------------------------------------------------------------- ball
+    ball_path = Path(args.ball)
+    if ball_path.exists():
+        bp = json.loads(ball_path.read_text())
+        R = float(bp['ball_radius'])
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=R, segments=24, ring_count=16,
+                                            location=(0, 0, R))
+        ball = bpy.context.active_object
+        ball.name = 'Ball'
+        bpy.ops.object.shade_smooth()
+        ball.data.materials.append(mat_principled('BallLeather', (0.90, 0.90, 0.88), 0.45))
+        locs = []
+        for rec in bp['path']:
+            t = int(rec['frame']) - 1
+            if t < 0 or t >= T:
+                continue
+            p = Gm @ np.array([rec['x'] + tx[t], rec['y'], 0.0])
+            locs.append((t, Vector((float(p[0]), float(p[1]), R))))
+        quat = Quaternion((1, 0, 0, 0))
+        prev = None
+        for t, v in locs:
+            if prev is not None:
+                d = v - prev
+                dist = d.length
+                if dist > 1e-5:
+                    axis = d.cross(Vector((0, 0, 1)))
+                    if axis.length > 1e-6:
+                        quat = Quaternion(axis.normalized(), dist / R) @ quat
+            ball.location = v
+            ball.rotation_mode = 'QUATERNION'
+            ball.rotation_quaternion = quat
+            ball.keyframe_insert(data_path='location', frame=t + 1)
+            ball.keyframe_insert(data_path='rotation_quaternion', frame=t + 1)
+            prev = v
+        for fc in (ball.animation_data.action.fcurves if ball.animation_data else []):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'LINEAR'
+        print('ball keyed on %d frames, x %.2f .. %.2f m'
+              % (len(locs), min(v.x for _, v in locs), max(v.x for _, v in locs)))
     scene.frame_set(1)
     Path(args.out_blend).parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(args.out_blend).resolve()))
