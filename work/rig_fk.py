@@ -227,16 +227,16 @@ def landmark_spec(rig):
         (24, 'thigh.R', h('thigh.R'), 1.00),
         (25, 'shin.L', h('shin.L'), 1.00),
         (26, 'shin.R', h('shin.R'), 1.00),
-        # the ankles are the least trustworthy landmarks in a broadcast track and
-        # they are the ones that decide whether a foot is planted: they drift with
-        # the body even when the foot is on the ground, so they are weighted down
-        # and the contact term gets to hold the foot.
-        (27, 'foot.L', h('foot.L'), 0.55),
-        (28, 'foot.R', h('foot.R'), 0.55),
+        # the ankles are noisy, but they are also the *only* evidence that a foot
+        # is off the ground: down-weighting them (tried, 0.55) flattened every leg
+        # lift and the character ended up shuffling along the grass. Kept at full
+        # weight; the skating is handled afterwards by smoothing the root instead.
+        (27, 'foot.L', h('foot.L'), 1.00),
+        (28, 'foot.R', h('foot.R'), 1.00),
         (29, 'foot.L', h('foot.L') + np.array([0.0, 0.075, -0.045]), 0.40),
         (30, 'foot.R', h('foot.R') + np.array([0.0, 0.075, -0.045]), 0.40),
-        (31, 'toe.L', t('toe.L'), 0.40),
-        (32, 'toe.R', t('toe.R'), 0.40),
+        (31, 'toe.L', t('toe.L'), 0.70),
+        (32, 'toe.R', t('toe.R'), 0.70),
     ]
     return [(mi, rig.index[bn], p, w) for mi, bn, p, w in spec]
 

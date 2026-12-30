@@ -30,7 +30,12 @@ import cv2
 import numpy as np
 
 BALL_R = 0.11          # m, size 5 ball
-BALL_Y = 0.45          # m in front of the player's own plane (depth is not observable)
+# metres on the camera side of the player's own plane. The fit is orthographic, so
+# depth does not change the ball's projection - but it does change whether the
+# player's body hides it. He is facing away from the lens, so a ball "in front of
+# him" is *behind* him from the camera and disappears. Sitting just this side of
+# his plane keeps it exactly on the pixels it was tracked at, and visible.
+BALL_Y = -0.18
 MAX_STEP = 95.0        # px, largest believable ball displacement between frames
 
 

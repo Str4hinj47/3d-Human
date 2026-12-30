@@ -1,5 +1,33 @@
 # Neymar stepovers → 3D rigged human (motion capture & retargeting)
 
+**Revision 7 — the twitching, and a second version to choose between.** The rendered motion was
+still wrong in a way no still frame shows: the solved root jumped by up to 25 cm *between frames*
+(180 m/s^2 of acceleration) and the joint angles carried ~9 deg of second difference. At 30 fps that
+is a twitching, teleporting body. Two causes, both mine:
+
+* the fit itself is only as smooth as the landmarks it chases, and MediaPipe's broadcast track is
+  noisy at 640 px. `smooth_motion.py` now Savitzky-Golay filters the root over ~0.4 s and the joint
+  angles over ~0.17 s and then caps the frame-to-frame step, which takes the root's acceleration
+  from p95 63 / max 182 to **max 1-2 m/s^2** and the joints' second difference from p95 8.8 deg
+  (max 30) to **p95 3.2 (max 7.5)**;
+* my foot-lock pass was allowed to shift the root by up to 45 cm inside a contact interval, which
+  made the jerking *worse* (338 m/s^2). It is now rate limited to 10 cm and applied before the
+  smoothing, so it can only nudge.
+
+Two side views were also wrong for a simple reason: the ball sat 45 cm *beyond* his plane, and since
+he faces away from the lens that means behind him. It now sits 18 cm on the camera side, exactly on
+the pixels it was tracked at (orthographic depth does not change its projection) and never hidden.
+
+**A second, clean version.** A single low-resolution broadcast view cannot resolve limb depth, so the
+fit keeps landing on configurations a footballer never adopts. `procedural_stepovers.py` animates the
+move instead of estimating it: a repeatable 1.07 s two-step cycle over a stationary ball, weight
+shifting side to side, each swing leg lifting its knee over the ball and planting with a soft knee,
+the planted foot never moving, arms counter-swinging with the hands at the hips. Every angle is a
+hand-chosen number inside a human range, so it can never contort — it simply is not his exact timing.
+
+Both are in the preview and on Drive (`neymar_stepovers_*` is the fit, `neymar_stepovers_procedural`
+and `neymar_stepovers_vs_procedural` are the clean version and the side-by-side).
+
 **Revision 6 — a pitch, the ball, and steps that land.** Three things were missing from the
 deliverable: any ground, the ball he is actually stepping over, and the feeling that his feet push
 him along.

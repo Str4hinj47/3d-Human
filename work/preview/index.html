@@ -54,7 +54,7 @@
 <header>
   <div>
     <h1>Neymar Stepovers → 3D Rigged Human</h1>
-    <div class="sub">Revision 6 · mirrored fit corrected · image-measured per-frame scale · footfall-locked steps so the feet plant · tracked ball on a mown pitch · fixed bone lengths &amp; joint limits · 55-bone naked rig · Blender Vision full frame × angle audit</div>
+    <div class="sub">Revision 7 · motion smoothed so the root stops twitching · two versions: the fitted capture and a clean procedural stepover · tracked ball on a mown pitch · fixed bone lengths &amp; joint limits · 55-bone naked rig</div>
   </div>
   <div class="badges">
     <span class="badge">116 frames @ 30 fps</span>
@@ -67,6 +67,22 @@
 </header>
 
 <main>
+<section>
+  <h2 style="margin:0 0 6px">Two versions — which one do you want?</h2>
+  <div class="sub" style="margin:0 0 14px">Left is the <strong>fitted capture</strong>: every pose comes from the broadcast pixels, so it follows Neymar's actual timing, but a 640-px-tall track cannot resolve limb depth and the fit keeps landing on poses a footballer never adopts. Right is a <strong>procedural stepover</strong>, hand-authored as joint angles: a repeatable two-step cycle over a stationary ball, feet that actually lift, hands at the hips. It is not his exact motion — it is a clean read of the move.</div>
+  <video src="outputs/neymar_stepovers_vs_procedural.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#0b0f14"></video>
+  <div style="display:flex;gap:14px;margin-top:14px;flex-wrap:wrap">
+    <div style="flex:1;min-width:300px">
+      <div class="sub" style="margin:0 0 6px">Fitted capture</div>
+      <video src="outputs/neymar_stepovers_broadcast.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:10px;background:#0b0f14"></video>
+    </div>
+    <div style="flex:1;min-width:300px">
+      <div class="sub" style="margin:0 0 6px">Procedural stepover</div>
+      <video src="outputs/neymar_stepovers_procedural.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:10px;background:#0b0f14"></video>
+    </div>
+  </div>
+</section>
+
 <section>
   <h2>Side-by-side: original Neymar clip vs. 3D rig retarget</h2>
   <div class="sub" style="margin:-4px 0 12px">Solved against the 2D landmarks plus MediaPipe's GHUM <em>directions</em> (never its joint positions, so the body cannot be stretched). Zero bone stretch; lowest mesh vertex within ±2 cm of the pitch on every frame; the pixels-per-metre scale is measured per frame from the image, because the player runs towards and away from the lens.</div>
