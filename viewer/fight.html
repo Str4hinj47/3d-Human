@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cage Fighter — 3D Human Combat</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f14; font-family: "Segoe UI", system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .hud { position: fixed; inset: 0; pointer-events: none; user-select: none; }
+  .bars { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 28px; padding: 0 18px; }
+  .side { flex: 1 1 0; max-width: 420px; }
+  .side .name { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .85; margin-bottom: 5px; display:flex; justify-content: space-between; }
+  .bar { height: 14px; border-radius: 8px; background: #1a222c; border: 1px solid #2e3946; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .bar > i { display: block; height: 100%; width: 100%; transition: width .18s ease; }
+  .side.p .bar > i { background: linear-gradient(90deg, #3ddc84, #1fae64); }
+  .side.a { text-align: right; }
+  .side.a .name { flex-direction: row-reverse; }
+  .side.a .bar > i { background: linear-gradient(90deg, #ff5d5d, #c62f2f); margin-left: auto; }
+  .timer { flex: 0 0 auto; align-self: flex-start; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;
+           font-size: 26px; font-weight: 700; color: #e8eef5; background: #131a23cc; border: 1px solid #2e3946; border-radius: 10px; padding: 2px 10px; }
+  .legend { position: absolute; left: 14px; bottom: 14px; font-size: 12px; line-height: 1.75; color: #b9c4d0;
+            background: #10161ebc; border: 1px solid #26313d; border-radius: 10px; padding: 10px 14px; backdrop-filter: blur(6px); }
+  .legend b { color: #fff; font-weight: 600; background: #1c2630; border-radius: 4px; padding: 1px 6px; margin-right: 4px; display: inline-block; min-width: 34px; text-align: center; }
+  .banner { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: 64px; font-weight: 800; letter-spacing: .1em;
+            color: #fff; text-shadow: 0 4px 24px #000; opacity: 0; transition: opacity .25s; }
+  .banner small { display: block; font-size: 15px; font-weight: 500; letter-spacing: .3em; color: #9fb2c4; margin-top: 8px; }
+  .flash { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, #ff3b3b66 100%); opacity: 0; transition: opacity .08s; }
+  .btn { pointer-events: auto; cursor: pointer; margin-top: 18px; display: inline-block; background: #3ddc84; color: #06281a; font-weight: 700;
+         border: 0; border-radius: 10px; padding: 12px 26px; font-size: 16px; letter-spacing: .06em; }
+  .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9fb2c4; font-size: 15px; letter-spacing: .2em; }
+  .tag { position: absolute; font-size: 11px; letter-spacing: .14em; color: #8fa1b3; text-transform: uppercase; }
+  #qamark { position: absolute; right: 14px; bottom: 14px; font-size: 11px; color: #6d7f90; background: #10161ebc; border: 1px solid #26313d; border-radius: 10px; padding: 8px 12px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div class="hud">
+  <div class="bars">
+    <div class="side p">
+      <div class="name"><span>You</span><span id="hpP">100</span></div>
+      <div class="bar"><i id="barP"></i></div>
+    </div>
+    <div class="timer" id="timer">90</div>
+    <div class="side a">
+      <div class="name"><span id="hpA">100</span><span>Cage AI</span></div>
+      <div class="bar"><i id="barA"></i></div>
+    </div>
+  </div>
+  <div class="legend" id="legend">
+    <b>W A S D</b> move &nbsp; <b>J</b> jab-cross &nbsp; <b>K</b> combo &nbsp; <b>L</b> heavy<br>
+    <b>U</b> front kick &nbsp; <b>I</b> roundhouse &nbsp; <b>O</b> high kick &nbsp; <b>Space</b> jump kick<br>
+    drag: orbit &nbsp; wheel: zoom &nbsp; <b>R</b> rematch
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="flash" id="flash"></div>
+  <div id="qamark">mocap: CMU 74/75/79/56 · impact timing: Blender Vision</div>
+  <div class="loading" id="loading">LOADING CAGE…</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+
+const CAGE_R = 4.0, FIGHT_R = 3.45, MIN_SEP = 0.62, ROUND_TIME = 90;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0f14);
+scene.fog = new THREE.Fog(0x0b0f14, 9, 26);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100);
+let camOrbit = -Math.PI / 2, camPitch = 0.32, camDist = 7.2, camAuto = true;
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- arena ----------
+function canvasTex(draw, w = 1024, h = 1024) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const floorTex = canvasTex((g, w, h) => {
+  g.fillStyle = '#232a31'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#39434d'; g.lineWidth = 2;
+  for (let i = 0; i < 40; i++) { g.globalAlpha = 0.14 + (i % 3) * 0.05; g.beginPath(); g.moveTo(0, i * 26); g.lineTo(w, i * 26 + (i % 2) * 6); g.stroke(); }
+  g.globalAlpha = 1;
+  g.strokeStyle = '#dfe7ee'; g.lineWidth = 10; g.beginPath(); g.arc(w/2, h/2, w*0.335, 0, 7); g.stroke();
+  g.lineWidth = 4; g.beginPath(); g.arc(w/2, h/2, w*0.09, 0, 7); g.stroke();
+  g.fillStyle = '#8fa1b3'; g.font = `700 ${Math.round(w*0.035)}px sans-serif`; g.textAlign = 'center';
+  g.fillText('CAGE', w/2, h/2 + w*0.012);
+});
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(CAGE_R + 0.25, 64),
+  new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.92, metalness: 0.05 })
+);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const apron = new THREE.Mesh(
+  new THREE.RingGeometry(CAGE_R + 0.25, CAGE_R + 2.6, 64),
+  new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: 1 })
+);
+apron.rotation.x = -Math.PI / 2; apron.position.y = -0.01; apron.receiveShadow = true; scene.add(apron);
+
+const linkTex = canvasTex((g, w, h) => {
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#9aa7b4'; g.lineWidth = 3;
+  const s = 26;
+  for (let x = -h; x < w + h; x += s) {
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + h, h); g.stroke();
+    g.beginPath(); g.moveTo(x + h, 0); g.lineTo(x, h); g.stroke();
+  }
+}, 512, 512);
+linkTex.wrapS = linkTex.wrapT = THREE.RepeatWrapping; linkTex.repeat.set(10, 1.4);
+const fence = new THREE.Mesh(
+  new THREE.CylinderGeometry(CAGE_R, CAGE_R, 1.55, 8, 1, true),
+  new THREE.MeshBasicMaterial({ map: linkTex, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+);
+fence.position.y = 0.78; scene.add(fence);
+
+const postMat = new THREE.MeshStandardMaterial({ color: 0x10151b, roughness: 0.55, metalness: 0.4 });
+const padMat = new THREE.MeshStandardMaterial({ color: 0x2b3440, roughness: 0.85 });
+for (let i = 0; i < 8; i++) {
+  const a = i / 8 * Math.PI * 2 + Math.PI / 8;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.95, 12), postMat);
+  post.position.set(Math.cos(a) * CAGE_R, 0.97, Math.sin(a) * CAGE_R);
+  post.castShadow = true; scene.add(post);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.62, 12), padMat);
+  pad.position.set(Math.cos(a) * (CAGE_R - 0.06), 0.5, Math.sin(a) * (CAGE_R - 0.06));
+  scene.add(pad);
+}
+const rail = new THREE.Mesh(new THREE.TorusGeometry(CAGE_R, 0.045, 10, 72), postMat);
+rail.rotation.x = Math.PI / 2; rail.position.y = 1.55; rail.castShadow = true; scene.add(rail);
+const midRail = rail.clone(); midRail.position.y = 0.06; scene.add(midRail);
+
+scene.add(new THREE.HemisphereLight(0x5a6b7d, 0x1a1410, 0.85));
+const key = new THREE.DirectionalLight(0xfff2df, 2.0);
+key.position.set(4, 7, 3); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 6; key.shadow.camera.bottom = -6; key.shadow.bias = -0.0004;
+scene.add(key);
+const rim1 = new THREE.SpotLight(0x9fb6ff, 60, 20, 0.7, 0.5); rim1.position.set(-6, 6, -4); scene.add(rim1);
+const rim2 = new THREE.SpotLight(0xffd9a8, 60, 20, 0.7, 0.5); rim2.position.set(6, 6, 4); scene.add(rim2);
+
+// light rig visual
+for (let i = 0; i < 2; i++) {
+  const rig = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x0c1016, roughness: .6 }));
+  rig.position.set(i ? 2.6 : -2.6, 6.0, i ? 1.8 : -1.8); rig.rotation.y = i ? -0.6 : 0.6; scene.add(rig);
+}
+
+// ---------- combat data ----------
+const DATA = await (await fetch('/combat_data.json')).json();
+const CLIPS = DATA.clips;
+
+// ---------- fighters ----------
+const gltf = await new Promise((res, rej) => new GLTFLoader().load(DATA.model, res, undefined, rej));
+const proto = gltf.scene;
+proto.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+
+// Neutralize forward drift baked into the Jump_Kick root track (keep the vertical jump);
+// the game scripts the lunge instead so the fighter object tracks real position.
+for (const clip of gltf.animations) {
+  if (clip.name !== 'Jump_Kick') continue;
+  const t = clip.tracks.find(t => t.name === 'root.position');
+  if (t) for (let i = 0; i < t.times.length; i++) { t.values[i*3] = 0; t.values[i*3+2] = 0; }
+}
+
+const anims = {};
+for (const c of gltf.animations) anims[c.name] = c;
+
+function tintFighter(root, hue) {
+  root.traverse(o => {
+    if (o.isMesh && o.material) {
+      o.material = o.material.clone();
+      if (o.material.color) o.material.color.offsetHSL(hue, 0.05, -0.06);
+    }
+  });
+}
+
+class Fighter {
+  constructor(src, { x, z, hue = 0, marker = 0x3ddc84 }) {
+    this.obj = skeletonClone(src);
+    tintFighter(this.obj, hue);
+    this.obj.position.set(x, 0, z);
+    scene.add(this.obj);
+    this.mixer = new THREE.AnimationMixer(this.obj);
+    this.actions = {};
+    for (const [name, clip] of Object.entries(anims)) {
+      const a = this.mixer.clipAction(clip);
+      a.enabled = true;
+      this.actions[name] = a;
+    }
+    this.bones = {};
+    this.obj.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
+    this.pos = new THREE.Vector2(x, z);
+    this.yaw = 0;
+    this.hp = 100;
+    this.state = 'idle';         // idle | move | attack | dead
+    this.action = null;
+    this.actionTime = 0;
+    this.applied = new Set();
+    this.kb = new THREE.Vector2();  // knockback velocity
+    this.queued = null;
+    // marker
+    const m = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 10),
+      new THREE.MeshBasicMaterial({ color: marker }));
+    m.position.y = 2.05; this.obj.add(m); this.marker = m;
+    this.modelFwd = null;
+  }
+  play(name, { loop = false, fade = 0.12 } = {}) {
+    const next = this.actions[name];
+    if (!next || this.action === next) return;
+    const cur = this.action;
+    next.reset();
+    next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce);
+    next.clampWhenFinished = !loop;
+    if (cur && cur !== next) cur.fadeOut(fade);
+    next.fadeIn(fade).play();
+    this.action = next;
+    this.actionName = name;
+    this.actionTime = 0;
+    this.applied.clear();
+  }
+  fwd() { return new THREE.Vector2(Math.sin(this.yaw), Math.cos(this.yaw)); }
+  update(dt, opp) {
+    this.mixer.update(dt);
+    this.pos.addScaledVector(this.kb, dt);
+    this.kb.multiplyScalar(Math.exp(-9 * dt));
+    if (this.action && this.state === 'attack') {
+      const info = CLIPS[this.actionName];
+      this.actionTime += dt;
+      // scripted jump-kick lunge
+      if (this.actionName === 'Jump_Kick' && this.actionTime > 0.30 && this.actionTime < 0.85) {
+        const f = this.fwd();
+        this.pos.addScaledVector(f, 2.6 * dt);
+      }
+      // strike events measured by blender_vision/animation_vision.py
+      for (let i = 0; i < (info?.events.length || 0); i++) {
+        const e = info.events[i];
+        if (!this.applied.has(i) && this.actionTime >= e.window[0] && this.actionTime <= e.window[1] + 0.04) {
+          if (this.tryHit(e, opp)) this.applied.add(i);
+        }
+      }
+      if (this.actionTime >= info.duration) {
+        this.state = 'idle';
+        this.play('Idle_Guard', { loop: true });
+        if (this.queued) { const q = this.queued; this.queued = null; this.attack(q); }
+      }
+    } else {
+      // auto-face opponent
+      const to = new THREE.Vector2(opp.pos.x - this.pos.x, opp.pos.y - this.pos.y);
+      if (to.length() > 1e-4) {
+        const target = Math.atan2(to.x, to.y);
+        let d = target - this.yaw;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        this.yaw += d * Math.min(1, 10 * dt);
+      }
+    }
+    // cage bounds
+    const r = this.pos.length();
+    if (r > FIGHT_R) this.pos.multiplyScalar(FIGHT_R / r);
+    this.obj.position.set(this.pos.x, 0, this.pos.y);
+    this.obj.rotation.y = this.yaw; // model faces +Z in glTF space
+  }
+  boneWorld(name, v = new THREE.Vector3()) {
+    const b = this.bones[name];
+    return b ? b.getWorldPosition(v) : v.set(1e3, 1e3, 1e3);
+  }
+  tryHit(e, opp) {
+    if (opp.state === 'dead') return false;
+    // real bone-position hit test against the opponent's torso/head chain
+    const effector = e.effector === 'fist.L' ? 'hand.L' : e.effector === 'fist.R' ? 'hand.R' : e.effector === 'foot.R' ? 'toe.R' : 'toe.L';
+    const p = this.boneWorld(effector);
+    const targets = e.effector.startsWith('fist') ? ['head', 'chest', 'spine1', 'hips'] : ['hips', 'spine', 'chest', 'thigh.R', 'thigh.L'];
+    const hitR = e.effector.startsWith('fist') ? 0.30 : 0.36;
+    const hipsD = Math.hypot(this.pos.x - opp.pos.x, this.pos.y - opp.pos.y);
+    if (hipsD > 2.0) return false;
+    for (const tname of targets) {
+      const t = opp.boneWorld(tname);
+      if (p.distanceTo(t) < hitR + 0.10) {
+        opp.takeHit(e.damage, this);
+        return true;
+      }
+    }
+    return false;
+  }
+  takeHit(dmg, from) {
+    if (this.state === 'dead') return;
+    this.hp = Math.max(0, this.hp - dmg);
+    const away = new THREE.Vector2(this.pos.x - from.pos.x, this.pos.y - from.pos.y).normalize();
+    this.kb.addScaledVector(away, 2.6);
+    hitFlash();
+    if (this.hp <= 0) { this.state = 'dead'; endRound(this === ai ? 'YOU WIN' : 'CAGE AI WINS'); }
+    updateHUD();
+  }
+  attack(name) {
+    if (this.state === 'dead') return;
+    if (this.state === 'attack') { this.queued = name; return; }
+    this.state = 'attack';
+    this.play(name, { loop: false, fade: 0.06 });
+  }
+}
+
+const player = new Fighter(proto, { x: 0, z: 1.8, hue: 0, marker: 0x3ddc84 });
+const ai = new Fighter(proto, { x: 0, z: -1.8, hue: -0.5, marker: 0xff5d5d });
+player.yaw = Math.PI; ai.yaw = 0;
+player.play('Idle_Guard', { loop: true, fade: 0 });
+ai.play('Idle_Guard', { loop: true, fade: 0 });
+
+// ---------- HUD ----------
+const $ = id => document.getElementById(id);
+function updateHUD() {
+  $('barP').style.width = player.hp + '%'; $('hpP').textContent = player.hp;
+  $('barA').style.width = ai.hp + '%'; $('hpA').textContent = ai.hp;
+}
+function hitFlash() {
+  const f = $('flash'); f.style.opacity = 0.9;
+  setTimeout(() => f.style.opacity = 0, 90);
+}
+let roundOver = false, timeLeft = ROUND_TIME;
+function banner(main, sub = '') {
+  const b = $('banner'); b.innerHTML = main + (sub ? `<small>${sub}</small>` : ''); b.style.opacity = 1;
+}
+function endRound(text) {
+  if (roundOver) return;
+  roundOver = true;
+  banner(text, 'PRESS R FOR REMATCH');
+  timeScale = 0.25;
+  setTimeout(() => { timeScale = 0; }, 1600);
+}
+function reset() {
+  roundOver = false; timeScale = 1; timeLeft = ROUND_TIME;
+  for (const [f, z, yw] of [[player, 1.8, Math.PI], [ai, -1.8, 0]]) {
+    f.hp = 100; f.state = 'idle'; f.kb.set(0, 0); f.pos.set(0, z); f.yaw = yw;
+    f.play('Idle_Guard', { loop: true, fade: 0.1 });
+  }
+  $('banner').style.opacity = 0;
+  updateHUD();
+}
+addEventListener('keydown', e => {
+  if (e.code === 'KeyR') { reset(); return; }
+  if (roundOver) return;
+  if (DATA.move_keys[e.code]) { player.attack(DATA.move_keys[e.code]); return; }
+  keys.add(e.code);
+});
+addEventListener('keyup', e => keys.delete(e.code));
+const keys = new Set();
+
+// ---------- AI ----------
+let aiThink = 0, aiMove = new THREE.Vector2(), aiMoveLeft = 0;
+function aiUpdate(dt) {
+  if (roundOver || ai.state === 'dead') return;
+  aiThink -= dt; aiMoveLeft -= dt;
+  const d = Math.hypot(player.pos.x - ai.pos.x, player.pos.y - ai.pos.y);
+  if (aiThink <= 0) {
+    aiThink = 0.5 + Math.random() * 0.9;
+    const roll = Math.random();
+    if (d > 1.35 && roll < 0.7) { // close in
+      aiMove.set(player.pos.x - ai.pos.x, player.pos.y - ai.pos.y).normalize();
+      aiMoveLeft = 0.35 + Math.random() * 0.5;
+    } else if (roll < 0.82) { // attack
+      const inRange = d < 1.25;
+      if (inRange) {
+        const r = Math.random();
+        ai.attack(r < 0.34 ? 'Punch_JabCross' : r < 0.55 ? 'Punch_Combo' : r < 0.75 ? 'Kick_Front' : r < 0.9 ? 'Kick_Round' : 'Kick_High');
+      } else if (d < 2.3 && Math.random() < 0.5) {
+        ai.attack('Jump_Kick');
+      } else {
+        aiMove.set(player.pos.x - ai.pos.x, player.pos.y - ai.pos.y).normalize();
+        aiMoveLeft = 0.4;
+      }
+    } else { // evade
+      const away = new THREE.Vector2(ai.pos.x - player.pos.x, ai.pos.y - player.pos.y).normalize();
+      const side = new THREE.Vector2(-away.y, away.x).multiplyScalar(Math.random() < 0.5 ? 1 : -1);
+      aiMove.copy(away.multiplyScalar(0.6).add(side.multiplyScalar(0.8))).normalize();
+      aiMoveLeft = 0.4 + Math.random() * 0.3;
+    }
+  }
+  if (ai.state !== 'attack' && aiMoveLeft > 0 && ai.state !== 'dead') {
+    const sp = 1.25;
+    ai.pos.addScaledVector(aiMove, sp * dt);
+    if (ai.actionName !== 'Walk') ai.play('Walk', { loop: true });
+  } else if (ai.state !== 'attack' && ai.actionName !== 'Idle_Guard') {
+    ai.play('Idle_Guard', { loop: true });
+  }
+}
+
+// ---------- player movement ----------
+function playerUpdate(dt) {
+  if (roundOver || player.state === 'dead') return;
+  if (player.state === 'attack') return;
+  const dir = new THREE.Vector2();
+  if (keys.has('KeyW')) dir.y -= 1;
+  if (keys.has('KeyS')) dir.y += 1;
+  if (keys.has('KeyA')) dir.x -= 1;
+  if (keys.has('KeyD')) dir.x += 1;
+  if (dir.lengthSq() > 0) {
+    // camera-relative movement
+    const a = Math.atan2(dir.x, dir.y) + camOrbit;
+    const step = new THREE.Vector2(Math.sin(a), Math.cos(a)).multiplyScalar(1.5 * dt);
+    player.pos.add(step);
+    if (player.actionName !== 'Walk') player.play('Walk', { loop: true });
+  } else if (player.actionName !== 'Idle_Guard' && player.state !== 'attack') {
+    player.play('Idle_Guard', { loop: true });
+  }
+}
+
+function separate() {
+  const d = new THREE.Vector2(player.pos.x - ai.pos.x, player.pos.y - ai.pos.y);
+  const l = d.length();
+  if (l < MIN_SEP && l > 1e-4) {
+    d.multiplyScalar((MIN_SEP - l) / 2 / l);
+    if (player.state !== 'dead') player.pos.add(d);
+    if (ai.state !== 'dead') ai.pos.sub(d);
+  }
+}
+
+// ---------- camera ----------
+function camUpdate(dt) {
+  const mid = new THREE.Vector3((player.pos.x + ai.pos.x) / 2, 0.95, (player.pos.y + ai.pos.y) / 2);
+  const sep = Math.hypot(player.pos.x - ai.pos.x, player.pos.y - ai.pos.y);
+  const wantDist = THREE.MathUtils.clamp(3.2 + sep * 1.5, 4.6, 8.5);
+  if (camAuto) camDist += (wantDist - camDist) * Math.min(1, 2 * dt);
+  const cx = mid.x + camDist * Math.cos(camPitch) * Math.cos(camOrbit);
+  const cz = mid.z + camDist * Math.cos(camPitch) * Math.sin(camOrbit);
+  const cy = mid.y + camDist * Math.sin(camPitch);
+  camera.position.lerp(new THREE.Vector3(cx, Math.max(0.7, cy), cz), Math.min(1, 5 * dt));
+  camera.lookAt(mid);
+}
+
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; camAuto = false; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  camOrbit -= (e.clientX - drag.x) * 0.005;
+  camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - drag.y) * 0.004, 0.06, 1.2);
+  drag = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', () => { drag = null; setTimeout(() => camAuto = true, 3000); });
+addEventListener('wheel', e => { camDist = THREE.MathUtils.clamp(camDist + e.deltaY * 0.004, 3.4, 12); camAuto = false; setTimeout(() => camAuto = true, 3000); }, { passive: true });
+
+// ---------- loop ----------
+let timeScale = 1;
+const clock = new THREE.Clock();
+updateHUD();
+$('loading').remove();
+let timerAcc = 0;
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05) * timeScale;
+  timerAcc += dt;
+  if (timerAcc >= 1) { timerAcc -= 1; if (!roundOver && timeScale > 0) { timeLeft--; $('timer').textContent = timeLeft; if (timeLeft <= 0) endRound(player.hp >= ai.hp ? 'TIME — YOU WIN' : 'TIME — CAGE AI WINS'); } }
+  playerUpdate(dt);
+  aiUpdate(dt);
+  separate();
+  player.update(dt, ai);
+  ai.update(dt, player);
+  camUpdate(dt);
+  renderer.render(scene, camera);
+}
+frame();
+</script>
+</body>
+</html>

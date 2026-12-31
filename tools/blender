@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Blender-compatible launcher for the PyPI `bpy` module (see bpy_blender_cli.py).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV="${BLENDER_BPY_VENV:-$HERE/../.venv}"
+BPY_LIB="$VENV/lib/python3.11/site-packages/bpy/lib"
+STUBS="${BLENDER_BPY_STUBS:-$HERE/../.blender_bpy_stubs}"
+
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$STUBS:$BPY_LIB"
+export PYTHONDONTWRITEBYTECODE=1
+exec "$VENV/bin/python" "$HERE/bpy_blender_cli.py" "$@"

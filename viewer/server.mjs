@@ -35,6 +35,9 @@ function resolveFile(urlPath) {
   if (clean === '/' || clean === '/index.html') {
     return path.join(__dirname, 'index.html');
   }
+  if (clean === '/fight' || clean === '/fight/') {
+    return path.join(__dirname, 'fight.html');
+  }
   for (const [prefix, dir] of MOUNTS) {
     if (clean.startsWith(prefix)) {
       const rel = clean.slice(prefix.length);

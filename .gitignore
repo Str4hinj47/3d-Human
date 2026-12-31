@@ -4,3 +4,6 @@ assets/.human_male_rigged_*.glb
 .DS_Store
 __pycache__/
 *.pyc
+.venv/
+.blender_bpy_stubs/
+renders/

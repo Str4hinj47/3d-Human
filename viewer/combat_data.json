@@ -1,0 +1,173 @@
+{
+ "model": "/assets/human_male_combat.glb",
+ "fps": 30,
+ "notes": "Impact times/windows/reach measured with blender_vision/animation_vision.py --angles on renders/bv_combat_qa/*. Time = seconds from clip start; reach = effector advance beyond hips toward -Y (fighter forward). Windows = reach >= 85% of peak.",
+ "clips": {
+  "Idle_Guard": {
+   "duration": 1.167,
+   "loop": true,
+   "events": []
+  },
+  "Walk": {
+   "duration": 0.867,
+   "loop": true,
+   "events": []
+  },
+  "Boxing_Loop": {
+   "duration": 3.333,
+   "loop": false,
+   "events": []
+  },
+  "Punch_JabCross": {
+   "duration": 1.433,
+   "loop": false,
+   "events": [
+    {
+     "effector": "fist.L",
+     "t": 0.42,
+     "reach": 0.555,
+     "height": 1.4,
+     "window": [
+      0.35,
+      0.55
+     ],
+     "damage": 7
+    },
+    {
+     "effector": "fist.R",
+     "t": 0.79,
+     "reach": 0.58,
+     "height": 1.37,
+     "window": [
+      0.72,
+      0.86
+     ],
+     "damage": 9
+    }
+   ]
+  },
+  "Punch_Combo": {
+   "duration": 2.1,
+   "loop": false,
+   "events": [
+    {
+     "effector": "fist.R",
+     "t": 0.5,
+     "reach": 0.459,
+     "height": 1.39,
+     "window": [
+      0.42,
+      0.58
+     ],
+     "damage": 7
+    },
+    {
+     "effector": "fist.L",
+     "t": 1.29,
+     "reach": 0.576,
+     "height": 1.63,
+     "window": [
+      1.17,
+      1.38
+     ],
+     "damage": 9
+    }
+   ]
+  },
+  "Punch_Bag": {
+   "duration": 3.333,
+   "loop": false,
+   "events": [
+    {
+     "effector": "fist.R",
+     "t": 2.5,
+     "reach": 0.626,
+     "height": 1.35,
+     "window": [
+      2.375,
+      2.708
+     ],
+     "damage": 11
+    }
+   ]
+  },
+  "Kick_Front": {
+   "duration": 1.0,
+   "loop": false,
+   "events": [
+    {
+     "effector": "foot.R",
+     "t": 0.583,
+     "reach": 0.71,
+     "height": 0.667,
+     "window": [
+      0.542,
+      0.667
+     ],
+     "damage": 15
+    }
+   ]
+  },
+  "Kick_Round": {
+   "duration": 1.1,
+   "loop": false,
+   "events": [
+    {
+     "effector": "foot.R",
+     "t": 0.708,
+     "reach": 0.624,
+     "height": 0.628,
+     "window": [
+      0.667,
+      0.792
+     ],
+     "damage": 15
+    }
+   ]
+  },
+  "Kick_High": {
+   "duration": 1.0,
+   "loop": false,
+   "events": [
+    {
+     "effector": "foot.R",
+     "t": 0.542,
+     "reach": 0.611,
+     "height": 0.606,
+     "window": [
+      0.5,
+      0.625
+     ],
+     "damage": 16
+    }
+   ]
+  },
+  "Jump_Kick": {
+   "duration": 1.1,
+   "loop": false,
+   "events": [
+    {
+     "effector": "foot.R",
+     "t": 0.792,
+     "reach": 0.632,
+     "height": 0.73,
+     "window": [
+      0.625,
+      0.792
+     ],
+     "damage": 20,
+     "lunge": true
+    }
+   ]
+  }
+ },
+ "move_keys": {
+  "KeyJ": "Punch_JabCross",
+  "KeyK": "Punch_Combo",
+  "KeyL": "Punch_Bag",
+  "KeyU": "Kick_Front",
+  "KeyI": "Kick_Round",
+  "KeyO": "Kick_High",
+  "Space": "Jump_Kick"
+ }
+}

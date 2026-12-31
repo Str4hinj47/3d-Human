@@ -1,0 +1,92 @@
+[
+ {
+  "bvh": "assets/mocap/cmu/79_08_boxing.bvh",
+  "clip": "Idle_Guard",
+  "start": 10,
+  "end": 150,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/79_08_boxing.bvh",
+  "clip": "Punch_JabCross",
+  "start": 140,
+  "end": 310,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/13_17_boxing.bvh",
+  "clip": "Boxing_Loop",
+  "start": 300,
+  "end": 700,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/56_03_punches.bvh",
+  "clip": "Punch_Combo",
+  "start": 1450,
+  "end": 1700,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/02_05_punch.bvh",
+  "clip": "Punch_Bag",
+  "start": 400,
+  "end": 800,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/74_04_kick.bvh",
+  "clip": "Kick_Front",
+  "start": 101,
+  "end": 221,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/74_06_kick.bvh",
+  "clip": "Kick_Round",
+  "start": 96,
+  "end": 228,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/74_05_kick.bvh",
+  "clip": "Kick_High",
+  "start": 120,
+  "end": 240,
+  "fps": 30,
+  "root_mode": "vertical",
+  "fist": 0.85,
+  "step": 4
+ },
+ {
+  "bvh": "assets/mocap/cmu/75_16_jump_kick.bvh",
+  "clip": "Jump_Kick",
+  "start": 168,
+  "end": 300,
+  "fps": 30,
+  "root_mode": "full",
+  "fist": 0.85,
+  "step": 4
+ }
+]
