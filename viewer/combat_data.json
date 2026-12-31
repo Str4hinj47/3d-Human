@@ -23,24 +23,24 @@
    "loop": false,
    "events": [
     {
-     "effector": "fist.L",
-     "t": 0.42,
-     "reach": 0.555,
-     "height": 1.4,
+     "effector": "fist.R",
+     "t": 0.167,
+     "reach": 0.633,
+     "height": 1.41,
      "window": [
-      0.35,
-      0.55
+      0.1,
+      0.25
      ],
      "damage": 7
     },
     {
-     "effector": "fist.R",
-     "t": 0.79,
-     "reach": 0.58,
-     "height": 1.37,
+     "effector": "fist.L",
+     "t": 0.917,
+     "reach": 0.63,
+     "height": 1.35,
      "window": [
-      0.72,
-      0.86
+      0.85,
+      1.05
      ],
      "damage": 9
     }
@@ -52,23 +52,23 @@
    "events": [
     {
      "effector": "fist.R",
-     "t": 0.5,
-     "reach": 0.459,
-     "height": 1.39,
+     "t": 0.417,
+     "reach": 0.555,
+     "height": 1.41,
      "window": [
-      0.42,
-      0.58
+      0.34,
+      0.5
      ],
      "damage": 7
     },
     {
      "effector": "fist.L",
-     "t": 1.29,
-     "reach": 0.576,
-     "height": 1.63,
+     "t": 1.292,
+     "reach": 0.546,
+     "height": 1.67,
      "window": [
-      1.17,
-      1.38
+      1.18,
+      1.39
      ],
      "damage": 9
     }
@@ -80,12 +80,12 @@
    "events": [
     {
      "effector": "fist.R",
-     "t": 2.5,
-     "reach": 0.626,
-     "height": 1.35,
+     "t": 2.458,
+     "reach": 0.615,
+     "height": 1.25,
      "window": [
-      2.375,
-      2.708
+      2.33,
+      2.59
      ],
      "damage": 11
     }
@@ -97,12 +97,12 @@
    "events": [
     {
      "effector": "foot.R",
-     "t": 0.583,
-     "reach": 0.71,
-     "height": 0.667,
+     "t": 0.542,
+     "reach": 0.739,
+     "height": 0.63,
      "window": [
-      0.542,
-      0.667
+      0.5,
+      0.63
      ],
      "damage": 15
     }
@@ -114,12 +114,12 @@
    "events": [
     {
      "effector": "foot.R",
-     "t": 0.708,
-     "reach": 0.624,
-     "height": 0.628,
+     "t": 0.667,
+     "reach": 0.629,
+     "height": 0.61,
      "window": [
-      0.667,
-      0.792
+      0.63,
+      0.75
      ],
      "damage": 15
     }
@@ -131,12 +131,12 @@
    "events": [
     {
      "effector": "foot.R",
-     "t": 0.542,
-     "reach": 0.611,
-     "height": 0.606,
+     "t": 0.5,
+     "reach": 0.614,
+     "height": 0.6,
      "window": [
-      0.5,
-      0.625
+      0.46,
+      0.58
      ],
      "damage": 16
     }
@@ -148,12 +148,12 @@
    "events": [
     {
      "effector": "foot.R",
-     "t": 0.792,
-     "reach": 0.632,
-     "height": 0.73,
+     "t": 0.75,
+     "reach": 0.643,
+     "height": 0.82,
      "window": [
-      0.625,
-      0.792
+      0.62,
+      0.79
      ],
      "damage": 20,
      "lunge": true

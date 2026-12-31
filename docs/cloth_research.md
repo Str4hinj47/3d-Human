@@ -152,3 +152,25 @@ full 9-clip bake. These override/extend the research above for headless bpy:
    max ≈ 0.14–0.20 m at kick extremes (loose-hem lag, physically plausible);
    morph weights sum to exactly 1.0 per sampled frame; one target active per
    frame; 476 targets; 0 NaN; durations synced to viewer/combat_data.json.
+
+## Wrap/retarget post-mortem (bake #5, Dec 31)
+
+The "scarecrow arms + fat tubes" screenshots traced to two independent bugs:
+
+1. **Retarget aim pairs were offset by one joint.** CMU names joints after the
+   bone they *start*: `LeftArm` is the shoulder joint, `LeftForeArm` the elbow,
+   `LeftHand` the wrist. Aiming `upper_arm` along `LeftShoulder->LeftArm` (the
+   clavicle, which points out-and-up) raised the whole arm; forearms then hung
+   vertically with no elbow bend. Correct pairs: upper_arm `LeftArm->LeftForeArm`,
+   forearm `LeftForeArm->LeftHand`, hand `LeftHand->LeftFingerBase`.
+2. **`ring_points` takes METERS along the axis, not a bone-length fraction.**
+   The wrap builder passed fractions (0.42..1.0), placing rings 0.4–1.0 m past
+   the elbow — long tubes floating off the arm, rigid-skinned so they followed
+   the (broken) forearm rigidly. Ring radii must come from ring-local limb
+   fits (`fit_ring_radius`: q95 perpendicular distance over verts within 9 cm
+   of the ring center → r≈0.05–0.06 on this rig).
+
+QA renders live in `renders/bv_fighter_check/` (`v5_guard`, `v5_punch`).
+Render-tool note: when auditing the GLB in Blender, mute the shape-key NLA
+tracks of EVERY mesh and zero key values, or all nine clips' morphs play
+simultaneously (a skirt artifact three.js never shows).

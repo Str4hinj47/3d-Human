@@ -48,6 +48,14 @@ from bvh_parse import (  # noqa: E402
 #     Hips->Spine, chest+neck share Spine1->Neck1.
 #   * There is no clavicle segment (shoulder == chest), so clavicle shares the
 #     upper-arm direction (clavicle+upper_arm stay collinear).
+#   * ARM JOINT NAMES ARE OFFSET: the joint called "LeftArm" is where the
+#     upper arm STARTS (the shoulder/shoulder-joint), "LeftForeArm" is the
+#     ELBOW, and "LeftHand" is the WRIST (CMU names joints after the bone
+#     they begin).  So upper_arm must aim LeftArm->LeftForeArm (shoulder->
+#     elbow), forearm aims LeftForeArm->LeftHand (elbow->wrist), and hand
+#     aims LeftHand->LeftFingerBase (wrist->palm).  Aiming upper_arm along
+#     LeftShoulder->LeftArm (the clavicle, which points OUT and UP) gives
+#     the scarecrow pose with forearms hanging straight down.
 DIRECTION_PAIRS: dict[str, tuple[str, str]] = {
     "hips": ("Hips", "Spine"),
     "spine": ("Hips", "Spine"),
@@ -56,13 +64,13 @@ DIRECTION_PAIRS: dict[str, tuple[str, str]] = {
     "neck": ("Spine1", "Neck1"),
     "head": ("Neck1", "Head"),
     "clavicle.L": ("LeftShoulder", "LeftArm"),
-    "upper_arm.L": ("LeftShoulder", "LeftArm"),
-    "forearm.L": ("LeftArm", "LeftForeArm"),
-    "hand.L": ("LeftForeArm", "LeftHand"),
+    "upper_arm.L": ("LeftArm", "LeftForeArm"),
+    "forearm.L": ("LeftForeArm", "LeftHand"),
+    "hand.L": ("LeftHand", "LeftFingerBase"),
     "clavicle.R": ("RightShoulder", "RightArm"),
-    "upper_arm.R": ("RightShoulder", "RightArm"),
-    "forearm.R": ("RightArm", "RightForeArm"),
-    "hand.R": ("RightForeArm", "RightHand"),
+    "upper_arm.R": ("RightArm", "RightForeArm"),
+    "forearm.R": ("RightForeArm", "RightHand"),
+    "hand.R": ("RightHand", "RightFingerBase"),
     "thigh.L": ("LeftUpLeg", "LeftLeg"),
     "shin.L": ("LeftLeg", "LeftFoot"),
     "foot.L": ("LeftFoot", "LeftToeBase"),

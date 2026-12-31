@@ -128,6 +128,37 @@ def seg_dist(points, a, b):
     return np.linalg.norm(points - proj, axis=1)
 
 
+def fit_segment_radius(body_verts, a, b, clearance=0.006, floor=0.032, near=0.14):
+    """Radius that hugs the limb: q90 distance-to-segment over body verts that
+    are actually NEAR the segment.  The old slab fit caught torso verts on the
+    arm side and returned ~2x the limb radius (fat floating tubes)."""
+    d = seg_dist(body_verts, np.asarray(a), np.asarray(b))
+    m = d < near
+    if int(m.sum()) < 10:
+        return floor
+    return max(floor, float(np.quantile(d[m], 0.90)) + clearance)
+
+
+def fit_ring_radius(body_verts, center, axis, probe=0.09, clearance=0.008, floor=0.032):
+    """Limb radius AT one ring: q95 perpendicular distance to the limb axis over
+    body verts within `probe` of the ring center.  Ring-local sampling keeps
+    torso verts out (they are >0.14 m from mid-forearm centers), so wrap bands
+    hug the arm (r ~ 0.05-0.06) instead of sweeping the whole upper body."""
+    center = np.asarray(center)
+    axis = np.asarray(axis, dtype=np.float64)
+    axis = axis / max(float(np.linalg.norm(axis)), 1e-9)
+    rel = body_verts - center
+    near = np.linalg.norm(rel, axis=1) < probe
+    if int(near.sum()) < 8:
+        return floor
+    perp = rel[near] - np.outer(rel[near] @ axis, axis)
+    r = np.linalg.norm(perp, axis=1)
+    r = r[r > 1e-4]
+    if len(r) == 0:
+        return floor
+    return max(floor, float(np.quantile(r, 0.95)) + clearance)
+
+
 def bone_seg(arm, name):
     pb = arm.pose.bones[name]
     return np.array(pb.bone.head_local), np.array(pb.bone.tail_local)
@@ -143,31 +174,50 @@ def build_wraps(arm, body_verts, mats):
         sgn = 1 if side == "L" else -1
         verts, faces, vw = [], [], []
         segs = 16
-        # forearm band: 42% .. wrist (5 rings)
+        # forearm band: 42% .. wrist (5 rings), radius from limb-proximity fit
         fo_len = float(np.linalg.norm(fo_t - fo_h))
         ha_len = float(np.linalg.norm(ha_t - ha_h))
+        # NOTE: ring_points takes DISTANCE along the axis (meters), not a
+        # fraction of the bone length -- the original build passed fractions,
+        # placing rings 0.42-1.0 m past the elbow (long tubes off the arm).
         rings = []
+        band_start = None
         for k in range(5):
             t = 0.42 + (1.0 - 0.42) * k / 4
-            half_h = max(fo_len * (1.0 - 0.42) / 8, 0.02)
-            r = fit_radius(body_verts, Vector(fo_h), u_fo, t, half_h,
-                           side=sgn, clearance=0.008, floor=0.03)
-            rings.append(ring_points(Vector(fo_h), u_fo, t, r, r * 0.94, segs))
-        append_tube(verts, faces, rings)
-        for k in range(5):
-            for _ in range(segs):
-                vw.append({f"forearm.{side}": 1.0})
-        # wrist/hand band (3 rings, slightly past the wrist)
+            dist = t * fo_len
+            c = np.array(fo_h) + np.array(u_fo) * dist
+            r = fit_ring_radius(body_verts, c, u_fo, clearance=0.008, floor=0.032)
+            rings.append(ring_points(Vector(fo_h), u_fo, dist, r, r * 0.94, segs))
+        start_idx, _, _ = append_tube(verts, faces, rings)
+        # cap the elbow-end ring (open cylinder ends show as black holes)
+        verts.append(tuple(np.mean(np.array(rings[0]), axis=0)))
+        c_idx = len(verts) - 1
+        n0 = start_idx
+        for i in range(segs):
+            j = (i + 1) % segs
+            faces.append((c_idx, n0 + j, n0 + i))
+        for _ in range(5 * segs):
+            vw.append({f"forearm.{side}": 1.0})
+        vw.append({f"forearm.{side}": 1.0})
+        # wrist/hand band (3 rings over the fist)
         rings = []
         for k in range(3):
             t = -0.12 + 0.85 * k / 2
-            half_h = max(ha_len * 0.5, 0.02)
-            r = fit_radius(body_verts, Vector(ha_h), u_ha, min(max(t, -0.2), 0.9), half_h,
-                           side=sgn, clearance=0.004, floor=0.026)
-            rings.append(ring_points(Vector(ha_h), u_ha, t, r, r * 0.95, segs))
-        append_tube(verts, faces, rings)
+            dist = t * ha_len
+            c = np.array(ha_h) + np.array(u_ha) * dist
+            r = fit_ring_radius(body_verts, c, u_ha, clearance=0.005, floor=0.03)
+            rings.append(ring_points(Vector(ha_h), u_ha, dist, r, r * 0.95, segs))
+        hstart, _, _ = append_tube(verts, faces, rings)
+        # cap the knuckle-end ring
+        verts.append(tuple(np.mean(np.array(rings[-1]), axis=0)))
+        hc_idx = len(verts) - 1
+        nlast = hstart + 2 * segs
+        for i in range(segs):
+            j = (i + 1) % segs
+            faces.append((hc_idx, nlast + i, nlast + j))
         for _ in range(3 * segs):
             vw.append({f"hand.{side}": 1.0})
+        vw.append({f"hand.{side}": 1.0})
         ob = make_obj(f"Wrap_{side}", verts, faces, mats["wrap"], arm)
         assign_groups(ob, vw)
     return None
@@ -189,7 +239,7 @@ def build_shorts(arm, body_verts, mats):
     z_rows = [1.00, 0.962, 0.905, 0.835, 0.775]
     pin_pelvis = [1.0, 0.85, 0.65, 0.45, 0.30]
     pin_ring = 0.30                     # shared pelvis-bottom / leg-top row
-    pin_legs = [0.25, 0.12, 0.05, 0.02] # rows below the shared ring
+    pin_legs = [0.25, 0.15, 0.10, 0.06] # rows below the shared ring (firmer hem)
 
     verts, faces, vw = [], [], []
 
@@ -652,6 +702,7 @@ def main():
         export_morph_animation=True,
         export_morph_normal=False,
     )
+    normalize_glb_times(out_path, skip={"Walk"})
     print("EXPORTED", out_path)
     print("SPEC_RESULT", json.dumps(baked, indent=2))
 
