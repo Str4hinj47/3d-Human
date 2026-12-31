@@ -1,0 +1,3945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3D Human — Interactive Rig &amp; Animation Viewer</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/addons/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --panel: rgba(17, 22, 31, 0.80);
+      --panel-border: rgba(255, 255, 255, 0.10);
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #4fa8ff;
+      --accent-soft: rgba(79, 168, 255, 0.18);
+      --good: #3dd598;
+      --danger: #ff6b6b;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    /* Header badge */
+    .header {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      max-width: calc(100vw - 290px);
+    }
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 10px rgba(61, 213, 152, 0.8);
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .header .sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right control panel */
+    .sidebar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 248px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+    }
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+    select:hover { border-color: rgba(255,255,255,0.24); }
+    select option { background: #141a24; color: var(--text); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a9d6ff;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .stat .k { font-size: 10px; color: var(--muted); }
+    .stat .v { font-size: 12.5px; font-weight: 600; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    /* Bottom animation dock */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+      width: min(690px, calc(100vw - 28px));
+    }
+    .clips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .clips-row button {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .play-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #btnPlay {
+      width: 32px;
+      height: 28px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px rgba(79,168,255,0.6);
+    }
+    #scrubber { flex: 1; }
+    #speedSlider { width: 72px; }
+    .mono {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Loading & Error overlay */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(12, 16, 23, 0.88);
+      z-index: 30;
+      transition: opacity 0.25s ease;
+    }
+    #overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.14);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #overlayText { font-size: 13px; color: var(--muted); max-width: 420px; text-align: center; }
+
+    /* Top-right drawer toggle bar for mobile/tablet */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      right: 10px;
+      gap: 6px;
+      z-index: 20;
+    }
+    .mobile-bar button {
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    }
+    .mobile-bar button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a9d6ff;
+    }
+    .sidebar-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-head .section-title { margin-bottom: 0; }
+    .speed-label-word { margin-left: 4px; }
+
+    .hint {
+      position: fixed;
+      left: 14px;
+      bottom: 108px;
+      font-size: 10.5px;
+      color: rgba(154, 167, 184, 0.72);
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+    }
+
+    /* Interactive Pose & Keyframe Drawer */
+    .pose-panel {
+      position: fixed;
+      top: 72px;
+      left: 14px;
+      width: 264px;
+      max-height: calc(100vh - 196px);
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      z-index: 10;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pose-panel.hidden { display: none; }
+    .pose-panel::-webkit-scrollbar { width: 5px; }
+    .pose-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
+    .pose-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pose-head .section-title { margin-bottom: 0; }
+    .pose-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .pose-tabs button {
+      padding: 5px 3px;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    .pose-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pose-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pose-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text);
+    }
+    .pose-row-top span:last-child {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+    }
+    .pose-row input[type="range"] { width: 100%; }
+    .pose-sep {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 6px;
+    }
+    .key-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 20px;
+    }
+    .key-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      cursor: pointer;
+    }
+    .key-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a9d6ff;
+    }
+    .key-chip .del {
+      opacity: 0.65;
+      font-weight: 700;
+      margin-left: 1px;
+    }
+    .key-chip .del:hover { opacity: 1; color: var(--danger); }
+    .pose-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Mobile & narrow-tablet layout: zero overlapping panels, bottom-sheet drawers, thumb-friendly controls */
+    @media (max-width: 900px) {
+      .hint { display: none; }
+      .header {
+        top: calc(env(safe-area-inset-top, 0px) + 10px);
+        left: 10px;
+        padding: 8px 11px;
+        gap: 8px;
+        max-width: calc(100vw - 168px);
+      }
+      .header h1 { font-size: 12.5px; }
+      .header .sub { display: none; }
+      .mobile-bar { display: flex; }
+
+      .sidebar-head { display: flex; }
+      .sidebar,
+      .pose-panel {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+        width: auto;
+        max-height: 44dvh;
+        padding: 12px;
+        gap: 10px;
+        z-index: 15;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar.collapsed,
+      .pose-panel.hidden { display: none; }
+
+      .sidebar button,
+      .pose-panel button,
+      select {
+        min-height: 36px;
+        font-size: 12px;
+        padding: 7px 9px;
+      }
+      .pose-tabs button {
+        padding: 7px 2px;
+        font-size: 11px;
+        min-height: 34px;
+      }
+      input[type="range"] { height: 6px; }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid #fff;
+      }
+
+      .dock {
+        left: 10px;
+        right: 10px;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+        transform: none;
+        width: auto;
+        padding: 8px 10px;
+        gap: 7px;
+      }
+      .clips-row {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 5px;
+        padding-bottom: 1px;
+      }
+      .clips-row::-webkit-scrollbar { display: none; }
+      .clips-row button {
+        flex-shrink: 0;
+        min-height: 32px;
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+      .play-row {
+        gap: 8px;
+      }
+      #btnPlay {
+        width: 34px;
+        height: 32px;
+      }
+      #timeLabel { font-size: 10px; }
+      .speed-label-word { display: none; }
+      #speedSlider { width: 52px; flex-shrink: 0; }
+      #speedLabel { font-size: 10px; }
+    }
+    @media (max-width: 420px) {
+      #timeLabel { display: none; }
+      .mobile-bar button { padding: 7px 10px; font-size: 11.5px; }
+      .header { max-width: calc(100vw - 154px); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <div class="header glass">
+    <span class="dot"></span>
+    <div>
+      <h1>3D Human Studio</h1>
+      <div class="sub" id="subtitle">Official Blender CC0 · PBR Skin · 27.6K Real Hair Strands · 55-Bone Rig</div>
+    </div>
+  </div>
+
+  <div class="mobile-bar" id="mobileBar">
+    <button id="togglePoseMobile">Pose</button>
+    <button id="togglePanel">Controls</button>
+  </div>
+
+  <aside class="sidebar glass" id="sidebar">
+    <div class="sidebar-head">
+      <div class="section-title">Controls</div>
+      <button id="btnSidebarClose" style="padding:2px 9px;min-height:28px;font-size:13px;" title="Close Controls">×</button>
+    </div>
+    <div>
+      <div class="section-title">Model</div>
+      <select id="modelSelect">
+        <option value="/assets/human_male_rigged.glb?v=hairfinal5" selected>Male Rigged · Full Face, Brows, Lashes &amp; Hair</option>
+        <option value="/assets/human_male_rigged_with_hair.glb">Male Rigged · Standalone Baked Hair (No Clothes)</option>
+        <option value="/assets/human_base_meshes/blender-human-male.glb">Male Base CC0 (raw)</option>
+        <option value="/assets/human_base_meshes/blender-human-female.glb">Female Base CC0 (raw)</option>
+        <option value="/assets/human_base_meshes/body-male.glb">Male Decimated (19 bones)</option>
+        <option value="/assets/human_base_meshes/body-female.glb">Female Decimated (19 bones)</option>
+      </select>
+      <a href="/assets/human_male_rigged_with_hair.glb" download="human_male_rigged_with_hair.glb" style="display:flex;align-items:center;justify-content:center;margin-top:6px;padding:7px 9px;min-height:32px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-soft);color:#a9d6ff;font-size:11.5px;font-weight:600;text-decoration:none;">⬇ Download Naked GLB (Hair + Skin)</a>
+    </div>
+
+    <div>
+      <div class="section-title">Camera Views</div>
+      <div class="grid-3">
+        <button data-cam="iso">3/4</button>
+        <button data-cam="front">Front</button>
+        <button data-cam="side">Side</button>
+        <button data-cam="back">Back</button>
+        <button data-cam="head">Head</button>
+        <button data-cam="hand">Hand</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Display</div>
+      <div class="grid-2">
+        <button id="btnSkinTex">Skin Texture</button>
+        <button id="btnHair">Hair</button>
+        <button id="btnSkeleton">Skeleton</button>
+        <button id="btnBodyMask" class="active" title="Hide body skin hidden beneath active garments">Body Mask</button>
+        <button id="btnXray">X-Ray Skin</button>
+        <button id="btnWireframe">Wireframe</button>
+        <button id="btnGrid" class="active">Grid &amp; Axes</button>
+        <button id="btnPosePanel" class="active">Pose Rig</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Outfit Presets (Load on Tap)</div>
+      <div class="grid-3" id="outfitPresets" style="margin-bottom:8px;">
+        <button data-preset="none" class="active">Bare (Fast)</button>
+        <button data-preset="peasant">Peasant</button>
+        <button data-preset="custom">Noble</button>
+        <button data-preset="knight">Knight</button>
+        <button data-preset="ranger">Ranger</button>
+      </div>
+      <div class="section-title">Peasant (From Scratch)</div>
+      <div class="grid-2" id="peasantWardrobeToggles">
+        <button data-item="peasant_shirt">Linen Shirt</button>
+        <button data-item="peasant_vest">Wool Jerkin</button>
+        <button data-item="peasant_pants">Russet Hose</button>
+        <button data-item="peasant_boots">Turnshoe Boots</button>
+        <button data-item="peasant_belt" style="grid-column:span 2;">Rope Belt &amp; Pouch</button>
+      </div>
+      <div class="section-title" style="margin-top:8px;">Custom Noble (From Scratch)</div>
+      <div class="grid-2" id="customWardrobeToggles">
+        <button data-item="custom_gambeson">Gambeson</button>
+        <button data-item="custom_trousers">Wool Hose</button>
+        <button data-item="custom_belt">Cinch Belt</button>
+        <button data-item="custom_boots">Riding Boots</button>
+        <button data-item="custom_cloak" style="grid-column:span 2;">Pine Over-Shoulder Cape</button>
+      </div>
+      <div class="section-title" style="margin-top:8px;">Knight Armor (From Scratch)</div>
+      <div class="grid-2" id="knightWardrobeToggles">
+        <button data-item="knight_cuirass">Steel Cuirass</button>
+        <button data-item="knight_greaves">Greaves &amp; Mail</button>
+        <button data-item="knight_belt">Belt &amp; Scabbard</button>
+        <button data-item="knight_cape">Crimson Cape</button>
+        <button data-item="knight_sword" style="grid-column:span 2;">Anduril Longsword</button>
+      </div>
+      <div class="section-title" style="margin-top:8px;">Ranger / Woodsman (From Scratch)</div>
+      <div class="grid-2" id="rangerWardrobeToggles">
+        <button data-item="ranger_coat">Moss Coat</button>
+        <button data-item="ranger_pants">Walnut Pants</button>
+        <button data-item="ranger_belt">Bandolier Belt</button>
+        <button data-item="ranger_boots">Tracker Boots</button>
+        <button data-item="ranger_cloak" style="grid-column:span 2;">Hooded Charcoal Cloak</button>
+      </div>
+      <div class="section-title" style="margin-top:8px;">Cloth Wind (Capes &amp; Skirts)</div>
+      <div class="grid-3" id="windPresets" style="margin-bottom:6px;">
+        <button data-wind="calm">Calm</button>
+        <button data-wind="breeze" class="active">Breeze</button>
+        <button data-wind="gale">Gale</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);">
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span>Wind</span>
+          <input id="windStrengthSlider" type="range" min="0" max="200" value="85" style="flex:1;accent-color:#60a5fa;" />
+          <span id="windStrengthVal" style="width:34px;text-align:right;font-variant-numeric:tabular-nums;">85%</span>
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span>Angle</span>
+          <input id="windAngleSlider" type="range" min="-85" max="85" value="26" style="flex:1;accent-color:#60a5fa;" />
+          <span id="windAngleVal" style="width:34px;text-align:right;font-variant-numeric:tabular-nums;">26°</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Lighting</div>
+      <div class="grid-3" id="lightingGroup">
+        <button data-light="studio" class="active">Studio</button>
+        <button data-light="warm">Warm</button>
+        <button data-light="dark">Rim</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Geometry Info</div>
+      <div class="stats">
+        <div class="stat"><div class="k">Vertices</div><div class="v" id="statVerts">—</div></div>
+        <div class="stat"><div class="k">Triangles</div><div class="v" id="statTris">—</div></div>
+        <div class="stat"><div class="k">Bones</div><div class="v" id="statBones">—</div></div>
+        <div class="stat"><div class="k">Height</div><div class="v" id="statHeight">—</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="pose-panel glass" id="posePanel">
+    <div class="pose-head">
+      <div class="section-title">Pose &amp; Animate Rig</div>
+      <button id="btnPoseClose" style="padding:2px 7px;font-size:11px;" title="Hide Pose Panel">×</button>
+    </div>
+    <div class="grid-2">
+      <button id="btnPoseLayer" class="active" title="Layer slider adjustments on top of the active animation clip">Layer on Clip</button>
+      <button id="btnPoseOverride" title="Pose from rest stance with sliders only">Pose Only</button>
+    </div>
+    <div class="pose-tabs" id="poseTabs">
+      <button data-tab="armL" class="active">L Arm</button>
+      <button data-tab="armR">R Arm</button>
+      <button data-tab="legL">L Leg</button>
+      <button data-tab="legR">R Leg</button>
+      <button data-tab="body">Body</button>
+    </div>
+    <div class="pose-sliders" id="poseSliders"></div>
+    <div class="grid-2">
+      <button id="btnPoseReset">Reset Pose</button>
+      <button id="btnPoseFullBody" title="Toggle all garments off to inspect the entire rigged body">Inspect Body</button>
+    </div>
+    <div class="pose-sep">Custom Keyframes</div>
+    <div class="grid-3">
+      <button id="btnKeyAdd">+ Key</button>
+      <button id="btnKeyPlay">▶ Play</button>
+      <button id="btnKeyClear">Clear</button>
+    </div>
+    <div class="pose-row">
+      <div class="pose-row-top"><span>Loop Duration</span><span id="keyDurLabel">2.0s</span></div>
+      <input type="range" id="keyDurSlider" min="0.5" max="8.0" step="0.1" value="2.0" />
+    </div>
+    <div class="key-chips" id="keyChips"><span class="pose-note">Move sliders, then press <b>+ Key</b> to build a custom hand/leg loop.</span></div>
+  </aside>
+
+  <div class="hint">Drag: orbit · Scroll: zoom · Right-drag: pan · Space: play/pause</div>
+
+  <div class="dock glass" id="dock">
+    <div class="clips-row" id="clipsRow"></div>
+    <div class="play-row">
+      <button id="btnPlay" title="Play / Pause (Space)">❚❚</button>
+      <input type="range" id="scrubber" min="0" max="1" step="0.001" value="0" />
+      <span class="mono" id="timeLabel">0.00 / 0.00s</span>
+      <span class="mono speed-label-word">Speed</span>
+      <input type="range" id="speedSlider" min="0.25" max="2.0" step="0.05" value="1" />
+      <span class="mono" id="speedLabel">1.00×</span>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <div class="spinner" id="spinner"></div>
+    <div id="overlayText">Loading human_male_rigged.glb…</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const canvas = document.getElementById('viewport');
+    const overlay = document.getElementById('overlay');
+    const overlayText = document.getElementById('overlayText');
+    const spinner = document.getElementById('spinner');
+    const modelSelect = document.getElementById('modelSelect');
+    const clipsRow = document.getElementById('clipsRow');
+    const btnPlay = document.getElementById('btnPlay');
+    const scrubber = document.getElementById('scrubber');
+    const timeLabel = document.getElementById('timeLabel');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedLabel = document.getElementById('speedLabel');
+    const btnSkinTex = document.getElementById('btnSkinTex');
+    const btnHair = document.getElementById('btnHair');
+    const btnSkeleton = document.getElementById('btnSkeleton');
+    const btnBodyMask = document.getElementById('btnBodyMask');
+    const btnXray = document.getElementById('btnXray');
+    const btnWireframe = document.getElementById('btnWireframe');
+    const btnGrid = document.getElementById('btnGrid');
+    const btnPosePanel = document.getElementById('btnPosePanel');
+    const posePanel = document.getElementById('posePanel');
+    const btnPoseClose = document.getElementById('btnPoseClose');
+    const btnPoseLayer = document.getElementById('btnPoseLayer');
+    const btnPoseOverride = document.getElementById('btnPoseOverride');
+    const poseTabs = document.getElementById('poseTabs');
+    const poseSlidersEl = document.getElementById('poseSliders');
+    const btnPoseReset = document.getElementById('btnPoseReset');
+    const btnPoseFullBody = document.getElementById('btnPoseFullBody');
+    const btnKeyAdd = document.getElementById('btnKeyAdd');
+    const btnKeyPlay = document.getElementById('btnKeyPlay');
+    const btnKeyClear = document.getElementById('btnKeyClear');
+    const keyDurSlider = document.getElementById('keyDurSlider');
+    const keyDurLabel = document.getElementById('keyDurLabel');
+    const keyChipsEl = document.getElementById('keyChips');
+    const subtitle = document.getElementById('subtitle');
+
+    const statVerts = document.getElementById('statVerts');
+    const statTris = document.getElementById('statTris');
+    const statBones = document.getElementById('statBones');
+    const statHeight = document.getElementById('statHeight');
+
+    // Mobile / responsive drawer management (never overlap drawers on narrow viewports!)
+    const sidebar = document.getElementById('sidebar');
+    const togglePanelBtn = document.getElementById('togglePanel');
+    const togglePoseMobileBtn = document.getElementById('togglePoseMobile');
+    const btnSidebarClose = document.getElementById('btnSidebarClose');
+    const isNarrowViewport = () => window.innerWidth <= 900;
+
+    function syncMobileToggleButtons() {
+      if (togglePanelBtn) togglePanelBtn.classList.toggle('active', !sidebar.classList.contains('collapsed'));
+      if (togglePoseMobileBtn) togglePoseMobileBtn.classList.toggle('active', !posePanel.classList.contains('hidden'));
+      if (btnPosePanel) btnPosePanel.classList.toggle('active', !posePanel.classList.contains('hidden'));
+    }
+
+    // Start with both drawers collapsed on mobile so the full 3D character is unobstructed!
+    if (isNarrowViewport()) {
+      sidebar.classList.add('collapsed');
+      posePanel.classList.add('hidden');
+      syncMobileToggleButtons();
+    }
+
+    togglePanelBtn.addEventListener('click', () => {
+      const opening = sidebar.classList.contains('collapsed');
+      sidebar.classList.toggle('collapsed', !opening);
+      if (opening && isNarrowViewport()) posePanel.classList.add('hidden');
+      syncMobileToggleButtons();
+    });
+    btnSidebarClose.addEventListener('click', () => {
+      sidebar.classList.add('collapsed');
+      syncMobileToggleButtons();
+    });
+    togglePoseMobileBtn.addEventListener('click', () => {
+      const opening = posePanel.classList.contains('hidden');
+      posePanel.classList.toggle('hidden', !opening);
+      if (opening && isNarrowViewport()) sidebar.classList.add('collapsed');
+      syncMobileToggleButtons();
+    });
+
+    // Scene setup
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x161c26);
+    scene.fog = new THREE.Fog(0x161c26, 7, 18);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.02, 50);
+    camera.position.set(1.65, 1.38, 2.55);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.target.set(0, 0.88, 0);
+    controls.minDistance = 0.25;
+    controls.maxDistance = 12;
+    controls.maxPolarAngle = Math.PI * 0.515;
+    controls.update();
+
+    // Lighting rig
+    const hemiLight = new THREE.HemisphereLight(0xdce8f8, 0x3b3530, 0.9);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.3);
+    keyLight.position.set(3.2, 4.8, 3.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 16;
+    const sc = 2.4;
+    keyLight.shadow.camera.left = -sc;
+    keyLight.shadow.camera.right = sc;
+    keyLight.shadow.camera.top = sc;
+    keyLight.shadow.camera.bottom = -sc;
+    keyLight.shadow.bias = -0.0002;
+    keyLight.shadow.normalBias = 0.025;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xa8c8ff, 0.95);
+    fillLight.position.set(-3.5, 2.2, 2.0);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xd8ecff, 1.45);
+    rimLight.position.set(-1.5, 3.2, -3.5);
+    scene.add(rimLight);
+
+    // Ground plane + grid + subtle axes
+    const floorGroup = new THREE.Group();
+    const floorGeo = new THREE.CircleGeometry(6.5, 64);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x202733,
+      roughness: 0.88,
+      metalness: 0.04,
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    floorGroup.add(floor);
+
+    const gridHelper = new THREE.GridHelper(6, 24, 0x3b485e, 0x27303f);
+    gridHelper.position.y = 0.002;
+    floorGroup.add(gridHelper);
+
+    const axesHelper = new THREE.AxesHelper(0.6);
+    axesHelper.position.y = 0.004;
+    floorGroup.add(axesHelper);
+    scene.add(floorGroup);
+
+    // Lighting moods
+    function setLightingMood(mode) {
+      if (mode === 'studio') {
+        scene.background.setHex(0x161c26);
+        scene.fog.color.setHex(0x161c26);
+        floorMat.color.setHex(0x202733);
+        hemiLight.color.setHex(0xdce8f8);
+        hemiLight.groundColor.setHex(0x3b3530);
+        hemiLight.intensity = 0.9;
+        keyLight.color.setHex(0xfff5e8);
+        keyLight.intensity = 2.3;
+        fillLight.color.setHex(0xa8c8ff);
+        fillLight.intensity = 0.95;
+        rimLight.color.setHex(0xd8ecff);
+        rimLight.intensity = 1.45;
+      } else if (mode === 'warm') {
+        scene.background.setHex(0x211b17);
+        scene.fog.color.setHex(0x211b17);
+        floorMat.color.setHex(0x2e251f);
+        hemiLight.color.setHex(0xffe6cc);
+        hemiLight.groundColor.setHex(0x4a3326);
+        hemiLight.intensity = 0.95;
+        keyLight.color.setHex(0xffd6a6);
+        keyLight.intensity = 2.6;
+        fillLight.color.setHex(0xffb88c);
+        fillLight.intensity = 0.7;
+        rimLight.color.setHex(0xcfe4ff);
+        rimLight.intensity = 1.1;
+      } else {
+        scene.background.setHex(0x0a0d12);
+        scene.fog.color.setHex(0x0a0d12);
+        floorMat.color.setHex(0x121720);
+        hemiLight.color.setHex(0x7088aa);
+        hemiLight.groundColor.setHex(0x141820);
+        hemiLight.intensity = 0.35;
+        keyLight.color.setHex(0xdbeaff);
+        keyLight.intensity = 1.15;
+        fillLight.color.setHex(0x3e6db5);
+        fillLight.intensity = 0.5;
+        rimLight.color.setHex(0x7cd1ff);
+        rimLight.intensity = 3.2;
+      }
+      document.querySelectorAll('#lightingGroup button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.light === mode);
+      });
+      syncHairLighting();
+    }
+
+    // Active model & animation state
+    const loader = new GLTFLoader();
+    let currentRoot = null;
+    let skeletonHelper = null;
+    let skeletonJointsGroup = null;
+    let skeletonJointNodes = [];
+    let mixer = null;
+    let actions = new Map();
+    let activeAction = null;
+    let activeClipName = null;
+    let isPlaying = false;
+    let playbackSpeed = 1.0;
+    let scrubbing = false;
+    let showSkeleton = false;
+    let hideCoveredSkin = true;
+    let useSkinTex = false;
+    let showHair = false;
+    let xrayMode = false;
+    let wireMode = false;
+    const origMaterials = new Map();
+    // Lazy-load tracking so mobile starts super fast with zero hair/wardrobe downloads!
+    let hairCtx = null; // { headBone, restHeadInv, token, verts, tris, loaded, loading }
+    let wardrobeCtx = null; // { root, headBone, restHeadInv, token, charSkel, boneByName, maxAniso }
+    const wardrobeInflight = new Map(); // key -> Promise
+
+    // Smooth camera transition (auto-scales distance on portrait mobile screens so full character fits cleanly)
+    let camGoal = null;
+    function setCameraView(name) {
+      const views = {
+        iso:   { pos: [1.65, 1.38, 2.55], target: [0.0, 0.88, 0.0] },
+        front: { pos: [0.0,  1.05, 3.05], target: [0.0, 0.88, 0.0] },
+        side:  { pos: [3.05, 1.05, 0.0 ], target: [0.0, 0.88, 0.0] },
+        back:  { pos: [0.0,  1.05,-3.05], target: [0.0, 0.88, 0.0] },
+        head:  { pos: [0.38, 1.62, 0.65], target: [0.0, 1.56, 0.05] },
+        hand:  { pos: [0.82, 0.90, 0.45], target: [0.40, 0.78, 0.05] },
+      };
+      const v = views[name];
+      if (!v) return;
+      const target = new THREE.Vector3(...v.target);
+      const pos = new THREE.Vector3(...v.pos);
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      if (aspect < 0.85) {
+        const pullBack = Math.min(1.85, 0.92 / Math.max(0.42, aspect));
+        pos.sub(target).multiplyScalar(pullBack).add(target);
+      }
+      camGoal = { pos, target };
+    }
+
+    controls.addEventListener('start', () => { camGoal = null; });
+
+    let hairStrandGroup = null;
+    let hairStrandUniforms = null;
+    let eyeGroup = null;
+    let eyeUniforms = null;
+    let faceHairGroup = null;
+    let faceHairUniforms = null;
+    let hairStrandLoadToken = 0;
+
+    function syncHairLighting() {
+      if (hairStrandUniforms) {
+        hairStrandUniforms.uKeyDir.value.copy(keyLight.position).normalize();
+        hairStrandUniforms.uKeyColor.value.copy(keyLight.color).multiplyScalar(keyLight.intensity * 0.42);
+        hairStrandUniforms.uFillDir.value.copy(fillLight.position).normalize();
+        hairStrandUniforms.uFillColor.value.copy(fillLight.color).multiplyScalar(fillLight.intensity * 0.36);
+        hairStrandUniforms.uRimDir.value.copy(rimLight.position).normalize();
+        hairStrandUniforms.uRimColor.value.copy(rimLight.color).multiplyScalar(rimLight.intensity * 0.28);
+        hairStrandUniforms.uAmbient.value.set(
+          hemiLight.color.r * 0.26 + hemiLight.groundColor.r * 0.16,
+          hemiLight.color.g * 0.26 + hemiLight.groundColor.g * 0.16,
+          hemiLight.color.b * 0.26 + hemiLight.groundColor.b * 0.16
+        ).multiplyScalar(hemiLight.intensity);
+      }
+      if (faceHairUniforms) {
+        faceHairUniforms.uKeyDir.value.copy(keyLight.position).normalize();
+        faceHairUniforms.uKeyColor.value.copy(keyLight.color).multiplyScalar(keyLight.intensity * 0.40);
+        faceHairUniforms.uFillDir.value.copy(fillLight.position).normalize();
+        faceHairUniforms.uFillColor.value.copy(fillLight.color).multiplyScalar(fillLight.intensity * 0.34);
+        faceHairUniforms.uAmbient.value.set(
+          hemiLight.color.r * 0.26 + hemiLight.groundColor.r * 0.16,
+          hemiLight.color.g * 0.26 + hemiLight.groundColor.g * 0.16,
+          hemiLight.color.b * 0.26 + hemiLight.groundColor.b * 0.16
+        ).multiplyScalar(hemiLight.intensity);
+      }
+      if (eyeUniforms) {
+        // Grounded physically-balanced lighting (NO radioactive glowing eyeballs!)
+        eyeUniforms.uKeyDir.value.copy(keyLight.position).normalize();
+        eyeUniforms.uKeyColor.value.copy(keyLight.color).multiplyScalar(keyLight.intensity * 0.30);
+        eyeUniforms.uFillDir.value.copy(fillLight.position).normalize();
+        eyeUniforms.uFillColor.value.copy(fillLight.color).multiplyScalar(fillLight.intensity * 0.22);
+        eyeUniforms.uAmbient.value.set(
+          hemiLight.color.r * 0.16 + hemiLight.groundColor.r * 0.10,
+          hemiLight.color.g * 0.16 + hemiLight.groundColor.g * 0.10,
+          hemiLight.color.b * 0.16 + hemiLight.groundColor.b * 0.10
+        ).multiplyScalar(hemiLight.intensity);
+      }
+    }
+
+    // Photorealistic high-res (64x48) mathematical GLSL eyeballs — ZERO jagged polygon edges!
+    function createRealisticEyes(headBone, restHeadInv) {
+      eyeUniforms = {
+        uKeyDir:   { value: new THREE.Vector3(0.46, 0.62, 0.63).normalize() },
+        uKeyColor: { value: new THREE.Color(0xfff5e8) },
+        uFillDir:  { value: new THREE.Vector3(-0.68, 0.25, 0.44).normalize() },
+        uFillColor:{ value: new THREE.Color(0xa8c8ff).multiplyScalar(0.36) },
+        uAmbient:  { value: new THREE.Color(0x282628) },
+      };
+
+      const eyeGeo = new THREE.SphereGeometry(0.01205, 64, 48);
+      const eyeMat = new THREE.ShaderMaterial({
+        uniforms: eyeUniforms,
+        vertexShader: /* glsl */ `
+          varying vec3 vLocalDir;
+          varying vec3 vNormalW;
+          varying vec3 vPosW;
+          varying vec3 vEyeRightW;
+          varying vec3 vEyeUpW;
+          varying vec3 vEyeFwdW;
+          void main() {
+            vLocalDir = normalize(position);
+            vec4 worldP = modelMatrix * vec4(position, 1.0);
+            vPosW = worldP.xyz;
+            mat3 m3 = mat3(modelMatrix);
+            vNormalW = normalize(m3 * normal);
+            vEyeRightW = normalize(m3[0]);
+            vEyeUpW    = normalize(m3[1]);
+            vEyeFwdW   = normalize(m3[2]);
+            gl_Position = projectionMatrix * viewMatrix * worldP;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uKeyDir;
+          uniform vec3 uKeyColor;
+          uniform vec3 uFillDir;
+          uniform vec3 uFillColor;
+          uniform vec3 uAmbient;
+
+          varying vec3 vLocalDir;
+          varying vec3 vNormalW;
+          varying vec3 vPosW;
+          varying vec3 vEyeRightW;
+          varying vec3 vEyeUpW;
+          varying vec3 vEyeFwdW;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          float vnoise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash21(i), b = hash21(i + vec2(1.0, 0.0));
+            float c = hash21(i + vec2(0.0, 1.0)), d = hash21(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+          float fbm(vec2 p) {
+            float s = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) { s += a * vnoise(p); p *= 2.07; a *= 0.5; }
+            return s;
+          }
+
+          void main() {
+            vec3 L = normalize(vLocalDir);
+            vec3 N = normalize(vNormalW);
+            vec3 V = normalize(cameraPosition - vPosW);
+
+            // Distance from gaze axis (+Z forward) in tangent plane
+            vec2 p = L.xy;
+            float r = length(p);
+            float isFront = step(-0.2, L.z);
+
+            // True head-local corneal refraction parallax (works at any head turn angle!)
+            vec3 Vlocal = normalize(vec3(dot(V, vEyeRightW), dot(V, vEyeUpW), max(0.25, dot(V, vEyeFwdW))));
+            float irisDepthMask = smoothstep(0.46, 0.34, r) * isFront;
+            vec2 pIris = p - Vlocal.xy * 0.048 * irisDepthMask;
+            float rI = length(pIris);
+            float ang = atan(pIris.y, pIris.x);
+
+            // === 1. HYPER-DETAILED ORGANIC SCLERA (zero flat empty white!) ===
+            // Multi-scale mottled warm ivory conjunctiva variation
+            float mottle1 = fbm(L.xy * 11.0 + vec2(2.1, -1.3));
+            float mottle2 = fbm(L.xy * 26.0 + vec2(-3.7, 4.2));
+            float yellowTint = smoothstep(0.45, 0.90, abs(L.x)) * (0.4 + 0.6 * mottle1);
+            vec3 sclera = vec3(0.76, 0.72, 0.68); // grounded physical ivory (never radioactive paper white!)
+            sclera *= 0.90 + 0.16 * mottle1;
+            sclera = mix(sclera, vec3(0.72, 0.64, 0.56), yellowTint * 0.28);
+            // Subtle cool bluish-grey scleral thinning ring right around the iris perimeter
+            float limbalHalo = exp(-pow((r - 0.47) * 14.0, 2.0));
+            sclera = mix(sclera, vec3(0.46, 0.50, 0.54), limbalHalo * 0.32);
+
+            // Realistic branching reddish-coral blood vessel networks from BOTH eye corners!
+            float sideDist = max(0.0, (abs(L.x) - 0.28) / 0.62);
+            float vesselMask = smoothstep(0.04, 0.50, sideDist) * smoothstep(0.42, 0.52, r);
+            // Warped polar coordinates so vessels curve & fork organically like real capillaries
+            vec2 wP = vec2(ang * 3.4 + (mottle1 - 0.5) * 1.15, r * 11.0 + (mottle2 - 0.5) * 0.85);
+            float ridgeA = 1.0 - smoothstep(0.0, 0.060, abs(fbm(wP) - 0.50));
+            vec2 wP2 = vec2(ang * 6.8 + (mottle2 - 0.5) * 1.45, r * 20.0 + 3.1);
+            float ridgeB = 1.0 - smoothstep(0.0, 0.048, abs(fbm(wP2) - 0.50));
+            vec2 wP3 = vec2(ang * 13.5 + 1.7 + mottle1 * 1.6, r * 32.0 - 1.4);
+            float ridgeC = 1.0 - smoothstep(0.0, 0.036, abs(fbm(wP3) - 0.50));
+            float vessels = clamp(ridgeA * 0.60 + ridgeB * 0.48 + ridgeC * 0.30, 0.0, 1.0) * vesselMask;
+            float deepVeins = smoothstep(0.48, 0.66, fbm(wP * 0.7 + 4.0)) * vesselMask * 0.32;
+            sclera = mix(sclera, vec3(0.58, 0.24, 0.24), deepVeins);
+            sclera = mix(sclera, vec3(0.64, 0.14, 0.14), vessels * 0.62);
+
+            // Warm coral-pink conjunctival blush & soft inner/outer caruncle tint
+            float edgePink = smoothstep(0.56, 0.90, abs(L.x)) * (0.45 + 0.55 * smoothstep(0.32, 0.0, abs(L.y)));
+            sclera = mix(sclera, vec3(0.68, 0.34, 0.32), edgePink * 0.42);
+            float botPink = smoothstep(-0.28, -0.62, L.y);
+            sclera = mix(sclera, vec3(0.68, 0.42, 0.40), botPink * 0.22);
+
+            // Subtle organic conjunctival micro-wetness normal perturbation
+            float microBump = (mottle2 - 0.5) * 0.06 * smoothstep(0.44, 0.56, r);
+            vec3 nSclera = normalize(N + vEyeRightW * microBump + vEyeUpW * (mottle1 - 0.5) * 0.04);
+
+            // === 2. DEEP RECESSED ORBITAL SOCKET & EYELID SHADOWS (kills glowing look!) ===
+            // Realistic upper-eyelid cast shadow curving sharply down across top 35% of eyeball
+            float upperShadow = mix(0.28, 1.0, smoothstep(0.38, -0.06, L.y + 0.12 * L.x * L.x));
+            // Subtle lower-lid contact shadow & inner/outer corner socket depth
+            float lowerShadow = mix(0.58, 1.0, smoothstep(-0.56, -0.18, L.y));
+            float cornerAO    = mix(0.52, 1.0, smoothstep(0.92, 0.42, abs(L.x)));
+            float socketAO    = upperShadow * lowerShadow * cornerAO;
+
+            // === 3. DETAILED BLUE-HAZEL IRIS ===
+            float fiber1 = fbm(vec2(ang * 14.0, rI * 9.0 + 1.3));
+            float fiber2 = fbm(vec2(ang * 32.0 + 4.1, rI * 18.0));
+            float radialStreak = 0.5 + 0.5 * sin(ang * 42.0 + fiber1 * 5.0);
+            float crypts = smoothstep(0.32, 0.62, fiber2);
+            float irisT = clamp((rI - 0.15) / (0.415 - 0.15), 0.0, 1.0);
+
+            vec3 irisDeep  = vec3(0.05, 0.14, 0.27);
+            vec3 irisMid   = vec3(0.12, 0.31, 0.49);
+            vec3 irisLight = vec3(0.28, 0.52, 0.66);
+            vec3 collCol   = vec3(0.45, 0.36, 0.20);
+
+            vec3 irisCol = mix(irisMid, irisDeep, smoothstep(0.55, 0.98, irisT));
+            irisCol = mix(irisCol, irisLight, (radialStreak * 0.58 + fiber1 * 0.42) * (1.0 - irisT * 0.55) * 0.72);
+            irisCol *= 0.72 + 0.38 * crypts;
+            float collarette = exp(-pow((irisT - 0.22) * 5.8, 2.0));
+            irisCol = mix(irisCol, collCol, collarette * (0.42 + 0.40 * fiber1));
+
+            // Soft feathered dark slate-navy limbal ring
+            float limbal = smoothstep(0.345, 0.415, rI) * (1.0 - smoothstep(0.415, 0.460, rI));
+            irisCol = mix(irisCol, vec3(0.028, 0.05, 0.09), limbal * 0.90);
+
+            // Subtle upper-lid shadow + opposite-side caustic light bounce inside lower iris
+            float irisShade = 0.56 + 0.44 * smoothstep(0.36, -0.18, pIris.y);
+            float caustic = pow(max(0.0, dot(normalize(vec2(-uKeyDir.x, -uKeyDir.y)), normalize(pIris + vec2(1e-5)))), 2.8);
+            irisCol *= irisShade;
+            irisCol += irisLight * caustic * (1.0 - irisT * 0.5) * 0.36;
+
+            float pupilMask = (1.0 - smoothstep(0.142, 0.165, rI)) * isFront;
+            vec3 eyeCol = mix(sclera, irisCol, smoothstep(0.452, 0.405, rI) * isFront);
+            eyeCol = mix(eyeCol, vec3(0.008, 0.010, 0.016), pupilMask);
+
+            // === 4. GROUNDED PHYSICAL LIGHTING + WET CORNEA CLEARCOAT ===
+            vec3 nLit = mix(nSclera, N, smoothstep(0.44, 0.38, r));
+            float ndlK = max(0.0, dot(nLit, uKeyDir));
+            float ndlF = max(0.0, dot(nLit, uFillDir));
+            // Wrapped diffuse keeps sclera soft and fleshy instead of harsh flat plastic
+            float wrapK = max(0.0, (dot(nLit, uKeyDir) + 0.25) / 1.25);
+            vec3 lit = eyeCol * (uAmbient + uKeyColor * (0.14 + 0.95 * wrapK) + uFillColor * (0.10 + 0.65 * ndlF)) * socketAO;
+
+            // Environment sky/horizon reflection on glossy wet cornea
+            vec3 R = reflect(-V, N);
+            float skyEnv = smoothstep(-0.15, 0.55, R.y) * smoothstep(0.15, 0.85, 1.0 - abs(dot(N, V)));
+            vec3 envCol = mix(vec3(0.16, 0.14, 0.13), vec3(0.45, 0.56, 0.72), smoothstep(-0.1, 0.4, R.y));
+            float fresnel = (0.04 + 0.42 * pow(1.0 - max(0.0, dot(N, V)), 3.6)) * mix(0.55, 1.0, socketAO);
+
+            // Dual crisp cornea catchlights (sharp primary softbox + soft secondary fill glint!)
+            vec3 Hk = normalize(uKeyDir + V);
+            vec3 Hf = normalize(uFillDir + V);
+            float specK  = pow(max(0.0, dot(N, Hk)), 480.0) * 2.15 * mix(0.4, 1.0, upperShadow);
+            float specK2 = pow(max(0.0, dot(N, Hk)), 54.0) * 0.10 * ndlK;
+            float specF  = pow(max(0.0, dot(N, Hf)), 260.0) * 0.62 * mix(0.5, 1.0, upperShadow);
+
+            // Subtle wet tear-meniscus glint hugging the lower eyelid waterline!
+            float meniscus = exp(-pow((L.y + 0.40) * 28.0, 2.0)) * smoothstep(0.75, 0.15, abs(L.x));
+            float meniscusSpec = meniscus * (0.12 + 0.35 * ndlK);
+
+            lit += envCol * fresnel * (0.55 + 0.45 * skyEnv);
+            lit += uKeyColor * (specK + specK2) * 1.45 + uFillColor * specF * 1.15;
+            lit += vec3(0.95, 0.96, 1.0) * meniscusSpec * 0.32;
+
+            gl_FragColor = vec4(lit, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }
+        `,
+        depthWrite: true,
+        depthTest: true,
+      });
+
+      const grp = new THREE.Group();
+      grp.name = 'REAL_Eyes_Anchor';
+      grp.matrixAutoUpdate = false;
+      grp.matrix.copy(restHeadInv);
+
+      const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+      leftEye.name = 'EYE_Left_HR';
+      leftEye.position.set(0.0329, 1.5793, 0.1212);
+      grp.add(leftEye);
+
+      const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+      rightEye.name = 'EYE_Right_HR';
+      rightEye.position.set(-0.0329, 1.5793, 0.1212);
+      grp.add(rightEye);
+
+      headBone.add(grp);
+      eyeGroup = grp;
+      syncHairLighting();
+    }
+
+    // Load REAL individual 3D eyebrows & eyelashes (3,250 curved fibers snapped onto skin!)
+    async function loadFaceHair(headBone, restHeadInv, token) {
+      try {
+        const res = await fetch('/assets/face_hair.bin?v=hairfinal5');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        if (token !== hairStrandLoadToken) return;
+
+        const hdr = new Uint32Array(buf, 0, 4);
+        if (hdr[0] !== 0x31524846) throw new Error('Invalid FHR1 magic');
+        const strandCount = hdr[1];
+        const PTS = hdr[2];
+        const segPerStrand = PTS - 1;
+
+        const posBytes = strandCount * PTS * 3 * 4;
+        const colBytes = strandCount * 3;
+        const metaBytes = strandCount * 4;
+        const sPos = new Float32Array(buf, 16, strandCount * PTS * 3);
+        const sCol = new Uint8Array(buf, 16 + posBytes, colBytes);
+        const sMeta = new Uint8Array(buf, 16 + posBytes + colBytes, metaBytes);
+
+        const vCount = strandCount * PTS * 2;
+        const posArr = new Float32Array(vCount * 3);
+        const tanArr = new Float32Array(vCount * 3);
+        const colArr = new Float32Array(vCount * 3);
+        const uvArr = new Float32Array(vCount * 3); // (side ±1, tAlong 0..1, halfWidth)
+        const metaArr = new Float32Array(vCount * 2); // (ao, shift)
+        const idxArr = new Uint32Array(strandCount * segPerStrand * 6);
+
+        let vi = 0, ii = 0;
+        for (let s = 0; s < strandCount; s++) {
+          const cr = Math.pow(sCol[s * 3] / 255, 2.2);
+          const cg = Math.pow(sCol[s * 3 + 1] / 255, 2.2);
+          const cb = Math.pow(sCol[s * 3 + 2] / 255, 2.2);
+          const wBase = sMeta[s * 4] * 1.15e-6; // ~0.075 - 0.145 mm silky brow/lash radius!
+          const ao = 0.55 + 0.45 * (sMeta[s * 4 + 1] / 255);
+          const shift = (sMeta[s * 4 + 2] / 255 - 0.5) * 0.12;
+          const base = s * PTS * 3;
+          const sStart = vi;
+
+          for (let i = 0; i < PTS; i++) {
+            const px = sPos[base + i * 3], py = sPos[base + i * 3 + 1], pz = sPos[base + i * 3 + 2];
+            const iP = Math.max(0, i - 1), iN = Math.min(PTS - 1, i + 1);
+            let tx = sPos[base + iN * 3] - sPos[base + iP * 3];
+            let ty = sPos[base + iN * 3 + 1] - sPos[base + iP * 3 + 1];
+            let tz = sPos[base + iN * 3 + 2] - sPos[base + iP * 3 + 2];
+            const tl = Math.hypot(tx, ty, tz) || 1;
+            tx /= tl; ty /= tl; tz /= tl;
+
+            const tAlong = i / segPerStrand;
+            const hw = wBase * (1.0 - 0.84 * Math.pow(tAlong, 1.4));
+            for (let side = -1; side <= 1; side += 2) {
+              const v3 = vi * 3, v2 = vi * 2;
+              posArr[v3] = px; posArr[v3 + 1] = py; posArr[v3 + 2] = pz;
+              tanArr[v3] = tx; tanArr[v3 + 1] = ty; tanArr[v3 + 2] = tz;
+              colArr[v3] = cr; colArr[v3 + 1] = cg; colArr[v3 + 2] = cb;
+              uvArr[v3] = side; uvArr[v3 + 1] = tAlong; uvArr[v3 + 2] = hw;
+              metaArr[v2] = ao; metaArr[v2 + 1] = shift;
+              vi++;
+            }
+          }
+          for (let i = 0; i < segPerStrand; i++) {
+            const a = sStart + i * 2;
+            idxArr[ii++] = a; idxArr[ii++] = a + 1; idxArr[ii++] = a + 2;
+            idxArr[ii++] = a + 2; idxArr[ii++] = a + 1; idxArr[ii++] = a + 3;
+          }
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+        geo.setAttribute('aTan', new THREE.BufferAttribute(tanArr, 3));
+        geo.setAttribute('aColor', new THREE.BufferAttribute(colArr, 3));
+        geo.setAttribute('aSegUV', new THREE.BufferAttribute(uvArr, 3));
+        geo.setAttribute('aMeta', new THREE.BufferAttribute(metaArr, 2));
+        geo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+        geo.computeBoundingSphere();
+
+        faceHairUniforms = {
+          uKeyDir:    { value: new THREE.Vector3(0.46, 0.62, 0.63).normalize() },
+          uKeyColor:  { value: new THREE.Color(0xfff5e8) },
+          uFillDir:   { value: new THREE.Vector3(-0.68, 0.25, 0.44).normalize() },
+          uFillColor: { value: new THREE.Color(0xa8c8ff).multiplyScalar(0.36) },
+          uAmbient:   { value: new THREE.Color(0x282628) },
+        };
+
+        const mat = new THREE.ShaderMaterial({
+          uniforms: faceHairUniforms,
+          vertexShader: /* glsl */ `
+            attribute vec3 aTan;
+            attribute vec3 aColor;
+            attribute vec3 aSegUV;
+            attribute vec2 aMeta;
+            varying vec3 vColor;
+            varying vec3 vTangentW;
+            varying vec3 vPosW;
+            varying float vSide;
+            varying float vTAlong;
+            varying float vAO;
+            varying float vShift;
+            void main() {
+              vec4 worldC = modelMatrix * vec4(position, 1.0);
+              vec3 tanW   = normalize(mat3(modelMatrix) * aTan + vec3(1e-6, 0.0, 0.0));
+              vec3 toCam  = normalize(cameraPosition - worldC.xyz);
+              vec3 rightW = normalize(cross(tanW, toCam) + vec3(1e-6, 0.0, 0.0));
+              float dist  = length(cameraPosition - worldC.xyz);
+              float taper = 1.0 - 0.80 * pow(aSegUV.y, 1.4);
+              float hw    = max(aSegUV.z, dist * 0.00018 * taper);
+              vec3 finalW = worldC.xyz + rightW * (aSegUV.x * hw);
+              vPosW = finalW; vTangentW = tanW; vColor = aColor;
+              vSide = aSegUV.x; vTAlong = aSegUV.y; vAO = aMeta.x; vShift = aMeta.y;
+              gl_Position = projectionMatrix * viewMatrix * vec4(finalW, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform vec3 uKeyDir;
+            uniform vec3 uKeyColor;
+            uniform vec3 uFillDir;
+            uniform vec3 uFillColor;
+            uniform vec3 uAmbient;
+            varying vec3 vColor;
+            varying vec3 vTangentW;
+            varying vec3 vPosW;
+            varying float vSide;
+            varying float vTAlong;
+            varying float vAO;
+            varying float vShift;
+            void main() {
+              vec3 T = normalize(vTangentW);
+              vec3 V = normalize(cameraPosition - vPosW);
+              vec3 N = normalize(vec3(0.0, 0.15, 0.98));
+              vec3 Hk = normalize(uKeyDir + V);
+              float dotR = clamp(dot(normalize(T + N * (-0.06 + vShift)), Hk), -1.0, 1.0);
+              float specR = pow(sqrt(max(0.0, 1.0 - dotR * dotR)), 38.0) * 0.09;
+              float ndlK = max(0.0, dot(N, uKeyDir));
+              float ndlF = max(0.0, dot(N, uFillDir));
+              vec3 col = vColor * (uAmbient + uKeyColor * (0.28 + 0.85 * ndlK) + uFillColor * (0.18 + 0.55 * ndlF)) * vAO;
+              col += uKeyColor * specR * (vColor * 2.2 + vec3(0.06, 0.04, 0.025));
+              col *= 0.84 + 0.24 * sqrt(max(0.0, 1.0 - vSide * vSide));
+              gl_FragColor = vec4(col, 1.0);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+            }
+          `,
+          side: THREE.DoubleSide,
+          depthWrite: true,
+          depthTest: true,
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.name = 'FACE_Hair_Strands';
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 2;
+
+        const anchor = new THREE.Group();
+        anchor.name = 'FACE_Hair_Anchor';
+        anchor.matrixAutoUpdate = false;
+        anchor.matrix.copy(restHeadInv);
+        anchor.visible = showHair;
+        anchor.add(mesh);
+
+        headBone.add(anchor);
+        faceHairGroup = anchor;
+        syncHairLighting();
+        console.log(`Loaded ${strandCount.toLocaleString()} real 3D eyebrow & eyelash strands!`);
+      } catch (err) {
+        console.error('Failed to load face hair:', err);
+      }
+    }
+
+    // GPU-Instanced 10x ULTRA-FINE REAL 3D HAIR STRANDS:
+    //   Every single one of the 27,547 parent strands becomes 10 DISTINCT,
+    //   individual, razor-fine clumped child strands directly on the GPU!
+    //   => 275,470 REAL 3D HAIR STRANDS in 1 single draw call (~5.4 MB VRAM)!
+    async function loadHairStrands(headBone, restHeadInv, token, baseVerts, baseTris) {
+      try {
+        const res = await fetch('/assets/hair_strands.bin?v=hairfinal5');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        if (token !== hairStrandLoadToken) return;
+
+        const hdr = new Uint32Array(buf, 0, 4);
+        if (hdr[0] !== 0x31545348) throw new Error('Invalid HST1 magic');
+        const parentCount = hdr[1];
+        const PTS = hdr[2];
+        const SUB_COUNT = 10; // 10 ultra-fine child strands per parent strand!
+        const totalStrands = parentCount * SUB_COUNT;
+
+        const posBytes = parentCount * PTS * 3 * 4;
+        const colBytes = parentCount * 3;
+        const metaBytes = parentCount * 4;
+        const sPos = new Float32Array(buf, 16, parentCount * PTS * 3);
+        const sCol = new Uint8Array(buf, 16 + posBytes, colBytes);
+        const sMeta = new Uint8Array(buf, 16 + posBytes + colBytes, metaBytes);
+
+        // Mobile GPUs (Adreno/Mali/Apple) often fail or stall on RGBA32F vertex-shader texture fetches
+        // and 5M-triangle instanced draws. Fall back cleanly to direct vertex-attribute ribbons —
+        // the exact same zero-DataTexture technique that renders brows & lashes crisply on every phone!
+        const glCtx = renderer.getContext();
+        const vTexUnits = glCtx.getParameter(glCtx.MAX_VERTEX_TEXTURE_IMAGE_UNITS) || 0;
+        const isMobileGPU = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+          navigator.maxTouchPoints > 1 || window.innerWidth <= 900;
+        const useDirectRibbons = isMobileGPU || vTexUnits < 2 || !renderer.capabilities.isWebGL2;
+
+        if (useDirectRibbons) {
+          const outPts = 5;
+          const segs = outPts - 1;
+          const vCount = parentCount * outPts * 2;
+          const posArr = new Float32Array(vCount * 3);
+          const tanArr = new Float32Array(vCount * 3);
+          const colArr = new Float32Array(vCount * 3);
+          const uvArr  = new Float32Array(vCount * 3); // (side ±1, tAlong 0..1, halfWidth)
+          const metaArr = new Float32Array(vCount * 2); // (ao, shift)
+          const idxArr = new Uint32Array(parentCount * segs * 6);
+          const hcz = 0.036;
+
+          const hash1 = (a, b) => {
+            const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+            return x - Math.floor(x);
+          };
+
+          let vi = 0, ii = 0;
+          for (let s = 0; s < parentCount; s++) {
+            const h1 = hash1(s * 0.73 + 1.1, 3.7);
+            const h2 = hash1(s * 1.91 + 5.3, 9.1);
+            const jitter = 0.84 + 0.32 * h2;
+            const cr = Math.pow(sCol[s * 3] / 255, 2.2) * jitter;
+            const cg = Math.pow(sCol[s * 3 + 1] / 255, 2.2) * jitter;
+            const cb = Math.pow(sCol[s * 3 + 2] / 255, 2.2) * jitter;
+            const ao = 0.56 + 0.44 * (sMeta[s * 4 + 1] / 255);
+            const shift = (sMeta[s * 4 + 2] / 255 - 0.5) * 0.14;
+            const wBase = 0.00118 + 0.00050 * h2; // lush full coverage for 41.9K billboarded strands!
+            const base = s * PTS * 3;
+            const sStart = vi;
+
+            const pxPts = new Float32Array(outPts);
+            const pyPts = new Float32Array(outPts);
+            const pzPts = new Float32Array(outPts);
+            for (let i = 0; i < outPts; i++) {
+              const t = i / segs;
+              const ft = t * (PTS - 1);
+              const i0 = Math.floor(ft);
+              const i1 = Math.min(PTS - 1, i0 + 1);
+              const f = ft - i0;
+              let px = sPos[base + i0 * 3]     + (sPos[base + i1 * 3]     - sPos[base + i0 * 3]) * f;
+              let py = sPos[base + i0 * 3 + 1] + (sPos[base + i1 * 3 + 1] - sPos[base + i0 * 3 + 1]) * f;
+              let pz = sPos[base + i0 * 3 + 2] + (sPos[base + i1 * 3 + 2] - sPos[base + i0 * 3 + 2]) * f;
+              const napeAng = Math.atan2(Math.abs(px), pz - hcz);
+              if (napeAng > 1.78 && py < 1.595) {
+                const uN = Math.min(1, Math.max(0, (napeAng - 1.78) / (Math.PI - 1.78)));
+                const microErr = (h1 - 0.5) * 0.0056 + (h2 - 0.5) * 0.0032;
+                const cutY = 1.522 + 0.054 * Math.pow(Math.max(1e-4, 1 - uN), 3.8) + microErr;
+                if (py < cutY) py = py + (cutY - py) * 0.48;
+              }
+              pxPts[i] = px; pyPts[i] = py; pzPts[i] = pz;
+            }
+
+            for (let i = 0; i < outPts; i++) {
+              const iP = Math.max(0, i - 1), iN = Math.min(outPts - 1, i + 1);
+              let tx = pxPts[iN] - pxPts[iP];
+              let ty = pyPts[iN] - pyPts[iP];
+              let tz = pzPts[iN] - pzPts[iP];
+              const tl = Math.hypot(tx, ty, tz) || 1;
+              tx /= tl; ty /= tl; tz /= tl;
+              const tAlong = i / segs;
+              const hw = wBase * (1.0 - 0.72 * Math.pow(Math.max(1e-4, tAlong), 1.35));
+              for (let side = -1; side <= 1; side += 2) {
+                const v3 = vi * 3, v2 = vi * 2;
+                posArr[v3] = pxPts[i]; posArr[v3 + 1] = pyPts[i]; posArr[v3 + 2] = pzPts[i];
+                tanArr[v3] = tx; tanArr[v3 + 1] = ty; tanArr[v3 + 2] = tz;
+                colArr[v3] = cr; colArr[v3 + 1] = cg; colArr[v3 + 2] = cb;
+                uvArr[v3] = side; uvArr[v3 + 1] = tAlong; uvArr[v3 + 2] = hw;
+                metaArr[v2] = ao; metaArr[v2 + 1] = shift;
+                vi++;
+              }
+            }
+            for (let i = 0; i < segs; i++) {
+              const a = sStart + i * 2;
+              idxArr[ii++] = a; idxArr[ii++] = a + 1; idxArr[ii++] = a + 2;
+              idxArr[ii++] = a + 2; idxArr[ii++] = a + 1; idxArr[ii++] = a + 3;
+            }
+          }
+
+          const geoM = new THREE.BufferGeometry();
+          geoM.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+          geoM.setAttribute('aTan', new THREE.BufferAttribute(tanArr, 3));
+          geoM.setAttribute('aColor', new THREE.BufferAttribute(colArr, 3));
+          geoM.setAttribute('aSegUV', new THREE.BufferAttribute(uvArr, 3));
+          geoM.setAttribute('aMeta', new THREE.BufferAttribute(metaArr, 2));
+          geoM.setIndex(new THREE.BufferAttribute(idxArr, 1));
+          geoM.computeBoundingSphere();
+
+          hairStrandUniforms = {
+            uKeyDir:    { value: new THREE.Vector3(0.46, 0.62, 0.63).normalize() },
+            uKeyColor:  { value: new THREE.Color(0xfff5e8) },
+            uFillDir:   { value: new THREE.Vector3(-0.68, 0.25, 0.44).normalize() },
+            uFillColor: { value: new THREE.Color(0xa8c8ff).multiplyScalar(0.36) },
+            uRimDir:    { value: new THREE.Vector3(-0.28, 0.55, -0.78).normalize() },
+            uRimColor:  { value: new THREE.Color(0xd8ecff).multiplyScalar(0.40) },
+            uAmbient:   { value: new THREE.Color(0x282628) },
+            uHeadCenter:{ value: new THREE.Vector3(0.0, 1.59, 0.036) },
+          };
+          syncHairLighting();
+
+          const matM = new THREE.ShaderMaterial({
+            uniforms: hairStrandUniforms,
+            vertexShader: /* glsl */ `
+              attribute vec3 aTan;
+              attribute vec3 aColor;
+              attribute vec3 aSegUV;
+              attribute vec2 aMeta;
+              uniform vec3 uHeadCenter;
+              varying vec3 vColor;
+              varying vec3 vTangentW;
+              varying vec3 vNormalW;
+              varying vec3 vPosW;
+              varying float vSide;
+              varying float vTAlong;
+              varying float vAO;
+              varying float vShift;
+              void main() {
+                vec4 worldC = modelMatrix * vec4(position, 1.0);
+                vec3 headW  = (modelMatrix * vec4(uHeadCenter, 1.0)).xyz;
+                vec3 tanW   = normalize(mat3(modelMatrix) * aTan + vec3(1e-6, 0.0, 0.0));
+                vec3 toCam  = normalize(cameraPosition - worldC.xyz + vec3(0.0, 0.0, 1e-6));
+                vec3 rightW = normalize(cross(tanW, toCam) + vec3(1e-6, 0.0, 0.0));
+                float dist  = length(cameraPosition - worldC.xyz);
+                float hw    = max(aSegUV.z, dist * 0.00055 * (1.0 - 0.65 * aSegUV.y));
+                vec3 finalW = worldC.xyz + rightW * (aSegUV.x * hw);
+                vPosW = finalW;
+                vTangentW = tanW;
+                vNormalW = normalize(worldC.xyz - headW + vec3(0.0, 1e-6, 0.0));
+                vColor = aColor;
+                vSide = aSegUV.x;
+                vTAlong = aSegUV.y;
+                vAO = aMeta.x;
+                vShift = aMeta.y;
+                gl_Position = projectionMatrix * viewMatrix * vec4(finalW, 1.0);
+              }
+            `,
+            fragmentShader: /* glsl */ `
+              uniform vec3 uKeyDir;
+              uniform vec3 uKeyColor;
+              uniform vec3 uFillDir;
+              uniform vec3 uFillColor;
+              uniform vec3 uRimDir;
+              uniform vec3 uRimColor;
+              uniform vec3 uAmbient;
+              varying vec3 vColor;
+              varying vec3 vTangentW;
+              varying vec3 vNormalW;
+              varying vec3 vPosW;
+              varying float vSide;
+              varying float vTAlong;
+              varying float vAO;
+              varying float vShift;
+              void main() {
+                vec3 N = normalize(vNormalW);
+                vec3 T = normalize(vTangentW);
+                vec3 V = normalize(cameraPosition - vPosW);
+                vec3 sideVec = normalize(cross(T, V) + vec3(1e-6, 0.0, 0.0));
+                vec3 nFiber = normalize(mix(N, sideVec * vSide, 0.24));
+                float ndlK = max(0.0, dot(nFiber, uKeyDir));
+                float ndlF = max(0.0, dot(nFiber, uFillDir));
+                float ndlB = max(0.0, dot(nFiber, uRimDir));
+                float rootTip = 0.54 + 0.62 * min(1.0, vTAlong / 0.68);
+                vec3 Hk = normalize(uKeyDir + V);
+                float dotR = clamp(dot(normalize(T + nFiber * (-0.06 + vShift)), Hk), -1.0, 1.0);
+                float specR = pow(sqrt(max(0.0, 1.0 - dotR * dotR)), 36.0) * 0.14;
+                vec3 col = vColor * rootTip * vAO * (uAmbient + uKeyColor * (0.28 + 0.88 * ndlK) + uFillColor * (0.20 + 0.58 * ndlF) + uRimColor * (0.14 + 0.72 * ndlB));
+                col += uKeyColor * specR * (vColor * 2.0 + vec3(0.06, 0.04, 0.025));
+                col *= 0.84 + 0.22 * sqrt(max(0.0, 1.0 - vSide * vSide));
+                gl_FragColor = vec4(col, 1.0);
+                #include <tonemapping_fragment>
+                #include <colorspace_fragment>
+              }
+            `,
+            side: THREE.DoubleSide,
+            depthWrite: true,
+            depthTest: true,
+          });
+
+          const meshM = new THREE.Mesh(geoM, matM);
+          meshM.name = 'HAIR_Strands_Mobile';
+          meshM.frustumCulled = false;
+          meshM.renderOrder = 1;
+
+          const anchorM = new THREE.Group();
+          anchorM.name = 'HAIR_Anchor';
+          anchorM.matrixAutoUpdate = false;
+          anchorM.matrix.copy(restHeadInv);
+          anchorM.visible = showHair;
+          anchorM.add(meshM);
+
+          headBone.add(anchorM);
+          hairStrandGroup = anchorM;
+          statVerts.textContent = (baseVerts + vCount).toLocaleString();
+          statTris.textContent = (baseTris + parentCount * segs * 2).toLocaleString();
+          subtitle.textContent = `human_male_rigged.glb · ${(parentCount / 1000).toFixed(1)}K real hair strands (mobile mode) · 55 bones`;
+          console.log(`Mobile-safe direct hair ribbons loaded: ${parentCount.toLocaleString()} strands (no RGBA32F vertex texture!)`);
+          return;
+        }
+
+        // Pack parent curves into compact RGBA32F DataTexture (WebGL-safe < 1100px!)
+        const STRANDS_PER_ROW = 32;
+        const posTexW = STRANDS_PER_ROW * PTS; // 16 * 12 = 192
+        const posTexH = Math.ceil(parentCount / STRANDS_PER_ROW); // 1722
+        const posTexData = new Float32Array(posTexW * posTexH * 4);
+        for (let s = 0; s < parentCount; s++) {
+          const row = Math.floor(s / STRANDS_PER_ROW);
+          const colBase = (s % STRANDS_PER_ROW) * PTS;
+          const ao = 0.56 + 0.44 * (sMeta[s * 4 + 1] / 255);
+          const base = s * PTS * 3;
+          for (let i = 0; i < PTS; i++) {
+            const dst = (row * posTexW + colBase + i) * 4;
+            posTexData[dst]     = sPos[base + i * 3];
+            posTexData[dst + 1] = sPos[base + i * 3 + 1];
+            posTexData[dst + 2] = sPos[base + i * 3 + 2];
+            posTexData[dst + 3] = ao;
+          }
+        }
+        const posTex = new THREE.DataTexture(posTexData, posTexW, posTexH, THREE.RGBAFormat, THREE.FloatType);
+        posTex.magFilter = THREE.NearestFilter;
+        posTex.minFilter = THREE.NearestFilter;
+        posTex.wrapS = THREE.ClampToEdgeWrapping;
+        posTex.wrapT = THREE.ClampToEdgeWrapping;
+        posTex.generateMipmaps = false;
+        posTex.flipY = false;
+        posTex.needsUpdate = true;
+
+        // Pack parent color + thickness + highlight shift into compact RGBA8 DataTexture
+        const COL_PER_ROW = 256;
+        const colTexW = COL_PER_ROW;
+        const colTexH = Math.ceil(parentCount / COL_PER_ROW); // 108
+        const colTexData = new Uint8Array(colTexW * colTexH * 4);
+        for (let s = 0; s < parentCount; s++) {
+          const dst = s * 4;
+          colTexData[dst]     = sCol[s * 3];
+          colTexData[dst + 1] = sCol[s * 3 + 1];
+          colTexData[dst + 2] = sCol[s * 3 + 2];
+          colTexData[dst + 3] = sMeta[s * 4 + 2]; // highlight shift byte
+        }
+        const colTex = new THREE.DataTexture(colTexData, colTexW, colTexH, THREE.RGBAFormat, THREE.UnsignedByteType);
+        colTex.magFilter = THREE.NearestFilter;
+        colTex.minFilter = THREE.NearestFilter;
+        colTex.wrapS = THREE.ClampToEdgeWrapping;
+        colTex.wrapT = THREE.ClampToEdgeWrapping;
+        colTex.generateMipmaps = false;
+        colTex.flipY = false;
+        colTex.needsUpdate = true;
+
+        // Tiny reusable strand ribbon template (7 control pts = 6 silky segments = 12 tris!)
+        const PTS_GPU = 7;
+        const tmplPos = new Float32Array(PTS_GPU * 2 * 3);
+        const tmplUV = new Float32Array(PTS_GPU * 2 * 2); // (side ±1, tAlong 0..1)
+        const tmplIdx = [];
+        for (let i = 0; i < PTS_GPU; i++) {
+          const t = i / (PTS_GPU - 1);
+          tmplUV[(i * 2) * 2] = -1; tmplUV[(i * 2) * 2 + 1] = t;
+          tmplUV[(i * 2 + 1) * 2] = 1; tmplUV[(i * 2 + 1) * 2 + 1] = t;
+          if (i < PTS_GPU - 1) {
+            const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+            tmplIdx.push(a, b, c, c, b, d);
+          }
+        }
+
+        // Per-instance compact index pair: (parentIdx, subIdx 0..9)
+        const instAttrData = new Float32Array(totalStrands * 2);
+        for (let p = 0; p < parentCount; p++) {
+          for (let sub = 0; sub < SUB_COUNT; sub++) {
+            const o = (p * SUB_COUNT + sub) * 2;
+            instAttrData[o] = p;
+            instAttrData[o + 1] = sub;
+          }
+        }
+
+        const geo = new THREE.InstancedBufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(tmplPos, 3));
+        geo.setAttribute('aRibbon', new THREE.BufferAttribute(tmplUV, 2));
+        geo.setAttribute('aStrandInfo', new THREE.InstancedBufferAttribute(instAttrData, 2));
+        geo.setIndex(tmplIdx);
+        geo.instanceCount = totalStrands;
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.59, 0.036), 0.16);
+
+        hairStrandUniforms = {
+          uPosTex:    { value: posTex },
+          uColTex:    { value: colTex },
+          uPosTexSize:{ value: new THREE.Vector2(posTexW, posTexH) },
+          uColTexSize:{ value: new THREE.Vector2(colTexW, colTexH) },
+          uPTS:       { value: PTS },
+          uKeyDir:    { value: new THREE.Vector3(0.46, 0.62, 0.63).normalize() },
+          uKeyColor:  { value: new THREE.Color(0xfff5e8) },
+          uFillDir:   { value: new THREE.Vector3(-0.68, 0.25, 0.44).normalize() },
+          uFillColor: { value: new THREE.Color(0xa8c8ff).multiplyScalar(0.36) },
+          uRimDir:    { value: new THREE.Vector3(-0.28, 0.55, -0.78).normalize() },
+          uRimColor:  { value: new THREE.Color(0xd8ecff).multiplyScalar(0.40) },
+          uAmbient:   { value: new THREE.Color(0x282628) },
+          uHeadCenter:{ value: new THREE.Vector3(0.0, 1.59, 0.036) },
+          uPixelFloor:{ value: 0.00022 },
+        };
+        syncHairLighting();
+
+        const mat = new THREE.ShaderMaterial({
+          uniforms: hairStrandUniforms,
+          vertexShader: /* glsl */ `
+            attribute vec2 aRibbon;     // x: side(-1/+1), y: tAlong(0..1)
+            attribute vec2 aStrandInfo; // x: parentIdx, y: subIdx(0..9)
+
+            uniform sampler2D uPosTex;
+            uniform sampler2D uColTex;
+            uniform vec2 uPosTexSize;
+            uniform vec2 uColTexSize;
+            uniform float uPTS;
+            uniform vec3 uHeadCenter;
+            uniform float uPixelFloor;
+
+            varying vec3 vColor;
+            varying vec3 vTangentW;
+            varying vec3 vNormalW;
+            varying vec3 vPosW;
+            varying float vSide;
+            varying float vTAlong;
+            varying float vAO;
+            varying float vShift;
+
+            float hash12(vec2 p) {
+              vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+              p3 += dot(p3, p3.yzx + 33.33);
+              return fract((p3.x + p3.y) * p3.z);
+            }
+
+            vec4 fetchParentPt(float parentIdx, float ptIdx) {
+              float row = floor(parentIdx / 32.0);
+              float col = mod(parentIdx, 32.0) * uPTS + ptIdx;
+              return texture2D(uPosTex, (vec2(col, row) + 0.5) / uPosTexSize);
+            }
+
+            vec4 sampleParent(float parentIdx, float t) {
+              float ft = clamp(t, 0.0, 1.0) * (uPTS - 1.0);
+              float i0 = floor(ft);
+              float i1 = min(uPTS - 1.0, i0 + 1.0);
+              float f = ft - i0;
+              return mix(fetchParentPt(parentIdx, i0), fetchParentPt(parentIdx, i1), f);
+            }
+
+            void main() {
+              float pIdx = aStrandInfo.x;
+              float sub  = aStrandInfo.y;
+              float tRaw = aRibbon.y;
+
+              // Deterministic unique random attributes per individual child micro-strand
+              float h1 = hash12(vec2(pIdx * 0.73 + 1.1, sub * 17.3 + 3.7));
+              float h2 = hash12(vec2(pIdx * 1.91 + 5.3, sub * 31.7 + 9.1));
+              float h3 = hash12(vec2(pIdx * 3.17 + 7.9, sub * 11.3 + 2.5));
+              float h4 = hash12(vec2(pIdx * 5.23 + 2.1, sub * 23.1 + 6.3));
+
+              // Slight natural length variation per child fiber
+              float lenScale = 0.84 + 0.22 * h1;
+              float t = clamp(tRaw * lenScale, 0.0, 1.0);
+
+              vec4 sC = sampleParent(pIdx, t);
+              vec3 pC = sC.xyz;
+              vec3 pPrev = sampleParent(pIdx, max(0.0, t - 0.08)).xyz;
+              vec3 pNext = sampleParent(pIdx, min(1.0, t + 0.08)).xyz;
+              vec3 tanL = normalize(pNext - pPrev + vec3(1e-6, 0.0, 0.0));
+
+              // Smooth orthonormal frame around parent strand for circular micro-clump scatter
+              vec3 radN = normalize(pC - uHeadCenter);
+              vec3 b1 = normalize(cross(tanL, radN) + vec3(1e-6, 0.0, 0.0));
+              vec3 b2 = normalize(cross(b1, tanL) + vec3(1e-6, 0.0, 0.0));
+
+              // Wide, seamless 10-child spread fills EVERY gap between adjacent locks!
+              // Radial shell clamp guarantees zero child strands ever dip inside the curved skull!
+              float ang = (sub / 10.0 + (h2 - 0.5) * 0.22) * 6.2831853;
+              float spreadRad = (0.00045 + 0.0036 * sqrt(h3)) * mix(1.0, 0.58, pow(max(1e-4, tRaw), 0.85));
+              float rootStagger = (h1 - 0.5) * 0.0032 * (1.0 - tRaw);
+              float wave = sin(tRaw * (3.2 + 2.8 * h4) + h2 * 6.2831853) * 0.00038 * sin(tRaw * 3.1415926);
+              vec3 childOffset = (b1 * cos(ang) + b2 * sin(ang)) * spreadRad + b1 * wave + tanL * rootStagger;
+              vec3 childPosL = pC + childOffset;
+              float origRad = length(pC - uHeadCenter);
+              vec3 cVec = childPosL - uHeadCenter;
+              float cRad = length(cVec);
+              if (cRad < origRad) childPosL = uHeadCenter + cVec * (origRad / max(1e-5, cRad));
+
+              // Soft natural nape transition matching the sides (zero hard border — gentle organic tip variation!)
+              float napeAng = atan(abs(childPosL.x), childPosL.z - 0.036);
+              if (napeAng > 1.78 && childPosL.y < 1.595) {
+                float uN = clamp((napeAng - 1.78) / (3.14159265 - 1.78), 0.0, 1.0);
+                float microErr = (h1 - 0.5) * 0.0056 + (h2 - 0.5) * 0.0032;
+                float cutY = 1.522 + 0.054 * pow(max(1e-4, 1.0 - uN), 3.8) + microErr;
+                if (childPosL.y < cutY) childPosL.y = mix(childPosL.y, cutY, 0.48);
+              }
+
+              // Transform to world space (locked cleanly onto animated head bone!)
+              vec4 worldC = modelMatrix * vec4(childPosL, 1.0);
+              vec3 tanW   = normalize(mat3(modelMatrix) * tanL + vec3(1e-6, 0.0, 0.0));
+              vec3 headW  = (modelMatrix * vec4(uHeadCenter, 1.0)).xyz;
+              vec3 toCam  = normalize(cameraPosition - worldC.xyz);
+              vec3 rightW = normalize(cross(tanW, toCam) + vec3(1e-6, 0.0, 0.0));
+
+              // Ultra-fine real human fiber radius (4.5x thinner per strand x 10x MORE strands = 2.2x FULLER!)
+              float wBase = (0.095 + 0.065 * h4) * 0.001;
+              float taper = 1.0 - 0.78 * pow(max(1e-4, tRaw), 1.35);
+              float dist = length(cameraPosition - worldC.xyz);
+              float hw = max(wBase * taper, dist * uPixelFloor * taper);
+              vec3 finalW = worldC.xyz + rightW * (aRibbon.x * hw);
+
+              // Fetch parent sRGB color -> linear + subtle individual child melanin/sheen jitter!
+              float cRow = floor(pIdx / 256.0);
+              float cCol = mod(pIdx, 256.0);
+              vec4 cRaw = texture2D(uColTex, (vec2(cCol, cRow) + 0.5) / uColTexSize);
+              vec3 baseCol = pow(cRaw.rgb, vec3(2.2));
+              float jitter = 0.80 + 0.42 * h2;
+              float shift  = (cRaw.a - 0.5) * 0.14 + (h3 - 0.5) * 0.07;
+
+              vPosW = finalW;
+              vTangentW = tanW;
+              vNormalW = normalize(worldC.xyz - headW);
+              vColor = baseCol * jitter;
+              vSide = aRibbon.x;
+              vTAlong = tRaw;
+              vAO = sC.a * (0.82 + 0.28 * h3);
+              vShift = shift;
+
+              gl_Position = projectionMatrix * viewMatrix * vec4(finalW, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform vec3 uKeyDir;
+            uniform vec3 uKeyColor;
+            uniform vec3 uFillDir;
+            uniform vec3 uFillColor;
+            uniform vec3 uRimDir;
+            uniform vec3 uRimColor;
+            uniform vec3 uAmbient;
+
+            varying vec3 vColor;
+            varying vec3 vTangentW;
+            varying vec3 vNormalW;
+            varying vec3 vPosW;
+            varying float vSide;
+            varying float vTAlong;
+            varying float vAO;
+            varying float vShift;
+
+            void main() {
+              float edge = sqrt(max(0.0, 1.0 - vSide * vSide));
+              float tipFade = smoothstep(1.0, 0.84, vTAlong);
+              if (tipFade < 0.04) discard;
+
+              vec3 N = normalize(vNormalW);
+              vec3 T = normalize(vTangentW);
+              vec3 V = normalize(cameraPosition - vPosW);
+
+              vec3 sideVec = normalize(cross(T, V));
+              vec3 nFiber = normalize(mix(N, sideVec * vSide, 0.26));
+
+              float ndlK = max(0.0, dot(nFiber, uKeyDir));
+              float ndlF = max(0.0, dot(nFiber, uFillDir));
+              float ndlB = max(0.0, dot(nFiber, uRimDir));
+              float rootTip = 0.52 + 0.64 * min(1.0, vTAlong / 0.68);
+
+              // Silky Marschner / Kajiya-Kay dual-lobe highlights
+              vec3 Hk = normalize(uKeyDir + V);
+              vec3 tR = normalize(T + N * (-0.08 + vShift));
+              float dotR = clamp(dot(tR, Hk), -1.0, 1.0);
+              float sinR = sqrt(max(0.0, 1.0 - dotR * dotR));
+              float specR = pow(sinR, 44.0) * 0.13 * (0.25 + 0.75 * ndlK);
+
+              vec3 tT = normalize(T + N * (0.12 + vShift));
+              float dotT = clamp(dot(tT, Hk), -1.0, 1.0);
+              float sinT = sqrt(max(0.0, 1.0 - dotT * dotT));
+              float specTRT = pow(sinT, 18.0) * 0.105 * (0.22 + 0.78 * ndlK);
+
+              float rim = pow(max(0.0, 1.0 - abs(dot(N, V))), 2.5) * (0.04 + 0.30 * ndlB);
+
+              vec3 diffLight = uAmbient + uKeyColor * (0.20 + 0.88 * ndlK) + uFillColor * (0.16 + 0.68 * ndlF);
+              vec3 col = vColor * diffLight * vAO * rootTip;
+              col += uKeyColor * specR * mix(vColor * 2.4 + vec3(0.18, 0.13, 0.09), vec3(1.0, 0.88, 0.74), 0.38);
+              col += uKeyColor * specTRT * (vColor * 2.8 + vec3(0.045, 0.022, 0.01));
+              col += uRimColor * rim * (vColor * 2.2 + vec3(0.025, 0.018, 0.012));
+
+              col *= 0.84 + 0.28 * edge;
+              gl_FragColor = vec4(col, 1.0);
+              #include <tonemapping_fragment>
+              #include <colorspace_fragment>
+            }
+          `,
+          side: THREE.DoubleSide,
+          depthWrite: true,
+          depthTest: true,
+          transparent: false,
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.name = 'HAIR_Strands';
+        mesh.userData = { posTex, colTex };
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 1;
+
+        const anchor = new THREE.Group();
+        anchor.name = 'HAIR_Anchor';
+        anchor.matrixAutoUpdate = false;
+        anchor.matrix.copy(restHeadInv);
+        anchor.visible = showHair;
+        anchor.add(mesh);
+
+        headBone.add(anchor);
+        hairStrandGroup = anchor;
+
+        statVerts.textContent = (baseVerts + totalStrands).toLocaleString();
+        statTris.textContent = baseTris.toLocaleString();
+        subtitle.textContent = `human_male_rigged.glb · ${(totalStrands / 1000).toFixed(1)}K real hair strands (10× instanced) · 55 bones`;
+        console.log(`GPU-instanced ${totalStrands.toLocaleString()} ultra-fine real 3D hair strands (10× per ${parentCount.toLocaleString()} parents, 1 draw call!)`);
+      } catch (err) {
+        console.error('Failed to load hair strands:', err);
+      }
+    }
+
+    // Medieval Wardrobe state (toggleable layers bound to the character's live 55-bone rig!)
+    let wardrobeGroup = null;
+    let helmetMount = null;
+    const wardrobeItems = new Map(); // key -> Object3D
+    const wardrobeState = {
+      peasant_shirt: false,
+      peasant_vest: false,
+      peasant_pants: false,
+      peasant_belt: false,
+      peasant_boots: false,
+      custom_gambeson: false,
+      custom_trousers: false,
+      custom_belt: false,
+      custom_boots: false,
+      custom_cloak: false,
+      knight_cuirass: false,
+      knight_greaves: false,
+      knight_belt: false,
+      knight_cape: false,
+      knight_sword: false,
+      ranger_coat: false,
+      ranger_pants: false,
+      ranger_belt: false,
+      ranger_boots: false,
+      ranger_cloak: false,
+    };
+    let activeHelmet = 'none';
+
+    // AAA game-standard under-cloth skin mask (ONLY active when a garment is actually loaded, visible, Body Mask is ON, and X-Ray is OFF!)
+    const skinMaskUniforms = {
+      uMaskPeasantShirt: { value: 0.0 },
+      uMaskPeasantPants: { value: 0.0 },
+      uMaskPeasantBoots: { value: 0.0 },
+      uMaskCustomGambeson: { value: 0.0 },
+      uMaskCustomTrousers: { value: 0.0 },
+      uMaskCustomBoots: { value: 0.0 },
+      uMaskKnightCuirass: { value: 0.0 },
+      uMaskKnightGreaves: { value: 0.0 },
+      uMaskRangerCoat: { value: 0.0 },
+      uMaskRangerPants: { value: 0.0 },
+      uMaskRangerBoots: { value: 0.0 },
+    };
+
+    function attachBodySkinMask(root) {
+      root.traverse((obj) => {
+        if (!obj.isMesh || !obj.isSkinnedMesh) return;
+        const lower = (obj.name || '').toLowerCase();
+        if (lower.includes('eye') || lower.includes('hair')) return;
+        const pos = obj.geometry.attributes.position;
+        if (!pos) return;
+        const rest = new Float32Array(pos.array.length);
+        rest.set(pos.array);
+        obj.geometry.setAttribute('aRestPos', new THREE.BufferAttribute(rest, 3));
+
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          m.onBeforeCompile = (shader) => {
+            shader.uniforms.uMaskPeasantShirt = skinMaskUniforms.uMaskPeasantShirt;
+            shader.uniforms.uMaskPeasantPants = skinMaskUniforms.uMaskPeasantPants;
+            shader.uniforms.uMaskPeasantBoots = skinMaskUniforms.uMaskPeasantBoots;
+            shader.uniforms.uMaskCustomGambeson = skinMaskUniforms.uMaskCustomGambeson;
+            shader.uniforms.uMaskCustomTrousers = skinMaskUniforms.uMaskCustomTrousers;
+            shader.uniforms.uMaskCustomBoots = skinMaskUniforms.uMaskCustomBoots;
+            shader.uniforms.uMaskKnightCuirass = skinMaskUniforms.uMaskKnightCuirass;
+            shader.uniforms.uMaskKnightGreaves = skinMaskUniforms.uMaskKnightGreaves;
+            shader.uniforms.uMaskRangerCoat = skinMaskUniforms.uMaskRangerCoat;
+            shader.uniforms.uMaskRangerPants = skinMaskUniforms.uMaskRangerPants;
+            shader.uniforms.uMaskRangerBoots = skinMaskUniforms.uMaskRangerBoots;
+            shader.vertexShader =
+              'attribute vec3 aRestPos;\nvarying vec3 vRestPos;\n' +
+              shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRestPos = aRestPos;');
+            shader.fragmentShader =
+              `uniform float uMaskPeasantShirt;
+               uniform float uMaskPeasantPants;
+               uniform float uMaskPeasantBoots;
+               uniform float uMaskCustomGambeson;
+               uniform float uMaskCustomTrousers;
+               uniform float uMaskCustomBoots;
+               uniform float uMaskKnightCuirass;
+               uniform float uMaskKnightGreaves;
+               uniform float uMaskRangerCoat;
+               uniform float uMaskRangerPants;
+               uniform float uMaskRangerBoots;
+               varying vec3 vRestPos;\n` +
+              shader.fragmentShader.replace(
+                '#include <clipping_planes_fragment>',
+                `#include <clipping_planes_fragment>
+                {
+                  float ry = vRestPos.y;
+                  float ax = abs(vRestPos.x);
+                  // Bespoke Peasant Linen Shirt (open V-neck throat slit + wrist-length cuffs!)
+                  if (uMaskPeasantShirt > 0.5) {
+                    bool pTorso = (ry > 0.91 && ry < 1.385 && ax < 0.21);
+                    bool pNeckOpen = (ry > 1.30 && vRestPos.z > 0.04 && ax < 0.032 + (ry - 1.30) * 0.26);
+                    bool pUpperArm = (ry > 1.08 && ry < 1.365 && ax >= 0.16 && ax < 0.34);
+                    vec3 pf = vec3(ax - 0.295, ry - 1.095, vRestPos.z + 0.002);
+                    vec3 df = vec3(0.081, -0.205, 0.065);
+                    float tf = dot(pf, df) / dot(df, df);
+                    bool pForearm = (ax > 0.22 && ry < 1.13 && tf <= 0.96);
+                    if ((pTorso && !pNeckOpen) || pUpperArm || pForearm) discard;
+                  }
+                  // Bespoke Peasant Russet Wool Hose
+                  if (uMaskPeasantPants > 0.5 && ry > 0.19 && ry < 0.94 && ax < 0.23) {
+                    discard;
+                  }
+                  // Bespoke Peasant Leather Turnshoes
+                  if (uMaskPeasantBoots > 0.5 && ry < 0.215 && ax < 0.32) {
+                    discard;
+                  }
+                  // Bespoke Custom Gambeson (standing collar + torso + wrist-length cuff cut)
+                  if (uMaskCustomGambeson > 0.5) {
+                    bool cTorso = (ry > 0.91 && ry < 1.39 && ax < 0.21);
+                    bool cCollar = (ry > 1.375 && ry < 1.405 && ax < 0.082);
+                    bool cUpperArm = (ry > 1.08 && ry < 1.365 && ax >= 0.16 && ax < 0.34);
+                    vec3 pf = vec3(ax - 0.295, ry - 1.095, vRestPos.z + 0.002);
+                    vec3 df = vec3(0.081, -0.205, 0.065);
+                    float tf = dot(pf, df) / dot(df, df);
+                    bool cForearm = (ax > 0.22 && ry < 1.13 && tf <= 0.97);
+                    if (cTorso || cCollar || cUpperArm || cForearm) discard;
+                  }
+                  // Bespoke Custom Wool Hose
+                  if (uMaskCustomTrousers > 0.5 && ry > 0.30 && ry < 0.96 && ax < 0.23) {
+                    discard;
+                  }
+                  // Bespoke Custom Knee-High Riding Boots
+                  if (uMaskCustomBoots > 0.5 && ry < 0.335 && ax < 0.32) {
+                    discard;
+                  }
+                  // Knight Cuirass & Mail Arms
+                  if (uMaskKnightCuirass > 0.5) {
+                    bool kTorso = (ry > 0.91 && ry < 1.405 && ax < 0.215);
+                    bool kArms = (ax >= 0.16 && ry > 0.72 && ry < 1.375);
+                    if (kTorso || kArms) discard;
+                  }
+                  // Knight Greaves, Mail Chausses & Sabatons
+                  if (uMaskKnightGreaves > 0.5 && ry < 0.94 && ax < 0.32) {
+                    discard;
+                  }
+                  // Ranger Coat & Bracers
+                  if (uMaskRangerCoat > 0.5) {
+                    bool rTorso = (ry > 0.91 && ry < 1.405 && ax < 0.215);
+                    bool rArms = (ax >= 0.16 && ry > 0.72 && ry < 1.375);
+                    if (rTorso || rArms) discard;
+                  }
+                  // Ranger Walnut Trousers
+                  if (uMaskRangerPants > 0.5 && ry > 0.30 && ry < 0.95 && ax < 0.23) {
+                    discard;
+                  }
+                  // Ranger Tracker Boots
+                  if (uMaskRangerBoots > 0.5 && ry < 0.365 && ax < 0.32) {
+                    discard;
+                  }
+                }`
+              );
+          };
+          m.customProgramCacheKey = () => 'human_skin_mask_v5';
+          m.needsUpdate = true;
+        });
+      });
+    }
+
+    function syncWardrobeVisibility() {
+      for (const [k, obj] of wardrobeItems.entries()) {
+        if (k.startsWith('helmet_')) {
+          obj.visible = (k === activeHelmet);
+        } else {
+          obj.visible = !!wardrobeState[k];
+        }
+      }
+      const allowMask = hideCoveredSkin && !xrayMode;
+      const isLive = (k) => allowMask && !!wardrobeState[k] && wardrobeItems.has(k);
+      skinMaskUniforms.uMaskPeasantShirt.value = isLive('peasant_shirt') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskPeasantPants.value = isLive('peasant_pants') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskPeasantBoots.value = isLive('peasant_boots') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskCustomGambeson.value = isLive('custom_gambeson') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskCustomTrousers.value = isLive('custom_trousers') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskCustomBoots.value = isLive('custom_boots') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskKnightCuirass.value = isLive('knight_cuirass') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskKnightGreaves.value = isLive('knight_greaves') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskRangerCoat.value = isLive('ranger_coat') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskRangerPants.value = isLive('ranger_pants') ? 1.0 : 0.0;
+      skinMaskUniforms.uMaskRangerBoots.value = isLive('ranger_boots') ? 1.0 : 0.0;
+      if (hairStrandGroup) {
+        hairStrandGroup.visible = showHair && activeHelmet === 'none';
+      }
+      if (faceHairGroup) {
+        faceHairGroup.visible = showHair;
+      }
+    }
+
+    function initWardrobeMount(root, headBone, restHeadInv, token) {
+      let charSkel = null;
+      root.traverse((o) => {
+        if (o.isSkinnedMesh && !charSkel && o.skeleton && o.skeleton.bones.length >= 50) {
+          charSkel = o.skeleton;
+        }
+      });
+      if (!charSkel) return;
+
+      const boneByName = new Map();
+      for (const b of charSkel.bones) boneByName.set(b.name, b);
+
+      wardrobeGroup = new THREE.Group();
+      wardrobeGroup.name = 'MedievalWardrobe';
+      root.add(wardrobeGroup);
+
+      if (headBone && restHeadInv) {
+        helmetMount = new THREE.Group();
+        helmetMount.name = 'HelmetMount';
+        helmetMount.matrixAutoUpdate = false;
+        helmetMount.matrix.copy(restHeadInv);
+        headBone.add(helmetMount);
+      }
+
+      wardrobeCtx = {
+        root,
+        headBone,
+        restHeadInv,
+        token,
+        charSkel,
+        boneByName,
+        maxAniso: renderer.capabilities.getMaxAnisotropy(),
+      };
+    }
+
+    // Real-time GPU Cloth Wind Simulation uniforms for ALL capes (60 FPS even on mobile!)
+    const CAPE_KEYS = new Set(['custom_cloak', 'knight_cape', 'ranger_cloak']);
+    const capeWindUniforms = {
+      uWindTime: { value: 0.0 },
+      uWindStrength: { value: 0.85 },
+      uWindDir: { value: new THREE.Vector2(Math.sin(26 * Math.PI / 180), -Math.cos(26 * Math.PI / 180)) },
+      uWalkBoost: { value: 0.0 },
+    };
+    let windTargetStrength = 0.85;
+    let windSmoothedStrength = 0.85;
+    let windTargetAngleDeg = 26;
+    let windSmoothedAngleDeg = 26;
+
+    function attachCapeWindShader(mesh, key) {
+      const pos = mesh.geometry?.attributes?.position;
+      if (!pos) return;
+      if (!mesh.geometry.attributes.aCapeRest) {
+        const rest = new Float32Array(pos.array.length);
+        rest.set(pos.array);
+        mesh.geometry.setAttribute('aCapeRest', new THREE.BufferAttribute(rest, 3));
+      }
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      // Slight fabric weight tuning: Crimson velvet slightly heavier, Charcoal ranger lighter!
+      const weight = key === 'knight_cape' ? 0.90 : key === 'ranger_cloak' ? 1.12 : 1.00;
+      mats.forEach((m, mi) => {
+        m.side = THREE.DoubleSide;
+        m.onBeforeCompile = (shader) => {
+          shader.uniforms.uWindTime = capeWindUniforms.uWindTime;
+          shader.uniforms.uWindStrength = capeWindUniforms.uWindStrength;
+          shader.uniforms.uWindDir = capeWindUniforms.uWindDir;
+          shader.uniforms.uWalkBoost = capeWindUniforms.uWalkBoost;
+          shader.uniforms.uCapeWeight = { value: weight };
+
+          const windHelperGLSL = `
+            attribute vec3 aCapeRest;
+            uniform float uWindTime;
+            uniform float uWindStrength;
+            uniform vec2 uWindDir;
+            uniform float uWalkBoost;
+            uniform float uCapeWeight;
+
+            vec3 computeCapeOffset(vec3 rp, out float slopeX, out float slopeY) {
+              // Pin rock-solid across shoulder mantle, collarbone wrap, brass clasps, hood & front yoke!
+              float hang = clamp((1.355 - rp.y) / 1.00, 0.0, 1.0);
+              float backMask = smoothstep(-0.045, -0.135, rp.z);
+              float pin = (hang <= 0.001 || backMask <= 0.001) ? 0.0 : pow(hang, 1.45) * backMask;
+              slopeX = 0.0; slopeY = 0.0;
+              if (pin <= 0.0001) return vec3(0.0);
+
+              float w = (uWindStrength + uWalkBoost) * uCapeWeight;
+              if (w <= 0.001) return vec3(0.0);
+
+              float t = uWindTime;
+              // Organic non-repeating gusts, smoothly compressed so strong wind + walk never explodes!
+              float gust = 0.80 + 0.18 * sin(t * 0.92) + 0.10 * sin(t * 2.31 + 1.4) + 0.04 * sin(t * 4.10 + 0.6);
+              float eff = w * gust;
+              float effSoft = eff / (1.0 + 0.30 * eff);
+              float edge = 0.72 + 0.52 * smoothstep(0.05, 0.42, abs(rp.x));
+
+              // Traveling fabric waves rolling gently down from shoulder line toward free hem
+              float phase1 = rp.y * 7.2 - t * (3.4 + 1.8 * min(w, 1.8)) + rp.x * 4.2;
+              float phase2 = rp.x * 12.0 - t * (4.6 + 1.8 * min(w, 1.8)) - rp.y * 4.5;
+              float phase3 = rp.y * 15.0 - t * (7.2 + 2.2 * min(w, 1.8)) + rp.x * 9.5;
+
+              float wave = sin(phase1) * 0.58 + sin(phase2) * 0.28 + sin(phase3) * 0.14;
+              float waveAmp = (0.022 + 0.046 * effSoft) * pin * edge;
+
+              // Steady controlled backward billow + gentle lateral flutter (NO upward parachute launch!)
+              float billow = effSoft * 0.26 * pin * (0.85 + 0.20 * edge);
+              vec2 pushXZ = uWindDir * billow;
+              // Secondary lateral flutter orthogonal to wind
+              vec2 perpXZ = vec2(-uWindDir.y, uWindDir.x);
+              pushXZ += perpXZ * (sin(phase2 * 0.8 + rp.y * 3.0) * 0.036 * effSoft * pin * edge);
+              // Push wave crest cleanly outward (-Z behind body) + clamp so cape NEVER clips forward into back/legs!
+              float dz = min(0.0, pushXZ.y + (-abs(wave) * 0.65 + wave * 0.35) * waveAmp);
+              float dx = pushXZ.x + sin(phase1 * 0.7 + 0.9) * waveAmp * 0.42;
+
+              // True gentle circular pendulum arc lift (capped low so cape NEVER lifts up while walking!)
+              float L = max(0.30, 1.355 - rp.y);
+              float hDist = min(length(vec2(dx, dz)), L * 0.60);
+              float arcLift = L - sqrt(max(0.01, L * L - hDist * hDist));
+              float dy = min(0.11, arcLift * 0.62) + cos(phase1) * 0.005 * effSoft * pin;
+
+              // Approximate surface wave slope for live rippling normals/specular folds!
+              slopeX = cos(phase2) * 0.26 * effSoft * pin;
+              slopeY = cos(phase1) * 0.36 * effSoft * pin;
+              return vec3(dx, dy, dz);
+            }
+          `;
+
+          shader.vertexShader = windHelperGLSL + shader.vertexShader
+            .replace(
+              '#include <beginnormal_vertex>',
+              `#include <beginnormal_vertex>
+               float _wSX = 0.0; float _wSY = 0.0;
+               vec3 _wDispN = computeCapeOffset(aCapeRest, _wSX, _wSY);
+               vec3 _wNewN = objectNormal + vec3(-_wSX, _wSY * 0.5, _wSY);
+               if (dot(_wNewN, _wNewN) > 1e-6) objectNormal = normalize(_wNewN);`
+            )
+            .replace(
+              '#include <begin_vertex>',
+              `#include <begin_vertex>
+               transformed += _wDispN;`
+            );
+        };
+        m.customProgramCacheKey = () => `cape_wind_sim_v2_${key}_${mi}`;
+        m.needsUpdate = true;
+      });
+    }
+
+    // Real-time GPU Cloth Wind Simulation for ALL cloth tunic/coat skirts (synced to the same Wind controls!)
+    const SKIRT_CONFIG = {
+      peasant_shirt:   { top: 0.955, len: 0.285, weight: 1.05 }, // lighter oatmeal linen
+      custom_gambeson: { top: 0.955, len: 0.325, weight: 0.85 }, // quilted wool doublet
+      ranger_coat:     { top: 0.945, len: 0.440, weight: 1.00 }, // long split riding coat
+    };
+
+    function attachSkirtWindShader(mesh, key) {
+      const cfg = SKIRT_CONFIG[key];
+      const pos = mesh.geometry?.attributes?.position;
+      if (!cfg || !pos) return;
+      if (!mesh.geometry.attributes.aSkirtRest) {
+        const rest = new Float32Array(pos.array.length);
+        rest.set(pos.array);
+        mesh.geometry.setAttribute('aSkirtRest', new THREE.BufferAttribute(rest, 3));
+      }
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((m, mi) => {
+        m.side = THREE.DoubleSide;
+        m.onBeforeCompile = (shader) => {
+          shader.uniforms.uWindTime = capeWindUniforms.uWindTime;
+          shader.uniforms.uWindStrength = capeWindUniforms.uWindStrength;
+          shader.uniforms.uWindDir = capeWindUniforms.uWindDir;
+          shader.uniforms.uWalkBoost = capeWindUniforms.uWalkBoost;
+          shader.uniforms.uSkirtTop = { value: cfg.top };
+          shader.uniforms.uSkirtLen = { value: cfg.len };
+          shader.uniforms.uSkirtWeight = { value: cfg.weight };
+
+          const skirtHelperGLSL = `
+            attribute vec3 aSkirtRest;
+            uniform float uWindTime;
+            uniform float uWindStrength;
+            uniform vec2 uWindDir;
+            uniform float uWalkBoost;
+            uniform float uSkirtTop;
+            uniform float uSkirtLen;
+            uniform float uSkirtWeight;
+
+            vec3 computeSkirtOffset(vec3 rp, out float slopeX, out float slopeY) {
+              slopeX = 0.0; slopeY = 0.0;
+              // Pin rock-solid above the cinched beltline & strictly exclude hanging sleeves/wrists!
+              float hang = clamp((uSkirtTop - rp.y) / uSkirtLen, 0.0, 1.0);
+              float torsoMask = 1.0 - smoothstep(0.235, 0.285, abs(rp.x));
+              float pin = (hang <= 0.001 || torsoMask <= 0.001) ? 0.0 : pow(hang, 1.38) * torsoMask;
+              if (pin <= 0.0001) return vec3(0.0);
+
+              float w = (uWindStrength + uWalkBoost * 1.15) * uSkirtWeight;
+              if (w <= 0.001) return vec3(0.0);
+
+              float t = uWindTime;
+              // Smooth non-repeating gusts compressed cleanly so strong Gale never explodes!
+              float gust = 0.78 + 0.20 * sin(t * 1.05 + 0.4) + 0.12 * sin(t * 2.48 + 1.8) + 0.05 * sin(t * 4.55);
+              float eff = w * gust;
+              float effSoft = eff / (1.0 + 0.35 * eff);
+
+              // 360-degree radial orientation around the skirt hem
+              float rLen = max(1e-4, length(rp.xz));
+              vec2 radial = rp.xz / rLen;
+              vec2 tang = vec2(-radial.y, radial.x);
+              float ang = atan(rp.x, rp.z);
+              float align = dot(radial, uWindDir);
+
+              // Leeward side billows outward with the wind; windward side ripples gently WITHOUT clipping legs!
+              float leeMask = smoothstep(-0.35, 0.85, align);
+              float billow = effSoft * (0.056 * (0.30 + 0.70 * leeMask)) * pin;
+              vec2 dispXZ = uWindDir * (billow * 0.72) + radial * (billow * 0.34);
+              // Gentle rear air-trail while walking keeps the hem floating softly past swinging legs
+              float backMask = smoothstep(0.02, -0.10, rp.z);
+              dispXZ.y -= uWalkBoost * 0.085 * pin * backMask;
+
+              // Traveling pleated fabric waves rippling around and down from belt to hem
+              float p1 = rp.y * 12.0 - t * (3.8 + 2.0 * min(w, 1.8)) + ang * 4.0;
+              float p2 = ang * 7.0 - t * (5.0 + 2.2 * min(w, 1.8)) - rp.y * 8.0;
+              float p3 = rp.y * 22.0 - t * (8.4 + 2.6 * min(w, 1.8)) + ang * 11.0;
+              float wave = sin(p1) * 0.54 + sin(p2) * 0.30 + sin(p3) * 0.16;
+              float waveAmp = (0.011 + 0.022 * effSoft) * pin * (0.55 + 0.55 * leeMask);
+
+              dispXZ += radial * (wave * waveAmp * 0.85);
+              dispXZ += tang * (sin(p2 * 0.85 + 0.6) * waveAmp * 0.45);
+
+              // Hard safety outward clamp so even a 200% Gale NEVER pushes cloth inward into thighs!
+              float radComp = dot(dispXZ, radial);
+              if (radComp < -0.004 * pin) {
+                dispXZ += radial * ((-0.004 * pin) - radComp);
+              }
+
+              // Subtle stride-synced gentle lift (capped low at 3.8 cm so skirt never flips up!)
+              float hOut = max(0.0, dot(dispXZ, radial));
+              float dy = min(0.038, hOut * hOut * 1.15) + cos(p1) * 0.003 * effSoft * pin;
+
+              slopeX = cos(p2) * 0.28 * effSoft * pin;
+              slopeY = cos(p1) * 0.32 * effSoft * pin;
+              return vec3(dispXZ.x, dy, dispXZ.y);
+            }
+          `;
+
+          shader.vertexShader = skirtHelperGLSL + shader.vertexShader
+            .replace(
+              '#include <beginnormal_vertex>',
+              `#include <beginnormal_vertex>
+               float _sSX = 0.0; float _sSY = 0.0;
+               vec3 _sDispN = computeSkirtOffset(aSkirtRest, _sSX, _sSY);
+               vec3 _sNewN = objectNormal + vec3(-_sSX, _sSY * 0.4, _sSY);
+               if (dot(_sNewN, _sNewN) > 1e-6) objectNormal = normalize(_sNewN);`
+            )
+            .replace(
+              '#include <begin_vertex>',
+              `#include <begin_vertex>
+               transformed += _sDispN;`
+            );
+        };
+        m.customProgramCacheKey = () => `skirt_wind_sim_v2_${key}_${mi}`;
+        m.needsUpdate = true;
+      });
+    }
+
+    function ensureWardrobePiece(key) {
+      if (!wardrobeCtx) return Promise.resolve();
+      if (wardrobeItems.has(key)) return Promise.resolve();
+      if (wardrobeInflight.has(key)) return wardrobeInflight.get(key);
+
+      const ctx = wardrobeCtx;
+      const isHelmet = key.startsWith('helmet_');
+      const prepMat = (m) => {
+        m.side = isHelmet ? THREE.DoubleSide : THREE.FrontSide;
+        m.shadowSide = THREE.FrontSide;
+        if (m.map) m.map.anisotropy = ctx.maxAniso;
+        if (m.normalMap) m.normalMap.anisotropy = ctx.maxAniso;
+        if (m.roughnessMap) m.roughnessMap.anisotropy = ctx.maxAniso;
+        m.needsUpdate = true;
+      };
+
+      const p = (async () => {
+        try {
+          const prevSub = subtitle.textContent;
+          subtitle.textContent = `Loading ${key.replace(/_/g, ' ')}…`;
+          const gltf = await loader.loadAsync(`/assets/wardrobe/${key}.glb?v=wardrobe53`);
+          if (ctx.token !== hairStrandLoadToken) return;
+          const wrap = new THREE.Group();
+          wrap.name = `wardrobe_${key}`;
+
+          const meshes = [];
+          gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+
+          for (const m of meshes) {
+            m.castShadow = true;
+            m.receiveShadow = true;
+            const mats = Array.isArray(m.material) ? m.material : [m.material];
+            mats.forEach(prepMat);
+
+            if (!isHelmet && m.isSkinnedMesh && m.skeleton) {
+              const remappedBones = m.skeleton.bones.map((b, idx) => ctx.boneByName.get(b.name) || ctx.charSkel.bones[idx] || b);
+              const clonedInverses = m.skeleton.boneInverses.map((inv) => inv.clone());
+              const sharedSkel = new THREE.Skeleton(remappedBones, clonedInverses);
+              m.bind(sharedSkel, m.bindMatrix.clone());
+              m.frustumCulled = false;
+            }
+            if (CAPE_KEYS.has(key)) {
+              attachCapeWindShader(m, key);
+            } else if (SKIRT_CONFIG[key]) {
+              attachSkirtWindShader(m, key);
+            }
+            wrap.add(m);
+          }
+
+          if (key === 'knight_sword') {
+            scene.add(wrap);
+            wrap.matrixAutoUpdate = true;
+          } else if (isHelmet && helmetMount) {
+            helmetMount.add(wrap);
+          } else if (wardrobeGroup) {
+            wardrobeGroup.add(wrap);
+          }
+          wardrobeItems.set(key, wrap);
+          if (subtitle.textContent.startsWith('Loading ')) subtitle.textContent = prevSub;
+          syncWardrobeVisibility();
+        } catch (err) {
+          console.warn(`Wardrobe piece failed (${key}):`, err);
+        } finally {
+          wardrobeInflight.delete(key);
+        }
+      })();
+
+      wardrobeInflight.set(key, p);
+      return p;
+    }
+
+    async function ensureHairLoaded() {
+      if (!hairCtx || hairCtx.loaded || hairCtx.loading) return;
+      hairCtx.loading = true;
+      const ctx = hairCtx;
+      const prevSub = subtitle.textContent;
+      subtitle.textContent = 'Loading hair strands…';
+      try {
+        await Promise.all([
+          loadFaceHair(ctx.headBone, ctx.restHeadInv, ctx.token),
+          loadHairStrands(ctx.headBone, ctx.restHeadInv, ctx.token, ctx.verts, ctx.tris),
+        ]);
+        if (ctx.token === hairStrandLoadToken) ctx.loaded = true;
+      } finally {
+        ctx.loading = false;
+        if (subtitle.textContent.startsWith('Loading ')) subtitle.textContent = prevSub;
+        applyMaterialFlags();
+      }
+    }
+
+    function applyMaterialFlags() {
+      syncWardrobeVisibility();
+      if (!currentRoot) return;
+      currentRoot.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        const lower = (obj.name || '').toLowerCase();
+        const isHair = lower.includes('hair');
+        if (isHair) {
+          obj.visible = showHair;
+        }
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat) => {
+          const orig = origMaterials.get(mat);
+          if (!orig) return;
+          mat.wireframe = wireMode;
+          const isBody = !isHair && (lower.includes('body') || lower.includes('female') || (mats.length === 1 && !lower.includes('eye')));
+          if (isBody && orig.map) {
+            if (useSkinTex) {
+              mat.map = orig.map;
+              mat.normalMap = orig.normalMap;
+              mat.roughnessMap = orig.roughnessMap;
+              mat.vertexColors = orig.vertexColors;
+              mat.color.copy(orig.color);
+              mat.roughness = orig.roughness;
+            } else {
+              mat.map = null;
+              mat.normalMap = null;
+              mat.roughnessMap = null;
+              mat.vertexColors = false;
+              mat.color.setHex(0xd4b6a1);
+              mat.roughness = 0.62;
+            }
+          }
+          if (xrayMode && isBody) {
+            mat.transparent = true;
+            mat.opacity = 0.28;
+            mat.depthWrite = false;
+          } else {
+            mat.transparent = orig.transparent;
+            mat.opacity = orig.opacity;
+            mat.depthWrite = orig.depthWrite;
+          }
+          // Enforce alpha cutout rule on hair cards (no sort flicker!)
+          if (mat.name === 'MAT_HairCards') {
+            mat.transparent = false;
+            mat.depthWrite = true;
+            mat.alphaTest = 0.34;
+            mat.side = THREE.DoubleSide;
+          }
+          mat.needsUpdate = true;
+        });
+      });
+    }
+
+    function clearModel() {
+      hairStrandLoadToken++;
+      if (hairStrandGroup) {
+        hairStrandGroup.traverse((o) => {
+          if (o.isMesh) {
+            o.userData?.posTex?.dispose?.();
+            o.userData?.colTex?.dispose?.();
+            o.geometry?.dispose();
+            o.material?.dispose();
+          }
+        });
+        hairStrandGroup.parent?.remove(hairStrandGroup);
+        hairStrandGroup = null;
+        hairStrandUniforms = null;
+      }
+      if (faceHairGroup) {
+        faceHairGroup.traverse((o) => {
+          if (o.isMesh) {
+            o.geometry?.dispose();
+            o.material?.dispose();
+          }
+        });
+        faceHairGroup.parent?.remove(faceHairGroup);
+        faceHairGroup = null;
+        faceHairUniforms = null;
+      }
+      if (wardrobeGroup) {
+        wardrobeGroup.traverse((o) => {
+          if (o.isMesh) {
+            o.geometry?.dispose();
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach((m) => {
+              m?.map?.dispose?.();
+              m?.normalMap?.dispose?.();
+              m?.roughnessMap?.dispose?.();
+              m?.dispose?.();
+            });
+          }
+        });
+        wardrobeGroup.parent?.remove(wardrobeGroup);
+        wardrobeGroup = null;
+      }
+      if (helmetMount) {
+        helmetMount.traverse((o) => {
+          if (o.isMesh) {
+            o.geometry?.dispose();
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach((m) => m?.dispose?.());
+          }
+        });
+        helmetMount.parent?.remove(helmetMount);
+        helmetMount = null;
+      }
+      wardrobeItems.clear();
+      wardrobeInflight.clear();
+      wardrobeCtx = null;
+      hairCtx = null;
+      if (eyeGroup) {
+        eyeGroup.traverse((o) => {
+          if (o.isMesh) {
+            o.geometry?.dispose();
+            o.material?.dispose();
+          }
+        });
+        eyeGroup.parent?.remove(eyeGroup);
+        eyeGroup = null;
+        eyeUniforms = null;
+      }
+      if (mixer) {
+        mixer.stopAllAction();
+        mixer = null;
+      }
+      actions.clear();
+      activeAction = null;
+      activeClipName = null;
+      if (skeletonHelper) {
+        scene.remove(skeletonHelper);
+        skeletonHelper.dispose?.();
+        skeletonHelper = null;
+      }
+      if (skeletonJointsGroup) {
+        skeletonJointsGroup.traverse((o) => {
+          if (o.isMesh) {
+            o.geometry?.dispose();
+            o.material?.dispose();
+          }
+        });
+        scene.remove(skeletonJointsGroup);
+        skeletonJointsGroup = null;
+        skeletonJointNodes = [];
+      }
+      clearPoseRigState();
+      if (currentRoot) {
+        currentRoot.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.geometry?.dispose();
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => m?.dispose?.());
+          }
+        });
+        scene.remove(currentRoot);
+        currentRoot = null;
+      }
+      origMaterials.clear();
+    }
+
+    function selectClip(name) {
+      if (!mixer) return;
+      const buttons = clipsRow.querySelectorAll('button');
+      buttons.forEach((b) => b.classList.toggle('active', b.dataset.clip === name));
+
+      // Built-in sword animations living right alongside Idle/Walk/Wave/Squat/TPose!
+      if (name === '__DRAW_SWORD__' || name === '__SHEATHE_SWORD__') {
+        if (activeAction) {
+          activeAction.fadeOut(0.18);
+          activeAction = null;
+        }
+        mixer.stopAllAction();
+        activeClipName = name;
+        isPlaying = true;
+        btnPlay.textContent = '❚❚';
+        triggerSwordAction(name === '__DRAW_SWORD__' ? 'draw' : 'sheathe', true);
+        return;
+      }
+
+      // Leaving a sword clip cleanly returns character bones to normal clip control & seats sword in scabbard
+      if (activeClipName === '__DRAW_SWORD__' || activeClipName === '__SHEATHE_SWORD__') {
+        swordAnimState = 'sheathed';
+        swordAnimTime = 0.0;
+        swordGuardLocked = false;
+        currentRoot?.traverse((o) => {
+          if (o.isSkinnedMesh) o.pose();
+        });
+      }
+
+      if (name === '__REST__') {
+        if (activeAction) {
+          activeAction.fadeOut(0.2);
+          activeAction = null;
+        }
+        activeClipName = '__REST__';
+        mixer.stopAllAction();
+        currentRoot?.traverse((o) => {
+          if (o.isSkinnedMesh) o.pose();
+        });
+        scrubber.value = '0';
+        timeLabel.textContent = 'Rest Pose';
+        return;
+      }
+
+      const next = actions.get(name);
+      if (!next) return;
+      if (activeAction && activeAction !== next) {
+        next.reset();
+        next.setEffectiveWeight(1.0);
+        next.setEffectiveTimeScale(playbackSpeed);
+        next.play();
+        activeAction.crossFadeTo(next, 0.25, true);
+      } else {
+        mixer.stopAllAction();
+        next.reset();
+        next.setEffectiveWeight(1.0);
+        next.setEffectiveTimeScale(playbackSpeed);
+        next.play();
+      }
+      activeAction = next;
+      activeClipName = name;
+      if (!isPlaying) {
+        next.paused = true;
+      }
+    }
+
+    function buildClipButtons(clips) {
+      clipsRow.innerHTML = '';
+      if (!clips.length) {
+        const msg = document.createElement('span');
+        msg.className = 'mono';
+        msg.textContent = 'Static mesh (no embedded animation clips)';
+        clipsRow.appendChild(msg);
+        btnPlay.disabled = true;
+        scrubber.disabled = true;
+        timeLabel.textContent = '—';
+        return;
+      }
+      btnPlay.disabled = false;
+      scrubber.disabled = false;
+
+      const restBtn = document.createElement('button');
+      restBtn.textContent = 'Rest';
+      restBtn.dataset.clip = '__REST__';
+      restBtn.addEventListener('click', () => selectClip('__REST__'));
+      clipsRow.appendChild(restBtn);
+
+      const order = ['Idle', 'Walk', 'Wave', 'Squat', 'TPose'];
+      const sorted = [...clips].sort((a, b) => {
+        const ia = order.indexOf(a.name);
+        const ib = order.indexOf(b.name);
+        if (ia === -1 && ib === -1) return a.name.localeCompare(b.name);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+
+      sorted.forEach((clip) => {
+        const b = document.createElement('button');
+        b.textContent = clip.name;
+        b.dataset.clip = clip.name;
+        b.addEventListener('click', () => {
+          isPlaying = true;
+          btnPlay.textContent = '❚❚';
+          selectClip(clip.name);
+        });
+        clipsRow.appendChild(b);
+      });
+
+      // Sword Draw & Sheathe animations right beside Rest / Idle / Walk / Wave / Squat / TPose!
+      const drawBtn = document.createElement('button');
+      drawBtn.textContent = 'Draw Sword';
+      drawBtn.dataset.clip = '__DRAW_SWORD__';
+      drawBtn.addEventListener('click', () => selectClip('__DRAW_SWORD__'));
+      clipsRow.appendChild(drawBtn);
+
+      const sheatheBtn = document.createElement('button');
+      sheatheBtn.textContent = 'Sheathe Sword';
+      sheatheBtn.dataset.clip = '__SHEATHE_SWORD__';
+      sheatheBtn.addEventListener('click', () => selectClip('__SHEATHE_SWORD__'));
+      clipsRow.appendChild(sheatheBtn);
+    }
+
+    // =========================================================================
+    // Interactive Hand / Leg / Body Pose & Keyframe Animation System
+    // =========================================================================
+    const POSE_SCHEMA = {
+      armL: [
+        { k: 'shL_x', label: 'Shoulder Swing (Fwd/Back)', min: -140, max: 70,  def: 0 },
+        { k: 'shL_z', label: 'Shoulder Raise (Out/In)',   min: -15,  max: 150, def: 0 },
+        { k: 'shL_y', label: 'Shoulder Twist',            min: -90,  max: 90,  def: 0 },
+        { k: 'elL_x', label: 'Elbow Bend',                min: 0,    max: 145, def: 0 },
+        { k: 'elL_y', label: 'Forearm Twist',             min: -85,  max: 85,  def: 0 },
+        { k: 'wrL_x', label: 'Wrist Bend',                min: -75,  max: 75,  def: 0 },
+        { k: 'wrL_z', label: 'Wrist Wave',                min: -45,  max: 45,  def: 0 },
+        { sep: 'Left Hand Fingers' },
+        { k: 'fL_all',    label: 'All Fingers Curl', min: -15, max: 100, def: 0 },
+        { k: 'fL_thumb',  label: 'Thumb',            min: -20, max: 90,  def: 0 },
+        { k: 'fL_index',  label: 'Index',            min: -15, max: 100, def: 0 },
+        { k: 'fL_middle', label: 'Middle',           min: -15, max: 100, def: 0 },
+        { k: 'fL_ring',   label: 'Ring',             min: -15, max: 100, def: 0 },
+        { k: 'fL_pinky',  label: 'Pinky',            min: -15, max: 100, def: 0 },
+      ],
+      armR: [
+        { k: 'shR_x', label: 'Shoulder Swing (Fwd/Back)', min: -140, max: 70,  def: 0 },
+        { k: 'shR_z', label: 'Shoulder Raise (Out/In)',   min: -15,  max: 150, def: 0 },
+        { k: 'shR_y', label: 'Shoulder Twist',            min: -90,  max: 90,  def: 0 },
+        { k: 'elR_x', label: 'Elbow Bend',                min: 0,    max: 145, def: 0 },
+        { k: 'elR_y', label: 'Forearm Twist',             min: -85,  max: 85,  def: 0 },
+        { k: 'wrR_x', label: 'Wrist Bend',                min: -75,  max: 75,  def: 0 },
+        { k: 'wrR_z', label: 'Wrist Wave',                min: -45,  max: 45,  def: 0 },
+        { sep: 'Right Hand Fingers' },
+        { k: 'fR_all',    label: 'All Fingers Curl', min: -15, max: 100, def: 0 },
+        { k: 'fR_thumb',  label: 'Thumb',            min: -20, max: 90,  def: 0 },
+        { k: 'fR_index',  label: 'Index',            min: -15, max: 100, def: 0 },
+        { k: 'fR_middle', label: 'Middle',           min: -15, max: 100, def: 0 },
+        { k: 'fR_ring',   label: 'Ring',             min: -15, max: 100, def: 0 },
+        { k: 'fR_pinky',  label: 'Pinky',            min: -15, max: 100, def: 0 },
+      ],
+      legL: [
+        { k: 'hpL_x', label: 'Hip Swing (Fwd/Back)', min: -115, max: 45,  def: 0 },
+        { k: 'hpL_z', label: 'Hip Out / In',         min: -25,  max: 65,  def: 0 },
+        { k: 'hpL_y', label: 'Hip Twist',            min: -45,  max: 45,  def: 0 },
+        { k: 'knL_x', label: 'Knee Bend',            min: 0,    max: 140, def: 0 },
+        { k: 'anL_x', label: 'Ankle Bend',           min: -40,  max: 50,  def: 0 },
+        { k: 'toL_x', label: 'Toe Curl',             min: -35,  max: 55,  def: 0 },
+      ],
+      legR: [
+        { k: 'hpR_x', label: 'Hip Swing (Fwd/Back)', min: -115, max: 45,  def: 0 },
+        { k: 'hpR_z', label: 'Hip Out / In',         min: -25,  max: 65,  def: 0 },
+        { k: 'hpR_y', label: 'Hip Twist',            min: -45,  max: 45,  def: 0 },
+        { k: 'knR_x', label: 'Knee Bend',            min: 0,    max: 140, def: 0 },
+        { k: 'anR_x', label: 'Ankle Bend',           min: -40,  max: 50,  def: 0 },
+        { k: 'toR_x', label: 'Toe Curl',             min: -35,  max: 55,  def: 0 },
+      ],
+      body: [
+        { k: 'sp_x', label: 'Spine Bend (Fwd/Back)', min: -40, max: 45, def: 0 },
+        { k: 'sp_y', label: 'Spine Twist',           min: -45, max: 45, def: 0 },
+        { k: 'ch_z', label: 'Chest Tilt (L/R)',      min: -28, max: 28, def: 0 },
+        { k: 'hd_x', label: 'Head Pitch',            min: -38, max: 38, def: 0 },
+        { k: 'hd_y', label: 'Head Yaw',              min: -65, max: 65, def: 0 },
+        { k: 'hd_z', label: 'Head Tilt',             min: -30, max: 30, def: 0 },
+      ],
+    };
+
+    const poseValues = {};
+    for (const group of Object.values(POSE_SCHEMA)) {
+      for (const item of group) {
+        if (item.k) poseValues[item.k] = item.def;
+      }
+    }
+    let activePoseTab = 'armL';
+    let poseLayerMode = true; // true = layer on top of clip, false = override from rest pose
+    let poseBones = new Map(); // sanitized bone name -> Bone
+    let poseRestQuats = new Map(); // bone -> rest local Quaternion
+    let poseRestPos = new Map(); // bone -> rest local Vector3
+    let poseBoneOrder = []; // topological parent->child list
+    let customKeyframes = [];
+    let activeKeyIdx = -1;
+    let customPlaying = false;
+    let customPlayTime = 0;
+    let customLoopDur = 2.0;
+
+    // Reusable scratch math objects (zero GC per frame)
+    const _qTmpA = new THREE.Quaternion();
+    const _qTmpB = new THREE.Quaternion();
+    const _qTmpC = new THREE.Quaternion();
+    const _qParentW = new THREE.Quaternion();
+    const _qRootInv = new THREE.Quaternion();
+    const _vAxisX = new THREE.Vector3(1, 0, 0);
+    const _vAxisY = new THREE.Vector3(0, 1, 0);
+    const _vAxisZ = new THREE.Vector3(0, 0, 1);
+    const _vPosW = new THREE.Vector3();
+
+    function clearPoseRigState() {
+      poseBones.clear();
+      poseRestQuats.clear();
+      poseRestPos.clear();
+      poseBoneOrder = [];
+      customPlaying = false;
+      btnKeyPlay.classList.remove('active');
+      btnKeyPlay.textContent = '▶ Play';
+    }
+
+    function capturePoseBones(root) {
+      clearPoseRigState();
+      const visit = (obj) => {
+        if (obj.isBone) {
+          poseBones.set(obj.name, obj);
+          poseRestQuats.set(obj, obj.quaternion.clone());
+          poseRestPos.set(obj, obj.position.clone());
+          poseBoneOrder.push(obj);
+        }
+        for (const ch of obj.children) visit(ch);
+      };
+      visit(root);
+    }
+
+    function buildSkeletonJointMarkers(root) {
+      const group = new THREE.Group();
+      group.name = 'SkeletonJointMarkers';
+      group.visible = showSkeleton;
+      const nodes = [];
+      const sphereBig = new THREE.SphereGeometry(0.014, 10, 8);
+      const sphereMed = new THREE.SphereGeometry(0.010, 10, 8);
+      const sphereSmall = new THREE.SphereGeometry(0.0055, 8, 6);
+
+      const matArm = new THREE.MeshBasicMaterial({ color: 0x38e0ff, depthTest: false, transparent: true, opacity: 0.92 });
+      const matLeg = new THREE.MeshBasicMaterial({ color: 0xffb84d, depthTest: false, transparent: true, opacity: 0.92 });
+      const matCore = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.88 });
+
+      root.traverse((obj) => {
+        if (!obj.isBone) return;
+        const n = (obj.name || '').toLowerCase();
+        if (n.includes('eye') || n === 'root') return;
+        const isFinger = /thumb|index|middle|ring|pinky/.test(n);
+        const isArm = isFinger || /clavicle|upper_arm|forearm|hand/.test(n);
+        const isLeg = /thigh|shin|foot|toe/.test(n);
+        const geo = isFinger ? sphereSmall : (isArm || isLeg ? sphereMed : sphereBig);
+        const mat = isArm ? matArm : (isLeg ? matLeg : matCore);
+        const marker = new THREE.Mesh(geo, mat);
+        marker.renderOrder = 20;
+        group.add(marker);
+        nodes.push({ bone: obj, marker });
+      });
+
+      scene.add(group);
+      skeletonJointsGroup = group;
+      skeletonJointNodes = nodes;
+    }
+
+    function updateSkeletonJointMarkers() {
+      if (!skeletonJointsGroup || !skeletonJointsGroup.visible) return;
+      for (let i = 0; i < skeletonJointNodes.length; i++) {
+        const entry = skeletonJointNodes[i];
+        entry.bone.getWorldPosition(_vPosW);
+        entry.marker.position.copy(_vPosW);
+      }
+    }
+
+    function getBone(rawName) {
+      // Three.js GLTFLoader strips dots from node names (e.g. upper_arm.L -> upper_armL)
+      return poseBones.get(rawName) || poseBones.get(rawName.replace(/\./g, '')) || null;
+    }
+
+    function hasAnyPoseOffset() {
+      for (const k in poseValues) {
+        if (Math.abs(poseValues[k]) > 0.01) return true;
+      }
+      return false;
+    }
+
+    function applyCharSpaceDelta(bone, rxDeg, ryDeg, rzDeg) {
+      if (!bone || !bone.parent || !currentRoot) return;
+      if (Math.abs(rxDeg) < 0.01 && Math.abs(ryDeg) < 0.01 && Math.abs(rzDeg) < 0.01) return;
+      const deg = Math.PI / 180;
+      _qTmpA.setFromAxisAngle(_vAxisY, ryDeg * deg);
+      _qTmpB.setFromAxisAngle(_vAxisZ, rzDeg * deg);
+      _qTmpC.setFromAxisAngle(_vAxisX, rxDeg * deg);
+      _qTmpA.multiply(_qTmpB).multiply(_qTmpC); // delta in character root space
+
+      // World delta = rootQ * deltaChar * inv(rootQ)
+      currentRoot.getWorldQuaternion(_qRootInv);
+      _qTmpA.premultiply(_qRootInv).multiply(_qTmpB.copy(_qRootInv).invert());
+
+      // Convert into parent local space: qLocal = inv(parentW) * qDeltaW * parentW * qLocal
+      bone.parent.updateWorldMatrix(true, false);
+      bone.parent.getWorldQuaternion(_qParentW);
+      bone.quaternion
+        .premultiply(_qParentW)
+        .premultiply(_qTmpA)
+        .premultiply(_qTmpB.copy(_qParentW).invert());
+      bone.updateMatrixWorld(true);
+    }
+
+    function applyFingerCurl(side, fname, deg) {
+      if (Math.abs(deg) < 0.01) return;
+      const r = deg * (Math.PI / 180);
+      const isL = side === 'L';
+      if (fname === 'thumb') {
+        const b1 = getBone(`thumb.01.${side}`);
+        const b2 = getBone(`thumb.02.${side}`);
+        const b3 = getBone(`thumb.03.${side}`);
+        const s = isL ? -1 : 1;
+        if (b1) { _qTmpA.setFromAxisAngle(_vAxisZ, s * r * 0.55); b1.quaternion.multiply(_qTmpA); }
+        if (b2) { _qTmpA.setFromAxisAngle(_vAxisZ, s * r * 0.65); b2.quaternion.multiply(_qTmpA); }
+        if (b3) { _qTmpA.setFromAxisAngle(_vAxisZ, s * r * 0.45); b3.quaternion.multiply(_qTmpA); }
+      } else {
+        const mults = [0.75, 0.90, 0.60];
+        for (let i = 0; i < 3; i++) {
+          const b = getBone(`${fname}.0${i + 1}.${side}`);
+          if (b) {
+            _qTmpA.setFromAxisAngle(_vAxisX, -r * mults[i]);
+            b.quaternion.multiply(_qTmpA);
+          }
+        }
+      }
+    }
+
+    function applyCustomPose(dt) {
+      if (!currentRoot || poseBoneOrder.length === 0) return;
+
+      // Advance custom keyframe loop playback if active
+      if (customPlaying && customKeyframes.length >= 2) {
+        customPlayTime = (customPlayTime + dt * playbackSpeed) % customLoopDur;
+        const n = customKeyframes.length;
+        const u = (customPlayTime / customLoopDur) * n;
+        const i0 = Math.floor(u) % n;
+        const i1 = (i0 + 1) % n;
+        const rawT = u - Math.floor(u);
+        const s = rawT * rawT * (3 - 2 * rawT); // smoothstep
+        const k0 = customKeyframes[i0];
+        const k1 = customKeyframes[i1];
+        for (const key in poseValues) {
+          poseValues[key] = (k0[key] || 0) + ((k1[key] || 0) - (k0[key] || 0)) * s;
+        }
+        syncVisiblePoseSliders();
+      }
+
+      const active = !poseLayerMode || hasAnyPoseOffset() || customPlaying;
+      if (!active) return;
+
+      // Prevent delta accumulation when paused or in __REST__ pose!
+      const useRestBase = !poseLayerMode || activeClipName === '__REST__' || !activeAction;
+      if (useRestBase) {
+        for (const b of poseBoneOrder) {
+          const rq = poseRestQuats.get(b);
+          const rp = poseRestPos.get(b);
+          if (rq) b.quaternion.copy(rq);
+          if (rp) b.position.copy(rp);
+        }
+        currentRoot.updateMatrixWorld(true);
+      } else if (!isPlaying && mixer) {
+        // Re-sample the paused animation frame cleanly before layering slider deltas
+        activeAction.paused = false;
+        mixer.update(0);
+        activeAction.paused = true;
+        currentRoot.updateMatrixWorld(true);
+      }
+
+      // Apply spine / chest / head
+      applyCharSpaceDelta(getBone('spine'), poseValues.sp_x * 0.5, poseValues.sp_y * 0.5, poseValues.ch_z * 0.4);
+      applyCharSpaceDelta(getBone('chest'), poseValues.sp_x * 0.5, poseValues.sp_y * 0.5, poseValues.ch_z * 0.6);
+      applyCharSpaceDelta(getBone('head'),  poseValues.hd_x,       poseValues.hd_y,       poseValues.hd_z);
+
+      // Left arm (character-space: +Z raises left arm outward, -X swings forward, -X bends elbow forward)
+      applyCharSpaceDelta(getBone('upper_arm.L'), -poseValues.shL_x, poseValues.shL_y,  poseValues.shL_z);
+      applyCharSpaceDelta(getBone('forearm.L'),   -poseValues.elL_x, poseValues.elL_y,  0);
+      applyCharSpaceDelta(getBone('hand.L'),       poseValues.wrL_x, 0,                 poseValues.wrL_z);
+
+      // Right arm (mirrored Z raise/wave!)
+      applyCharSpaceDelta(getBone('upper_arm.R'), -poseValues.shR_x, -poseValues.shR_y, -poseValues.shR_z);
+      applyCharSpaceDelta(getBone('forearm.R'),   -poseValues.elR_x, -poseValues.elR_y,  0);
+      applyCharSpaceDelta(getBone('hand.R'),       poseValues.wrR_x,  0,                -poseValues.wrR_z);
+
+      // Left leg (-X lifts thigh forward, +X bends knee backward, +Z lifts leg outward)
+      applyCharSpaceDelta(getBone('thigh.L'), -poseValues.hpL_x, poseValues.hpL_y,  poseValues.hpL_z);
+      applyCharSpaceDelta(getBone('shin.L'),   poseValues.knL_x, 0,                 0);
+      applyCharSpaceDelta(getBone('foot.L'),   poseValues.anL_x, 0,                 0);
+      applyCharSpaceDelta(getBone('toe.L'),    poseValues.toL_x, 0,                 0);
+
+      // Right leg (mirrored Z out/in!)
+      applyCharSpaceDelta(getBone('thigh.R'), -poseValues.hpR_x, -poseValues.hpR_y, -poseValues.hpR_z);
+      applyCharSpaceDelta(getBone('shin.R'),   poseValues.knR_x,  0,                 0);
+      applyCharSpaceDelta(getBone('foot.R'),   poseValues.anR_x,  0,                 0);
+      applyCharSpaceDelta(getBone('toe.R'),    poseValues.toR_x,  0,                 0);
+
+      // Individual finger curls (added smoothly to All Fingers Curl)
+      for (const side of ['L', 'R']) {
+        const all = poseValues[`f${side}_all`] || 0;
+        for (const fn of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
+          applyFingerCurl(side, fn, all + (poseValues[`f${side}_${fn}`] || 0));
+        }
+      }
+
+      currentRoot.updateMatrixWorld(true);
+    }
+
+    function renderPoseSliders() {
+      const items = POSE_SCHEMA[activePoseTab] || [];
+      poseSlidersEl.innerHTML = '';
+      for (const item of items) {
+        if (item.sep) {
+          const sep = document.createElement('div');
+          sep.className = 'pose-sep';
+          sep.textContent = item.sep;
+          poseSlidersEl.appendChild(sep);
+          continue;
+        }
+        const row = document.createElement('div');
+        row.className = 'pose-row';
+        const top = document.createElement('div');
+        top.className = 'pose-row-top';
+        const lbl = document.createElement('span');
+        lbl.textContent = item.label;
+        const val = document.createElement('span');
+        val.dataset.valFor = item.k;
+        val.textContent = `${Math.round(poseValues[item.k] || 0)}°`;
+        top.append(lbl, val);
+
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = String(item.min);
+        input.max = String(item.max);
+        input.step = '1';
+        input.value = String(poseValues[item.k] || 0);
+        input.dataset.key = item.k;
+        input.addEventListener('input', () => {
+          poseValues[item.k] = Number(input.value);
+          val.textContent = `${Math.round(poseValues[item.k])}°`;
+          if (customPlaying) {
+            customPlaying = false;
+            btnKeyPlay.classList.remove('active');
+            btnKeyPlay.textContent = '▶ Play';
+          }
+        });
+        row.append(top, input);
+        poseSlidersEl.appendChild(row);
+      }
+    }
+
+    function syncVisiblePoseSliders() {
+      poseSlidersEl.querySelectorAll('input[data-key]').forEach((inp) => {
+        const k = inp.dataset.key;
+        const v = Math.round(poseValues[k] || 0);
+        inp.value = String(v);
+        const span = poseSlidersEl.querySelector(`[data-val-for="${k}"]`);
+        if (span) span.textContent = `${v}°`;
+      });
+    }
+
+    function renderKeyChips() {
+      keyChipsEl.innerHTML = '';
+      if (customKeyframes.length === 0) {
+        keyChipsEl.innerHTML = '<span class="pose-note">Move sliders, then press <b>+ Key</b> to build a custom hand/leg loop.</span>';
+        return;
+      }
+      customKeyframes.forEach((kf, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'key-chip' + (idx === activeKeyIdx ? ' active' : '');
+        const txt = document.createElement('span');
+        txt.textContent = `K${idx + 1}`;
+        txt.addEventListener('click', () => {
+          customPlaying = false;
+          btnKeyPlay.classList.remove('active');
+          btnKeyPlay.textContent = '▶ Play';
+          activeKeyIdx = idx;
+          Object.assign(poseValues, kf);
+          syncVisiblePoseSliders();
+          renderKeyChips();
+        });
+        const del = document.createElement('span');
+        del.className = 'del';
+        del.textContent = '×';
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          customKeyframes.splice(idx, 1);
+          if (activeKeyIdx >= customKeyframes.length) activeKeyIdx = customKeyframes.length - 1;
+          if (customKeyframes.length < 2) {
+            customPlaying = false;
+            btnKeyPlay.classList.remove('active');
+            btnKeyPlay.textContent = '▶ Play';
+          }
+          renderKeyChips();
+        });
+        chip.append(txt, del);
+        keyChipsEl.appendChild(chip);
+      });
+    }
+
+    poseTabs.querySelectorAll('button[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activePoseTab = btn.dataset.tab;
+        poseTabs.querySelectorAll('button[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderPoseSliders();
+      });
+    });
+
+    btnPoseLayer.addEventListener('click', () => {
+      poseLayerMode = true;
+      btnPoseLayer.classList.add('active');
+      btnPoseOverride.classList.remove('active');
+    });
+    btnPoseOverride.addEventListener('click', () => {
+      poseLayerMode = false;
+      btnPoseOverride.classList.add('active');
+      btnPoseLayer.classList.remove('active');
+    });
+    btnPoseReset.addEventListener('click', () => {
+      for (const k in poseValues) poseValues[k] = 0;
+      customPlaying = false;
+      btnKeyPlay.classList.remove('active');
+      btnKeyPlay.textContent = '▶ Play';
+      syncVisiblePoseSliders();
+      if (currentRoot && (!poseLayerMode || activeClipName === '__REST__' || !activeAction)) {
+        for (const b of poseBoneOrder) {
+          const rq = poseRestQuats.get(b);
+          const rp = poseRestPos.get(b);
+          if (rq) b.quaternion.copy(rq);
+          if (rp) b.position.copy(rp);
+        }
+        currentRoot.updateMatrixWorld(true);
+      } else if (mixer && activeAction && !isPlaying) {
+        activeAction.paused = false;
+        mixer.update(0);
+        activeAction.paused = true;
+      }
+    });
+    btnPoseFullBody.addEventListener('click', () => {
+      const anyOn = Object.values(wardrobeState).some(Boolean) || activeHelmet !== 'none';
+      const next = !anyOn;
+      applyOutfitPreset(next ? 'peasant' : 'none');
+      btnPoseFullBody.textContent = next ? 'Inspect Body' : 'Wear Outfit';
+    });
+    btnKeyAdd.addEventListener('click', () => {
+      customKeyframes.push({ ...poseValues });
+      activeKeyIdx = customKeyframes.length - 1;
+      renderKeyChips();
+    });
+    btnKeyPlay.addEventListener('click', () => {
+      if (customKeyframes.length < 2) return;
+      customPlaying = !customPlaying;
+      btnKeyPlay.classList.toggle('active', customPlaying);
+      btnKeyPlay.textContent = customPlaying ? '❚❚ Pause' : '▶ Play';
+      if (customPlaying) {
+        poseLayerMode = false;
+        btnPoseOverride.classList.add('active');
+        btnPoseLayer.classList.remove('active');
+        customPlayTime = 0;
+      }
+    });
+    btnKeyClear.addEventListener('click', () => {
+      customKeyframes = [];
+      activeKeyIdx = -1;
+      customPlaying = false;
+      btnKeyPlay.classList.remove('active');
+      btnKeyPlay.textContent = '▶ Play';
+      renderKeyChips();
+    });
+    keyDurSlider.addEventListener('input', () => {
+      customLoopDur = Number(keyDurSlider.value);
+      keyDurLabel.textContent = `${customLoopDur.toFixed(1)}s`;
+    });
+    btnPosePanel.addEventListener('click', () => {
+      const opening = posePanel.classList.contains('hidden');
+      posePanel.classList.toggle('hidden', !opening);
+      if (opening && isNarrowViewport()) sidebar.classList.add('collapsed');
+      syncMobileToggleButtons();
+    });
+    btnPoseClose.addEventListener('click', () => {
+      posePanel.classList.add('hidden');
+      syncMobileToggleButtons();
+    });
+    renderPoseSliders();
+
+    function loadModel(url) {
+      spinner.style.display = 'block';
+      overlayText.textContent = `Loading ${url.split('/').pop()}…`;
+      overlay.classList.remove('hidden');
+
+      loader.load(
+        url,
+        (gltf) => {
+          clearModel();
+          const root = gltf.scene;
+          let verts = 0;
+          let tris = 0;
+          let boneSet = new Set();
+
+          root.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+              obj.frustumCulled = false;
+              const geo = obj.geometry;
+              if (geo?.attributes?.position) verts += geo.attributes.position.count;
+              if (geo?.index) tris += Math.floor(geo.index.count / 3);
+              else if (geo?.attributes?.position) tris += Math.floor(geo.attributes.position.count / 3);
+
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              mats.forEach((m) => {
+                if (!m) return;
+                // Give untextured raw CC0 base meshes a pleasant clay material
+                if (m.isMeshStandardMaterial && !m.map && m.color.r > 0.9 && m.color.g > 0.9 && m.color.b > 0.9) {
+                  m.color.setHex(0xd4b6a1);
+                  m.roughness = 0.62;
+                }
+                origMaterials.set(m, {
+                  transparent: m.transparent,
+                  opacity: m.opacity,
+                  depthWrite: m.depthWrite,
+                  map: m.map || null,
+                  normalMap: m.normalMap || null,
+                  roughnessMap: m.roughnessMap || null,
+                  vertexColors: Boolean(m.vertexColors),
+                  color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+                  roughness: m.roughness,
+                });
+              });
+            }
+            if (obj.isBone) boneSet.add(obj);
+          });
+
+          // Ground bounding box flush on Y=0
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+
+          // Capture exact rest-pose head bone transform BEFORE grounding/animating!
+          let headBone = null;
+          let restHeadInv = null;
+          root.updateMatrixWorld(true);
+          root.traverse((obj) => {
+            if (!headBone && obj.isBone && obj.name.toLowerCase() === 'head') {
+              headBone = obj;
+              restHeadInv = obj.matrixWorld.clone().invert();
+            }
+          });
+
+          root.position.y -= box.min.y;
+          scene.add(root);
+          currentRoot = root;
+
+          // Load REAL smooth connected 3D hair strands + photorealistic GLSL eyes onto head bone!
+          const isRiggedMale = url.includes('human_male_rigged.glb');
+          const maxAniso = renderer.capabilities.getMaxAnisotropy();
+          if (isRiggedMale) {
+            root.traverse((obj) => {
+              if (obj.isMesh && obj.name.toLowerCase().includes('eye')) {
+                obj.visible = false; // hide jagged low-poly 15-tri pupil / 110-tri iris GLB meshes
+              }
+              if (obj.isMesh && obj.material) {
+                const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                mats.forEach((m) => {
+                  if (m.map) m.map.anisotropy = maxAniso;
+                  if (m.normalMap) m.normalMap.anisotropy = maxAniso;
+                  if (m.roughnessMap) m.roughnessMap.anisotropy = maxAniso;
+                });
+              }
+            });
+          }
+          if (isRiggedMale && headBone && restHeadInv) {
+            attachBodySkinMask(root);
+            createRealisticEyes(headBone, restHeadInv);
+            // Defer heavy hair strands & wardrobe GLB downloads until user explicitly turns them on (fast mobile startup!)
+            hairCtx = { headBone, restHeadInv, token: hairStrandLoadToken, verts, tris, loaded: false, loading: false };
+            initWardrobeMount(root, headBone, restHeadInv, hairStrandLoadToken);
+            if (showHair) ensureHairLoaded();
+            Object.keys(wardrobeState).forEach((k) => { if (wardrobeState[k]) ensureWardrobePiece(k); });
+            if (activeHelmet !== 'none') ensureWardrobePiece(activeHelmet);
+          }
+
+          // Capture exact rest quaternions BEFORE animations play so Pose Only & Layer modes always stay exact!
+          if (boneSet.size > 0) {
+            capturePoseBones(root);
+          }
+
+          // Live SkeletonHelper + color-coded joint spheres
+          if (boneSet.size > 0) {
+            skeletonHelper = new THREE.SkeletonHelper(root);
+            skeletonHelper.visible = showSkeleton;
+            if (skeletonHelper.material) {
+              skeletonHelper.material.depthTest = false;
+              skeletonHelper.material.transparent = true;
+              skeletonHelper.material.opacity = 0.9;
+              skeletonHelper.material.linewidth = 2;
+            }
+            scene.add(skeletonHelper);
+            buildSkeletonJointMarkers(root);
+          }
+          btnSkeleton.disabled = boneSet.size === 0;
+          if (boneSet.size === 0) btnSkeleton.classList.remove('active');
+
+          // Animations
+          const clips = gltf.animations || [];
+          if (clips.length > 0) {
+            mixer = new THREE.AnimationMixer(root);
+            clips.forEach((clip) => {
+              const act = mixer.clipAction(clip);
+              act.setLoop(THREE.LoopRepeat, Infinity);
+              actions.set(clip.name, act);
+            });
+          }
+          buildClipButtons(clips);
+
+          // Update stats & header
+          statVerts.textContent = verts.toLocaleString();
+          statTris.textContent = tris.toLocaleString();
+          statBones.textContent = boneSet.size > 0 ? String(boneSet.size) : '0';
+          statHeight.textContent = `${size.y.toFixed(2)} m`;
+          subtitle.textContent = `${url.split('/').pop()} · ${boneSet.size} bones · ${clips.length} clips`;
+
+          applyMaterialFlags();
+
+          // Default to Rest Mode (paused, clean neutral stance) for smooth mobile performance!
+          isPlaying = false;
+          btnPlay.textContent = '▶';
+          selectClip('__REST__');
+          if (typeof btnPoseFullBody !== 'undefined' && btnPoseFullBody) {
+            btnPoseFullBody.textContent = Object.values(wardrobeState).some(Boolean) ? 'Inspect Body' : 'Wear Outfit';
+          }
+          setCameraView('iso');
+          overlay.classList.add('hidden');
+        },
+        (evt) => {
+          if (evt.total > 0) {
+            const pct = Math.round((evt.loaded / evt.total) * 100);
+            overlayText.textContent = `Loading ${url.split('/').pop()}… ${pct}%`;
+          }
+        },
+        (err) => {
+          console.error(err);
+          spinner.style.display = 'none';
+          overlayText.textContent = `Failed to load model: ${err?.message || err}`;
+        }
+      );
+    }
+
+    // Wire UI events
+    modelSelect.addEventListener('change', () => loadModel(modelSelect.value));
+
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => setCameraView(btn.dataset.cam));
+    });
+
+    document.querySelectorAll('#lightingGroup button').forEach((btn) => {
+      btn.addEventListener('click', () => setLightingMood(btn.dataset.light));
+    });
+
+    btnSkinTex.addEventListener('click', () => {
+      useSkinTex = !useSkinTex;
+      btnSkinTex.classList.toggle('active', useSkinTex);
+      applyMaterialFlags();
+    });
+
+    btnHair.addEventListener('click', () => {
+      showHair = !showHair;
+      btnHair.classList.toggle('active', showHair);
+      if (showHair) ensureHairLoaded();
+      applyMaterialFlags();
+    });
+
+    // Medieval Wardrobe preset & toggle wiring (lazy-loads GLBs only when selected!)
+    const ALL_TOGGLE_SEL = '#wardrobeToggles button[data-item], #customWardrobeToggles button[data-item], #knightWardrobeToggles button[data-item], #rangerWardrobeToggles button[data-item]';
+    const PRESET_MAP = {
+      peasant: ['peasant_shirt', 'peasant_vest', 'peasant_pants', 'peasant_belt', 'peasant_boots'],
+      custom:  ['custom_gambeson', 'custom_trousers', 'custom_belt', 'custom_boots', 'custom_cloak'],
+      knight:  ['knight_cuirass', 'knight_greaves', 'knight_belt', 'knight_cape', 'knight_sword'],
+      ranger:  ['ranger_coat', 'ranger_pants', 'ranger_belt', 'ranger_boots', 'ranger_cloak'],
+    };
+
+    function syncWardrobeButtonsUI() {
+      document.querySelectorAll(ALL_TOGGLE_SEL).forEach((b) => {
+        b.classList.toggle('active', !!wardrobeState[b.dataset.item]);
+      });
+      document.querySelectorAll('#helmetGroup button[data-helmet]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.helmet === activeHelmet);
+      });
+      const activeKeys = Object.keys(wardrobeState).filter((k) => wardrobeState[k]).sort();
+      let matched = activeKeys.length === 0 && activeHelmet === 'none' ? 'none' : '';
+      if (!matched) {
+        for (const [pname, items] of Object.entries(PRESET_MAP)) {
+          const sorted = [...items].sort();
+          if (sorted.length === activeKeys.length && sorted.every((v, i) => v === activeKeys[i])) {
+            matched = pname;
+            break;
+          }
+        }
+      }
+      document.querySelectorAll('#outfitPresets button[data-preset]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === matched);
+      });
+    }
+
+    function applyOutfitPreset(preset) {
+      for (const k of Object.keys(wardrobeState)) wardrobeState[k] = false;
+      const toLoad = PRESET_MAP[preset] || [];
+      if (toLoad.length > 0) {
+        toLoad.forEach((k) => { wardrobeState[k] = true; });
+      } else {
+        activeHelmet = 'none';
+      }
+      syncWardrobeButtonsUI();
+      syncWardrobeVisibility();
+      toLoad.forEach((k) => ensureWardrobePiece(k));
+    }
+
+    document.querySelectorAll('#outfitPresets button[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyOutfitPreset(btn.dataset.preset));
+    });
+
+    const FOOT_KEYS = ['peasant_boots', 'custom_boots', 'knight_greaves', 'ranger_boots'];
+    document.querySelectorAll(ALL_TOGGLE_SEL).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.item;
+        wardrobeState[key] = !wardrobeState[key];
+        if (wardrobeState[key] && FOOT_KEYS.includes(key)) {
+          FOOT_KEYS.forEach((other) => { if (other !== key) wardrobeState[other] = false; });
+        }
+        syncWardrobeButtonsUI();
+        syncWardrobeVisibility();
+        if (wardrobeState[key]) ensureWardrobePiece(key);
+      });
+    });
+
+    document.querySelectorAll('#helmetGroup button[data-helmet]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeHelmet = btn.dataset.helmet;
+        document.querySelectorAll('#helmetGroup button[data-helmet]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        syncWardrobeVisibility();
+        if (activeHelmet !== 'none') ensureWardrobePiece(activeHelmet);
+      });
+    });
+
+    // Cape Wind Cloth Simulation controls
+    const windStrengthSlider = document.getElementById('windStrengthSlider');
+    const windStrengthVal = document.getElementById('windStrengthVal');
+    const windAngleSlider = document.getElementById('windAngleSlider');
+    const windAngleVal = document.getElementById('windAngleVal');
+
+    function setWindPreset(mode) {
+      if (mode === 'calm') { windTargetStrength = 0.0; windStrengthSlider.value = '0'; }
+      else if (mode === 'gale') { windTargetStrength = 1.85; windStrengthSlider.value = '185'; }
+      else { windTargetStrength = 0.85; windStrengthSlider.value = '85'; }
+      windStrengthVal.textContent = `${windStrengthSlider.value}%`;
+      document.querySelectorAll('#windPresets button[data-wind]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.wind === mode);
+      });
+    }
+    document.querySelectorAll('#windPresets button[data-wind]').forEach((btn) => {
+      btn.addEventListener('click', () => setWindPreset(btn.dataset.wind));
+    });
+    windStrengthSlider.addEventListener('input', () => {
+      const pct = Number(windStrengthSlider.value);
+      windTargetStrength = pct / 100.0;
+      windStrengthVal.textContent = `${pct}%`;
+      document.querySelectorAll('#windPresets button[data-wind]').forEach((b) => {
+        const match = (pct === 0 && b.dataset.wind === 'calm')
+          || (pct === 85 && b.dataset.wind === 'breeze')
+          || (pct === 185 && b.dataset.wind === 'gale');
+        b.classList.toggle('active', match);
+      });
+    });
+    windAngleSlider.addEventListener('input', () => {
+      const deg = Number(windAngleSlider.value);
+      windTargetAngleDeg = deg;
+      windAngleVal.textContent = `${deg}°`;
+    });
+
+    btnSkeleton.addEventListener('click', () => {
+      showSkeleton = !showSkeleton;
+      btnSkeleton.classList.toggle('active', showSkeleton);
+      if (skeletonHelper) skeletonHelper.visible = showSkeleton;
+      if (skeletonJointsGroup) skeletonJointsGroup.visible = showSkeleton;
+      if (showSkeleton) updateSkeletonJointMarkers();
+    });
+
+    btnBodyMask.addEventListener('click', () => {
+      hideCoveredSkin = !hideCoveredSkin;
+      btnBodyMask.classList.toggle('active', hideCoveredSkin);
+      syncWardrobeVisibility();
+    });
+
+    btnXray.addEventListener('click', () => {
+      xrayMode = !xrayMode;
+      btnXray.classList.toggle('active', xrayMode);
+      applyMaterialFlags();
+    });
+
+    btnWireframe.addEventListener('click', () => {
+      wireMode = !wireMode;
+      btnWireframe.classList.toggle('active', wireMode);
+      applyMaterialFlags();
+    });
+
+    btnGrid.addEventListener('click', () => {
+      const next = !floorGroup.visible;
+      floorGroup.visible = next;
+      btnGrid.classList.toggle('active', next);
+    });
+
+    function togglePlay() {
+      if (activeClipName === '__DRAW_SWORD__' || activeClipName === '__SHEATHE_SWORD__') {
+        isPlaying = !isPlaying;
+        btnPlay.textContent = isPlaying ? '❚❚' : '▶';
+        if (isPlaying && swordAnimData) {
+          const dur = swordAnimData.duration;
+          if (activeClipName === '__DRAW_SWORD__' && swordAnimTime >= dur - 1e-4) {
+            swordAnimTime = 0.0;
+            swordAnimState = 'drawing';
+            swordGuardLocked = false;
+          } else if (activeClipName === '__SHEATHE_SWORD__' && swordAnimTime <= 1e-4) {
+            swordAnimTime = dur;
+            swordAnimState = 'sheathing';
+            swordGuardLocked = false;
+          }
+        }
+        return;
+      }
+      if (!activeAction) return;
+      isPlaying = !isPlaying;
+      activeAction.paused = !isPlaying;
+      btnPlay.textContent = isPlaying ? '❚❚' : '▶';
+    }
+    btnPlay.addEventListener('click', togglePlay);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    speedSlider.addEventListener('input', () => {
+      playbackSpeed = Number(speedSlider.value);
+      speedLabel.textContent = `${playbackSpeed.toFixed(2)}×`;
+      if (activeAction) activeAction.setEffectiveTimeScale(playbackSpeed);
+    });
+
+    scrubber.addEventListener('pointerdown', () => { scrubbing = true; });
+    window.addEventListener('pointerup', () => { scrubbing = false; });
+    scrubber.addEventListener('input', () => {
+      if (activeClipName === '__DRAW_SWORD__' || activeClipName === '__SHEATHE_SWORD__') {
+        if (!swordAnimData) return;
+        const dur = swordAnimData.duration || 1.55;
+        swordAnimTime = Number(scrubber.value) * dur;
+        swordGuardLocked = false;
+        swordAnimState = activeClipName === '__DRAW_SWORD__' ? 'drawing' : 'sheathing';
+        timeLabel.textContent = `${swordAnimTime.toFixed(2)} / ${dur.toFixed(2)}s`;
+        return;
+      }
+      if (!activeAction || !mixer) return;
+      const dur = activeAction.getClip().duration || 0.001;
+      activeAction.time = Number(scrubber.value) * dur;
+      activeAction.paused = true;
+      mixer.update(0);
+      if (isPlaying) activeAction.paused = false;
+      timeLabel.textContent = `${activeAction.time.toFixed(2)} / ${dur.toFixed(2)}s`;
+    });
+
+    // Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Render loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (mixer) {
+        mixer.update(dt);
+        if (activeAction && activeClipName !== '__REST__') {
+          const dur = activeAction.getClip().duration || 0;
+          const t = dur > 0 ? (activeAction.time % dur) : 0;
+          if (!scrubbing && dur > 0) {
+            scrubber.value = String(t / dur);
+          }
+          timeLabel.textContent = `${t.toFixed(2)} / ${dur.toFixed(2)}s`;
+        }
+      }
+
+      applyCustomPose(dt);
+      updateSwordAndAnim(dt);
+      updateSkeletonJointMarkers();
+
+      // Advance real-time GPU Cape Wind cloth simulation (smoothly interpolates wind gusts, angle & walk sway!)
+      capeWindUniforms.uWindTime.value += dt;
+      const lerpF = Math.min(1.0, dt * 4.5);
+      windSmoothedStrength += (windTargetStrength - windSmoothedStrength) * lerpF;
+      windSmoothedAngleDeg += (windTargetAngleDeg - windSmoothedAngleDeg) * lerpF;
+      capeWindUniforms.uWindStrength.value = windSmoothedStrength;
+      const wRad = windSmoothedAngleDeg * Math.PI / 180;
+      capeWindUniforms.uWindDir.value.set(Math.sin(wRad), -Math.cos(wRad));
+      const walkTarget = (isPlaying && activeClipName === 'Walk') ? 0.22 : 0.0;
+      capeWindUniforms.uWalkBoost.value += (walkTarget - capeWindUniforms.uWalkBoost.value) * Math.min(1.0, dt * 5.0);
+
+      if (camGoal) {
+        camera.position.lerp(camGoal.pos, 0.12);
+        controls.target.lerp(camGoal.target, 0.12);
+        if (camera.position.distanceTo(camGoal.pos) < 0.01 && controls.target.distanceTo(camGoal.target) < 0.01) {
+          camGoal = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // KNIGHT ANDURIL LONGSWORD — Scabbard Attachment & Draw / Sheathe Animations
+    // =========================================================================
+    const SWORD_SCAB = {
+      // Exact verified REST world-space Three.js Y-up coordinates matching knight_belt.glb!
+      mouth:    new THREE.Vector3(0.2380, 0.8680, 0.0520),
+      bladeDir: new THREE.Vector3(0.2649, -0.9148, -0.3049).normalize(),
+      edgeDir:  new THREE.Vector3(0.0000, -0.3162, 0.9487).normalize(),
+      flatDir:  new THREE.Vector3(0.9643, 0.2513, 0.0838).normalize(),
+      gripBack: 0.1140, // blade-start -> grip center along -bladeDir
+    };
+    let swordAnimData = null;
+    let swordAnimState = 'sheathed'; // 'sheathed' | 'drawing' | 'drawn' | 'sheathing'
+    let swordAnimTime = 0.0;
+    const SWORD_GUARD_LOCAL_MAT = new THREE.Matrix4();
+    let swordGuardLocked = false;
+    const _hipsRestWorldInv = new THREE.Matrix4();
+    let _hipsRestCapturedFor = null;
+    const _swM = new THREE.Matrix4();
+    const _swHipsDelta = new THREE.Matrix4();
+    const _swS = new THREE.Vector3();
+    const _swP = new THREE.Vector3();
+    const _swQA = new THREE.Quaternion();
+    const _swQB = new THREE.Quaternion();
+    const _swPA = new THREE.Vector3();
+    const _swPB = new THREE.Vector3();
+    const _swX = new THREE.Vector3();
+    const _swY = new THREE.Vector3();
+    const _swZ = new THREE.Vector3();
+
+    // knight_sword.glb local axes: +X = crossguard edge, +Y = blade dir, +Z = X × Y (strict right-handed SO(3)!)
+    const _swScabQuat = (() => {
+      const z = new THREE.Vector3().crossVectors(SWORD_SCAB.edgeDir, SWORD_SCAB.bladeDir).normalize();
+      const m = new THREE.Matrix4().makeBasis(SWORD_SCAB.edgeDir, SWORD_SCAB.bladeDir, z);
+      return new THREE.Quaternion().setFromRotationMatrix(m);
+    })();
+
+    fetch('/sword_anims.json?v=sword8')
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => { swordAnimData = d; })
+      .catch((e) => console.warn('sword_anims.json load failed:', e));
+
+    function updateSwordButtonsUI() {
+      const bd = document.getElementById('btnDrawSword');
+      const bs = document.getElementById('btnSheatheSword');
+      if (bd) bd.classList.toggle('active', swordAnimState === 'drawing' || swordAnimState === 'drawn');
+      if (bs) bs.classList.toggle('active', swordAnimState === 'sheathing' || swordAnimState === 'sheathed');
+    }
+    updateSwordButtonsUI();
+
+    async function triggerSwordAction(action, restart = false) {
+      if (!currentRoot) return;
+      if (!wardrobeState.knight_belt) { wardrobeState.knight_belt = true; }
+      if (!wardrobeState.knight_sword) { wardrobeState.knight_sword = true; }
+      syncWardrobeButtonsUI();
+      syncWardrobeVisibility();
+      await Promise.all([
+        ensureWardrobePiece('knight_belt'),
+        ensureWardrobePiece('knight_sword'),
+      ]);
+      if (!swordAnimData) {
+        const resp = await fetch('/sword_anims.json?v=sword8');
+        swordAnimData = await resp.json();
+      }
+      if (action === 'draw') {
+        if (!restart && swordAnimState === 'drawn') return;
+        swordGuardLocked = false;
+        swordAnimState = 'drawing';
+        swordAnimTime = restart ? 0.0 : Math.max(0.0, swordAnimTime);
+        subtitle.textContent = 'Drawing Anduril…';
+      } else {
+        if (!restart && swordAnimState === 'sheathed') return;
+        swordGuardLocked = false;
+        swordAnimState = 'sheathing';
+        swordAnimTime = restart ? swordAnimData.duration : Math.min(swordAnimData.duration, swordAnimTime || swordAnimData.duration);
+        subtitle.textContent = 'Sheathing Anduril…';
+      }
+      updateSwordButtonsUI();
+    }
+
+    document.getElementById('btnDrawSword')?.addEventListener('click', () => triggerSwordAction('draw'));
+    document.getElementById('btnSheatheSword')?.addEventListener('click', () => triggerSwordAction('sheathe'));
+
+    function easeSmooth(t) {
+      const c = Math.max(0, Math.min(1, t));
+      return c * c * (3 - 2 * c);
+    }
+
+    function ensureHipsRestCaptured(hips) {
+      if (_hipsRestCapturedFor === currentRoot || !hips || !currentRoot) return;
+      // Save & briefly restore rest pose on hips chain to capture exact world rest matrix!
+      const saved = new Map();
+      let cur = hips;
+      while (cur) {
+        if (cur.isBone) {
+          saved.set(cur, { q: cur.quaternion.clone(), p: cur.position.clone() });
+          const rq = poseRestQuats.get(cur);
+          const rp = poseRestPos.get(cur);
+          if (rq) cur.quaternion.copy(rq);
+          if (rp) cur.position.copy(rp);
+        }
+        cur = cur.parent;
+      }
+      currentRoot.updateMatrixWorld(true);
+      _hipsRestWorldInv.copy(hips.matrixWorld).invert();
+      for (const [b, st] of saved.entries()) {
+        b.quaternion.copy(st.q);
+        b.position.copy(st.p);
+      }
+      currentRoot.updateMatrixWorld(true);
+      _hipsRestCapturedFor = currentRoot;
+    }
+
+    function applySwordPoseAtTime(t) {
+      if (!swordAnimData || !currentRoot) return null;
+      const kfs = swordAnimData.keyframes;
+      let k0 = kfs[0], k1 = kfs[kfs.length - 1];
+      for (let i = 0; i < kfs.length - 1; i++) {
+        if (t >= kfs[i].time && t <= kfs[i + 1].time) { k0 = kfs[i]; k1 = kfs[i + 1]; break; }
+      }
+      const span = Math.max(1e-5, k1.time - k0.time);
+      // Dense 30 FPS Catmull-Rom baked clip: pure linear SLERP gives continuous silky motion (no stop-start!)
+      const a = Math.max(0, Math.min(1, (t - k0.time) / span));
+
+      for (const bName of Object.keys(k0.bones)) {
+        const b = getBone(bName);
+        const rq = poseRestQuats.get(b);
+        if (!b || !rq) continue;
+        const q0 = k0.bones[bName], q1 = k1.bones[bName];
+        _swQA.set(q0[0], q0[1], q0[2], q0[3]);
+        _swQB.set(q1[0], q1[1], q1[2], q1[3]);
+        _swQA.slerp(_swQB, a);
+        b.quaternion.copy(rq).multiply(_swQA);
+      }
+      currentRoot.updateMatrixWorld(true);
+      return { k0, k1, a };
+    }
+
+    function seatSwordInScabbard(swObj, pullDist) {
+      const hips = getBone('hips');
+      if (!hips) return;
+      ensureHipsRestCaptured(hips);
+      _swP.copy(SWORD_SCAB.mouth).addScaledVector(SWORD_SCAB.bladeDir, -(SWORD_SCAB.gripBack + pullDist));
+      _swM.compose(_swP, _swScabQuat, _swS.set(1, 1, 1));
+      // Rigidly follow hips motion (walk/idle/squat/twist) relative to exact rest pose!
+      _swHipsDelta.multiplyMatrices(hips.matrixWorld, _hipsRestWorldInv);
+      _swM.premultiply(_swHipsDelta);
+      _swM.decompose(swObj.position, swObj.quaternion, swObj.scale);
+    }
+
+    function updateSwordAndAnim(dt) {
+      const swObj = wardrobeItems.get('knight_sword');
+      if (!swObj || !swObj.visible) return;
+      const hips = getBone('hips');
+      const handR = getBone('hand.R');
+      if (!hips || !handR || !currentRoot) return;
+      ensureHipsRestCaptured(hips);
+
+      if (swordAnimState === 'sheathed') {
+        seatSwordInScabbard(swObj, 0.0);
+        return;
+      }
+
+      if (!swordAnimData) {
+        seatSwordInScabbard(swObj, 0.0);
+        return;
+      }
+
+      const dur = swordAnimData.duration;
+      const isSwordClip = (activeClipName === '__DRAW_SWORD__' || activeClipName === '__SHEATHE_SWORD__');
+      const stepDt = (isSwordClip && !isPlaying) ? 0.0 : dt * playbackSpeed;
+      if (swordAnimState === 'drawing') {
+        swordAnimTime = Math.min(dur, swordAnimTime + stepDt);
+        if (swordAnimTime >= dur && stepDt > 0) {
+          swordAnimState = 'drawn';
+          subtitle.textContent = 'Ready Guard — Anduril Drawn';
+          updateSwordButtonsUI();
+        }
+      } else if (swordAnimState === 'sheathing') {
+        swordAnimTime = Math.max(0.0, swordAnimTime - stepDt);
+        if (swordAnimTime <= 0.0 && stepDt > 0) {
+          swordAnimState = 'sheathed';
+          swordGuardLocked = false;
+          for (const b of poseBoneOrder) {
+            const rq = poseRestQuats.get(b);
+            if (rq) b.quaternion.copy(rq);
+          }
+          currentRoot.updateMatrixWorld(true);
+          seatSwordInScabbard(swObj, 0.0);
+          subtitle.textContent = 'Anduril Sheathed';
+          updateSwordButtonsUI();
+          if (isSwordClip && !scrubbing) {
+            scrubber.value = '0';
+            timeLabel.textContent = `0.00 / ${dur.toFixed(2)}s`;
+          }
+          return;
+        }
+      }
+      if (isSwordClip) {
+        if (!scrubbing && dur > 0) scrubber.value = String(swordAnimTime / dur);
+        timeLabel.textContent = `${swordAnimTime.toFixed(2)} / ${dur.toFixed(2)}s`;
+      }
+
+      const res = applySwordPoseAtTime(swordAnimTime);
+      if (!res) return;
+      const { k0, k1, a } = res;
+
+      if (swordAnimState === 'drawn' && swordGuardLocked) {
+        _swM.multiplyMatrices(handR.matrixWorld, SWORD_GUARD_LOCAL_MAT);
+        _swM.decompose(swObj.position, swObj.quaternion, swObj.scale);
+        return;
+      }
+
+      if (k0.sword_mode === 'scabbard' && k1.sword_mode === 'scabbard') {
+        // Straight exact pull/push along the leather scabbard axis — ZERO side clipping!
+        const pull = k0.pull + (k1.pull - k0.pull) * a;
+        seatSwordInScabbard(swObj, pull);
+      } else if (k0.sw_world_T && k1.sw_world_T) {
+        // Smooth SLERP flourish from scabbard clearance -> hand.R ready guard!
+        const t0 = k0.sw_world_T, t1 = k1.sw_world_T;
+        _swPA.set(t0.pos[0], t0.pos[1], t0.pos[2]);
+        _swPB.set(t1.pos[0], t1.pos[1], t1.pos[2]);
+        _swP.copy(_swPA).lerp(_swPB, a);
+        const makeQ = (tw) => {
+          _swX.set(tw.edge[0], tw.edge[1], tw.edge[2]).normalize();
+          _swY.set(tw.blade[0], tw.blade[1], tw.blade[2]).normalize();
+          // Strict right-handed SO(3) basis: det([X, Y, Z]) === +1.0!
+          _swZ.crossVectors(_swX, _swY).normalize();
+          return new THREE.Quaternion().setFromRotationMatrix(_swM.makeBasis(_swX, _swY, _swZ));
+        };
+        _swQA.copy(makeQ(t0));
+        _swQB.copy(makeQ(t1));
+        _swQA.slerp(_swQB, a);
+        _swM.compose(_swP, _swQA, _swS.set(1, 1, 1));
+        // Transform cleanly with character root/hips delta so it matches scaled/moved scenes!
+        _swHipsDelta.multiplyMatrices(hips.matrixWorld, _hipsRestWorldInv);
+        _swM.premultiply(_swHipsDelta);
+        _swM.decompose(swObj.position, swObj.quaternion, swObj.scale);
+
+        if (swordAnimState === 'drawn' && !swordGuardLocked) {
+          swObj.updateMatrixWorld(true);
+          SWORD_GUARD_LOCAL_MAT.copy(handR.matrixWorld).invert().multiply(swObj.matrixWorld);
+          swordGuardLocked = true;
+        }
+      }
+    }
+
+    // Boot
+    loadModel('/assets/human_male_rigged.glb?v=hairfinal5');
+    animate();
+  </script>
+</body>
+</html>
