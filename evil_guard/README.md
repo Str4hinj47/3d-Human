@@ -247,3 +247,36 @@ rebuilt rig: thumb 17.6 mm mean / 35.3 mm tip, middle 14.3 / 39.4, ring 13.6 / 3
 pinky 9.9 / 25.7, index 8.7 / 21.7 mm, with **palm residual 0.00 mm and forearm 0.00 mm**
 - before the side fix the palm control could not be trusted because the right arm was
 moving with the left.
+
+## Eighth change: light background, and why the buttons never worked
+
+**The clip buttons were under the platform toolbar.** Two earlier CSS fixes could not have
+worked: `#clips` was docked to `bottom: 14px`, and on a phone the preview/browser chrome
+draws a toolbar pill in exactly that band, *outside my document* - no `z-index` in my page
+can beat a sibling of the iframe. The screenshot is what proved it: the clip labels render
+ghosted behind the toolbar. Fix: every control now lives in one container `#ui` that is
+`pointer-events: none` (so it can never eat a canvas drag) with each panel opting back in,
+and on `max-width: 860px / max-height: 640px` all panels become `position: static` inside a
+**top-anchored, scrollable column** - the bottom band is left completely empty. Desktop
+keeps the original centred bottom dock.
+
+Taps are handled on `pointerdown` *and* `click` with a 500 ms de-dupe, because some mobile
+browsers deliver only one of the two, or cancel `click` after a scroll-ish touch. Two bugs
+were caught by `preview/tap_test.mjs` (jsdom, run against the delivered file verbatim):
+
+* `let last = 0` in the de-dupe meant `performance.now() - last < 500` was true for the
+  **first tap after load** - the very tap being tested was swallowed. Now `-1e9`.
+* `applyTheme()` read `skeletonHelper` before its `let` line, a temporal-dead-zone
+  `ReferenceError` that would have killed the whole module before anything rendered.
+
+`node preview/tap_test.mjs` -> **20 passed, 0 failed**: exactly-once tap semantics, click-only
+fallback, inert container, no `transform/filter` on it (which would re-anchor the absolutely
+positioned panels), no bottom-anchored control in the phone layout, >= 46 px targets,
+keys 1-4 and L.
+
+**Light background.** A `light / dark` toggle in the header (key `L`), remembered in
+`localStorage`, defaulting to the OS `prefers-color-scheme`. It switches the scene together,
+not just the CSS: background + fog `#0d0f13 <-> #e9edf3`, grid, the stage disc, hemisphere
+light and rim, tone-mapping exposure `1.05 <-> 0.98`, contact-shadow opacity `45% <-> 26%`,
+and the skeleton line colour `#54d98c <-> #0f6bb4` so joints stay legible on white.
+See `renders/theme_option.jpg`.
