@@ -184,6 +184,42 @@ const BUILDINGS = {
         desc: 'Curbed rain garden bioswale with gravel and shrub planting along the rear boundary, additional tree planters with grates, ornamental corner trees, ground cover planting beds along the stylobate, curb extension planters, and a bronze trellis with climbing vines.',
         explode: [9.6, 9.6, 9.6],
       },
+      '25_Entrance_Canopy_And_Door_Hardware': {
+        code: '25',
+        label: 'Entrance Canopy & Door Hardware',
+        desc: 'Bronze entrance door frames with raised panel detail, glass vision portholes, polished brass handles, threshold plates, brass door knockers, mail slot, address plaque, and LED canopy light strips.',
+        explode: [-10.8, 5.6, -10.8],
+      },
+      '26_Interior_Decorative_Finishes_And_Lighting': {
+        code: '26',
+        label: 'Interior Decorative Finishes & Lighting',
+        desc: 'Oak wall wainscot paneling on all interior surfaces, bronze picture rails, decorative plaster ceiling rosettes, brass wall sconces, bronze pendant chandeliers with glowing arms, coffered ceiling beams, and terrazzo floor inlay with bronze dividers.',
+        explode: [0, 12.0, 0],
+      },
+      '27_Rooftop_Mechanical_Screening': {
+        code: '27',
+        label: 'Rooftop Mechanical Screening',
+        desc: 'Louvered mechanical screening walls around the penthouse with steel slats on all four faces, copper cap with bronze band, steel equipment platform with stainless railing, cylindrical exhaust vents, and louvered enclosures covering the condenser units.',
+        explode: [5.6, 10.8, -8.4],
+      },
+      '28_Site_Lighting_And_Wayfinding': {
+        code: '28',
+        label: 'Site Lighting & Wayfinding',
+        desc: 'Bronze wall-mounted floodlights on all facades, recessed ground step lights along the steps and ramp, illuminated paving lights on the walkway, stainless directory sign at the plaza entrance, directional ground lights, under-canopy light strips, and vertical step-face light strips.',
+        explode: [-11.2, -11.2, 0],
+      },
+      '29_Entry_Plaza_Furnishings': {
+        code: '29',
+        label: 'Entry Plaza Furnishings',
+        desc: 'Cedar benches with bronze frames in varied orientations, stainless bike racks with center bars, bronze split-bin trash receptacles, granite planter boxes with trees, stainless drinking fountain, bronze information kiosk with dual signage panels, and LED-rimmed planters at the steps approach.',
+        explode: [11.2, 11.2, 11.2],
+      },
+      '30_Structural_Foundations_And_Basement': {
+        code: '30',
+        label: 'Structural Foundations & Basement',
+        desc: 'Granite foundation footings below the stylobate, concrete basement walls with vertical fluting, steel basement access hatch with handle, stepped granite retaining wall at the rear, bronze weep holes for drainage, utility conduit markers, column footings under the portico, and a steel utility vault cover.',
+        explode: [0, -12.0, 0],
+      },
     },
   },
 
