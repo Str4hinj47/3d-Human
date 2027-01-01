@@ -210,6 +210,38 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+
+// A metal weapon is only as good as what it reflects: with no environment the poleaxe
+// renders black. Build a small procedural sky and run it through PMREM.
+(function buildEnvironment() {
+  const w = 256, h = 128;
+  const data = new Float32Array(w * h * 4);
+  const sun = new THREE.Vector3(0.55, 0.62, 0.55).normalize();
+  for (let y = 0; y < h; y++) {
+    const phi = (y + 0.5) / h * Math.PI;
+    for (let x = 0; x < w; x++) {
+      const theta = (x + 0.5) / w * Math.PI * 2;
+      const d = new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+      const up = Math.max(0, d.y);
+      let r = 0.06 + 0.30 * up, g = 0.07 + 0.36 * up, b = 0.10 + 0.52 * up;
+      const s = Math.max(0, d.dot(sun));
+      const bloom = Math.pow(s, 24) * 6.0 + Math.pow(s, 4) * 0.55;
+      r += bloom * 1.0; g += bloom * 0.86; b += bloom * 0.66;
+      const i = (y * w + x) * 4;
+      data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 1;
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.needsUpdate = true;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  scene.environment = pmrem.fromEquirectangular(tex).texture;
+  pmrem.dispose();
+  tex.dispose();
+})();
+
 const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 100);
 camera.position.set(2.55, 1.35, 2.55);
 
@@ -338,17 +370,22 @@ const clips = [];
 const clock = new THREE.Clock();
 let playing = true, speed = 1, auto = false, autoT = 0;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=7', (gltf) => {
+new GLTFLoader(manager).load('model/evil_guard.glb?v=8', (gltf) => {
   model = gltf.scene;
+  let nV = 0, nT = 0, nB = 0;
   model.traverse((o) => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
     if (o.isSkinnedMesh) {
       const g = o.geometry;
-      document.getElementById('s_verts').textContent = g.attributes.position.count.toLocaleString();
-      document.getElementById('s_tris').textContent = String((g.index ? g.index.count : g.attributes.position.count) / 3 | 0);
-      document.getElementById('s_bones').textContent = o.skeleton.bones.length;
+      nV += g.attributes.position.count;
+      nT += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      nB = Math.max(nB, o.skeleton.bones.length);
+      if (o.material && /Weapon/i.test(o.material.name || '')) o.material.envMapIntensity = 1.25;
     }
   });
+  document.getElementById('s_verts').textContent = nV.toLocaleString();
+  document.getElementById('s_tris').textContent = String(nT | 0);
+  document.getElementById('s_bones').textContent = nB;
   scene.add(model);
   mixer = new THREE.AnimationMixer(model);
   gltf.animations.forEach((cl) => clips.push(cl));

@@ -1,0 +1,34 @@
+[
+ {
+  "clip": "Idle",
+  "frames": 60,
+  "mean_cm": -0.0217,
+  "worst_cm": -0.0391,
+  "worst_frame": 30.0,
+  "best_cm": -0.0
+ },
+ {
+  "clip": "Walk",
+  "frames": 48,
+  "mean_cm": -0.1793,
+  "worst_cm": -0.2554,
+  "worst_frame": 37.0,
+  "best_cm": 0.0213
+ },
+ {
+  "clip": "Wave",
+  "frames": 60,
+  "mean_cm": -0.0434,
+  "worst_cm": -0.0601,
+  "worst_frame": 15.0,
+  "best_cm": -0.0
+ },
+ {
+  "clip": "Slash",
+  "frames": 48,
+  "mean_cm": -0.1656,
+  "worst_cm": -0.5827,
+  "worst_frame": 15.0,
+  "best_cm": -0.0
+ }
+]

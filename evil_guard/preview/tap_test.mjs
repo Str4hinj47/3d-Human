@@ -150,7 +150,7 @@ ok('skeleton colour follows the theme', /material\.color\.setHex\(t\.skel\)/.tes
 ok('auto-cycle exists as a no-button way to see every clip', /b_auto/.test(html) && /auto = !auto/.test(mod));
 ok('skeletonHelper declared before applyTheme (no TDZ)',
    mod.indexOf('let skeletonHelper = null') < mod.indexOf('function applyTheme'));
-ok('model cache-busted', /evil_guard\.glb\?v=7/.test(mod));
+ok('model cache-busted', /evil_guard\.glb\?v=8/.test(mod));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
