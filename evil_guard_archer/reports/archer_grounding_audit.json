@@ -1,0 +1,58 @@
+{
+ "file": "/home/user/work/export/archer/archer_final.glb",
+ "bytes": 16081308,
+ "fps": 24,
+ "ground_plane_z": 0.0,
+ "clips": {
+  "Idle": {
+   "frames": 60,
+   "fps": 24,
+   "seconds": 2.5,
+   "worst_min_z_cm": 0.0,
+   "worst_frame": 51,
+   "max_min_z_cm": 0.0001,
+   "max_frame": 7,
+   "mean_min_z_cm": 0.0,
+   "worst_mm": 0.0
+  },
+  "Walk": {
+   "frames": 48,
+   "fps": 24,
+   "seconds": 2.0,
+   "worst_min_z_cm": 0.0,
+   "worst_frame": 48,
+   "max_min_z_cm": 0.0001,
+   "max_frame": 23,
+   "mean_min_z_cm": 0.0,
+   "worst_mm": 0.0
+  },
+  "Wave": {
+   "frames": 60,
+   "fps": 24,
+   "seconds": 2.5,
+   "worst_min_z_cm": 0.0,
+   "worst_frame": 1,
+   "max_min_z_cm": 0.0,
+   "max_frame": 7,
+   "mean_min_z_cm": 0.0,
+   "worst_mm": 0.0
+  },
+  "Slash": {
+   "frames": 48,
+   "fps": 24,
+   "seconds": 2.0,
+   "worst_min_z_cm": 0.0,
+   "worst_frame": 3,
+   "max_min_z_cm": 0.0001,
+   "max_frame": 36,
+   "mean_min_z_cm": 0.0,
+   "worst_mm": 0.0
+  }
+ },
+ "worst_overall": {
+  "clip": "Idle",
+  "frame": 51,
+  "mm_below_ground": 0.0,
+  "frames_measured": 216
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "evil-guard-preview-tests",
+  "private": true,
+  "type": "module",
+  "description": "Headless checks for the delivered preview. Run: npm i && node tap_test.mjs",
+  "scripts": { "test": "node tap_test.mjs" },
+  "dependencies": { "jsdom": "^31.3.0" }
+}

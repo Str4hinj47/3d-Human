@@ -1,0 +1,17 @@
+[
+ {
+  "clip": "Slash",
+  "frames": 48,
+  "fps": 24,
+  "seconds": 2.0,
+  "keyed_bones": 44,
+  "foot_planting": {
+   "max_correction_m": 0.0694,
+   "max_residual_mm": 0.0,
+   "skin_check": {
+    "predicted_cm": -2.35,
+    "blender_min_z_after_shift_cm": 8.73
+   }
+  }
+ }
+]
