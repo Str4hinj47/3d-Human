@@ -136,8 +136,10 @@ def build():
     # ---------------- langets + rivets ---------------------------------------
     # Langets sit ON the wood. The old ones were flat plates centred on the surface line, so
     # half of each strap floated in the air and read as a torn sliver in front of the hand.
-    lz = np.linspace(0.295, 0.075, 16)
-    lw = 0.0108 * (1.0 - 0.30 * blend(lz, 0.10, 0.075))
+    # The straps used to run down to z=0.075, i.e. straight through the knuckles - a flat plate
+    # crossing the back of the hand in every close-up. They now stop well above the fist.
+    lz = np.linspace(0.295, 0.155, 14)
+    lw = 0.0108 * (1.0 - 0.30 * blend(lz, 0.18, 0.155))
     lh = 0.0034
     for sgn in (-1, 1):
         off = np.array([shaft_r_at_z(z) + 0.0006 for z in lz])
@@ -145,7 +147,7 @@ def build():
         v, f, uv, sz = loft(lp, lambda t, k: superellipse(12, lw[k], lh, 3.4),
                             UV['langet'], cap_end=True, cap_start=True)
         P.add(v, f, uv, MAT_IRON, 'langet', wear=0.20 * (1.0 - sz))
-        for zc in (0.245, 0.170, 0.105):
+        for zc in (0.268, 0.215, 0.170):
             surf = shaft_r_at_z(zc)
             rz = sgn * np.array([surf - 0.0018, surf + 0.0004, surf + 0.0018, surf + 0.0023])
             rr = np.array([0.0052, 0.0050, 0.0034, 0.0014])

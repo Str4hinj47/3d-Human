@@ -22,13 +22,14 @@ from rig_eval import Rig
 
 GLB = '/home/user/work/export/evil_guard_final.glb'
 DIGITS = {
-    # 55/40 total ~95 deg: enough to wrap a 35 mm haft. 82/64 (146 deg) folded the fingers
-    # flat against the palm, which rendered as a plank behind the shaft.
-    'index': (['index_01.R', 'index_02.R'], (55, 40)),
-    'middle': (['middle_01.R', 'middle_02.R'], (57, 42)),
-    'ring': (['ring_01.R', 'ring_02.R'], (53, 38)),
-    'pinky': (['pinky_01.R', 'pinky_02.R'], (50, 36)),
-    'thumb': (['thumb_01.R', 'thumb_02.R'], (38, 26)),
+    # 45/30. The shipped gauntlet is stiff plate armour with sharp creases, not a soft hand:
+    # 82/64 folded it into a plank, 55/40 crumpled the plates (see renders/hand_v3.jpg). At
+    # 45/30 the fingers hook over the haft and the plates still read as plates.
+    'index': (['index_01.R', 'index_02.R'], (45, 30)),
+    'middle': (['middle_01.R', 'middle_02.R'], (47, 31)),
+    'ring': (['ring_01.R', 'ring_02.R'], (44, 29)),
+    'pinky': (['pinky_01.R', 'pinky_02.R'], (42, 27)),
+    'thumb': (['thumb_01.R', 'thumb_02.R'], (32, 22)),
 }
 FINGER = np.array([0.158, 0.977, 0.141])
 FINGER = FINGER / np.linalg.norm(FINGER)

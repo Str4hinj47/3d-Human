@@ -150,7 +150,7 @@ ok('skeleton colour follows the theme', /material\.color\.setHex\(t\.skel\)/.tes
 ok('auto-cycle exists as a no-button way to see every clip', /b_auto/.test(html) && /auto = !auto/.test(mod));
 ok('skeletonHelper declared before applyTheme (no TDZ)',
    mod.indexOf('let skeletonHelper = null') < mod.indexOf('function applyTheme'));
-ok('model cache-busted', /evil_guard\.glb\?v=10/.test(mod));
+ok('model cache-busted', /evil_guard\.glb\?v=11/.test(mod));
 
 /* ---- 6. play() executed against the real three.js API surface ---------- */
 /* The bug this catches: AnimationMixer has clipAction/stopAllAction but NO

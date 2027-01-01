@@ -1,10 +1,10 @@
 {
  "source": "Meshy_AI_Evil_Kings_Guard_rigged.glb (with the poleaxe primitive)",
- "generated": "2027-01-01 (rev 3: carry pose re-solved, weapon right way up)",
+ "generated": "2027-01-01 (rev 4: softer finger curl 45/30, straps lifted clear of the fist)",
  "method": "blender_vision/animation_vision.py, every frame of every clip, --ground 0",
  "file": {
-  "bytes": 18485008,
-  "md5": "cd38daa20169acd1812ee79602570cc2"
+  "bytes": 18427384,
+  "md5": "b3cd6f641def3e24828204038d1136d8"
  },
  "model_ground_clearance_cm": {
   "Idle": {
@@ -64,6 +64,8 @@
   "preview: AnimationMixer.stopAction() does not exist - clip switching threw on every tap; cross-fade used instead, plus a geometric tap layer that ignores the event target",
   "carry pose re-solved with wrist, thumb and signed-shaft terms: wrist bend 127 deg -> 29 deg, fist at chest height, shaft spike-up (the previous signed-abs metric had shipped the weapon upside down)",
   "finger joints curled (the source hand is open)",
-  "shaft 34.8 mm at the grip, grain re-oriented along the haft, langets on the wood, blade flattened, beak stouter"
+  "shaft 34.8 mm at the grip, grain re-oriented along the haft, langets on the wood, blade flattened, beak stouter",
+  "finger curl reduced 55/40 -> 45/30 (the stiff gauntlet plates crumpled at 55)",
+  "langets and their rivets now stop at z=0.155, clear of the knuckles"
  ]
 }

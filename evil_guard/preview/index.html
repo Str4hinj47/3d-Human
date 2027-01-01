@@ -379,7 +379,7 @@ const clips = [];
 const clock = new THREE.Clock();
 let playing = true, speed = 1, auto = false, autoT = 0;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=10', (gltf) => {
+new GLTFLoader(manager).load('model/evil_guard.glb?v=11', (gltf) => {
   model = gltf.scene;
   let nV = 0, nT = 0, nB = 0;
   model.traverse((o) => {
