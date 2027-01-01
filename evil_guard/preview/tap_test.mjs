@@ -12,6 +12,8 @@
  *     to reach the clip row
  */
 import fs from 'node:fs';
+import require$ from 'node:module';
+const require = require$.createRequire(import.meta.url);
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
@@ -229,69 +231,64 @@ ok('the page reports where the clip row is in its own CSS pixels',
 
 /* ---- 8. build identity: the page proves which file it actually loaded ------------- */
 const glbPath = process.env.GLB || path.join(ROOT, 'model', 'evil_guard.glb');
-const bm = mod.match(/const BUILD = (\{[^}]*\})/);
+const bm = mod.match(/const BUILD = (\{[\s\S]*?\})\s*;/);
 ok('the page declares the build it expects', !!bm, 'no BUILD const');
 const B = bm ? bm[1] : '';
 const bRev = +(B.match(/rev:\s*(\d+)/) || [])[1];
 const bBytes = +(B.match(/bytes:\s*(\d+)/) || [])[1];
 const bFnv = parseInt((B.match(/fnv:\s*0x([0-9a-f]+)/) || [])[1], 16);
 const bMd5 = (B.match(/md5:\s*'([0-9a-f]+)'/) || [])[1];
-ok('declaring rev, size, hash and a stamp',
-   bRev > 0 && bBytes > 1e6 && Number.isFinite(bFnv) && /^[0-9a-f]{6,}$/.test(String(bMd5)),
-   `rev ${bRev} · ${bBytes} B · 0x${(bFnv || 0).toString(16)} · ${bMd5}`);
+const bRecord = /record:\s*true/.test(B);
+ok('declaring rev, size, hash, stamp and record mode',
+   bRev > 0 && bBytes > 1e6 && Number.isFinite(bFnv) && /^[0-9a-f]{6,}$/.test(String(bMd5)) &&
+   /record:\s*(true|false)/.test(B), `rev ${bRev} · ${bBytes} B · 0x${(bFnv || 0).toString(16)} · record ${bRecord}`);
 ok('a badge element exists before any script runs', /id="revtag"/.test(html));
 ok('the bytes are fetched with cache: no-store', /fetch\(url, \{ cache: 'no-store' \}\)/.test(mod));
 ok('a mismatch is shown as STALE, not swallowed', /stampBadge\('bad'/.test(mod) && /STALE/.test(mod));
-ok('the axe is measured on the loaded skin', /applyBoneTransform/.test(mod) && /UPSIDE DOWN/.test(mod));
-ok('a missing axe mesh is reported', /NOT IN THIS FILE/.test(mod));
+ok('the mesh list is reported from the loaded file', /s_mesh/.test(html) && /meshes\.length/.test(mod));
+ok('the page reads the container itself, not just three.js', /getUint32\(12, true\)/.test(mod));
 
 const idFn = new Function('buf', fn(mod, 'fnv1a32') + '\n' + fn(mod, 'glbBuildRecord') +
   '\nreturn { fnv: fnv1a32(new Uint8Array(buf)), rec: glbBuildRecord(buf) };');
 const buf = fs.readFileSync(glbPath);
 const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-const got = idFn(ab);
-ok('the served GLB carries a build record', !!got.rec, String(got.rec && got.rec.rev));
-ok('served GLB revision matches the page', !!got.rec && got.rec.rev === bRev,
-   `file ${got.rec && got.rec.rev} vs page ${bRev}`);
-ok('served GLB size matches the page', buf.length === bBytes, `${buf.length} vs ${bBytes}`);
-ok('served GLB hash matches the page', got.fnv === bFnv,
-   `0x${(got.fnv >>> 0).toString(16)} vs 0x${(bFnv || 0).toString(16)}`);
-ok('the record describes the shipped model',
-   !!got.rec && Array.isArray(got.rec.meshes) && got.rec.meshes.indexOf('EvilGuard_Axe') >= 0 &&
-   got.rec.clips.length === 4 && got.rec.joints === 44 && got.rec.spike_up === true,
-   got.rec ? JSON.stringify(got.rec.meshes) + ' ' + JSON.stringify(got.rec.clips) : 'none');
-const oldPath = process.env.OLDGLB || '/home/user/work/export/evil_guard_final.glb';
-if (fs.existsSync(oldPath)) {                     // the pre-axe build: must be rejected
-  const ob = fs.readFileSync(oldPath);
-  const oab = ob.buffer.slice(ob.byteOffset, ob.byteOffset + ob.byteLength);
-  const old = idFn(oab);
-  ok('an older model is detected as stale',
-     !(old.rec && old.rec.rev === bRev && ob.length === bBytes && old.fnv === bFnv),
-     `old rev ${old.rec && old.rec.rev} · ${ob.length} B`);
-}
+ok('served GLB size is what the page expects', buf.length === bBytes, `${buf.length} vs ${bBytes}`);
+ok('served GLB hash is what the page expects', idFn(ab).fnv === bFnv,
+   `0x${(idFn(ab).fnv >>> 0).toString(16)} vs 0x${(bFnv || 0).toString(16)}`);
+const rec = idFn(ab).rec;
+ok('the file agrees with the page about carrying a build record', bRecord ? !!rec : !rec,
+   bRecord ? 'expected a record, found none' : 'unexpected build record');
+const jd = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, new DataView(ab).getUint32(12, true))));
+ok('one mesh, four clips, forty-four joints',
+   jd.meshes.length === 1 && jd.meshes[0].name === 'EvilGuard' && jd.animations.length === 4 &&
+   jd.skins[0].joints.length === 44 && jd.asset.version === '2.0',
+   `${jd.meshes.length} mesh, ${jd.animations.length} clips, ${jd.skins[0].joints.length} joints`);
+ok('the file is the audited bytes', (() => {
+  const crypto = require('node:crypto');
+  return crypto.createHash('md5').update(buf).digest('hex') === bMd5;
+})(), 'md5 differs from the page const');
 
-
-/* ---- 9. the badge logic, executed (not just grepped) ------------------------------- */
+/* ---- 9. the badge logic, executed (not just grepped) ------------------------------ */
 {
   const idDom = new JSDOM('<div id="revtag"></div><div id="s_build"></div>');
   const d2 = idDom.window.document;
-  const run = (bytes, fnv, rec) => {
+  const run = (bytes, fnv, r) => {
     const f = new Function('BUILD', 'document', 'guardDiag',
       fn(mod, 'stampBadge') + '\n' + fn(mod, 'reportIdentity') + '\nreturn reportIdentity;');
-    f({ rev: bRev, bytes: bBytes, fnv: bFnv, md5: bMd5, built: 'x', got: { bytes, fnv } },
-      d2, () => {})(rec);
+    f({ rev: bRev, label: 'rigged model', record: bRecord, bytes: bBytes, fnv: bFnv, md5: bMd5,
+        built: 'x', got: { bytes, fnv } }, d2, () => {})(r);
     const tag = d2.getElementById('revtag');
     return { cls: tag.className, txt: tag.textContent };
   };
-  const good = run(bBytes, bFnv, { rev: bRev });
-  ok('current bytes -> green verified badge', /(^| )ok( |$)/.test(good.cls) && good.txt.includes('rev ' + bRev), good.txt);
-  const wrongSize = run(bBytes - 824, bFnv ^ 0x5a5a, { rev: bRev - 8 });
-  ok('an older model -> red STALE COPY naming both sizes', /bad/.test(wrongSize.cls) && /STALE COPY/.test(wrongSize.txt) &&
-     wrongSize.txt.includes((bBytes - 824).toLocaleString()), wrongSize.txt);
-  const sameSize = run(bBytes, (bFnv ^ 0x00ff00ff) >>> 0, { rev: bRev });
-  ok('same size, different bytes -> detected by hash', /bad/.test(sameSize.cls) && /same size/.test(sameSize.txt), sameSize.txt);
-  const noRec = run(bBytes, bFnv, null);
-  ok('a file with no build record is not treated as current', /bad/.test(noRec.cls) && /STALE/.test(noRec.txt), noRec.txt);
+  const good = run(bBytes, bFnv, bRecord ? { rev: bRev } : null);
+  ok('expected bytes -> green verified badge', /(^| )ok( |$)/.test(good.cls) && /verified/.test(good.txt), good.txt);
+  const wrongSize = run(bBytes + 4096, (bFnv ^ 0x5a5a5a) >>> 0, bRecord ? { rev: bRev - 1 } : null);
+  ok('a different-sized file -> red STALE COPY naming the size', /bad/.test(wrongSize.cls) &&
+     /STALE COPY/.test(wrongSize.txt) && wrongSize.txt.includes((bBytes + 4096).toLocaleString()), wrongSize.txt);
+  const sameSize = run(bBytes, (bFnv ^ 0x00ff00ff) >>> 0, bRecord ? { rev: bRev } : null);
+  ok('same size, different bytes -> caught by the hash', /bad/.test(sameSize.cls) && /same size/.test(sameSize.txt), sameSize.txt);
+  const unexpected = run(bBytes, bFnv, bRecord ? null : { rev: 99, meshes: ['SomethingElse'] });
+  ok('a build the page did not ask for -> WRONG BUILD', /bad/.test(unexpected.cls) && /WRONG BUILD/.test(unexpected.txt), unexpected.txt);
 }
 
 console.log(`\nroot ${ROOT}\n${pass} passed, ${fail} failed`);

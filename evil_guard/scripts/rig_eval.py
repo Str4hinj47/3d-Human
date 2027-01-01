@@ -1,7 +1,7 @@
 """Evaluate the shipped GLB's bone animation in numpy, with constant per-bone
-offset rotations available for the weapon-carry pose.
+offset rotations available for pose work.
 
-The delivered file is the source of truth, so the carry pose and the axe placement
+The delivered file is the source of truth, so the pose and the placement
 are both solved against its real node hierarchy and keyframes rather than against a
 Blender re-import. Verified against probe_grip.py's Blender-measured numbers.
 """

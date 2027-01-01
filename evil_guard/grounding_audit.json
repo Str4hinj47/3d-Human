@@ -1,13 +1,23 @@
 {
- "source": "Meshy_AI_Evil_Kings_Guard_rigged.glb (with the poleaxe primitive)",
- "generated": "2027-01-01 (rev 12: build record inside the file; geometry identical to rev 4)",
- "method": "blender_vision/animation_vision.py, every frame of every clip, --ground 0",
+ "source": "Meshy_AI_Evil_Kings_Guard_rigged.glb (the rigged, animated model: 44 joints, clips Idle/Walk/Wave/Slash)",
+ "generated": "2027-01-01",
+ "method": "blender_vision/animation_vision.py, every frame of every clip, --ground 0, --no-render",
  "file": {
-  "bytes": 18428208,
-  "md5": "0f1748988de2ea5205346b90a8528324",
-  "fnv1a32": "0xb4d068f1",
-  "build_record": "asset.extras.build -> rev 12, built 2027-01-01 14:53 UTC"
+  "bytes": 17006012,
+  "md5": "21fa1d2d4a25dddf28d3b3f318975ef0",
+  "fnv1a32": "0x98ef6706",
+  "meshes": [
+   "EvilGuard"
+  ],
+  "joints": 44,
+  "clips": [
+   "Idle",
+   "Walk",
+   "Wave",
+   "Slash"
+  ]
  },
+ "units": "centimetres; negative = below the Z=0 floor plane",
  "model_ground_clearance_cm": {
   "Idle": {
    "frames": 60,
@@ -38,53 +48,9 @@
    "best": -0.0
   }
  },
- "weapon": {
-  "name": "EvilGuard_Axe (mesh + node 46, material EvilGuard_Weapon, skinned 100 % to hand.R)",
-  "length_m": 1.965,
-  "grip_diameter_mm": 34.8,
-  "skin_deviation_vs_blender_evaluated_m": 1e-06,
-  "lowest_point_above_floor_m": {
-   "Idle": {
-    "min": 0.2095
-   },
-   "Walk": {
-    "min": 0.1746
-   },
-   "Wave": {
-    "min": 0.1912
-   },
-   "Slash": {
-    "min": 0.0019
-   }
-  },
-  "frames_evaluated": 216,
-  "any_part_below_floor": false,
-  "orientation_verified": "spike/beak/blade above the fist, shoe below, measured per part"
- },
- "sword_on_belt": "none present in the source mesh; re-checked per contact sheet",
- "changes": [
-  "preview: AnimationMixer.stopAction() does not exist - clip switching threw on every tap; cross-fade used instead",
-  "preview: geometric capture-phase tap layer - a touch is hit-tested against each control's getBoundingClientRect(), so it works even when the event target is the canvas (which is what the phone reported)",
-  "preview: the GLB is fetched with cache:no-store and served with no-store, removing the stale-page/stale-model failure mode",
-  "preview: build badge (rev, byte count, hash, axe orientation) so an outdated viewer is visible instead of arguable",
-  "the repo copy of the preview was serving a pre-axe model (md5 21fa1d2d, one mesh, no weapon) and had no vendor/ - refreshed to rev 12 with vendored three.js r180",
-  "carry pose re-solved with wrist, thumb and signed-shaft terms: wrist bend 127 deg -> 29 deg, fist at chest height, shaft spike-up (the earlier abs(dot) metric had shipped the weapon upside down)",
-  "finger joints curled 45/30 about their own hinge axes (the source hand is an open gauntlet)",
-  "shaft 34.8 mm at the grip, grain re-oriented along the haft, langets on the wood, blade flattened, beak stouter",
-  "langets and rivets stop at z=0.155, clear of the knuckles"
- ],
- "geometry_note": "the BIN chunk is byte-identical to rev 4 (b3cd6f641def3e24828204038d1136d8, 18427384 B); rev 12 adds only glTF metadata, so every measurement below applies unchanged",
- "preview": {
-  "url": "model/evil_guard.glb?v=12",
-  "cache": "no-store on every response (preview/serve.py)",
-  "self_check": "the page reads asset.extras.build out of the fetched bytes, verifies size + FNV-1a32, and prints \"rev 12 - verified\" or a red STALE COPY badge",
-  "axe_orientation": "measured on the loaded skin (SkinnedMesh.applyBoneTransform) and reported on the panel",
-  "tests": "node preview/tap_test.mjs -> 56 passed, 0 failed"
- },
- "known_defects": [
-  "the fingers hook over the haft rather than enclosing it: grip_fit2.py finds 0 vertices inside a bore at any radius 9-21 mm, so the source hand cannot wrap a 34.8 mm shaft - fixing this needs new hand geometry, not more rotation",
-  "blade silhouette and beak still read crude at macro range (deferred: the user ranked wrist+grip first)",
-  "the butt shoe floats 0.21 m above the floor at rest; 15 cm more haft drove it 14.1 cm under the floor during the Slash, so the reference rake and the floor constraint conflict",
-  "clip-button response on the user's phone is not yet confirmed by the user"
+ "worst_across_all_frames_cm": -0.5827,
+ "notes": [
+  "feet are planted by per-frame root offsets baked in guard_anim.py; the numbers above are measured on the delivered file, not on a working .blend",
+  "the mesh is the original 102 181-vertex source with 44 joints (24 body + 20 finger) and one skin"
  ]
 }

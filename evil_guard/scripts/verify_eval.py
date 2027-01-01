@@ -1,6 +1,6 @@
 """Gate: does the numpy evaluator reproduce the Blender-measured grip probe?
 
-Every carry-pose and axe-placement number downstream depends on this agreement, so
+Every pose and placement number downstream depends on this agreement, so
 it is checked against four independent clips before anything is built.
 """
 import json
