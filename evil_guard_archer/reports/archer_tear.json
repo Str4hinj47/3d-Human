@@ -13,23 +13,23 @@
   "Walk": {
    "worst_cm": 12.4,
    "frame": 25,
-   "faces_over_1cm": 3058,
+   "faces_over_1cm": 3026,
    "faces_over_2cm": 2433,
    "faces_over_4cm": 1542
   },
   "Wave": {
    "worst_cm": 9.2,
    "frame": 18,
-   "faces_over_1cm": 1377,
-   "faces_over_2cm": 664,
-   "faces_over_4cm": 94
+   "faces_over_1cm": 1380,
+   "faces_over_2cm": 552,
+   "faces_over_4cm": 120
   },
   "Slash": {
    "worst_cm": 5.7,
    "frame": 18,
-   "faces_over_1cm": 5580,
-   "faces_over_2cm": 2929,
-   "faces_over_4cm": 530
+   "faces_over_1cm": 5154,
+   "faces_over_2cm": 2544,
+   "faces_over_4cm": 487
   }
  }
 }

@@ -6,9 +6,9 @@ plate rigidity audited with `animation_vision.py` on the bytes that ship.
 
 | | |
 |---|---|
-| model of record | `archer_final.glb` — 16 066 232 B, md5 `d164f64d214c331b4a8b15e96d295b3e`, `fnv1a32 0xcc812d68` (rev 3) |
+| model of record | `archer_final.glb` — 16 152 552 B, md5 `462f47070e8fc12ce6466b41902863c2`, `fnv1a32 0x14aff1be` (rev 4) |
 | source | `Meshy_AI_Evil_Kings_Guard_Archer_20270101_image-to-3d-texture.zip` (Google Drive) |
-| mesh | one node `Mesh_0` → `Archer`, 89 587 verts / 179 354 tris, **minus the 967 arm/torso weld triangles of §5** → 178 362 tris / 104 978 verts in the GLB (the exporter splits at UV/normal seams) |
+| mesh | one node `Mesh_0` → `Archer`, 89 587 verts / 179 354 tris; the arm/torso seam is **ripped, not cut** (§5) → 91 220 verts / 179 486 tris in the .blend, 180 494 tris / 106 146 verts in the GLB (the exporter splits the rest at UV/normal seams) |
 | textures | 4 × 2048² baked maps in (baseColor, normal, metallic, roughness) → 3 images out, metallic+roughness packed into one |
 | rig | 44 joints: 24 body + 20 finger, identical names to the first guard, so clips retarget 1:1 |
 | clips | `Idle` 60 · `Walk` 48 · `Wave` 60 · `Slash` 48 frames @ 24 fps |
@@ -121,59 +121,87 @@ Three things about this mesh forced rules the first guard did not need:
    with 15 % shoulder, so it cannot slip against the chest it covers and it stays a rigid plate
    even when `Slash` turns the arm through 120°.
 
-Result, read back out of the **shipped GLB** rather than trusted from the authoring pass: 104 978
-verts, **0 unweighted**, every weight row sums to exactly 1.000000, average 2.27 influences, 3 max,
+Result, read back out of the **shipped GLB** rather than trusted from the authoring pass: 106 146
+verts, **0 unweighted**, every weight row sums to exactly 1.000000, average 2.23 influences, 3 max,
 joint indices 0–43 over 44 joints. `regions.npz` stamped 35 parts plus the five per-side finger pairs; 83 verts (0.09 %) ended up with
-no part label and sit inside other regions, which is why the rigidity test matches 98.9 %.
+no part label and sit inside other regions, which is why the rigidity test matches 95.7 % (the rest
+of the gap is the seam split of §5, which the test skips by design).
 
-## 5. The defect rev 2 shipped, and how it was found and fixed
+## 5. The arm/torso weld: three revisions, and why the third one was wrong
 
-Rev 2 passed every audit in this file and still had a bug a viewer could see in ten seconds: in
-`Wave`, when the right arm came up, **a sheet of armour came up with it** — long grey slabs running
-from the gauntlet across the waist to the belt. The contact sheets did not catch it because the
-defect peaks between the frames they sample.
+Meshy welded the arm to the cuirass and to the belt over a band **3–8 mm wide**. Everything in
+this section comes from that one fact.
 
-Chasing it in weight space was a dead end, and the numbers say why. The offending triangles are
-**3–8 mm wide at rest** and their two ends belong to different parts of the body: one end is
-`forearm.R 0.71 / hand.R 0.20`, three millimetres away the other end is `hips 0.82 / spine_01 0.18`.
-Meshy welded the arm shell to the cuirass and to the belt there. No reweighting can make that
-triangle survive a 120° arm raise: give it hips and the arm tears, give it the forearm and the belt
-tears. A hand-tuned `hips 0.55 / forearm.R 0.24 / hand.R 0.07` blend simply picked a middle value and
-produced *two* tears instead of one (per-clip worst stretch ×272–358 instead of ×399).
+**Rev 2 (shipped, wrong).** When the right arm came up in `Wave`, *a sheet of armour came up with
+it* — long grey slabs running from the gauntlet across the waist to the belt. The contact sheets did
+not catch it because the defect peaks between the frames they sample. Chasing it in weight space was
+a dead end, and the numbers say why: the offending triangles are 3–8 mm wide at rest and their two
+ends belong to different parts of the body — one end `forearm.R 0.71 / hand.R 0.20`, three
+millimetres away `hips 0.82 / spine_01 0.18`. Give such a triangle hips and the arm tears, give it
+the forearm and the belt tears; a hand-tuned `hips 0.55 / forearm.R 0.24 / hand.R 0.07` blend simply
+picked a middle value and produced *two* tears (×272–358 instead of ×399).
 
-**The fix is geometric, not weighted.** `scripts/archer_cut_seams.py` runs between the reskin and the
-bake and deletes the bridge faces: any triangle whose corners disagree by more than 0.5 in *arm
-fraction* (`upper_arm` + `forearm` + `hand` + `shoulder` + `elbow` + the ten finger bones, either
-side) is a weld, not a surface, and is cut. It also removes any orphan fleck under 100 faces the cut
-leaves behind (two scraps, 17 and 8 faces, were floating inside the tasset). The two bodies already
-interpenetrate by centimetres and the material is double-sided, so the cut opens nothing: the arm
-reads as a separate rigid shell sitting in the cuirass, which is what it is.
+**Rev 3 (shipped, rejected by the client).** `scripts/archer_cut_seams.py` deleted the 967 weld
+triangles instead of stretching them. The slabs went away and the stretch numbers dropped from
+×399.78 to ×17.13 in `Wave`, but the same mesh is watertight: deleting a ring of triangles **cuts the
+sleeve open**. The client's screenshot of `Wave` at 1.66 s showed the consequence — a fragment of the
+arm hanging in the air, and an arm that reads as ripped off at the shoulder. Cap the holes with fans
+(590 triangles, 22 rings) and the caps themselves become the floating specks. *Cutting is not the
+fix either.*
 
-**967 of 179 354 triangles** were welds. Measured on the bytes that ship, worst per-face stretch of
-the rest edge over every frame of every clip:
+**Rev 4 (this one) — rip the seam, do not cut it.** Keep every triangle; split the vertices.
+`scripts/archer_rip_seam.py` gives each face a side by majority vote of its vertices' arm fraction
+(the reskin's own weights: `upper_arm`/`forearm`/`hand`/`elbow`/the ten finger bones versus
+everything else), duplicates every vertex the other side still needs, and rebuilds the mesh with
+`from_pydata` so each copy carries **only its own side's bones**. Nothing is deleted, so the sleeve
+and the cuirass keep their sculpted shape; they slide over each other instead of dragging each other.
+`shoulder` belongs to the cuirass side — the pauldron is strapped to the chest — so no arm vertex
+keeps a shoulder weight; that 3 mm `shoulder`/`upper_arm` step was the last 78× tear.
 
-| clip | worst stretch, rev 2 | worst stretch, rev 3 | faces over 3×, rev 2 → rev 3 | worst absolute growth, rev 3 |
-|---|---|---|---|---|
-| Idle | ×13.60 | **×6.27** | — → 151 | 1.5 cm (head/neck cloth) |
-| Walk | — | **×54.42** | — → 2 610 | 12.4 cm (inside the closed skirt) |
-| Wave | **×399.78** | **×17.13** | 1 795 → 1 010 | 9.2 cm (elbow sleeve ring) |
-| Slash | ×358.53 | **×26.03** | 2 521 → 3 560 | 5.7 cm (same ring, plus hem) |
+```
+side from weights: 12 506 arm verts      faces spanning both sides: 967 of 179 354
+vertices: 89 587 originals + 625 copies = 90 212     weight rows min 1.0000 max 1.0000
+```
 
-The ratio column is the honest headline and the misleading one: after the slabs are gone, what is
-left over 3× is mostly **2 mm seam edges**, which is why `reports/archer_tear.json` measures the same
-thing in centimetres. By that metric nothing in `Idle` moves more than 1.5 cm and not one face in
-any clip opens more than 14 cm. The two biggest remaining classes are both *inside* the model: the
-tasset hem triangles that are welded to the shin (`Walk`, hidden behind the front panel — see
-`renders/archer_walk25_skirt.png`) and the elbow ring where the vambrace is fused to the sleeve
-(`Wave`/`Slash` — 4 cm of hatch at a 120° elbow, `renders/archer_fix_wave18_arm.png`). Cutting those
-too was tried and rejected: the vambrace weld ring is a real surface, so cutting it leaves a visible
-hole in the gauntlet.
+A rip alone still reads as torn cloth in close-up, so `scripts/archer_rip_lip.py` finishes the seam:
+it drops debris islands, re-binds the six interior gussets the cut frees to the surface they touch
+(so nothing can be left hanging), shaves the one-face hem of long slivers along the split, relaxes
+the boundary ring, extrudes every ring 9 mm inward along its normal (both shells are closed again,
+`lip quads: 1 008`), and pushes the cuirass-side seam band 12 mm under the cuirass. The armhole then
+reads as a sleeve opening with a dark lining rather than a tear.
 
-Two tools exist because of this bug, and both run over the whole clip rather than the sampled
-frames: `scripts/archer_stretch.py` (per-face rest/posed edge ratio, frame by frame) and
-`scripts/archer_tear_mm.py` (the same comparison in centimetres). `scripts/archer_stretch_all.py`
-drives the first over all four clips into `reports/archer_stretch.json`. Neither is part of the
-rig — they are the audit that would have caught this before it shipped.
+**What that costs, measured on the bytes that ship** (`reports/archer_stretch.json`,
+`reports/archer_tear.json`, both over every frame of every clip):
+
+| clip | worst stretch, rev 3 | worst stretch, rev 4 | worst absolute growth, rev 3 → rev 4 |
+|---|---|---|---|
+| Idle | ×6.27 | **×6.27** | 1.5 cm → 1.5 cm |
+| Walk | ×54.42 | **×54.42** | 12.4 cm → 12.4 cm |
+| Wave | ×17.13 | **×22.98** | 9.2 cm → 9.2 cm |
+| Slash | ×26.03 | **×24.56** | 5.7 cm → 5.7 cm |
+
+The `Wave` ratio went *up* while the picture got better, which is the whole reason the ratio column
+is the misleading one: the ×138 face in the armpit that dragged the belt is simply gone, and what
+tops the list now is a 2 mm edge at the new sleeve rim (`x −0.36 z 1.15`) — a small edge with a big
+ratio and no visible consequence. The centimetre audit is unchanged because it is dominated by two
+welds the rip does not touch: the tasset hem fused to the shin in `Walk` (12.4 cm, hidden behind the
+front panel, `renders/archer_walk25_skirt.png`) and the elbow ring where the vambrace is fused to the
+sleeve (9.2 cm at a 120° elbow, `renders/archer_fix_wave18_arm.png`). Both stay: they are real
+surfaces, not welds — cutting the elbow ring leaves a visible hole in the gauntlet, which was tried
+and rejected.
+
+Three tools exist because of this bug, and all three run over the whole clip rather than the sampled
+frames: `scripts/archer_stretch.py` (per-face rest/posed edge ratio, frame by frame),
+`scripts/archer_tear_mm.py` (the same comparison in centimetres) and — new here —
+`scripts/archer_armpit.py`, which renders an 85 mm-lens close-up of the shoulder in every clip off
+the exported GLB (`renders/probe_*.png`, eleven frames). Rev 2 and rev 3 both shipped defects that
+the six-frame contact sheet could not see; the close-up probe is what catches that class, and it is
+part of `archer_chain.sh` now.
+
+What the probe still shows, honestly: in `Wave` the raised shoulder has a ragged remnant of the
+pauldron strap hanging free, about a centimetre long, inside the armhole. It is the last piece of
+the fused surface the rip could not classify as either side; the arm itself is continuous, capped and
+attached. Removing it needs new geometry (a modelled armpit gusset), not another weighting pass.
 
 ## 6. Grounding, audited on the shipped file
 
@@ -210,18 +238,20 @@ stamped, fits the best rigid motion to that region's vertices and reports the wo
 the whole clip. Centimetres here mean a plate that visibly bends.
 
 Worst-frame deviation from a best-fit rigid motion, **millimetres**, armour only
-(`reports/archer_rigidity.json`, 103 813 / 104 978 verts matched to a part = 98.9 %):
+(`reports/archer_rigidity.json`, 101 590 / 106 146 verts matched to a part = 95.7 %). The test skips
+the 2 091 vertices whose bones and region label disagree — the seam copies and the six gussets the
+rip hands to the sleeve (§5); they cannot be rigid with a plate they no longer follow:
 
 | part | Idle | Walk | Wave | Slash |
 |---|---|---|---|---|
 | helm | 0.05 | 0.01 | 0.09 | 0.24 |
 | jaw / neck guard | 0.24 | 0.03 | 0.43 | 0.95 |
-| pauldron L | 0.01 | 0.02 | 0.01 | 0.38 |
-| pauldron R | 0.01 | 0.02 | 0.19 | 0.41 |
+| pauldron L | 0.01 | 0.02 | 0.01 | 0.37 |
+| pauldron R | 0.01 | 0.02 | 0.19 | 0.40 |
 | chest, upper | 0.01 | 0.02 | 0.01 | 0.32 |
 | chest, mid | 0.01 | 0.02 | 0.01 | 0.35 |
-| back slab | 0.03 | 0.05 | 0.63 | 0.76 |
-| waist | 0.03 | 0.07 | 0.08 | 0.91 |
+| back slab | 0.00 | 0.00 | 0.00 | 0.00 |
+| waist | 0.03 | 0.06 | 0.07 | 0.84 |
 | belt | 0.00 | 0.02 | 0.01 | 0.44 |
 | boot L / R | 0.00 / 0.00 | 0.42 / 0.42 | 0.00 / 0.00 | 0.10 / 0.34 |
 | greave L / R | 0.00 / 0.00 | 4.01 / 3.99 | 0.00 / 0.00 | 0.39 / 0.37 |
@@ -262,7 +292,8 @@ archer_rigged.blend           the authored rig, four NLA strips (Idle active, ot
 regions.npz                   per-vertex part ids used by the rigidity test
 preview/                      live viewer (three.js, vendored), index.html, serve.py, tap_test.mjs
 renders/                      rest, four clip contact sheets, four skeleton overlays, two hand zooms,
-                              two seam-audit zooms (fix_wave18_arm, walk25_skirt)
+                              eleven armpit probes (probe_<clip>_f<frame>.png), the seam-audit zooms
+                              of §5 (lip6_armpit18, front_f40_nocut, front_f40_rev3, rev3_Walk18_probe)
 reports/                      archer_grounding_audit.json (the merged deliverable, every frame),
                             archer_rigidity.json, archer_stretch.json (rest/posed edge ratio,
                             all four clips), archer_tear.json (the same in centimetres),
@@ -272,12 +303,13 @@ reports/                      archer_grounding_audit.json (the merged deliverabl
 scripts/                      the pipeline, in run order:
   archer_look.py archer_measure.py archer_arms.py archer_joints.py archer_views.py
   archer_hand.py archer_skin_seg.py archer_dig.py archer_mkfingers.py archer_digit_table.py
-  archer_rig.py archer_probe.py archer_reskin.py archer_cut_seams.py archer_calibrate.py
+  archer_rig.py archer_probe.py archer_reskin.py archer_rip_seam.py archer_rip_lip.py
+  archer_cut_seams.py archer_seam_blend.py archer_calibrate.py
   archer_anim.py archer_ground.py merge_glb.py archer_audit.py archer_proof.py archer_xray.py
   archer_rigidity.py archer_stretch.py archer_stretch_all.py archer_stretch_detail.py
-  archer_tear_mm.py
-  archer_chain.sh               runs reskin -> cut welds -> ground -> audit -> rigidity -> sheets
-                                -> xray in order
+  archer_tear_mm.py archer_armpit.py archer_open.py archer_float.py archer_islands2.py
+  archer_chain.sh               runs reskin -> rip seam -> lip -> ground -> audit -> rigidity
+                                -> stretch/tear -> sheets -> armpit probes -> xray in order
 ```
 
 To rebuild from the FBX (Blender 4.5/bpy, `source /home/user/benv.sh` first):
@@ -286,7 +318,8 @@ To rebuild from the FBX (Blender 4.5/bpy, `source /home/user/benv.sh` first):
 python3 scripts/archer_mkfingers.py     # -> archer_digit_table.py
 python3 scripts/archer_rig.py           # -> archer_rigged.blend (bone heat)
 python3 scripts/archer_reskin.py        # armour rules on top of it
-blender --background --python scripts/archer_cut_seams.py   # cut the arm/torso welds (§5)
+blender --background --python scripts/archer_rip_seam.py    # rip the arm/torso seam (§5)
+blender --background --python scripts/archer_rip_lip.py     # close both shells again
 python3 scripts/archer_calibrate.py     # -> archer_flex_sign.json
 python3 scripts/archer_ground.py        # clips -> per-clip GLBs -> merged archer_final.glb
 python3 scripts/archer_audit.py         # every frame, every clip
@@ -309,5 +342,10 @@ python3 scripts/archer_tear_mm.py       # the same in cm -> reports/archer_tear.
 * The remaining surface motion is concentrated in two welded seams inside the model — the tasset hem
   where Meshy fused the skirt to the shin, and the elbow ring where the vambrace is fused to the
   sleeve. Both are inside the silhouette (§5); cutting them leaves visible holes, so they stay.
+* The raised shoulder in `Wave` keeps a ragged ~1 cm remnant of the pauldron strap inside the new
+  armhole. The rip cannot classify that strip as arm or cuirass (it is both), and closing it properly
+  needs a modelled gusset, not another weighting pass. Everything the client reported in rev 3 —
+  the floating fragment and the arm reading as detached — is gone: the sleeve is one continuous,
+  capped shell that follows the arm (`renders/probe_Wave_f18.png`).
 * The crest is separated from the helm crown by texture; if the texture is removed the rule needs
   the colour mask replaced by a manual shell.
