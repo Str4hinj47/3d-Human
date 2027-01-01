@@ -3,16 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="cache-control" content="no-cache" />
 <title>Evil King's Guard — rigged preview</title>
+
+<!-- Classic script on purpose: it runs even if the module below dies, so a device-side
+     failure becomes a readable message instead of a page with dead buttons. -->
+<script>
+window.__diag = { taps: 0, last: '-', js: 'booting' };
+function guardDiag(k, v) {
+  if (k in window.__diag) window.__diag[k] = v;
+  var el = document.getElementById('diag');
+  if (el) el.textContent = 'taps ' + window.__diag.taps + '  ·  last touch: ' + window.__diag.last +
+    '  ·  ' + window.__diag.js;
+}
+addEventListener('error', function (e) { guardDiag('js', 'JS ERROR: ' + e.message); }, true);
+addEventListener('unhandledrejection', function (e) {
+  guardDiag('js', 'rejected: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+// Counted in the capture phase, before any element can stop it. If this stays 0 on a tap,
+// the touches are not reaching this document at all - which is a different problem from a
+// handler bug, and the only way to tell them apart without sitting at the device.
+addEventListener('pointerdown', function (e) {
+  var t = e.target, lbl = t.id ? '#' + t.id : (t.tagName || '?');
+  if (t.dataset && t.dataset.name) lbl = t.dataset.name;
+  guardDiag('taps', window.__diag.taps + 1);
+  guardDiag('last', lbl + ' @' + Math.round(e.clientX) + ',' + Math.round(e.clientY));
+}, true);
+</script>
+
 <style>
-  /* Two themes. The 3D scene reads its colours from JS (THEMES below); everything
-     chrome-side comes from these variables, switched on <html data-theme>. */
+  /* Themes: chrome-side colours come from these variables; the 3D scene reads the
+     matching set from JS (THEMES below) so both switch together. */
   :root {
-    --bg: #0d0f13; --panel: rgba(22,26,33,.92); --flat: #161a21; --line: #262c37;
+    --bg: #0d0f13; --panel: rgba(22,26,33,.93); --flat: #161a21; --line: #262c37;
     --ink: #dfe5ee; --dim: #8b95a7; --accent: #c8453c; --ok: #5fd08a; --hover: #222933;
   }
   html[data-theme=light] {
-    --bg: #e9edf3; --panel: rgba(255,255,255,.93); --flat: #ffffff; --line: #d2d9e3;
+    --bg: #e9edf3; --panel: rgba(255,255,255,.94); --flat: #ffffff; --line: #d2d9e3;
     --ink: #17202c; --dim: #5b6675; --accent: #b8342c; --ok: #0f7a49; --hover: #eef1f6;
   }
   * { box-sizing: border-box; }
@@ -22,29 +49,32 @@
   #app { position: fixed; inset: 0; z-index: 1; }
   canvas { display: block; }
 
-  /* One inert container for every panel: the container itself can never swallow a
-     drag on the model, each panel switches pointer events back on for itself.
-     IMPORTANT: no transform / filter / backdrop-filter on #ui, otherwise it becomes
-     the containing block for the absolutely positioned panels. */
+  /* The panel layer. Inert by default so a stray touch can never block an orbit drag;
+     on touch layouts it becomes interactive so the column can also scroll.
+     No transform / filter / backdrop-filter on #ui - it would become the containing
+     block for the absolutely positioned panels. */
   #ui { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
   #ui > * { pointer-events: auto; touch-action: manipulation; user-select: none; }
 
-  #hud { position: absolute; left: 16px; top: 16px; width: 292px; background: var(--panel);
-    border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; }
-  #hud .row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  #hud h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .2px; }
-  #hud .sub { color: var(--dim); font-size: 12px; margin-bottom: 10px; }
+  #hud { position: absolute; left: 16px; top: 16px; width: 300px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+  #hud .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #hud h1 { margin: 0; font-size: 15px; }
+  #hud .sub { color: var(--dim); font-size: 12px; margin: 4px 0 9px; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 12px; color: var(--dim);
-    border-top: 1px solid var(--line); padding-top: 9px; margin-top: 4px; }
+    border-top: 1px solid var(--line); padding-top: 9px; }
   .stats b { color: var(--ink); font-weight: 600; }
   .stats .wide { grid-column: 1 / -1; }
+  .stats.hide { display: none; }
+  #oneline { display: none; color: var(--dim); font-size: 11.5px; margin-top: 4px; }
   .ok { color: var(--ok); }
 
-  .seg { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px;
-    padding: 5px 11px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
-  .seg:hover { background: var(--hover); }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px;
+    padding: 7px 12px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { background: var(--hover); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  /* clip selector + transport: bottom-centred on a wide screen ... */
+  /* Wide screens: clip dock bottom-centred, options top-right. */
   #clips { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 8px;
     background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px; }
   #clips button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; padding: 8px 15px;
@@ -52,46 +82,49 @@
   #clips button:hover { background: var(--hover); }
   #clips button.on { background: var(--accent); color: #fff; }
 
-  #bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 78px; width: min(560px, calc(100% - 60px));
-    display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--dim); }
+  #bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 78px; width: min(600px, calc(100% - 60px));
+    display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--dim); }
   #bar input[type=range] { flex: 1; accent-color: var(--accent); }
   #bar button { border: 1px solid var(--line); background: var(--flat); color: var(--ink); border-radius: 8px;
-    padding: 6px 11px; cursor: pointer; font: inherit; font-size: 12px; }
+    padding: 6px 10px; cursor: pointer; font: inherit; font-size: 12px; }
   #bar button:hover { background: var(--hover); }
-  #time { min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+  #time { min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
 
   #opts { position: absolute; right: 16px; top: 16px; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; padding: 12px 14px; font-size: 12.5px; }
+    border-radius: 12px; padding: 11px 13px; font-size: 12.5px; }
   #opts label { display: flex; align-items: center; gap: 7px; margin: 5px 0; cursor: pointer; color: var(--ink); }
   #opts input { accent-color: var(--accent); }
-  #opts .head { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px; }
+  #opts .head { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; margin-bottom: 5px; }
+  #opts.closed { display: none; }
 
   #load { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 20;
     transition: opacity .4s; font-size: 13px; color: var(--dim); }
   #load.gone { opacity: 0; pointer-events: none; }
   #track { width: 240px; height: 3px; background: var(--line); border-radius: 3px; margin: 12px auto 0; overflow: hidden; }
   #fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-  .hint { position: absolute; right: 18px; bottom: 16px; color: var(--dim); font-size: 11.5px;
-    pointer-events: none; opacity: .8; }
+  #diag { position: absolute; left: 16px; bottom: 14px; font-size: 11px; color: var(--dim);
+    font-variant-numeric: tabular-nums; pointer-events: none; opacity: .85; }
 
-  /* ... and stacked at the TOP on a phone. The browser / preview toolbar lives at the
-     bottom of the frame and covers anything docked there - that is what made the clip
-     buttons unclickable, not z-index. Controls live above that zone. */
+  /* Phones: one narrow column anchored to the TOP, clip buttons first so they are the
+     first thing on screen and nothing has to be scrolled to. The bottom of the frame is
+     left empty - that band is where the browser / preview toolbar draws its own controls,
+     and being outside this document it used to swallow every tap aimed at the clips. */
   @media (max-width: 860px), (max-height: 640px) {
-    #ui { position: fixed; inset: 8px 8px auto 8px; max-height: calc(100% - 16px);
-      overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
-    #ui > * { position: static; transform: none; width: auto; max-width: none; }
-    #hud { padding: 10px 12px; }
-    #hud h1 { font-size: 14px; }
-    #hud .sub { margin-bottom: 8px; font-size: 11.5px; }
-    .stats { grid-template-columns: repeat(4, auto); gap: 2px 12px; padding-top: 7px; }
-    #clips { justify-content: space-between; gap: 4px; padding: 6px; }
-    #clips button { flex: 1 1 0; padding: 12px 6px; min-height: 46px; font-size: 14px; }
-    #bar { padding: 2px 4px; }
-    #opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 9px 11px; }
-    #opts .head { width: 100%; margin-bottom: 2px; }
+    #ui { inset: 6px 6px auto 6px; pointer-events: auto; touch-action: pan-y;
+      max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 6px; }
+    #ui > * { position: static; transform: none; width: auto; }
+    #clips { padding: 5px; gap: 4px; }
+    #clips button { flex: 1 1 0; padding: 13px 4px; min-height: 48px; font-size: 15px; }
+    #hud { padding: 8px 10px; }
+    #hud h1 { font-size: 13.5px; }
+    #hud .sub, .stats { display: none; }
+    #oneline { display: block; }
+    #bar { gap: 7px; padding: 2px 3px; }
+    #opts { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 13px; padding: 8px 10px; }
+    #opts .head { width: 100%; margin-bottom: 1px; }
     #opts label { margin: 2px 0; }
-    .hint { display: none; }
+    #diag { position: static; text-align: center; }
   }
 </style>
 </head>
@@ -104,15 +137,26 @@
 </div></div>
 
 <div id="ui">
+  <!-- Static markup: the buttons exist whether or not the module ever runs, so "no
+       buttons" and "buttons do nothing" can never be confused again. -->
+  <div id="clips">
+    <button type="button" data-name="Idle" class="on">Idle</button>
+    <button type="button" data-name="Walk">Walk</button>
+    <button type="button" data-name="Wave">Wave</button>
+    <button type="button" data-name="Slash">Slash</button>
+  </div>
+
   <div id="hud">
     <div class="row">
-      <div>
-        <h1>Evil King's Guard</h1>
-        <div class="sub">rigged in Blender · 44 bones (20 finger) · per-hand skin · digits hinged to the grip</div>
+      <h1>Evil King's Guard</h1>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="chip" id="b_theme">light</button>
+        <button type="button" class="chip" id="b_opts">view</button>
       </div>
-      <button class="seg" id="b_theme" title="toggle background (L)">☀ light</button>
     </div>
-    <div class="stats">
+    <div class="sub">44 bones (20 finger) · per-hand skin · digits hinged to the grip</div>
+    <div id="oneline"><b id="s_clip2">–</b> · <span class="ok" id="s_ground2">feet –</span></div>
+    <div class="stats" id="stats">
       <div>bones</div><div><b id="s_bones">–</b></div>
       <div>triangles</div><div><b id="s_tris">–</b></div>
       <div>skinned verts</div><div><b id="s_verts">–</b></div>
@@ -121,26 +165,24 @@
     </div>
   </div>
 
-  <div id="clips"></div>
-
   <div id="bar">
-    <button id="b_play">⏸</button>
-    <input type="range" id="scrub" min="0" max="1000" value="0" />
+    <button type="button" id="b_play">⏸</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="timeline" />
     <span id="time">0.00 / 0.00 s</span>
-    <button id="b_loop">loop</button>
+    <button type="button" id="b_auto">auto</button>
   </div>
 
-  <div id="opts">
+  <div id="opts" class="closed">
     <div class="head">view</div>
     <label><input type="checkbox" id="o_skel" /> skeleton</label>
     <label><input type="checkbox" id="o_grid" checked /> grid</label>
-    <label><input type="checkbox" id="o_shadow" checked /> contact shadow</label>
+    <label><input type="checkbox" id="o_shadow" checked /> shadow</label>
     <label><input type="checkbox" id="o_spin" /> orbit</label>
     <div class="head">playback</div>
-    <label>speed <input type="range" id="o_speed" min="0.1" max="2" step="0.1" value="1" style="width:96px" /></label>
+    <label>speed <input type="range" id="o_speed" min="0.1" max="2" step="0.1" value="1" style="width:88px" /></label>
   </div>
 
-  <div class="hint">drag to orbit · scroll to zoom · tap the model to cycle clips · keys 1–4, space, L</div>
+  <div id="diag">taps 0 · last touch: - · booting</div>
 </div>
 
 <script type="importmap">
@@ -153,6 +195,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+guardDiag('js', 'module ok');
 
 const app = document.getElementById('app');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -208,13 +252,8 @@ tile.position.y = -0.002;
 scene.add(tile);
 
 let grid = null;
-let skeletonHelper = null;   // declared early: applyTheme() reads it
+let skeletonHelper = null;    // declared before applyTheme() reads it
 
-/* ------------------------------------------------------------------ themes
-   The metal reads better on a dark plate, but a light room is what you asked for:
-   background, fog, grid, the stage disc, hemisphere light, exposure, the shadow
-   strength and the skeleton line colour all switch together, and the DOM chrome
-   follows through the CSS variables. */
 const THEMES = {
   dark:  { bg: 0x0d0f13, fog: [7, 18], grid: [0x3b4453, 0x1e232c], tile: 0x14181f,
            hemi: [0x9fb6d4, 0x2a1c18, 0.55], rim: 1.1, exposure: 1.05, shadow: 0.45,
@@ -251,30 +290,30 @@ function applyTheme(name) {
   tile.material.color.setHex(t.tile);
   if (skeletonHelper) skeletonHelper.material.color.setHex(t.skel);
   makeGrid(t);
-  const b = document.getElementById('b_theme');
-  b.textContent = themeName === 'dark' ? '☀ light' : '☾ dark';
+  document.getElementById('b_theme').textContent = themeName === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem('guardTheme', themeName); } catch (e) {}
 }
 applyTheme(themeName);
-document.getElementById('b_theme').onclick = () =>
-  applyTheme(themeName === 'dark' ? 'light' : 'dark');
 
-/* -------------------------------------------------------------- tap handling
-   Taps are handled on pointerdown AND click. Some mobile browsers (and some
-   overlays) deliver one but not the other, or cancel click after a scroll-ish
-   touch; whichever arrives first wins and the duplicate is ignored. */
+/* Taps are taken on pointerdown, on touchstart and on click, whichever arrives first;
+   a 500 ms window drops the duplicates. `last` starts at -1e9 because performance.now()
+   is ~0 at evaluation time, so an initialiser of 0 swallows the first real tap. */
 function onTap(el, fn) {
-  // -1e9, not 0: performance.now() is ~0 at module evaluation, so an initialiser of 0
-  // would swallow the first tap made within the window after load. (Caught by uitest/tap_test.mjs.)
   let last = -1e9;
-  const run = (e) => { const now = performance.now(); if (now - last < 500) return; last = now; fn(e); };
+  const run = (e) => {
+    const now = performance.now();
+    if (now - last < 500) return;
+    last = now;
+    fn(e);
+  };
   el.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') { e.preventDefault(); run(e); } }, { passive: false });
+  el.addEventListener('touchstart', (e) => { run(e); }, { passive: true });
   el.addEventListener('click', (e) => { e.preventDefault(); run(e); });
 }
 
-/* A fallback no toolbar can block: a tap on the model itself cycles clips. The canvas is
-   the bottom layer and always visible, and a tap is a down/up pair under 250 ms and 10 px,
-   so it never fights an orbit drag. */
+/* A clip switch that no overlay can block: a tap on the model itself cycles clips. The
+   canvas is the bottom layer and always visible; a tap is a down/up pair under 250 ms
+   and 10 px, so an orbit drag never triggers it. */
 function onTapOnCanvas(el, fn) {
   let t0 = 0, x0 = 0, y0 = 0, id = null;
   el.addEventListener('pointerdown', (e) => { t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; id = e.pointerId; });
@@ -286,7 +325,6 @@ function onTapOnCanvas(el, fn) {
   });
 }
 
-/* ------------------------------------------------------------------ model */
 const manager = new THREE.LoadingManager();
 const fillBar = document.getElementById('fill');
 manager.onProgress = (url, loaded, total) => {
@@ -298,9 +336,9 @@ manager.onProgress = (url, loaded, total) => {
 let model = null, mixer = null, active = null;
 const clips = [];
 const clock = new THREE.Clock();
-let playing = true, loop = true, speed = 1;
+let playing = true, speed = 1, auto = false, autoT = 0;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=6', (gltf) => {
+new GLTFLoader(manager).load('model/evil_guard.glb?v=7', (gltf) => {
   model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
@@ -314,7 +352,7 @@ new GLTFLoader(manager).load('model/evil_guard.glb?v=6', (gltf) => {
   scene.add(model);
   mixer = new THREE.AnimationMixer(model);
   gltf.animations.forEach((cl) => clips.push(cl));
-  buildClipButtons();
+  guardDiag('js', 'module ok · ' + clips.length + ' clips');
   play(clips[0]?.name || 'Idle');
 
   const box = new THREE.Box3().setFromObject(model);
@@ -331,47 +369,61 @@ new GLTFLoader(manager).load('model/evil_guard.glb?v=6', (gltf) => {
 
   document.getElementById('load').classList.add('gone');
 }, undefined, (e) => {
+  guardDiag('js', 'model failed: ' + e.message);
   document.getElementById('load').textContent = 'failed to load model: ' + e.message;
 });
 
-/* ------------------------------------------------------------- clip panel */
+/* --------------------------------------------------------- clip selection */
 const panel = document.getElementById('clips');
-function buildClipButtons() {
-  const names = clips.map((c) => c.name);
-  names.forEach((name) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = name;
-    b.dataset.name = name;
-    onTap(b, () => play(name));
-    panel.appendChild(b);
-  });
-  addEventListener('keydown', (e) => {
-    const n = parseInt(e.key, 10);
-    if (n >= 1 && n <= names.length) play(names[n - 1]);
-    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
-    if (e.key.toLowerCase() === 'l') applyTheme(themeName === 'dark' ? 'light' : 'dark');
-  });
-}
-
 const scrub = document.getElementById('scrub');
 const timeEl = document.getElementById('time');
-const clipEl = document.getElementById('s_clip');
 
 function play(name) {
   const cl = clips.find((c) => c.name === name) || clips[0];
-  if (!cl || !mixer) return;
+  if (!cl || !mixer) { guardDiag('js', 'play before model ready'); return; }
   if (active) mixer.stopAction(active);
   active = mixer.clipAction(cl);
   active.reset().play();
   active.clampWhenFinished = true;
-  active.loop = loop ? THREE.LoopRepeat : THREE.LoopOnce;
+  active.loop = THREE.LoopRepeat;
   active.paused = !playing;
-  document.querySelectorAll('#clips button').forEach((b) => b.classList.toggle('on', b.dataset.name === cl.name));
-  clipEl.textContent = `${cl.name} · ${cl.duration.toFixed(2)} s`;
-  document.getElementById('s_ground').innerHTML =
-    'feet: <b class="ok">float \u2264 0.2 mm, sink \u2264 5.8 mm</b> over 216 audited frames';
+  panel.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.name === cl.name));
+  const txt = `${cl.name} · ${cl.duration.toFixed(2)} s`;
+  document.getElementById('s_clip').textContent = txt;
+  document.getElementById('s_clip2').textContent = txt;
+  const feet = 'feet float ≤ 0.2 mm, sink ≤ 5.8 mm';
+  document.getElementById('s_ground').textContent = 'feet: ' + feet + ' over 216 audited frames';
+  document.getElementById('s_ground2').textContent = feet;
+  guardDiag('js', 'module ok · playing ' + cl.name);
 }
+
+function wireStaticButtons() {
+  panel.querySelectorAll('button').forEach((b) => {
+    onTap(b, () => play(b.dataset.name));
+  });
+  // Replace the placeholder set only if the GLB actually carries different names.
+  const names = clips.map((c) => c.name);
+  const shown = [...panel.querySelectorAll('button')].map((b) => b.dataset.name);
+  if (names.length && names.join() !== shown.join()) {
+    panel.innerHTML = '';
+    names.forEach((n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.name = n;
+      b.textContent = n;
+      onTap(b, () => play(n));
+      panel.appendChild(b);
+    });
+  }
+}
+
+addEventListener('keydown', (e) => {
+  const names = clips.map((c) => c.name);
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= names.length) play(names[n - 1]);
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  if (e.key.toLowerCase() === 'l') applyTheme(themeName === 'dark' ? 'light' : 'dark');
+});
 
 const bPlay = document.getElementById('b_play');
 function togglePlay() {
@@ -380,10 +432,16 @@ function togglePlay() {
   if (active) active.paused = !playing;
 }
 onTap(bPlay, togglePlay);
-onTap(document.getElementById('b_loop'), (e) => {
-  loop = !loop;
-  e.currentTarget.style.opacity = loop ? 1 : 0.5;
-  if (active) active.loop = loop ? THREE.LoopRepeat : THREE.LoopOnce;
+onTap(document.getElementById('b_theme'), () => applyTheme(themeName === 'dark' ? 'light' : 'dark'));
+onTap(document.getElementById('b_opts'), (e) => {
+  const o = document.getElementById('opts');
+  o.classList.toggle('closed');
+  e.currentTarget.classList.toggle('on', !o.classList.contains('closed'));
+});
+const bAuto = document.getElementById('b_auto');
+onTap(bAuto, () => {
+  auto = !auto; autoT = 0;
+  bAuto.classList.toggle('on', auto);
 });
 scrub.oninput = () => {
   if (!active) return;
@@ -403,13 +461,6 @@ document.getElementById('o_shadow').onchange = (e) => {
 };
 const oSpin = document.getElementById('o_spin');
 
-/* -------------------------------------------------------------- main loop */
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-
 onTapOnCanvas(renderer.domElement, () => {
   if (!clips.length) return;
   const cur = active ? active.getClip().name : null;
@@ -417,15 +468,31 @@ onTapOnCanvas(renderer.domElement, () => {
   play(clips[(i + 1) % clips.length].name);
 });
 
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+let ready = false;
 let t = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   t += dt;
+  if (mixer && !ready) { ready = true; wireStaticButtons(); }
   if (mixer && playing) mixer.update(dt * speed);
   if (active) {
     const d = active.getClip().duration || 1;
     if (document.activeElement !== scrub) scrub.value = ((active.time % d) / d) * 1000;
     timeEl.textContent = `${(active.time % d).toFixed(2)} / ${d.toFixed(2)} s`;
+    if (auto) {
+      autoT += dt * speed;
+      if (autoT > Math.min(d, 4)) {
+        autoT = 0;
+        const i = Math.max(0, clips.findIndex((c) => c.name === active.getClip().name));
+        play(clips[(i + 1) % clips.length].name);
+      }
+    }
   }
   if (oSpin.checked) {
     const a = t * 0.22, r = Math.hypot(camera.position.x, camera.position.z);

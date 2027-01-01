@@ -281,3 +281,30 @@ not just the CSS: background + fog `#0d0f13 <-> #e9edf3`, grid, the stage disc, 
 light and rim, tone-mapping exposure `1.05 <-> 0.98`, contact-shadow opacity `45% <-> 26%`,
 and the skeleton line colour `#54d98c <-> #0f6bb4` so joints stay legible on white.
 See `renders/theme_option.jpg`.
+
+## Ninth change: static controls, a self-reporting page, and what is still unproven
+
+A third layout pass was not enough, so this version removes the guesswork instead of adding
+another theory.
+
+* **The clip buttons are static HTML**, not created by JS. "There are no buttons" and "the
+  buttons do nothing" are now different, separately diagnosable states; if the module dies
+  the buttons are still on screen.
+* **A diagnostic line is drawn in the UI**: `taps N · last touch: #id @x,y · module ok · 4 clips`
+  (or `JS ERROR: …`, or `model failed: …`). Touches are counted on `window` in the capture
+  phase. If a tap leaves `taps` at 0, the touches are not reaching this document at all -
+  which is an outer-toolbar / iframe problem, not a handler problem - and that is now
+  readable on the device instead of guessable from here.
+* **Phone layout is one top column, clip row first**, 48 px targets, options collapsed behind
+  a `view` chip, stats collapsed to one line - reachable without scrolling, and the bottom
+  band stays empty for the browser/preview toolbar.
+* **Two ways in that do not use the buttons at all**: a tap on the model cycles clips
+  (< 250 ms and < 10 px, so orbiting never triggers it), and an `auto` chip cycles them on a
+  timer. Both are reachable while the buttons are being diagnosed.
+* Taps are taken on `pointerdown`, `touchstart` **and** `click` with a 500 ms de-dupe.
+
+`node preview/tap_test.mjs` -> **34 passed, 0 failed** against the delivered file.
+
+Still not proven: no browser exists in this sandbox (the Chromium download is outside the
+network allowlist), so no real tap has been observed. Everything verifiable in code is
+verified; what is left needs one look at that diagnostic line on the phone.
