@@ -112,6 +112,30 @@ window.__kd({ key: 'l' });          // theme key must route to applyTheme, not t
 ok('keys 1-4 select clips', calls.join() === 'Walk,Slash', `(got ${JSON.stringify(calls)})`);
 ok('key L switches background theme', themed === 'light', `(got ${themed})`);
 
+/* ---- 4b. tap-on-model fallback ---------------------------------------- */
+const onTapOnCanvas = new Function('return (' + extractFn(mod, 'onTapOnCanvas') + ')')();
+const canvas = document.createElement('canvas');
+let cycles = 0;
+onTapOnCanvas(canvas, () => cycles++);
+const PE2 = (type, init) => {
+  const e = new window.Event(type, { bubbles: true, cancelable: true });
+  Object.assign(e, { pointerId: 1, pointerType: 'touch', button: 0 }, init);
+  return e;
+};
+canvas.dispatchEvent(PE2('pointerdown', { clientX: 100, clientY: 100 }));
+canvas.dispatchEvent(PE2('pointerup', { clientX: 102, clientY: 101 }));
+ok('a quick tap on the model cycles the clip', cycles === 1, `(got ${cycles})`);
+
+canvas.dispatchEvent(PE2('pointerdown', { clientX: 100, clientY: 100 }));
+canvas.dispatchEvent(PE2('pointerup', { clientX: 180, clientY: 150 }));
+ok('an orbit drag does NOT switch clips', cycles === 1, `(got ${cycles})`);
+
+canvas.dispatchEvent(PE2('pointerdown', { clientX: 100, clientY: 100 }));
+await new Promise((r) => setTimeout(r, 280));
+canvas.dispatchEvent(PE2('pointerup', { clientX: 100, clientY: 100 }));
+ok('a long press does NOT switch clips', cycles === 1, `(got ${cycles})`);
+ok('hint text advertises the tap fallback', /tap the model to cycle/.test(html));
+
 /* ---- 5. both themes are declared ------------------------------------- */
 ok('light + dark CSS variable sets', /html\[data-theme=light\]/.test(styles) && /--bg: #e9edf3/.test(styles));
 ok('scene colours exist for both themes', /light: \{ bg:/.test(mod) && /dark:  \{ bg:/.test(mod));

@@ -140,7 +140,7 @@
     <label>speed <input type="range" id="o_speed" min="0.1" max="2" step="0.1" value="1" style="width:96px" /></label>
   </div>
 
-  <div class="hint">drag to orbit · scroll to zoom · keys 1–4 clips, space play, L theme</div>
+  <div class="hint">drag to orbit · scroll to zoom · tap the model to cycle clips · keys 1–4, space, L</div>
 </div>
 
 <script type="importmap">
@@ -272,6 +272,20 @@ function onTap(el, fn) {
   el.addEventListener('click', (e) => { e.preventDefault(); run(e); });
 }
 
+/* A fallback no toolbar can block: a tap on the model itself cycles clips. The canvas is
+   the bottom layer and always visible, and a tap is a down/up pair under 250 ms and 10 px,
+   so it never fights an orbit drag. */
+function onTapOnCanvas(el, fn) {
+  let t0 = 0, x0 = 0, y0 = 0, id = null;
+  el.addEventListener('pointerdown', (e) => { t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; id = e.pointerId; });
+  el.addEventListener('pointerup', (e) => {
+    if (id === null || e.pointerId !== id) return;
+    const moved = Math.hypot(e.clientX - x0, e.clientY - y0);
+    if (performance.now() - t0 < 250 && moved < 10) fn(e);
+    id = null;
+  });
+}
+
 /* ------------------------------------------------------------------ model */
 const manager = new THREE.LoadingManager();
 const fillBar = document.getElementById('fill');
@@ -394,6 +408,13 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+});
+
+onTapOnCanvas(renderer.domElement, () => {
+  if (!clips.length) return;
+  const cur = active ? active.getClip().name : null;
+  const i = Math.max(0, clips.findIndex((c) => c.name === cur));
+  play(clips[(i + 1) % clips.length].name);
 });
 
 let t = 0;

@@ -269,10 +269,11 @@ were caught by `preview/tap_test.mjs` (jsdom, run against the delivered file ver
 * `applyTheme()` read `skeletonHelper` before its `let` line, a temporal-dead-zone
   `ReferenceError` that would have killed the whole module before anything rendered.
 
-`node preview/tap_test.mjs` -> **20 passed, 0 failed**: exactly-once tap semantics, click-only
+`node preview/tap_test.mjs` -> **24 passed, 0 failed**: exactly-once tap semantics, click-only
 fallback, inert container, no `transform/filter` on it (which would re-anchor the absolutely
 positioned panels), no bottom-anchored control in the phone layout, >= 46 px targets,
-keys 1-4 and L.
+keys 1-4 and L, plus the tap-on-model fallback below (a tap is < 250 ms and < 10 px, so an
+orbit drag never switches clips, and a long press never does either).
 
 **Light background.** A `light / dark` toggle in the header (key `L`), remembered in
 `localStorage`, defaulting to the OS `prefers-color-scheme`. It switches the scene together,
