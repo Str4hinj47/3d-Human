@@ -167,6 +167,51 @@ python3 /home/user/blender_vision/animation_vision.py export/evil_guard_final.gl
   --clip Walk --frames 1:48:1 --no-render --ground 0 --output renders/audit_Walk
 ```
 
+## Seventh change: the fingers were skinned to the wrong hand
+
+Reported as *"his fingers are sliding off his hand while idle, and the skeleton is off
+because of it"* - and it was worse than the fingers.
+
+**Root cause.** The per-side skinning masks in `scripts/guard_reskin.py` were built from
+`ax = |x|`, which is correct for *distance* tests (one code path serves both arms) but
+wrong for the *masks themselves*: a `|x|` band is symmetric, so the `L` pass matched the
+right arm's verts too, and with the first-wins `taken` mask it claimed them. Measured on
+the shipped file:
+
+| dominant group | verts | on the left | on the right | wrong side |
+|---|---|---|---|---|
+| `upper_arm.L` | 8630 | 4308 | 4322 | **50.1 %** |
+| `forearm.L` | 3161 | 1600 | 1561 | 49.4 % |
+| `hand.L` | 1598 | 497 | 1101 | 68.9 % |
+| `upper_arm.R` | 55 | 0 | 55 | - |
+| `hand.R`, `index_01.R`, `pinky_02.R` | 0 | - | - | never bound at all |
+
+So the entire right gauntlet and forearm were bound to the **left** arm's bones, and the
+right hand's finger bones had no vertices at all. Idle sways the arms and curls the
+fingers, so the right hand's skin followed the left hand's joints: the digits slid off
+their own hand and the drawn skeleton (which shows the real joint positions) stopped
+matching the surface. Fix: `this = (x * sgn) > 0` ANDed into every per-side mask
+(`out`, `cop`, and the digit bands). After the fix every mirrored group is 0.0 % wrong-side.
+
+**Second bug: the thumb chain was 132 mm away from the thumb.** The first finger table
+was built from constant-`y` windows, but the knuckle row runs diagonally
+(`ROW = (0.80, 0.60, 0)`), and the thumb of this gauntlet sticks out *sideways* (nothing in
+its window hangs below z = 0.924, while the fingers reach 0.865). Its chain therefore sat
+inside the index finger. `scripts/digit_measure2.py` now re-measures every digit from its
+own surface - plate above `z = 0.945` excluded, digits split into bands along `ROW`,
+each joint taken from the centroid of its own slice - and regenerates `fingers.py`.
+Validation of the rebuilt rig (`scripts/finger_verify.py`):
+
+* placement: all 40 finger joints match the measured chain to < 0.5 mm
+* segmentation: verts dominated by a digit hug its chain - median 9.3-13.4 mm
+* flex direction: calibrated closed-loop (`scripts/finger_calibrate.py`), because the roll
+  axis puts a bone's local X on the measured hinge *up to sign*, and that sign is not
+  predictable from the axis. All 10 digits now fold toward the grip:
+  thumb +0.98, pinky +0.83, ring +0.42, index +0.39, middle +0.28, each `.R` identical to
+  its `.L` (the mirror is consistent)
+* leak control: at curl(52 deg) the palm plate and all **86 481** non-finger verts move
+  **0.000 mm** - the flex is confined to the digits
+
 ## Preview operability - what could and could not be verified
 
 `preview/index.html` was audited statically (computed layout of every element that sits over the canvas)
@@ -175,3 +220,30 @@ environment, so **no synthetic tap was performed**: the click bug is fixed by co
 element that could overlap the buttons is now `pointer-events: none`, and the small-screen layout removes
 the overlap geometrically - rather than by observing a tap land. If a button still will not respond, the
 next thing to check is the WebGL context (the loader gate hides the bar only on success) rather than CSS.
+
+### Re-check after the mirror-frame fix (the numbers on the delivered file)
+
+The first rebuild still had a bug: the axial knuckle->tip blend projected the vertex
+against joints given in the mirrored `|x|` frame while using the signed vertex position, so
+every `.R` digit saturated against a `.L` joint set - `index_01.R` and `index_02.R` ended up
+with **zero** bound vertices and the other right digits collapsed onto one phalanx. Using
+`XZc` for that projection fixes it. On the delivered GLB (md5 `21fa1d2d`, 17 006 012 B):
+
+| finger joint | verts bound (w>0.10) | wrong-side verts |
+|---|---|---|
+| thumb L / R | 51 + 60 / 61 + 64 | 0 |
+| index L / R | 80 + 90 / 90 + 103 | 0 |
+| middle L / R | 57 + 83 / 76 + 94 | 0 |
+| ring L / R | 78 + 89 / 75 + 91 | 0 |
+| pinky L / R | 44 + 48 / 60 + 58 | 0 |
+
+`upper_arm.L/R`, `forearm.L/R`, `hand.L/R` are each 0.0 % wrong-side; only genuinely
+bilateral bones (`hips`, `spine_*`, `head`, `plume`) span both sides, by design.
+
+Grounding is unchanged by the skinning work - audited on the merged deliverable, every
+frame (`--ground 0`): Idle float -0.000 / sink -0.039 cm, Walk +0.021 / -0.255,
+Wave -0.000 / -0.060, Slash -0.000 / -0.583 cm, 216 frames total. Isolated curl on the
+rebuilt rig: thumb 17.6 mm mean / 35.3 mm tip, middle 14.3 / 39.4, ring 13.6 / 39.9,
+pinky 9.9 / 25.7, index 8.7 / 21.7 mm, with **palm residual 0.00 mm and forearm 0.00 mm**
+- before the side fix the palm control could not be trusted because the right arm was
+moving with the left.

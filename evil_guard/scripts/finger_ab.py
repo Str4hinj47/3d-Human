@@ -116,19 +116,23 @@ for tag, o in cams:
     shoot(f'/home/user/work/renders/fing_C_{tag}.png')
 
 # numbers, straight vs curled, in the palm's frame
-palm = (A[:, 0] > 0.455) & (A[:, 2] >= 0.929) & (A[:, 2] < 0.975)
+from fingers import DIGITS as _D, ROW_ORIGIN as _O, ROW_AXIS as _R, PLATE_Z as _PZ
+palm = (A[:, 0] > 0.455) & (A[:, 2] >= _PZ) & (A[:, 2] < _PZ + 0.045)
 ca, cb = A[palm].mean(0), B[palm].mean(0)
 H = (A[palm] - ca).T @ (B[palm] - cb); U, S, Vt = np.linalg.svd(H)
 R = Vt.T @ np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))]) @ U.T
 print("\nFINGER CURL, isolated (same body pose, palm rigid frame):")
-for nm, y0, y1 in (('thumb', -0.159, -0.134), ('index', -0.134, -0.116), ('middle', -0.116, -0.098),
-                   ('ring', -0.098, -0.079), ('pinky', -0.079, -0.049)):
-    m = (A[:, 0] > 0.455) & (A[:, 2] < 0.929) & (A[:, 1] >= y0) & (A[:, 1] < y1)
+def _t(X):
+    return (X[:, 0] - _O[0]) * _R[0] + (X[:, 1] - _O[1]) * _R[1]
+_tA = _t(A)
+for nm, (tb0, tb1), _m, _p, _tip in _D:
+    lo, hi = (0.895 if nm == 'thumb' else 0.80), _PZ
+    m = (A[:, 0] > 0.44) & (A[:, 2] < lo + (hi - lo)) & (A[:, 2] > lo) & (_tA >= tb0) & (_tA < tb1)
     if m.sum() < 8:
         continue
     Pa = A[m] - ca
     Pb = (B[m] - cb) @ np.linalg.inv(R.T)
     dd = np.abs(Pb - Pa).max(1)
     print(f"  {nm:7s} n={int(m.sum()):4d}  mean {dd.mean()*1000:5.1f} mm  tip(95%) {np.quantile(dd,0.95)*1000:5.1f} mm")
-print(f"  palm residual {np.abs((B[palm]-cb) - (A[palm]-ca)@R.T).max(1).mean()*1000:.2f} mm | forearm moved "
+print(f"  PALM residual {np.abs((B[palm]-cb) - (A[palm]-ca)@R.T).max(1).mean()*1000:.2f} mm | forearm moved "
       f"{np.abs((B[(A[:,0]>0.40)&(A[:,2]>1.02)]-cb) @ np.linalg.inv(R.T) - (A[(A[:,0]>0.40)&(A[:,2]>1.02)]-ca)).max(1).mean()*1000:.1f} mm")

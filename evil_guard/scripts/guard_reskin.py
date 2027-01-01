@@ -16,7 +16,7 @@ regions above. Run it on the bone-heat backup so it is idempotent.
 import bpy, numpy as np, json, os, shutil
 from collections import Counter
 
-from fingers import DIGITS, FINGER_TOP, FINGER_INNER_X
+from fingers import DIGITS, FINGER_TOP, FINGER_INNER_X, ROW_ORIGIN, ROW_AXIS, THUMB_T
 
 BLEND = "/home/user/work/evil_guard_rigged.blend"
 BACKUP = "/home/user/work/evil_guard_rigged_boneheat.blend"
@@ -154,7 +154,13 @@ def main():
     XZc = np.column_stack([ax, y, z])
     for side in ("L", "R"):
         J = {k: (abs(v[0]), v[1], v[2]) for k, v in JOINT[side].items()}
-        out = ax > 0.250        # inside that is torso, not arm
+        # Distances below are measured in the mirrored frame (XZc uses |x|), which is
+        # what makes one code path serve both arms. It must NOT be used for the binding
+        # masks themselves: without this side test the L pass claims the whole right arm
+        # too, so hand.R / upper_arm.R end up with no verts and the right gauntlet is
+        # skinned to the LEFT arm's bones (that was the "fingers sliding off the hand").
+        this = (x * (1.0 if side == "L" else -1.0)) > 0
+        out = (ax > 0.250) & this        # inside that is torso, not arm
         d_hand = dseg(XZc, J["wrist"], J["hand"])
         d_up = dseg(XZc, J["shoulder"], J["elbow"])
         d_fn = dseg(XZc, J["elbow"], J["wrist"])
@@ -163,13 +169,24 @@ def main():
         d_cop = dseg(XZc, (Js[0] - 0.03, 0.01, Js[2] + 0.06),
                           (Js[0] + D_COP_LO, 0.0, Js[2] - D_COP_LO))
         hand = out & (d_hand < 0.078) & (z < 0.95)
-        cop = (ax > COP_X) & (z > COP_Z) & (d_cop < COP_R)
+        cop = this & (ax > COP_X) & (z > COP_Z) & (d_cop < COP_R)
         up = out & (d_up < 0.140) & (z > 1.04)   # stop the band dead at the elbow
         fn = out & (d_fn < 0.130)
         # ---- fingers first: lateral bands from the mesh, axial blend knuckle -> tip.
         #        bound before `hand` so the first-wins mask keeps the digits theirs.
-        for dn, (dy0, dy1), mcp, pip, tip in DIGITS:
-            band = (ax >= FINGER_INNER_X) & (y >= dy0) & (y < dy1) & (z < FINGER_TOP) & (z > 0.80)
+        # t = position along the knuckle row (the axis the digits sit on). Computed in
+        # the character-left frame (|x|) so it is identical for both hands: the row has
+        # no z component and mirroring x is what .R is.
+        tt = (ax - ROW_ORIGIN[0]) * ROW_AXIS[0] + (y - ROW_ORIGIN[1]) * ROW_AXIS[1]
+        sgn = 1.0 if side == "L" else -1.0
+        # THIS IS THE SIDE MASK. The row coordinate is built from |x| on purpose (it must
+        # match between hands), but that also makes the band symmetric: without x*sgn>0
+        # the L pass claims the right hand's digits too and they end up skinned to the
+        # left hand's finger bones - which is what made the fingers slide off the hand.
+        this = (x * sgn) > 0
+        for dn, (tb0, tb1), mcp, pip, tip in DIGITS:
+            band = this & (ax >= FINGER_INNER_X) & (tt >= tb0 - 0.006) & (tt < tb1 + 0.006) \
+                   & (z < FINGER_TOP) & (z > (0.895 if dn == "thumb" else 0.80))
             n01, n02 = f"{dn}_01.{side}", f"{dn}_02.{side}"
             j0 = np.array([abs(mcp[0]), mcp[1], mcp[2]]); j2 = np.array([abs(tip[0]), tip[1], tip[2]])
             dv = j2 - j0; L = float(np.linalg.norm(dv)); dv = dv / max(L, 1e-6)
@@ -179,7 +196,11 @@ def main():
                 continue
             taken[idx] = True
             after[idx] = 0.0
-            t = ((V[idx] - j0) @ dv) / L                     # 0 at knuckle, 1 at fingertip
+            # XZc, not V: the joints below are given in the mirrored (|x|) frame, so the
+            # projection has to use it too. With V, every .R vert projects against a .L
+            # joint set and saturates - index_01.R / index_02.R ended up with no verts
+            # at all and the other .R digits collapsed entirely onto their distal bone.
+            t = ((XZc[idx] - j0) @ dv) / L                    # 0 at knuckle, 1 at fingertip
             def _s(x):
                 x = np.clip(x, 0.0, 1.0); return x * x * (3 - 2 * x)
             w_dist = _s((t - 0.38) / 0.34)

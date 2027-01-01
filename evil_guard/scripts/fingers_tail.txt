@@ -1,0 +1,58 @@
+
+import json as _json, os as _os
+
+# Flex direction is closed-loop calibrated (see finger_calibrate.py): the roll axis puts
+# a bone's local X on the measured hinge up to sign, and the sign is not predictable from
+# the axis, so each digit's sign is measured on the built rig and stored here.
+_CAL = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "finger_flex_sign.json")
+try:
+    with open(_CAL) as _f:
+        CURL_SIGN = {k: float(v) for k, v in _json.load(_f).items()}
+except Exception:
+    CURL_SIGN = {}
+
+
+def t_of(p):
+    """Signed position along the knuckle row (the axis the digits are arranged on)."""
+    return (p[0] - ROW_ORIGIN[0]) * ROW_AXIS[0] + (p[1] - ROW_ORIGIN[1]) * ROW_AXIS[1]
+
+
+def finger_bones():
+    """(bone_name, spec) for both hands, ready to merge into guard_rig.BONES.
+
+    `roll` is handed to guard_rig as an axis to align the bone's local X with, so a
+    rotation about local X is exactly a rotation about the measured hinge. For .R the
+    x component of a position mirrors, and an axial vector mirrors the *other* two
+    components: h_R = (hx, -hy, -hz).
+    """
+    out = []
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        for nm, tb, mcp, pip, tip in DIGITS:
+            h = HINGE[nm]
+            b1, b2 = f"{nm}_01.{side}", f"{nm}_02.{side}"
+            roll = (h[0], h[1] * sgn, h[2] * sgn)
+            out.append((b1, dict(head=(mcp[0] * sgn, mcp[1], mcp[2]),
+                                 tail=(pip[0] * sgn, pip[1], pip[2]),
+                                 parent=f"hand.{side}", connect=False, deform=True, roll=roll)))
+            out.append((b2, dict(head=(pip[0] * sgn, pip[1], pip[2]),
+                                 tail=(tip[0] * sgn, tip[1], tip[2]),
+                                 parent=b1, connect=True, deform=True, roll=roll)))
+    return out
+
+
+def curl(amount, side_scale=None):
+    """{finger bone: (rx, ry, rz)} in degrees about the measured hinge axis.
+
+    Positive `amount` folds the tip toward the grip hollow: the hinge is
+    h = digit_axis x toward_hollow, so a positive rotation about h carries the tip
+    along toward_hollow. The thumb flexes less (short, wide digit), the pinky 0.75x,
+    and the distal phalanx follows the proximal at 0.8x.
+    """
+    d = {}
+    for nm, tb, mcp, pip, tip in DIGITS:
+        k = 0.6 if nm == "thumb" else (0.75 if nm == "pinky" else 1.0)
+        for side in ("L", "R"):
+            s = (1.0 if side_scale is None else side_scale.get(side, 1.0)) * CURL_SIGN.get(f"{nm}.{side}", 1.0)
+            d[f"{nm}_01.{side}"] = (amount * k * s, 0.0, 0.0)
+            d[f"{nm}_02.{side}"] = (amount * 0.8 * k * s, 0.0, 0.0)
+    return d

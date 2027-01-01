@@ -84,7 +84,7 @@
 
 <div id="hud">
   <h1>Evil King's Guard</h1>
-  <div class="sub">rigged in Blender · 44 bones (20 fingers) · armour skin · shoulder at z=1.36</div>
+  <div class="sub">rigged in Blender · 44 bones (20 finger) · per-hand skin · shoulder z=1.36 · digits hinged to the grip</div>
   <div class="stats">
     <div>bones</div><div><b id="s_bones">–</b></div>
     <div>triangles</div><div><b id="s_tris">–</b></div>
@@ -198,7 +198,7 @@ const clips = [];
 const clock = new THREE.Clock();
 let playing = true, loop = true, speed = 1;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=5', (gltf) => {
+new GLTFLoader(manager).load('model/evil_guard.glb?v=6', (gltf) => {
   model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
@@ -265,7 +265,7 @@ function play(name) {
   document.querySelectorAll('#clips button').forEach((b) => b.classList.toggle('on', b.dataset.name === cl.name));
   clipEl.textContent = `${cl.name} · ${cl.duration.toFixed(2)} s`;
   document.getElementById('s_ground').innerHTML =
-    'contact: <b class="ok">worst 1.7 mm</b> over 216 audited frames';
+    'feet: <b class="ok">float \u2264 0.2 mm, sink \u2264 5.8 mm</b> over 216 audited frames';
 }
 
 document.getElementById('b_play').onclick = togglePlay;
