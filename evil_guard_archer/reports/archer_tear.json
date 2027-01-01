@@ -1,0 +1,35 @@
+{
+ "metric": "worst absolute edge growth (posed - rest) per face, every frame, on the shipped GLB",
+ "glb": "/home/user/work/export/archer/archer_final.glb",
+ "note": "ratio audits are dominated by 2-3 mm seam edges; growth in cm is what a viewer sees",
+ "clips": {
+  "Idle": {
+   "worst_cm": 1.5,
+   "frame": 30,
+   "faces_over_1cm": 287,
+   "faces_over_2cm": 0,
+   "faces_over_4cm": 0
+  },
+  "Walk": {
+   "worst_cm": 12.4,
+   "frame": 25,
+   "faces_over_1cm": 3058,
+   "faces_over_2cm": 2433,
+   "faces_over_4cm": 1542
+  },
+  "Wave": {
+   "worst_cm": 9.2,
+   "frame": 18,
+   "faces_over_1cm": 1377,
+   "faces_over_2cm": 664,
+   "faces_over_4cm": 94
+  },
+  "Slash": {
+   "worst_cm": 5.7,
+   "frame": 18,
+   "faces_over_1cm": 5580,
+   "faces_over_2cm": 2929,
+   "faces_over_4cm": 530
+  }
+ }
+}
