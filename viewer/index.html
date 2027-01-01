@@ -39,22 +39,30 @@
         </div>
 
         <div class="top-controls">
-          <!-- Building Switcher -->
-          <div class="seg-group bldg-switcher" id="bldg-group" role="group" aria-label="Building Selector">
-            <button class="seg-btn active" data-bldg="bldg04" title="Building 04: Neoclassical Civic Athenaeum &amp; Metro Pavilion">04 · Civic Athenaeum</button>
-            <button class="seg-btn" data-bldg="bldg03" title="Building 03: 6-Story U-Courtyard Terracotta &amp; Cedar Flats">03 · Linden Courtyard</button>
-            <button class="seg-btn" data-bldg="bldg02" title="Building 02: 12-Story Class-A Curtain-Wall Tower">02 · Meridian Financial</button>
-            <button class="seg-btn" data-bldg="bldg01" title="Building 01: 5-Story Heritage Corner Mixed-Use">01 · Mercer Exchange</button>
-            <button class="seg-btn" data-bldg="avenue" title="Compare All 4 Built Buildings Side-by-Side at 1:1 Urban Scale">City Avenue (01+02+03+04)</button>
-          </div>
+          <!-- Mobile menu button — collapses all controls into one button -->
+          <button id="btn-mobile-menu" class="mobile-menu-btn" title="Toggle Controls Menu" aria-label="Toggle Controls Menu">
+            <span class="mmb-icon">≡</span>
+          </button>
 
-          <div class="seg-group" id="lighting-group" role="group" aria-label="Lighting Mode">
-            <button class="seg-btn active" data-light="golden">Golden Hour</button>
-            <button class="seg-btn" data-light="midday">Midday</button>
-            <button class="seg-btn" data-light="dusk">Blue-Hour Dusk</button>
-            <button class="seg-btn" data-light="clay">Architect Clay</button>
+          <!-- Desktop controls (hidden on mobile, shown inside the menu) -->
+          <div class="top-controls-panel">
+            <!-- Building Switcher -->
+            <div class="seg-group bldg-switcher" id="bldg-group" role="group" aria-label="Building Selector">
+              <button class="seg-btn active" data-bldg="bldg04" title="Building 04: Neoclassical Civic Athenaeum &amp; Metro Pavilion">04 · Civic Athenaeum</button>
+              <button class="seg-btn" data-bldg="bldg03" title="Building 03: 6-Story U-Courtyard Terracotta &amp; Cedar Flats">03 · Linden Courtyard</button>
+              <button class="seg-btn" data-bldg="bldg02" title="Building 02: 12-Story Class-A Curtain-Wall Tower">02 · Meridian Financial</button>
+              <button class="seg-btn" data-bldg="bldg01" title="Building 01: 5-Story Heritage Corner Mixed-Use">01 · Mercer Exchange</button>
+              <button class="seg-btn" data-bldg="avenue" title="Compare All 4 Built Buildings Side-by-Side at 1:1 Urban Scale">City Avenue (01+02+03+04)</button>
+            </div>
+
+            <div class="seg-group" id="lighting-group" role="group" aria-label="Lighting Mode">
+              <button class="seg-btn active" data-light="golden">Golden Hour</button>
+              <button class="seg-btn" data-light="midday">Midday</button>
+              <button class="seg-btn" data-light="dusk">Blue-Hour Dusk</button>
+              <button class="seg-btn" data-light="clay">Architect Clay</button>
+            </div>
+            <button id="btn-masterplan" class="action-btn">6-Building Masterplan</button>
           </div>
-          <button id="btn-masterplan" class="action-btn">6-Building Masterplan</button>
         </div>
       </header>
 

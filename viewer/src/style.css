@@ -176,6 +176,17 @@ body,
   flex-wrap: wrap;
 }
 
+/* Desktop: hide the mobile menu button, show the controls panel inline */
+.mobile-menu-btn {
+  display: none;
+}
+.top-controls-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .seg-group {
   display: flex;
   padding: 3px;
@@ -676,54 +687,121 @@ body,
     display: none;
   }
 
-  /* --- Controls row: single compact scrollable row --- */
+  /* --- Controls row: collapse everything into one menu button --- */
   .top-controls {
     width: 100%;
     gap: 5px;
+    position: relative;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .top-controls::-webkit-scrollbar {
-    display: none;
   }
 
-  .bldg-switcher {
-    flex: 1 0 auto;
-  }
-
-  .bldg-switcher .seg-btn {
-    font-size: 11px;
-    padding: 6px 8px;
-    flex: 1 0 auto;
-    min-height: 34px;
+  /* Mobile menu button — the single button that reveals all controls */
+  .mobile-menu-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid rgba(224, 169, 88, 0.5);
+    background: var(--accent-gold-dim);
+    color: #ffd899;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: background 0.15s ease;
+  }
+  .mobile-menu-btn:active {
+    transform: scale(0.94);
   }
 
-  /* Lighting group: compact, scrollable */
+  /* The desktop controls panel — hidden on mobile unless menu is open */
+  .top-controls-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* When the menu is open, show the panel as a dropdown sheet */
+  .top-bar.menu-open .top-controls-panel {
+    display: flex;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Building picker as a single collapsible button on mobile */
+  .bldg-switcher {
+    flex: 1 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .bldg-switcher .seg-btn {
+    font-size: 12px;
+    padding: 11px 12px;
+    min-height: 42px;
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .bldg-switcher .seg-btn:last-child {
+    border-bottom: none;
+    border-radius: 0 0 6px 6px;
+  }
+
+  /* Collapsed state: only the active building button is visible */
+  .bldg-switcher.collapsed .seg-btn:not(.active) {
+    display: none;
+  }
+  .bldg-switcher.collapsed .seg-btn.active {
+    border-radius: 6px;
+    justify-content: space-between;
+  }
+  .bldg-switcher.collapsed .seg-btn.active::after {
+    content: '▾';
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Lighting group: compact, wraps */
   #lighting-group {
     flex: 0 0 auto;
   }
   #lighting-group .seg-btn {
-    font-size: 10px;
-    padding: 6px 7px;
+    font-size: 11px;
+    padding: 8px 10px;
     white-space: nowrap;
-    min-height: 34px;
+    min-height: 36px;
     display: inline-flex;
     align-items: center;
+    flex: 1 0 auto;
+    justify-content: center;
   }
 
   .action-btn {
-    font-size: 10px;
-    padding: 6px 8px;
+    font-size: 11px;
+    padding: 9px 12px;
     white-space: nowrap;
-    min-height: 34px;
+    min-height: 38px;
     display: inline-flex;
     align-items: center;
-    flex: 0 0 auto;
+    justify-content: center;
+    width: 100%;
   }
 
   /* --- Camera dock: pinned to the very bottom, full-width --- */

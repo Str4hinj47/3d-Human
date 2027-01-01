@@ -992,7 +992,47 @@ explodeSlider.addEventListener('input', () => {
 document.querySelectorAll('#bldg-group .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     switchBuildingMode(btn.dataset.bldg, false);
+    // On mobile, collapse the building list back to just the active button
+    // and close the controls menu after a building switch
+    if (isMobile) {
+      bldgSwitcher.classList.add('collapsed');
+      closeMobileMenu();
+    }
   });
+});
+
+// Mobile: collapse the building picker to a single button by default.
+// Tapping the active button toggles the full list open/closed.
+const bldgSwitcher = document.getElementById('bldg-group');
+if (isMobile) {
+  bldgSwitcher.classList.add('collapsed');
+}
+bldgSwitcher.addEventListener('click', (e) => {
+  if (!isMobile) return;
+  // Only the active button (when collapsed) acts as the expand toggle
+  const activeBtn = bldgSwitcher.querySelector('.seg-btn.active');
+  if (activeBtn && e.target.closest('.seg-btn') === activeBtn && bldgSwitcher.classList.contains('collapsed')) {
+    bldgSwitcher.classList.remove('collapsed');
+  }
+});
+
+// Mobile: single menu button toggles the whole controls panel open/closed
+const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+const topBar = document.querySelector('.top-bar');
+function closeMobileMenu() {
+  topBar.classList.remove('menu-open');
+}
+mobileMenuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  topBar.classList.toggle('menu-open');
+});
+// Close the mobile menu when tapping anywhere outside it
+document.addEventListener('click', (e) => {
+  if (isMobile && topBar.classList.contains('menu-open')) {
+    if (!topBar.contains(e.target)) {
+      closeMobileMenu();
+    }
+  }
 });
 
 document.querySelectorAll('#lighting-group .seg-btn').forEach((btn) => {
