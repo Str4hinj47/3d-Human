@@ -1,43 +1,62 @@
 {
- "Idle": {
-  "audited_frames": 60,
-  "float_max_cm": -0.0,
-  "sink_min_cm": -0.039,
-  "sampling": "--frames 1:N:1 (every frame), --ground 0",
-  "tool": "blender_vision animation_vision.py"
- },
- "Walk": {
-  "audited_frames": 48,
-  "float_max_cm": 0.021,
-  "sink_min_cm": -0.255,
-  "sampling": "--frames 1:N:1 (every frame), --ground 0",
-  "tool": "blender_vision animation_vision.py"
- },
- "Wave": {
-  "audited_frames": 60,
-  "float_max_cm": -0.0,
-  "sink_min_cm": -0.06,
-  "sampling": "--frames 1:N:1 (every frame), --ground 0",
-  "tool": "blender_vision animation_vision.py"
- },
- "Slash": {
-  "audited_frames": 48,
-  "float_max_cm": -0.0,
-  "sink_min_cm": -0.583,
-  "sampling": "--frames 1:N:1 (every frame), --ground 0",
-  "tool": "blender_vision animation_vision.py"
- },
- "note": "measured on the merged deliverable export/evil_guard_final.glb after the finger/segmentation rebuild; identical to the pre-fix build, i.e. the skinning fix did not change foot contact. Sparse sampling disagrees (e.g. Slash --frames 1:48:2 reports +27 cm) - use every frame.",
- "rig": {
-  "bones": 44,
-  "deform": 43,
-  "finger_joints": 20,
-  "finger_skin_verts": 1599,
-  "wrong_side_verts_by_joint": {
-   "upper_arm.L": 0,
-   "hand.R": 0,
-   "index_01.R": 0
+ "source": "Meshy_AI_Evil_Kings_Guard_rigged.glb (with the poleaxe primitive)",
+ "generated": "2027-01-01",
+ "method": "blender_vision/animation_vision.py, every frame of every clip, --ground 0",
+ "model_ground_clearance_cm": {
+  "Idle": {
+   "frames": 60,
+   "mean": -0.0217,
+   "worst": -0.0391,
+   "worst_frame": 30,
+   "best": -0.0
   },
-  "side_fix": "per-side masks now AND (x*sgn)>0; before the fix upper_arm.L dominated 4322 verts on the right side"
- }
+  "Walk": {
+   "frames": 48,
+   "mean": -0.1793,
+   "worst": -0.2554,
+   "worst_frame": 37,
+   "best": 0.0213
+  },
+  "Wave": {
+   "frames": 60,
+   "mean": -0.0434,
+   "worst": -0.0601,
+   "worst_frame": 15,
+   "best": -0.0
+  },
+  "Slash": {
+   "frames": 48,
+   "mean": -0.1656,
+   "worst": -0.5827,
+   "worst_frame": 15,
+   "best": -0.0
+  }
+ },
+ "weapon": {
+  "name": "EvilGuard_Weapon (poleaxe, mesh 1, own node under EvilGuard_Rig)",
+  "length_m": 1.925,
+  "binding": "JOINTS_0/WEIGHTS_0, 100 % hand.R (joint 25 -> node 27), single influence",
+  "skin_deviation_vs_blender_evaluated_m": 1e-06,
+  "lowest_point_above_floor_m": {
+   "Idle": {
+    "min": 0.1056,
+    "at_frame": 60
+   },
+   "Walk": {
+    "min": 0.0853,
+    "at_frame": 27
+   },
+   "Wave": {
+    "min": 0.1442,
+    "at_frame": 1
+   },
+   "Slash": {
+    "min": 0.013,
+    "at_frame": 8
+   }
+  },
+  "frames_evaluated": 216,
+  "any_part_below_floor": false
+ },
+ "sword_on_belt": "none present in the source mesh; nothing had to be removed"
 }

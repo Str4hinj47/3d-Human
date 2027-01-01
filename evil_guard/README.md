@@ -308,3 +308,57 @@ another theory.
 Still not proven: no browser exists in this sandbox (the Chromium download is outside the
 network allowlist), so no real tap has been observed. Everything verifiable in code is
 verified; what is left needs one look at that diagnostic line on the phone.
+
+## Tenth change: the poleaxe he carries
+
+The reference shows a poleaxe - crescent blade, tall top spike, rear fluke, riveted langets,
+metal shoe - held in the right hand with the shaft raking to the ground. It is modelled from
+scratch (`scripts/axe_geom.py`, `scripts/axe_design.py`) rather than borrowed, because nothing
+in the source FBX has a weapon.
+
+**Shape.** `loft()` sweeps sections along a path; `blade_solid()` fills the blade silhouette
+with an ear-clipping triangulation and adds a rim band, which is what gives a real bevel
+instead of a zero-thickness leaf. Two outline points are inset to knock actual chips out of
+the cutting edge - a normal-map nick on an otherwise perfect silhouette is what gives a weapon
+away as CG. The beak is a broad chisel fluke, not a hook.
+
+**Length.** 1.925 m, of which 912 mm hangs below the fist and 920 mm rises above it. That
+split was measured, not guessed: with 88 mm more haft below the grip the ferrule dragged
+63 mm through the floor on 10 frames of the slash, so the length moved to the top spike.
+The cost is honest and stated: at rest the butt plate floats 10.6 cm above the floor instead
+of touching it. Rigid binding plus fixed animations cannot give both.
+
+**Materials.** Three procedural shaders - forged steel, worked iron, oiled hickory - each
+reading a per-vertex `wear` attribute, so ground edges come out bright and smooth while the
+bodies stay dark and rough. Baked to one 2048 atlas: baseColor (JPEG), ORM
+(R=occlusion, G=roughness, B=metallic) and a tangent normal map.
+
+**Binding.** Its own mesh and node under `EvilGuard_Rig`, skinned 100 % to `hand.R`
+(joint 25 -> node 27). The mesh data is pre-compensated by `rest @ posed^-1`, so the weapon
+lands exactly where the carry pose was fitted: re-evaluating the shipped GLB with the numpy
+rig reproduces Blender's evaluated mesh to **0.000001 m** on 12 frames across all four clips.
+
+**Verification, all of it read back out of the shipped GLB**
+
+| check | result |
+| --- | --- |
+| skin deviation vs Blender, 12 frames / 4 clips | 0.000001 m worst |
+| weapon below the floor, 216 frames | none (worst +13 mm, Slash f8) |
+| feet, animation_vision every frame | worst -0.58 cm (Slash f15), unchanged by the weapon |
+| haft through the fist | inside the hand volume for the full 20 cm sampled; finger pads ~3 mm off the wood |
+| sword on the belt | none exists in the source mesh, so nothing had to be removed |
+
+Four bugs found and fixed on the way, each one silent:
+
+* `np.dtype('u8')` is **uint64** in numpy. Joint indices were written 8 bytes wide under an
+  `UNSIGNED_BYTE` accessor, so most vertices fell back to joint 0 and the weapon tore into
+  shards. Be explicit: `np.dtype('<u1')`.
+* The stored `inverseBindMatrices` already *are* inverse-bind matrices. Inverting them again
+  (the right move when you want the joint's rest frame) threw the weapon 1.6 m across the room.
+* A `DIFFUSE` bake returns black for `metallic = 1` shaders. Base colour and roughness have to
+  be pulled through an Emission.
+* Assigning `object.active_material` **replaces** that slot's material. Doing it inside a bake
+  helper silently reassigned every steel face to the wood shader.
+
+The preview loads the same bytes with `?v=8` and builds a small procedural sky through PMREM -
+without an environment a metal weapon renders black.
