@@ -636,42 +636,50 @@ body,
    ======================================================================== */
 
 @media (max-width: 640px) {
-  /* --- Top bar: stack vertically, compact --- */
+  /* --- Top bar: two compact rows, minimal height --- */
   .top-bar {
-    top: 8px;
-    left: 8px;
-    right: 8px;
-    padding: 8px 10px;
-    gap: 8px;
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    padding: 6px 8px;
+    gap: 5px;
     flex-direction: column;
     align-items: stretch;
   }
 
   .brand-block {
-    gap: 8px;
+    gap: 7px;
+    min-height: 0;
   }
 
   .badge-pill {
-    padding: 3px 7px;
-    font-size: 9.5px;
+    padding: 2px 6px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .title-row {
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .title-row strong {
-    font-size: 13.5px;
+    font-size: 12.5px;
   }
 
   .addr-tag {
-    font-size: 11px;
-  }
-
-  .metrics-row {
     font-size: 10px;
   }
 
-  /* --- Controls row: building switcher full-width on its own row --- */
+  /* Hide the metrics row on phones — it's shown in the inspector anyway */
+  .metrics-row {
+    display: none;
+  }
+
+  /* --- Controls row: single compact scrollable row --- */
   .top-controls {
     width: 100%;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -683,39 +691,39 @@ body,
 
   .bldg-switcher {
     flex: 1 0 auto;
-    min-width: 100%;
   }
 
   .bldg-switcher .seg-btn {
-    font-size: 11.5px;
-    padding: 8px 9px;
+    font-size: 11px;
+    padding: 6px 8px;
     flex: 1 0 auto;
-    min-height: 40px;
+    min-height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
-  /* Lighting group: compact icon-style buttons, scrollable */
+  /* Lighting group: compact, scrollable */
   #lighting-group {
     flex: 0 0 auto;
   }
   #lighting-group .seg-btn {
-    font-size: 10.5px;
-    padding: 7px 8px;
+    font-size: 10px;
+    padding: 6px 7px;
     white-space: nowrap;
-    min-height: 36px;
+    min-height: 34px;
     display: inline-flex;
     align-items: center;
   }
 
   .action-btn {
-    font-size: 11px;
-    padding: 7px 10px;
+    font-size: 10px;
+    padding: 6px 8px;
     white-space: nowrap;
-    min-height: 36px;
+    min-height: 34px;
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
   }
 
   /* --- Camera dock: pinned to the very bottom, full-width --- */
@@ -953,13 +961,14 @@ body,
   font-size: 17px;
 }
 
-/* On phones, move the zoom cluster up below the stacked top bar so it never
-   conflicts with the camera dock or the inspector bottom sheet */
+/* On phones, move the zoom cluster to the right edge, vertically centered,
+   where it's clearly visible and clear of the top bar / camera dock / bottom sheet */
 @media (max-width: 640px) {
   .zoom-cluster {
-    left: 8px;
-    top: 112px;
-    transform: none;
+    left: auto;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
     padding: 5px;
     gap: 5px;
   }
