@@ -176,8 +176,9 @@ body,
   flex-wrap: wrap;
 }
 
-/* Desktop: hide the mobile menu button, show the controls panel inline */
-.mobile-menu-btn {
+/* Desktop: hide the two mobile menu buttons, show the building panel inline.
+   The Tools menu is mobile-only (desktop uses the inspector + floating zoom cluster). */
+.top-menu-btn {
   display: none;
 }
 .top-controls-panel {
@@ -185,6 +186,9 @@ body,
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+#tools-menu {
+  display: none !important;
 }
 
 .seg-group {
@@ -687,7 +691,7 @@ body,
     display: none;
   }
 
-  /* --- Controls row: collapse everything into one menu button --- */
+  /* --- Controls row: two small buttons at the top, everything else behind them --- */
   .top-controls {
     width: 100%;
     gap: 5px;
@@ -695,28 +699,47 @@ body,
     flex-wrap: nowrap;
   }
 
-  /* Mobile menu button — the single button that reveals all controls */
-  .mobile-menu-btn {
+  /* The two small top buttons */
+  .top-menu-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
     border-radius: 8px;
-    border: 1px solid rgba(224, 169, 88, 0.5);
+    border: 1px solid rgba(224, 169, 88, 0.45);
     background: var(--accent-gold-dim);
     color: #ffd899;
-    font-size: 20px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     flex: 0 0 auto;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
   }
-  .mobile-menu-btn:active {
-    transform: scale(0.94);
+  .top-menu-btn:active {
+    transform: scale(0.95);
+  }
+  .top-menu-btn.open {
+    background: rgba(224, 169, 88, 0.32);
+    border-color: rgba(224, 169, 88, 0.7);
+  }
+  .tmb-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .tmb-caret {
+    font-size: 9px;
+    opacity: 0.7;
+    margin-left: 2px;
+  }
+  #bldg-menu-label {
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  /* The desktop controls panel — hidden on mobile unless menu is open */
+  /* The building picker panel — hidden on mobile unless its button is open */
   .top-controls-panel {
     display: none;
     flex-direction: column;
@@ -724,8 +747,9 @@ body,
     width: 100%;
   }
 
-  /* When the menu is open, show the panel as a dropdown sheet */
-  .top-bar.menu-open .top-controls-panel {
+  /* When the building button is open, show the picker as a dropdown sheet */
+  .top-bar.bldg-open #bldg-menu,
+  .top-bar.tools-open #tools-menu {
     display: flex;
     position: absolute;
     top: calc(100% + 6px);
@@ -740,9 +764,8 @@ body,
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   }
 
-  /* Building picker as a single collapsible button on mobile */
+  /* Building switcher: full-width stacked list in the dropdown */
   .bldg-switcher {
-    flex: 1 0 auto;
     flex-direction: column;
     align-items: stretch;
     padding: 0;
@@ -764,23 +787,9 @@ body,
     border-radius: 0 0 6px 6px;
   }
 
-  /* Collapsed state: only the active building button is visible */
-  .bldg-switcher.collapsed .seg-btn:not(.active) {
-    display: none;
-  }
-  .bldg-switcher.collapsed .seg-btn.active {
-    border-radius: 6px;
-    justify-content: space-between;
-  }
-  .bldg-switcher.collapsed .seg-btn.active::after {
-    content: '▾';
-    font-size: 10px;
-    color: var(--text-muted);
-  }
-
   /* Lighting group: compact, wraps */
   #lighting-group {
-    flex: 0 0 auto;
+    flex-wrap: wrap;
   }
   #lighting-group .seg-btn {
     font-size: 11px;
@@ -802,6 +811,46 @@ body,
     align-items: center;
     justify-content: center;
     width: 100%;
+  }
+
+  /* Tools menu sections */
+  .tools-menu .tools-section {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 9px 10px;
+    gap: 6px;
+  }
+  .tools-menu .slider-row {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #explode-slider-mobile {
+    width: 100%;
+    accent-color: var(--accent-gold);
+    cursor: pointer;
+  }
+  .tools-zoom-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .tools-zoom-row .zoom-btn {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 auto;
+  }
+  .tools-menu .quick-actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tools-menu .mini-btn {
+    font-size: 12px;
+    padding: 10px 4px;
+    min-height: 40px;
+  }
+
+  /* Hide the standalone floating zoom cluster on mobile — it lives in the Tools menu now */
+  .zoom-cluster {
+    display: none !important;
   }
 
   /* --- Camera dock: pinned to the very bottom, full-width --- */

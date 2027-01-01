@@ -858,6 +858,7 @@ async function switchBuildingMode(mode, instantCam = false) {
   buildSubsystemList();
   applyLightingMode(currentLightMode);
   flyToPreset(activePresets[0].key, instantCam);
+  syncBldgMenuLabel();
 }
 
 // ============================================================================
@@ -992,48 +993,88 @@ explodeSlider.addEventListener('input', () => {
 document.querySelectorAll('#bldg-group .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     switchBuildingMode(btn.dataset.bldg, false);
-    // On mobile, collapse the building list back to just the active button
-    // and close the controls menu after a building switch
-    if (isMobile) {
-      bldgSwitcher.classList.add('collapsed');
-      closeMobileMenu();
-    }
+    // On mobile, close the building picker sheet after a switch
+    if (isMobile) closeMobileMenus();
   });
 });
 
-// Mobile: collapse the building picker to a single button by default.
-// Tapping the active button toggles the full list open/closed.
-const bldgSwitcher = document.getElementById('bldg-group');
-if (isMobile) {
-  bldgSwitcher.classList.add('collapsed');
-}
-bldgSwitcher.addEventListener('click', (e) => {
-  if (!isMobile) return;
-  // Only the active button (when collapsed) acts as the expand toggle
-  const activeBtn = bldgSwitcher.querySelector('.seg-btn.active');
-  if (activeBtn && e.target.closest('.seg-btn') === activeBtn && bldgSwitcher.classList.contains('collapsed')) {
-    bldgSwitcher.classList.remove('collapsed');
-  }
-});
-
-// Mobile: single menu button toggles the whole controls panel open/closed
-const mobileMenuBtn = document.getElementById('btn-mobile-menu');
+// Mobile: two small top buttons — building picker + tools (explode & navigation)
 const topBar = document.querySelector('.top-bar');
-function closeMobileMenu() {
-  topBar.classList.remove('menu-open');
+const btnBldgMenu = document.getElementById('btn-bldg-menu');
+const btnToolsMenu = document.getElementById('btn-tools-menu');
+
+function closeMobileMenus() {
+  topBar.classList.remove('bldg-open', 'tools-open');
+  btnBldgMenu.classList.remove('open');
+  btnToolsMenu.classList.remove('open');
 }
-mobileMenuBtn.addEventListener('click', (e) => {
+
+function toggleMobileMenu(which) {
+  const openClass = which === 'bldg' ? 'bldg-open' : 'tools-open';
+  const btn = which === 'bldg' ? btnBldgMenu : btnToolsMenu;
+  const otherClass = which === 'bldg' ? 'tools-open' : 'bldg-open';
+  const otherBtn = which === 'bldg' ? btnToolsMenu : btnBldgMenu;
+  if (topBar.classList.contains(openClass)) {
+    topBar.classList.remove(openClass);
+    btn.classList.remove('open');
+  } else {
+    topBar.classList.remove(otherClass);
+    otherBtn.classList.remove('open');
+    topBar.classList.add(openClass);
+    btn.classList.add('open');
+  }
+}
+
+btnBldgMenu.addEventListener('click', (e) => {
   e.stopPropagation();
-  topBar.classList.toggle('menu-open');
+  toggleMobileMenu('bldg');
 });
-// Close the mobile menu when tapping anywhere outside it
+btnToolsMenu.addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleMobileMenu('tools');
+});
+// Close either menu when tapping anywhere outside the top bar
 document.addEventListener('click', (e) => {
-  if (isMobile && topBar.classList.contains('menu-open')) {
+  if (isMobile && (topBar.classList.contains('bldg-open') || topBar.classList.contains('tools-open'))) {
     if (!topBar.contains(e.target)) {
-      closeMobileMenu();
+      closeMobileMenus();
     }
   }
 });
+
+// Mobile explode slider — mirrors the desktop inspector slider
+const explodeSliderM = document.getElementById('explode-slider-mobile');
+const explodeValM = document.getElementById('explode-val-mobile');
+explodeSliderM.addEventListener('input', () => {
+  // Drive the desktop slider too so both stay in sync
+  explodeSlider.value = explodeSliderM.value;
+  explodeSlider.dispatchEvent(new Event('input'));
+});
+
+// Mobile zoom + reset + quick-action buttons (mirror desktop handlers)
+document.getElementById('btn-zoom-out-m').addEventListener('click', zoomOut);
+document.getElementById('btn-zoom-in-m').addEventListener('click', zoomIn);
+document.getElementById('btn-reset-view-m').addEventListener('click', resetView);
+document.getElementById('btn-show-all-m').addEventListener('click', () => {
+  resetSubsystemTransformsAndVisibility();
+  syncSubsystemUI();
+});
+const wireBtnM = document.getElementById('btn-wireframe-m');
+wireBtnM.addEventListener('click', () => {
+  wireBtn.click();
+});
+const autoBtnM = document.getElementById('btn-autorotate-m');
+autoBtnM.addEventListener('click', () => {
+  autoBtn.click();
+});
+
+// Keep the building menu button label in sync with the active building
+function syncBldgMenuLabel() {
+  const active = document.querySelector('#bldg-group .seg-btn.active');
+  if (active && btnBldgMenu) {
+    document.getElementById('bldg-menu-label').textContent = active.textContent.trim();
+  }
+}
 
 document.querySelectorAll('#lighting-group .seg-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
