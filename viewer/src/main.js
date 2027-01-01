@@ -148,6 +148,42 @@ const BUILDINGS = {
         desc: 'Granite perimeter wall with bronze coping, planting strip with shrub border, bollard lights, stainless wayfinding signage posts, curb extensions, and tree grates along the site frontage.',
         explode: [-9.6, 8.0, -9.6],
       },
+      '19_Interior_Circulation_And_Stairways': {
+        code: '19',
+        label: 'Interior Circulation & Stairways',
+        desc: 'Second stair core with balustrades and handrails, mezzanine railings with decorative balusters on two levels, glass-walled elevator shaft with bronze doors, interior atrium void railing, and landing platforms at each floor.',
+        explode: [0, 10.8, 10.8],
+      },
+      '20_Window_Reveals_And_Glazing_Details': {
+        code: '20',
+        label: 'Window Reveals & Glazing Details',
+        desc: 'Bronze window reveal frames around all glass curtain bays, limestone sill courses, transom bars above entrance doors, decorative mullion caps, and bronze cross-mullion glazing pattern insets on upper bays.',
+        explode: [5.6, 8.4, 5.6],
+      },
+      '21_Sculptural_Ornament_And_Cresting': {
+        code: '21',
+        label: 'Sculptural Ornament & Cresting',
+        desc: 'Limestone gargoyles with bronze spouts at all four roof corners, carved stone relief panels with bronze border frames, decorative bronze cresting finials on the parapets, modillion brackets under the cornice, and finial ornaments on the clock spire.',
+        explode: [-8.0, 9.6, -8.0],
+      },
+      '22_Roof_Structure_And_Framing': {
+        code: '22',
+        label: 'Roof Structure & Framing',
+        desc: 'Steel roof trusses with vertical and diagonal web members, purlins running across the roof surface, collar beams at the gable ends, steel roof access catwalk with railings, gable framing at the clock tower, and penthouse structural beams.',
+        explode: [0, 11.2, -8.4],
+      },
+      '23_Plaza_Paving_Inlays_And_Directional_Details': {
+        code: '23',
+        label: 'Plaza Paving Inlays & Details',
+        desc: 'Decorative marble and granite paving inlay rings at key plaza nodes, directional granite paving strips leading to the entrance, bronze engraved pavement markers, paving border bands, illuminated LED paver grid, and a granite compass rose at the plaza center.',
+        explode: [0, -11.2, 0],
+      },
+      '24_Landscaping_And_Rain_Gardens': {
+        code: '24',
+        label: 'Landscaping & Rain Gardens',
+        desc: 'Curbed rain garden bioswale with gravel and shrub planting along the rear boundary, additional tree planters with grates, ornamental corner trees, ground cover planting beds along the stylobate, curb extension planters, and a bronze trellis with climbing vines.',
+        explode: [9.6, 9.6, 9.6],
+      },
     },
   },
 

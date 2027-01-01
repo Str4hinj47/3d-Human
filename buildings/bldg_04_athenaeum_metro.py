@@ -7,8 +7,11 @@ ADA Switchback Ramp (1:12, dual-height handrails), Full-Height Fluted Limestone 
 Piers alternating with 11.0m Structural Glass Curtain Bays shaded by Angled Patinated
 Bronze Brise-Soleil Fins, North-Facing Sawtooth Clerestory Skylights, Copper Standing-
 Seam Roof & Parapet Crown, Civic Clock Tower with Carved Frieze, an Attached Metro
-Pavilion with Escalator Canopy, and an Expanded Site with Portico, Fountain, Public Art,
-Rooftop PV / Green Roof, Building Envelope Moldings, and Extended Streetscape.
+Pavilion with Escalator Canopy, and a Comprehensive Site with Portico & Colonnade,
+Plaza Fountain, Public Art, Rooftop PV / Green Roof, Building Envelope Moldings,
+Extended Streetscape, Interior Circulation & Stairways, Window Reveals & Glazing
+Details, Sculptural Ornament & Cresting, Roof Structure & Framing, Plaza Paving
+Inlays, and Landscaping & Rain Gardens — 24 subsystems total.
 
 Coordinate & Export Standard:
 - Primary Civic Plaza & Monumental Front Steps: -Y (Azimuth = 0 deg)
@@ -1485,6 +1488,358 @@ def build_18_site_perimeter_and_streetscape(m: dict[str, bpy.types.Material]) ->
 
 
 # ==============================================================================
+# 19 — INTERIOR CIRCULATION & STAIRWAYS  (NEW)
+# ==============================================================================
+
+def build_19_interior_circulation_and_stairways(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
+    sub = SubsystemMesh("19_Interior_Circulation_And_Stairways")
+
+    # 1. Second stair core along the -Y wall (mirror of the +Y core), 10 risers
+    for i in range(10):
+        z0 = 1.35 + 0.315 * i
+        z1 = 1.35 + 0.315 * (i + 1)
+        y0 = -6.9 + 0.28 * i
+        y1 = -6.9 + 0.28 * (i + 1)
+        sub.add_box((-1.2, y0, z0), (1.2, y1, z1), m["terrazzo"], uv_scale=1.0)
+    # Handrails on both sides
+    sub.add_pipe_run([(-1.25, -6.7, 1.7), (-1.25, -6.7, 4.5)], radius=0.03, mat=m["stainless"], segments=8)
+    sub.add_pipe_run([(1.25, -7.18, 1.7), (1.25, -7.18, 4.5)], radius=0.03, mat=m["stainless"], segments=8)
+    # Balustrade balusters on both sides
+    for i in range(5):
+        z_b = 1.7 + 0.315 * (i * 2)
+        sub.add_cylinder((-1.25, -6.7, z_b), (-1.25, -6.7, z_b + 0.7), radius=0.02, mat=m["stainless"], segments=6)
+        sub.add_cylinder((1.25, -7.18, z_b), (1.25, -7.18, z_b + 0.7), radius=0.02, mat=m["stainless"], segments=6)
+    # Handrail cap
+    sub.add_pipe_run([(-1.25, -6.7, 2.4), (1.25, -7.18, 2.4)], radius=0.03, mat=m["stainless"], segments=8)
+
+    # 2. Mezzanine balustrade along the central hall (floor 2, Z=4.5..7.3)
+    sub.add_pipe_run([(-10.0, 7.4, 4.6), (10.0, 7.4, 4.6)], radius=0.04, mat=m["bronze_dark"], segments=8)
+    for bx in range(-9, 10, 2):
+        sub.add_cylinder((bx, 7.4, 4.6), (bx, 7.4, 6.2), radius=0.02, mat=m["bronze_dark"], segments=6)
+    sub.add_pipe_run([(-10.0, 7.4, 6.2), (10.0, 7.4, 6.2)], radius=0.04, mat=m["bronze_dark"], segments=8)
+    # Mezzanine floor edge
+    sub.add_box((-10.0, 7.3, 4.40), (10.0, 7.55, 4.55), m["terrazzo"], uv_scale=1.0)
+
+    # 3. Second mezzanine balustrade on floor 1 (Z=1.35..4.0)
+    sub.add_pipe_run([(-10.0, 7.4, 1.5), (10.0, 7.4, 1.5)], radius=0.04, mat=m["bronze_dark"], segments=8)
+    for bx in range(-9, 10, 2):
+        sub.add_cylinder((bx, 7.4, 1.5), (bx, 7.4, 3.2), radius=0.02, mat=m["bronze_dark"], segments=6)
+    sub.add_pipe_run([(-10.0, 7.4, 3.2), (10.0, 7.4, 3.2)], radius=0.04, mat=m["bronze_dark"], segments=8)
+
+    # 4. Elevator shaft with hoist machinery (glass-walled, at the +X side)
+    sub.add_box((10.0, -4.5, 1.35), (10.5, -2.0, 13.4), m["terrazzo"], uv_scale=1.0)
+    # Elevator glass walls
+    for y_e in (-4.5, -2.0):
+        sub.add_box((10.0, y_e, 1.5), (10.05, y_e + 0.3, 13.3), m["glass_curtain"], uv_scale=0.8)
+    # Elevator door on each floor
+    for z_d in (2.3, 5.5, 8.5, 11.5):
+        sub.add_box((10.0, -3.25, z_d - 0.9), (10.05, -2.75, z_d + 0.9), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((10.0, -3.25, z_d - 0.85), (10.05, -2.75, z_d + 0.85), m["glass_entrance"], uv_scale=0.5)
+    # Hoist machinery room on the roof
+    sub.add_box((10.0, -4.5, 13.4), (10.6, -2.0, 14.3), m["steel_struct"], uv_scale=1.0)
+    sub.add_cylinder((10.3, -3.25, 14.3), (10.3, -3.25, 14.8), radius=0.2, mat=m["steel_struct"], segments=10)
+
+    # 5. Interior atrium void edge with decorative iron railing (floor 3)
+    sub.add_pipe_run([(-6.0, 7.4, 10.6), (6.0, 7.4, 10.6)], radius=0.04, mat=m["bronze_dark"], segments=8)
+    for bx in range(-5, 7, 1):
+        sub.add_cylinder((bx, 7.4, 10.6), (bx, 7.4, 12.4), radius=0.02, mat=m["bronze_dark"], segments=6)
+    sub.add_pipe_run([(-6.0, 7.4, 12.4), (6.0, 7.4, 12.4)], radius=0.04, mat=m["bronze_dark"], segments=8)
+    # Decorative iron baluster scrolls at intervals
+    for bx in (-4, 0, 4):
+        sub.add_oriented_box((bx, 7.4, 11.5), (0.2, 0.2, 0.6), mat=m["bronze_dark"], yaw=0.3, bevel=0.02)
+
+    # 6. Landing platforms at each stair landing
+    for z_l in (2.6, 5.8, 9.0):
+        sub.add_box((-1.5, 6.7, z_l - 0.15), (1.5, 7.2, z_l), m["terrazzo"], uv_scale=1.0)
+        sub.add_box((-1.5, 6.7, z_l), (1.5, 7.2, z_l + 0.05), m["bronze_dark"], uv_scale=0.5)
+
+    return sub.build_object()
+
+
+# ==============================================================================
+# 20 — WINDOW REVEALS & GLAZING DETAILS  (NEW)
+# ==============================================================================
+
+def build_20_window_reveals_and_glazing_details(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
+    sub = SubsystemMesh("20_Window_Reveals_And_Glazing_Details")
+
+    z_g0, z_g1 = 2.50, 13.50
+
+    # 1. Bronze window reveal frames around each front glass bay
+    for x0, x1 in [(-8.3, -5.3), (5.3, 8.3)]:
+        # Side reveals
+        sub.add_box((x0 - 0.08, -8.10, z_g0), (x0 - 0.02, -7.92, z_g1), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((x1 + 0.02, -8.10, z_g0), (x1 + 0.08, -7.92, z_g1), m["bronze_dark"], uv_scale=0.8)
+        # Top reveal
+        sub.add_box((x0 - 0.05, -8.10, z_g1 - 0.08), (x1 + 0.05, -7.92, z_g1 + 0.08), m["bronze_dark"], uv_scale=0.8)
+        # Stone sill below
+        sub.add_box((x0 - 0.10, -8.10, z_g0 - 0.25), (x1 + 0.10, -7.92, z_g0), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+        # Sill nose
+        sub.add_box((x0 - 0.10, -8.12, z_g0 - 0.10), (x1 + 0.10, -7.92, z_g0), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+        # Decorative mullion caps (bronze) at each vertical mullion
+        span = x1 - x0
+        n_mull = max(2, int(round(span / 1.5)))
+        for k in range(n_mull + 1):
+            mx = x0 + span * k / n_mull
+            sub.add_box((mx - 0.05, -8.10, z_g1 - 0.04), (mx + 0.05, -7.92, z_g1 + 0.04), m["bronze_dark"], uv_scale=0.4)
+
+    # 2. Central entrance bay reveal (bronze, larger)
+    sub.add_box((-2.36, -8.10, 5.40), (-2.30, -7.92, 13.55), m["bronze_dark"], uv_scale=0.8)
+    sub.add_box((2.30, -8.10, 5.40), (2.36, -7.92, 13.55), m["bronze_dark"], uv_scale=0.8)
+    sub.add_box((-2.40, -8.10, 13.47), (2.40, -7.92, 13.60), m["bronze_dark"], uv_scale=0.8)
+
+    # 3. Back facade reveals
+    for x0, x1 in [(-8.3, -5.3), (-2.3, 2.3), (5.3, 8.3)]:
+        sub.add_box((x0 - 0.08, 7.92, z_g0), (x0 - 0.02, 8.10, z_g1), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((x1 + 0.02, 7.92, z_g0), (x1 + 0.08, 8.10, z_g1), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((x0 - 0.05, 7.92, z_g1 - 0.08), (x1 + 0.05, 8.10, z_g1 + 0.08), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((x0 - 0.10, 7.92, z_g0 - 0.25), (x1 + 0.10, 8.10, z_g0), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+
+    # 4. Side facade reveals
+    for y0, y1 in [(-5.3, -1.3), (1.3, 5.3)]:
+        sub.add_box((10.92, y0, z_g0), (11.00, y1, z_g1), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((10.92, y0, z_g0), (11.00, y1, z_g0), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+        sub.add_box((-11.08, y0, z_g0), (-11.00, y1, z_g1), m["bronze_dark"], uv_scale=0.8)
+        sub.add_box((-11.08, y0, z_g0), (-11.00, y1, z_g0), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+
+    # 5. Transom bars above the entrance doors
+    sub.add_box((-1.5, -8.06, 4.95), (1.5, -7.92, 5.10), m["bronze_dark"], uv_scale=0.5)
+    # Door panel bevel edges
+    for dx in (-1.4, -0.05, 0.05, 1.4):
+        sub.add_box((dx - 0.015, -8.05, 1.4), (dx + 0.015, -7.95, 5.45), m["bronze_dark"], uv_scale=0.3)
+
+    # 6. Decorative glazing pattern insets (bronze cross-mullions on upper bays)
+    for x0, x1 in [(-8.3, -5.3), (5.3, 8.3)]:
+        for z_ins in (8.0, 11.0):
+            sub.add_box((x0 + 0.2, -7.98, z_ins), (x1 - 0.2, -7.94, z_ins + 0.04), m["bronze_dark"], uv_scale=0.3)
+
+    return sub.build_object()
+
+
+# ==============================================================================
+# 21 — SCULPTURAL ORNAMENT & CRESTING  (NEW)
+# ==============================================================================
+
+def build_21_sculptural_ornament_and_cresting(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
+    sub = SubsystemMesh("21_Sculptural_Ornament_And_Cresting")
+
+    # 1. Gargoyles at the 4 main roof corners (limestone with bronze drains)
+    garg_positions = [(-11.0, -8.0, 1), (11.0, -8.0, -1), (-11.0, 8.0, 1), (11.0, 8.0, -1)]
+    for gx, gy, gs in garg_positions:
+        # Gargoyle body (limestone, squat)
+        sub.add_box((gx - 0.35, gy - 0.35, 14.48), (gx + 0.35, gy + 0.35, 15.6), m["limestone"], uv_scale=0.8, bevel=0.02)
+        # Head (wider, projecting)
+        sub.add_box((gx - 0.45, gy - 0.45, 15.5), (gx + 0.45, gy + 0.45, 16.1), m["limestone"], uv_scale=0.8, bevel=0.02)
+        # Eyes (bronze)
+        for ex, ey in [(gx - 0.15, gy - 0.15), (gx + 0.15, gy + 0.15)]:
+            sub.add_box((ex - 0.04, ey - 0.04, 15.8), (ex + 0.04, ey + 0.04, 15.9), m["bronze_dark"], uv_scale=0.2)
+        # Water spout (bronze, projecting outward)
+        spout_dir = (-gs if gx > 0 else gs, 0.0, -0.1)
+        sub.add_box((gx + gs * 0.3, gy + 0.05, 15.6), (gx + gs * 0.7, gy + 0.15, 15.5), m["bronze_dark"], uv_scale=0.3)
+
+    # 2. Stone relief panels on the facade between piers
+    for x0, x1 in [(-8.3, -5.3), (5.3, 8.3)]:
+        # Front relief panels (bordered)
+        sub.add_box((x0 + 0.1, -8.08, 4.8), (x1 - 0.1, -7.94, 7.2), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+        # Border frame
+        sub.add_box((x0 + 0.05, -8.09, 4.75), (x1 - 0.05, -7.95, 4.8), m["bronze_dark"], uv_scale=0.3)
+        sub.add_box((x0 + 0.05, -8.09, 7.15), (x1 - 0.05, -7.95, 7.2), m["bronze_dark"], uv_scale=0.3)
+        sub.add_box((x0 + 0.05, -8.09, 4.75), (x0 + 0.1, -7.95, 7.2), m["bronze_dark"], uv_scale=0.3)
+        sub.add_box((x1 - 0.1, -8.09, 4.75), (x1 - 0.05, -7.95, 7.2), m["bronze_dark"], uv_scale=0.3)
+        # Back relief panels
+        sub.add_box((x0 + 0.1, 7.94, 4.8), (x1 - 0.1, 8.08, 7.2), m["limestone_plain"], uv_scale=1.0, bevel=0.01)
+
+    # 3. Decorative cresting on the copper parapets (small vertical finials)
+    for cx in range(-10, 11, 2):
+        # Front parapet
+        sub.add_box((cx - 0.08, -8.05, 14.48), (cx + 0.08, -7.95, 15.20), m["bronze_dark"], uv_scale=0.3, bevel=0.01)
+        sub.add_cylinder((cx, -8.0, 15.20), (cx, -8.0, 15.45), radius=0.05, mat=m["brass"], segments=8)
+        # Back parapet
+        sub.add_box((cx - 0.08, 7.95, 14.48), (cx + 0.08, 8.05, 15.20), m["bronze_dark"], uv_scale=0.3, bevel=0.01)
+        sub.add_cylinder((cx, 8.0, 15.20), (cx, 8.0, 15.45), radius=0.05, mat=m["brass"], segments=8)
+
+    # 4. Carved brackets under the cornice (modillions) on front and back
+    for k in range(22):
+        dx = -10.6 + k * 0.96
+        sub.add_box((dx - 0.12, -8.0, 12.70), (dx + 0.12, -7.85, 12.95), m["limestone"], uv_scale=0.3, bevel=0.02)
+        sub.add_box((dx - 0.12, 7.85, 12.70), (dx + 0.12, 8.0, 12.95), m["limestone"], uv_scale=0.3, bevel=0.02)
+
+    # 5. Finial ornaments on the clock tower spire corners
+    for dx, dy in [(-2.2, -2.2), (2.2, -2.2), (-2.2, 2.2), (2.2, 2.2)]:
+        sub.add_cylinder((dx, dy, 20.6), (dx, dy, 21.1), radius=0.08, mat=m["brass"], segments=8)
+        sub.add_cylinder((dx, dy, 21.1), (dx, dy, 21.3), radius=0.05, mat=m["brass"], segments=8)
+
+    return sub.build_object()
+
+
+# ==============================================================================
+# 22 — ROOF STRUCTURE & FRAMING  (NEW)
+# ==============================================================================
+
+def build_22_roof_structure_and_framing(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
+    sub = SubsystemMesh("22_Roof_Structure_And_Framing")
+
+    # 1. Steel roof trusses under the copper roof (3 trusses spanning X)
+    for tx in (-6.0, 0.0, 6.0):
+        # Truss base (horizontal chord)
+        sub.add_box((tx - 0.06, -7.9, 13.55), (tx + 0.06, 7.9, 13.70), m["steel_struct"], uv_scale=0.5)
+        # Truss apex (ridge beam section)
+        sub.add_box((tx - 0.05, -0.3, 13.70), (tx + 0.05, 0.3, 13.75), m["steel_struct"], uv_scale=0.5)
+        # Vertical web members
+        for wz in (-5.0, -2.5, 0.0, 2.5, 5.0):
+            sub.add_box((tx - 0.03, wz - 0.03, 13.55), (tx + 0.03, wz + 0.03, 13.70), m["steel_struct"], uv_scale=0.3)
+        # Diagonal web members
+        for wz in (-7.0, -4.5, -2.0, 0.5, 3.0, 5.5, 7.0):
+            if wz < 0:
+                hz_top = 13.75
+            else:
+                hz_top = 13.70
+            sub.add_box((tx - 0.025, wz - 0.05, 13.55), (tx + 0.025, wz + 0.05, hz_top), m["steel_struct"], uv_scale=0.3)
+
+    # 2. Purlins running perpendicular (along Y) on the roof surface
+    for py in (-7.0, -4.0, -1.0, 2.0, 5.0):
+        sub.add_box((-10.8, py - 0.03, 13.73), (10.8, py + 0.03, 13.77), m["steel_struct"], uv_scale=0.3)
+
+    # 3. Collar beams at the gable ends (clock tower base)
+    sub.add_box((-3.2, -6.7, 13.55), (3.2, 0.7, 13.70), m["steel_struct"], uv_scale=0.5)
+
+    # 4. Roof access catwalk (steel grating walkway across the roof)
+    sub.add_box((-8.0, -6.5, 13.80), (8.0, -5.5, 13.86), m["steel_struct"], uv_scale=1.0)
+    # Catwalk railings
+    for cy_cw in (-6.5, -5.5):
+        sub.add_pipe_run([(-8.0, cy_cw, 13.90), (8.0, cy_cw, 13.90)], radius=0.03, mat=m["stainless"], segments=8)
+        for cx_cw in range(-7, 8, 2):
+            sub.add_cylinder((cx_cw, cy_cw, 13.86), (cx_cw, cy_cw, 13.90), radius=0.015, mat=m["stainless"], segments=6)
+
+    # 5. Gable framing at the clock tower (decorative)
+    sub.add_box((-3.1, -6.6, 13.70), (3.1, 0.6, 13.80), m["steel_struct"], uv_scale=0.5)
+    sub.add_box((-3.0, -6.5, 13.80), (3.0, 0.5, 13.85), m["steel_struct"], uv_scale=0.5)
+
+    # 6. Roof structural beams at the penthouse base
+    for bx in (4.0, 6.0, 8.0):
+        sub.add_box((bx - 0.04, 2.9, 14.28), (bx + 0.04, 7.1, 14.32), m["steel_struct"], uv_scale=0.3)
+        sub.add_box((bx - 0.04, 2.9, 14.30), (bx + 0.04, 7.1, 14.35), m["steel_struct"], uv_scale=0.3)
+
+    return sub.build_object()
+
+
+# ==============================================================================
+# 23 — PLAZA PAVING INLAVS & DIRECTIONAL DETAILS  (NEW)
+# ==============================================================================
+
+def build_23_plaza_paving_inlays_and_details(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
+    sub = SubsystemMesh("23_Plaza_Paving_Inlays_And_Details")
+
+    # 1. Decorative paving inlay rings at key plaza nodes
+    for cx, cy, r in [(0.0, -14.5, 1.8), (8.0, -13.0, 1.2), (-8.0, -13.0, 1.2), (16.0, -2.0, 2.5), (-13.0, -9.5, 1.5)]:
+        # Outer ring (marble)
+        sub.add_cylinder((cx, cy, 0.03), (cx, cy, 0.05), radius=r, mat=m["marble_white"], segments=32)
+        # Inner ring (granite)
+        sub.add_cylinder((cx, cy, 0.05), (cx, cy, 0.07), radius=r - 0.2, mat=m["granite"], segments=32)
+        # Center disc
+        sub.add_cylinder((cx, cy, 0.07), (cx, cy, 0.08), radius=r - 0.4, mat=m["sidewalk"], segments=32)
+
+    # 2. Directional paving lines (granite strips) leading to the entrance
+    for dx in range(-5, 6):
+        lx = -0.15 + dx * 0.1
+        sub.add_box((lx, -15.5, 0.03), (lx + 0.04, -8.0, 0.045), m["granite"], uv_scale=0.5)
+
+    # 3. Engraved pavement markers (bronze disks) at intervals
+    for cx, cy in [(-4.0, -12.0), (4.0, -12.0), (-4.0, 8.0), (4.0, 8.0), (12.0, -5.0), (-12.0, 8.0)]:
+        sub.add_cylinder((cx, cy, 0.03), (cx, cy, 0.05), radius=0.15, mat=m["brass"], segments=16)
+        sub.add_cylinder((cx, cy, 0.05), (cx, cy, 0.06), radius=0.1, mat=m["bronze_dark"], segments=16)
+
+    # 4. Paving border bands (granite) around the plaza entrance zone
+    sub.add_box((-4.5, -15.8, 0.03), (4.5, -15.5, 0.05), m["granite"], uv_scale=0.8)
+    sub.add_box((-4.5, -14.5, 0.03), (4.5, -14.2, 0.05), m["granite"], uv_scale=0.8)
+
+    # 5. Illuminated paver grid (LED strips embedded in the paving)
+    for px in range(-14, 22, 3):
+        sub.add_box((px - 0.04, -15.6, 0.04), (px + 0.04, -15.2, 0.06), m["emit_led_strip"], uv_scale=0.1)
+    for py in range(-12, 10, 3):
+        sub.add_box((-14.0, py - 0.04, 0.04), (-13.6, py + 0.04, 0.06), m["emit_led_strip"], uv_scale=0.1)
+
+    # 6. Decorative compass rose at the plaza center-front
+    cx, cy = 0.0, -11.0
+    for ang_i in range(8):
+        ang = ang_i * math.pi / 4
+        r0, r1 = 0.8, 1.5
+        p1 = (cx + math.cos(ang) * r0, cy + math.sin(ang) * r0)
+        p2 = (cx + math.cos(ang) * r1, cy + math.sin(ang) * r1)
+        sub.add_box((p1[0] - 0.04, p1[1] - 0.04, 0.04), (p2[0] + 0.04, p2[1] + 0.04, 0.06), m["granite"], uv_scale=0.3)
+    sub.add_cylinder((cx, cy, 0.05), (cx, cy, 0.07), radius=0.7, mat=m["marble_white"], segments=24)
+    sub.add_cylinder((cx, cy, 0.07), (cx, cy, 0.08), radius=0.4, mat=m["bronze_dark"], segments=24)
+
+    # 7. Steps approach paving detail (bronze edge strips along the step faces)
+    for i in range(9):
+        y0 = -14.0 + 0.6667 * i
+        sub.add_box((-6.0, y0 - 0.04, 0.15 * (i + 1) - 0.02), (6.0, y0, 0.15 * (i + 1)), m["brass"], uv_scale=0.3)
+
+    return sub.build_object()
+
+
+# ==============================================================================
+# 24 — LANDSCAPING & RAIN GARDENS  (NEW)
+# ==============================================================================
+
+def build_24_landscaping_and_rain_gardens(m: dict[str, bpy.types.Material]) -> bpy.types.Object:
+    sub = SubsystemMesh("24_Landscaping_And_Rain_Gardens")
+
+    # 1. Rain garden bioswale along the rear (+Y) site boundary
+    #    Curbed channel with soil, gravel, and planting
+    sub.add_box((-18.0, 13.5, 0.02), (27.0, 15.0, 0.35), m["soil_mulch"], uv_scale=2.0)
+    # Gravel layer
+    sub.add_box((-18.0, 13.7, 0.25), (27.0, 14.8, 0.33), m["granite"], uv_scale=3.0)
+    # Bioswale planting (shrubs)
+    for pi in range(30):
+        px = -17.5 + pi * 1.5
+        sub.add_oriented_box((px, 14.2, 0.35), (0.6, 0.4, 0.4), mat=m["foliage_shrub"], yaw=0.4)
+    # Bioswale curb stones
+    sub.add_box((-18.0, 13.4, 0.02), (27.0, 13.6, 0.12), m["granite"], uv_scale=1.5)
+    sub.add_box((-18.0, 15.0, 0.02), (27.0, 15.2, 0.12), m["granite"], uv_scale=1.5)
+
+    # 2. Additional tree planters with grates along the metro pavilion walkway
+    for px, py in [(21.0, 6.0), (23.0, 8.0), (21.0, 11.0), (24.0, 12.0)]:
+        sub.add_box((px - 0.7, py - 0.7, 0.02), (px + 0.7, py + 0.7, 0.55), m["granite"], uv_scale=0.8, bevel=0.02)
+        sub.add_box((px - 0.6, py - 0.6, 0.55), (px + 0.6, py + 0.6, 0.65), m["soil_mulch"])
+        # Tree grate
+        sub.add_box((px - 0.55, py - 0.55, 0.64), (px + 0.55, py + 0.55, 0.68), m["steel_struct"], uv_scale=0.5)
+        # Shrub understory
+        for sx, sy in ((-0.4, -0.4), (0.4, 0.3)):
+            sub.add_oriented_box((px + sx, py + sy, 0.68), (0.35, 0.35, 0.2), mat=m["foliage_shrub"], yaw=sx)
+
+    # 3. Additional ornamental tree at the plaza corners
+    for px, py in [(-16.0, 8.0), (16.0, 8.0), (-16.0, 3.0)]:
+        sub.add_box((px - 0.7, py - 0.7, 0.02), (px + 0.7, py + 0.7, 0.5), m["granite"], uv_scale=0.8, bevel=0.02)
+        sub.add_box((px - 0.6, py - 0.6, 0.5), (px + 0.6, py + 0.6, 0.6), m["soil_mulch"])
+        add_tree(sub, px, py, 0.60, 4.5, 1.2, m)
+
+    # 4. Ground cover planting beds along the stylobate base
+    for bx in range(-12, 13, 4):
+        sub.add_box((bx - 0.4, -8.6, 0.02), (bx + 0.4, -9.0, 0.15), m["soil_mulch"], uv_scale=1.0)
+        for gx in range(-3, 4):
+            sub.add_oriented_box((bx + gx * 0.12, -8.8, 0.15), (0.15, 0.15, 0.1), mat=m["foliage_shrub"], yaw=gx * 0.5)
+
+    # 5. Curb extension planters at the front (filled with foliage)
+    for cx in (-4.0, 4.0, 12.0):
+        sub.add_box((cx - 0.6, -16.5, 0.02), (cx + 0.6, -15.8, 0.5), m["granite"], uv_scale=0.8, bevel=0.02)
+        sub.add_box((cx - 0.5, -16.4, 0.5), (cx + 0.5, -15.9, 0.6), m["soil_mulch"])
+        sub.add_oriented_box((cx, -16.15, 0.6), (0.5, 0.4, 0.3), mat=m["foliage_shrub"], yaw=0.3)
+
+    # 6. Trellis with climbing vines along the rear perimeter wall
+    sub.add_box((-18.0, 13.5, 2.0), (27.0, 13.5, 2.1), m["bronze_dark"], uv_scale=1.0)
+    sub.add_box((-18.0, 13.5, 2.1), (27.0, 13.5, 2.15), m["bronze_dark"], uv_scale=0.5)
+    # Trellis posts
+    for tx in range(-18, 28, 3):
+        sub.add_box((tx - 0.05, 13.45, 0.0), (tx + 0.05, 13.6, 2.15), m["bronze_dark"], uv_scale=0.5)
+    # Climbing vine foliage
+    for vx in range(-17, 27, 2):
+        sub.add_oriented_box((vx, 13.7, 1.8), (0.6, 0.3, 0.6), mat=m["foliage_shrub"], yaw=0.5)
+
+    return sub.build_object()
+
+
+# ==============================================================================
 # DAYLIGHT & RENDER SETTINGS
 # ==============================================================================
 
@@ -1579,6 +1934,12 @@ def build_athenaeum_metro() -> list[bpy.types.Object]:
         build_16_rooftop_pv_and_green_roof(m),
         build_17_building_envelope_moldings(m),
         build_18_site_perimeter_and_streetscape(m),
+        build_19_interior_circulation_and_stairways(m),
+        build_20_window_reveals_and_glazing_details(m),
+        build_21_sculptural_ornament_and_cresting(m),
+        build_22_roof_structure_and_framing(m),
+        build_23_plaza_paving_inlays_and_details(m),
+        build_24_landscaping_and_rain_gardens(m),
     ]
 
     setup_daylight_and_render_settings()
