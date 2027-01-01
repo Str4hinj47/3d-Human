@@ -213,13 +213,16 @@ archer_rigged.blend           the authored rig, four NLA strips (Idle active, ot
 regions.npz                   per-vertex part ids used by the rigidity test
 preview/                      live viewer (three.js, vendored), index.html, serve.py, tap_test.mjs
 renders/                      rest, four clip contact sheets, four skeleton overlays, two hand zooms
-reports/                      archer_grounding_audit.json, animation_summary.json, grounding_log.json,
-                            archer_rigidity.json
+reports/                      archer_grounding_audit.json (the merged deliverable, every frame),
+                            archer_rigidity.json, archer_audit_{Idle,Walk,Wave,Slash}.json,
+                            archer_root_offset_{idle,walk,wave,slash}.json,
+                            animation_summary.json, grounding_log.json
 scripts/                      the pipeline, in run order:
   archer_look.py archer_measure.py archer_arms.py archer_joints.py archer_views.py
   archer_hand.py archer_skin_seg.py archer_dig.py archer_mkfingers.py archer_digit_table.py
   archer_rig.py archer_probe.py archer_reskin.py archer_calibrate.py archer_anim.py
   archer_ground.py merge_glb.py archer_audit.py archer_proof.py archer_xray.py archer_rigidity.py
+  archer_chain.sh               runs reskin -> ground -> audit -> rigidity -> sheets -> xray in order
 ```
 
 To rebuild from the FBX (Blender 4.5/bpy, `source /home/user/benv.sh` first):
