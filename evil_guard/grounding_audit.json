@@ -1,6 +1,6 @@
 {
  "source": "Meshy_AI_Evil_Kings_Guard_rigged.glb (with the poleaxe primitive)",
- "generated": "2027-01-01",
+ "generated": "2027-01-01 (rev 2: weapon v2 + curled fingers)",
  "method": "blender_vision/animation_vision.py, every frame of every clip, --ground 0",
  "model_ground_clearance_cm": {
   "Idle": {
@@ -34,7 +34,6 @@
  },
  "weapon": {
   "name": "EvilGuard_Weapon (poleaxe, mesh 1, own node under EvilGuard_Rig)",
-  "length_m": 1.925,
   "binding": "JOINTS_0/WEIGHTS_0, 100 % hand.R (joint 25 -> node 27), single influence",
   "skin_deviation_vs_blender_evaluated_m": 1e-06,
   "lowest_point_above_floor_m": {
@@ -56,7 +55,19 @@
    }
   },
   "frames_evaluated": 216,
-  "any_part_below_floor": false
+  "any_part_below_floor": false,
+  "length_m": 1.925,
+  "grip_diameter_mm": 34.8
  },
- "sword_on_belt": "none present in the source mesh; nothing had to be removed"
+ "sword_on_belt": "none present in the source mesh; nothing had to be removed",
+ "file": {
+  "bytes": 18637796,
+  "md5": "e9a338dec7730a4e0c1bad5f776d4172"
+ },
+ "changes": [
+  "AnimationMixer.stopAction() bug fixed in the preview page (clip switching threw on every tap)",
+  "shaft thinned to 34.8 mm at the grip, grain re-oriented along the haft, bump strengths lowered",
+  "langets now hug the wood instead of floating beside it; blade flattened (dome 0.16 -> 0.045); beak stouter",
+  "finger joints curled 95 deg total so the fist closes on the haft"
+ ]
 }

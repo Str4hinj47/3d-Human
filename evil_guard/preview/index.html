@@ -370,7 +370,7 @@ const clips = [];
 const clock = new THREE.Clock();
 let playing = true, speed = 1, auto = false, autoT = 0;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=8', (gltf) => {
+new GLTFLoader(manager).load('model/evil_guard.glb?v=9', (gltf) => {
   model = gltf.scene;
   let nV = 0, nT = 0, nB = 0;
   model.traverse((o) => {
@@ -418,20 +418,29 @@ const timeEl = document.getElementById('time');
 function play(name) {
   const cl = clips.find((c) => c.name === name) || clips[0];
   if (!cl || !mixer) { guardDiag('js', 'play before model ready'); return; }
-  if (active) mixer.stopAction(active);
-  active = mixer.clipAction(cl);
-  active.reset().play();
-  active.clampWhenFinished = true;
-  active.loop = THREE.LoopRepeat;
-  active.paused = !playing;
+  try {
+    const prev = active;
+    active = mixer.clipAction(cl);
+    active.reset();
+    active.clampWhenFinished = true;
+    active.loop = THREE.LoopRepeat;
+    // AnimationMixer has no stopAction(); cross-fading is what actually works here.
+    if (prev && prev !== active) prev.fadeOut(0.14);
+    active.fadeIn(0.14).play();
+    active.paused = !playing;
+    mixer.update(0);
+  } catch (e) {
+    guardDiag('js', 'play(' + name + ') threw: ' + e.message);
+    return;
+  }
   panel.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.name === cl.name));
   const txt = `${cl.name} · ${cl.duration.toFixed(2)} s`;
   document.getElementById('s_clip').textContent = txt;
   document.getElementById('s_clip2').textContent = txt;
-  const feet = 'feet float ≤ 0.2 mm, sink ≤ 5.8 mm';
+  const feet = 'feet float \u2264 0.2 mm, sink \u2264 5.8 mm';
   document.getElementById('s_ground').textContent = 'feet: ' + feet + ' over 216 audited frames';
   document.getElementById('s_ground2').textContent = feet;
-  guardDiag('js', 'module ok · playing ' + cl.name);
+  guardDiag('js', 'module ok \u00b7 playing ' + cl.name);
 }
 
 function wireStaticButtons() {

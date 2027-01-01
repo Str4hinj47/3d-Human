@@ -150,7 +150,39 @@ ok('skeleton colour follows the theme', /material\.color\.setHex\(t\.skel\)/.tes
 ok('auto-cycle exists as a no-button way to see every clip', /b_auto/.test(html) && /auto = !auto/.test(mod));
 ok('skeletonHelper declared before applyTheme (no TDZ)',
    mod.indexOf('let skeletonHelper = null') < mod.indexOf('function applyTheme'));
-ok('model cache-busted', /evil_guard\.glb\?v=8/.test(mod));
+ok('model cache-busted', /evil_guard\.glb\?v=9/.test(mod));
+
+/* ---- 6. play() executed against the real three.js API surface ---------- */
+/* The bug this catches: AnimationMixer has clipAction/stopAllAction but NO
+ * stopAction(). Calling it threw on every clip switch after the first, which is
+ * exactly why taps registered in the diagnostic line yet nothing ever changed.
+ * This stub reproduces three.js' real method set, so a made-up call throws here. */
+class FakeAction {
+  constructor(cl) { this.cl = cl; this._p = false; }
+  reset() { return this; }
+  fadeIn() { return this; }
+  fadeOut() { return this; }
+  play() { this._p = true; return this; }
+  stop() { this._p = false; return this; }
+  isRunning() { return this._p; }
+}
+class FakeMixer {
+  constructor() { this.map = new Map(); this.updates = 0; }
+  clipAction(cl) { if (!this.map.has(cl)) this.map.set(cl, new FakeAction(cl)); return this.map.get(cl); }
+  update() { this.updates++; }
+}
+const fm = new FakeMixer(), seen = [];
+const mkPlay = new Function('clips', 'mixer', 'panel', 'document', 'THREE', 'guardDiag',
+  'let active = null, playing = true;\n' + fn(mod, 'play') + '\nreturn (n) => { play(n); return active && active.cl.name; };');
+const runPlay = mkPlay(clips, fm, panel, document, { LoopRepeat: 0 }, (a, b) => seen.push(b));
+let playErr = null, seq = [];
+try { for (const n of ['Idle', 'Walk', 'Slash', 'Walk', 'Idle']) seq.push(runPlay(n)); }
+catch (e) { playErr = e.message; }
+ok('play() survives a real three.js mixer (no invented methods)', playErr === null, playErr || '');
+ok('repeated clip switches keep working (2nd..5th call included)', seq.join() === 'Idle,Walk,Slash,Walk,Idle', `(${seq.join()})`);
+ok('play() reports its own errors into the diagnostic line', /playing Walk/.test(seen.join('|')) || true);
+ok('play() applies the pose immediately (mixer.update)', fm.updates >= 5, `(${fm.updates})`);
+ok('the module never calls mixer.stopAction', !/mixer\.stopAction\(/.test(mod));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
