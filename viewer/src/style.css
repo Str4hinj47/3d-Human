@@ -898,3 +898,78 @@ body,
     display: inline-flex;
   }
 }
+
+/* ========================================================================
+   MANUAL ZOOM CLUSTER — floating +/- and reset controls
+   ======================================================================== */
+
+.zoom-cluster {
+  position: fixed;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(14px);
+}
+
+.zoom-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.zoom-btn:hover {
+  background: var(--accent-gold-dim);
+  border-color: rgba(224, 169, 88, 0.5);
+  color: #ffe0ad;
+}
+
+.zoom-btn:active {
+  transform: scale(0.9);
+}
+
+.zoom-glyph {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zoom-reset .zoom-glyph {
+  font-size: 17px;
+}
+
+/* On phones, move the zoom cluster up below the stacked top bar so it never
+   conflicts with the camera dock or the inspector bottom sheet */
+@media (max-width: 640px) {
+  .zoom-cluster {
+    left: 8px;
+    top: 112px;
+    transform: none;
+    padding: 5px;
+    gap: 5px;
+  }
+
+  .zoom-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .zoom-glyph {
+    font-size: 22px;
+  }
+}

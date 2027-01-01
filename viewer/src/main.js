@@ -472,6 +472,37 @@ controls.touches.TWO = isMobile ? THREE.TOUCH.DOLLY : THREE.TOUCH.DOLLY_PAN;
 controls.rotateSpeed = isMobile ? 0.85 : 1.0;
 controls.zoomSpeed = isMobile ? 0.9 : 1.0;
 
+// ---- Manual zoom controls (dolly camera toward/away from target) ----
+// factor < 1 zooms in (closer), factor > 1 zooms out (farther), clamped to distance limits
+function dollyCamera(factor) {
+  const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
+  const dist = offset.length();
+  if (dist < 1e-4) return;
+  const newDist = THREE.MathUtils.clamp(dist * factor, controls.minDistance, controls.maxDistance);
+  offset.setLength(newDist);
+  camera.position.copy(controls.target).add(offset);
+  controls.update();
+}
+
+function zoomIn() {
+  dollyCamera(0.82); // get ~18% closer each press
+}
+
+function zoomOut() {
+  dollyCamera(1.22); // get ~22% farther each press
+}
+
+function resetView() {
+  // Return to the active mode's default (first) camera preset
+  const preset = activePresets[0];
+  if (preset) {
+    camera.position.set(...preset.pos);
+    controls.target.set(...preset.target);
+    controls.update();
+    camAnim = null;
+  }
+}
+
 // Urban ground receiver disc beneath the site aprons
 const groundGeo = new THREE.CircleGeometry(140, 72);
 groundGeo.rotateX(-Math.PI / 2);
@@ -976,6 +1007,11 @@ document.getElementById('btn-show-all').addEventListener('click', () => {
   resetSubsystemTransformsAndVisibility();
   syncSubsystemUI();
 });
+
+// Manual zoom controls
+document.getElementById('btn-zoom-out').addEventListener('click', zoomOut);
+document.getElementById('btn-zoom-in').addEventListener('click', zoomIn);
+document.getElementById('btn-reset-view').addEventListener('click', resetView);
 
 const wireBtn = document.getElementById('btn-wireframe');
 wireBtn.addEventListener('click', () => {
