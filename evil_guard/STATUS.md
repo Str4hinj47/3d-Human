@@ -25,7 +25,7 @@ Supersedes rev 4…11 (all of which are described here; the files themselves are
 | shaft vs forearm-axis alignment | **8.9°**, signed | idem |
 | axe length | **1.965 m** (0.980 below the fist, 0.985 above) | `scripts/axe_design.py` constants, confirmed in the export |
 | grip diameter | 34.8 mm at the fist | `shaft_r_at_z` |
-| preview tests | **56 passed, 0 failed** | `node preview/tap_test.mjs` (run against the served bytes) |
+| preview tests | **60 passed, 0 failed** | `node preview/tap_test.mjs` (run against the served bytes) |
 
 ## Known defects at this revision
 

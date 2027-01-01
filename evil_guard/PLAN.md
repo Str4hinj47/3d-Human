@@ -25,7 +25,7 @@ Meshy source FBX
      blend_ship.py       the matching .blend
   └─ axe_final_rend.py / hand_look.py / ab_rend.py   the visual evidence
      animation_vision.py (the user's tool)           the grounding audit
-     preview/tap_test.mjs                            56 checks against the served bytes
+     preview/tap_test.mjs                            60 checks against the served bytes
 ```
 
 ## The order the user set, and where each item stands

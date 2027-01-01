@@ -270,5 +270,29 @@ if (fs.existsSync(oldPath)) {                     // the pre-axe build: must be 
      `old rev ${old.rec && old.rec.rev} · ${ob.length} B`);
 }
 
+
+/* ---- 9. the badge logic, executed (not just grepped) ------------------------------- */
+{
+  const idDom = new JSDOM('<div id="revtag"></div><div id="s_build"></div>');
+  const d2 = idDom.window.document;
+  const run = (bytes, fnv, rec) => {
+    const f = new Function('BUILD', 'document', 'guardDiag',
+      fn(mod, 'stampBadge') + '\n' + fn(mod, 'reportIdentity') + '\nreturn reportIdentity;');
+    f({ rev: bRev, bytes: bBytes, fnv: bFnv, md5: bMd5, built: 'x', got: { bytes, fnv } },
+      d2, () => {})(rec);
+    const tag = d2.getElementById('revtag');
+    return { cls: tag.className, txt: tag.textContent };
+  };
+  const good = run(bBytes, bFnv, { rev: bRev });
+  ok('current bytes -> green verified badge', /(^| )ok( |$)/.test(good.cls) && good.txt.includes('rev ' + bRev), good.txt);
+  const wrongSize = run(bBytes - 824, bFnv ^ 0x5a5a, { rev: bRev - 8 });
+  ok('an older model -> red STALE COPY naming both sizes', /bad/.test(wrongSize.cls) && /STALE COPY/.test(wrongSize.txt) &&
+     wrongSize.txt.includes((bBytes - 824).toLocaleString()), wrongSize.txt);
+  const sameSize = run(bBytes, (bFnv ^ 0x00ff00ff) >>> 0, { rev: bRev });
+  ok('same size, different bytes -> detected by hash', /bad/.test(sameSize.cls) && /same size/.test(sameSize.txt), sameSize.txt);
+  const noRec = run(bBytes, bFnv, null);
+  ok('a file with no build record is not treated as current', /bad/.test(noRec.cls) && /STALE/.test(noRec.txt), noRec.txt);
+}
+
 console.log(`\nroot ${ROOT}\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

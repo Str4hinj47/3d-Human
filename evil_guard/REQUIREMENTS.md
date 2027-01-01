@@ -43,7 +43,7 @@ Nothing here is marked met because it looked better.
 |---|---|---|---|
 | D1 | Update the three Drive files in place, no new copies | **met** | `update_file` on ids `1EKQI5T…` (glb), `1NLuL3S…` (blend), `1yVktsf…` (audit) |
 | D2 | Live preview always on the newest bytes, md5/size/HTTP verified | **met** | rev 12: md5 `0f174898…`, 18 428 208 B, `?v=12`, HTTP 200 |
-| D3 | **Animation buttons must respond to taps on the user's phone** | **UNCONFIRMED — the open item** | four rounds of fixes; `mixer.stopAction` (invented API) removed, geometric capture-phase hit-test added, `cache: 'no-store'` fetch added. `preview/tap_test.mjs` proves the wiring headlessly (56 checks) but cannot prove a finger on glass |
+| D3 | **Animation buttons must respond to taps on the user's phone** | **UNCONFIRMED — the open item** | four rounds of fixes; `mixer.stopAction` (invented API) removed, geometric capture-phase hit-test added, `cache: 'no-store'` fetch added. `preview/tap_test.mjs` proves the wiring headlessly (60 checks) but cannot prove a finger on glass |
 | D4 | The viewer must not be able to silently show an old build | **met from rev 12** | the GLB carries its own build record (`scripts/axe_stamp.py` → `asset.extras.build`); the page reads it out of the fetched bytes, checks size + FNV-1a hash, and prints `rev 12 · verified` or a red `STALE COPY` |
 
 ## Standing corrections from the user (do not regress)
