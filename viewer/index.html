@@ -61,6 +61,12 @@
       <!-- Bottom Dynamic Camera Bookmarks Dock -->
       <nav id="camera-dock" class="camera-dock" aria-label="Camera Views"></nav>
 
+      <!-- Mobile Floating Panel Toggle (visible only on small screens) -->
+      <button id="btn-mobile-panel" class="mobile-panel-toggle hidden" title="Toggle Systems Panel" aria-label="Toggle Systems Panel">
+        <span class="mpt-icon">≡</span>
+        <span class="mpt-label">Systems</span>
+      </button>
+
       <!-- Right Tectonic Subsystems & Explode Inspector -->
       <aside class="inspector-panel" id="inspector-panel">
         <div class="panel-header">
@@ -103,7 +109,8 @@
 
       <!-- Controls Hint -->
       <div class="controls-hint">
-        Left-drag: Orbit · Right-drag: Pan · Scroll: Zoom · Click building: Inspect part
+        <span class="ch-desktop">Left-drag: Orbit · Right-drag: Pan · Scroll: Zoom · Click building: Inspect part</span>
+        <span class="ch-mobile">Drag: Orbit · Pinch: Zoom · Tap building: Inspect · Systems: bottom-right</span>
       </div>
 
       <!-- 6-Building Masterplan Modal -->

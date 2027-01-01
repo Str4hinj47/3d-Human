@@ -453,12 +453,24 @@ scene.background = new THREE.Color(0x131922);
 scene.fog = new THREE.FogExp2(0x131922, 0.0024);
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.2, 450);
+
+// Mobile / touch detection — drives phone-tuned gesture + UI behavior
+const isMobile =
+  window.matchMedia('(max-width: 640px)').matches ||
+  ('ontouchstart' in window && window.innerWidth < 900);
+
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.065;
 controls.maxDistance = 195;
 controls.minDistance = 2.5;
 controls.maxPolarAngle = Math.PI * 0.495;
+// Phone tuning: one-finger orbit, two-finger pinch-to-zoom (no pan — more intuitive on touch)
+controls.enablePan = !isMobile;
+controls.touches.ONE = THREE.TOUCH.ROTATE;
+controls.touches.TWO = isMobile ? THREE.TOUCH.DOLLY : THREE.TOUCH.DOLLY_PAN;
+controls.rotateSpeed = isMobile ? 0.85 : 1.0;
+controls.zoomSpeed = isMobile ? 0.9 : 1.0;
 
 // Urban ground receiver disc beneath the site aprons
 const groundGeo = new THREE.CircleGeometry(140, 72);
@@ -989,9 +1001,19 @@ autoBtn.addEventListener('click', () => {
 
 const panelEl = document.getElementById('inspector-panel');
 const togglePanelBtn = document.getElementById('btn-toggle-panel');
-togglePanelBtn.addEventListener('click', () => {
-  const collapsed = panelEl.classList.toggle('collapsed');
+function setPanelCollapsed(collapsed) {
+  panelEl.classList.toggle('collapsed', collapsed);
   togglePanelBtn.textContent = collapsed ? '+' : '−';
+  mobilePanelToggle.classList.toggle('hidden', !(isMobile && collapsed));
+}
+togglePanelBtn.addEventListener('click', () => {
+  setPanelCollapsed(!panelEl.classList.contains('collapsed'));
+});
+
+// Mobile floating toggle — reopens the collapsed panel on small screens
+const mobilePanelToggle = document.getElementById('btn-mobile-panel');
+mobilePanelToggle.addEventListener('click', () => {
+  setPanelCollapsed(false);
 });
 
 const modalEl = document.getElementById('masterplan-modal');
@@ -1069,8 +1091,13 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Boot directly into Building 03: The Linden Courtyard Flats!
+// Boot directly into Building 04: The Central Civic Athenaeum & Metro Pavilion!
 switchBuildingMode('bldg04', true);
+
+// On phones, start with the inspector collapsed so the 3D view gets full screen
+if (isMobile) {
+  setPanelCollapsed(true);
+}
 
 const clock = new THREE.Clock();
 function animate() {

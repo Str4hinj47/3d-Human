@@ -32,6 +32,11 @@ body,
   width: 100%;
   height: 100%;
   outline: none;
+  /* Let OrbitControls own touch gestures — prevent browser pinch-zoom/scroll hijack */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Loader */
@@ -619,11 +624,277 @@ body,
 }
 
 @media (max-width: 900px) {
-  .controls-hint {
-    display: none;
-  }
   .inspector-panel {
     width: 255px;
     top: 112px;
+  }
+}
+
+/* ========================================================================
+   MOBILE / PHONE CONTROLS — large touch targets, stacked layout,
+   pinch-zoom controls, bottom sheet inspector, safe-area insets
+   ======================================================================== */
+
+@media (max-width: 640px) {
+  /* --- Top bar: stack vertically, compact --- */
+  .top-bar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand-block {
+    gap: 8px;
+  }
+
+  .badge-pill {
+    padding: 3px 7px;
+    font-size: 9.5px;
+  }
+
+  .title-row strong {
+    font-size: 13.5px;
+  }
+
+  .addr-tag {
+    font-size: 11px;
+  }
+
+  .metrics-row {
+    font-size: 10px;
+  }
+
+  /* --- Controls row: building switcher full-width on its own row --- */
+  .top-controls {
+    width: 100%;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .top-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bldg-switcher {
+    flex: 1 0 auto;
+    min-width: 100%;
+  }
+
+  .bldg-switcher .seg-btn {
+    font-size: 11.5px;
+    padding: 8px 9px;
+    flex: 1 0 auto;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Lighting group: compact icon-style buttons, scrollable */
+  #lighting-group {
+    flex: 0 0 auto;
+  }
+  #lighting-group .seg-btn {
+    font-size: 10.5px;
+    padding: 7px 8px;
+    white-space: nowrap;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .action-btn {
+    font-size: 11px;
+    padding: 7px 10px;
+    white-space: nowrap;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* --- Camera dock: pinned to the very bottom, full-width --- */
+  .camera-dock {
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    padding: 5px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .camera-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cam-btn {
+    font-size: 12px;
+    padding: 10px 13px;
+    flex: 0 0 auto;
+  }
+
+  /* --- Inspector panel: bottom sheet, slides up above camera dock --- */
+  .inspector-panel {
+    top: auto;
+    right: 8px;
+    left: 8px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(56vh, 440px);
+    border-radius: 16px 16px 12px 12px;
+  }
+
+  .inspector-panel.collapsed {
+    height: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 12px 14px 10px;
+  }
+
+  .panel-header h2 {
+    font-size: 15px;
+  }
+
+  .panel-body {
+    padding: 10px 12px 14px;
+  }
+
+  /* Larger explode slider + quick action buttons */
+  .slider-row {
+    font-size: 13px;
+  }
+
+  .mini-btn {
+    font-size: 12px;
+    padding: 10px 4px;
+  }
+
+  .sub-item {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+
+  .solo-btn {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  /* --- Pick card: full-width, sits above camera dock --- */
+  .pick-card {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 14px;
+  }
+
+  .pick-header strong {
+    font-size: 14px;
+  }
+
+  /* --- Controls hint: above camera dock, readable --- */
+  .controls-hint {
+    left: 8px;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    font-size: 10.5px;
+    max-width: calc(100vw - 16px);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  }
+
+  .ch-desktop {
+    display: none;
+  }
+
+  .ch-mobile {
+    display: inline;
+  }
+
+  /* --- Modal: full-bleed, comfortable padding --- */
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .modal-dialog {
+    width: 100%;
+    max-height: 90vh;
+    padding: 18px 16px;
+    border-radius: 16px 16px 12px 12px;
+  }
+
+  .modal-header h2 {
+    font-size: 17px;
+  }
+
+  .modal-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mp-card {
+    padding: 13px 14px;
+  }
+
+  .mp-card h3 {
+    font-size: 16px;
+  }
+}
+
+/* Desktop: hide the mobile hint, show desktop hint */
+@media (min-width: 641px) {
+  .ch-mobile {
+    display: none;
+  }
+  .ch-desktop {
+    display: inline;
+  }
+  .mobile-panel-toggle {
+    display: none !important;
+  }
+}
+
+/* Floating mobile panel toggle button */
+.mobile-panel-toggle {
+  position: fixed;
+  right: 10px;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 999px;
+  background: var(--accent-gold);
+  border: 1px solid rgba(224, 169, 88, 0.6);
+  color: #10151c;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.mobile-panel-toggle:active {
+  transform: scale(0.94);
+}
+
+.mobile-panel-toggle .mpt-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .mobile-panel-toggle {
+    display: inline-flex;
   }
 }
