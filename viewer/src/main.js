@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 
 // ============================================================================
-// BUILDING CATALOG — BLDGS 01, 02 & 03 + FULL 3-BUILDING CITY AVENUE MODE
+// BUILDING CATALOG — BLDGS 01–04 + FULL 4-BUILDING CITY AVENUE MODE
 // Note on glTF Y-up coordinate mapping from Blender Z-up:
 //   Blender (x, y, z) -> Three.js (x, z, -y)
 //   Front (-Y in Blender)     -> +Z in Three.js
@@ -13,6 +13,108 @@ import { Sky } from 'three/examples/jsm/objects/Sky.js';
 // ============================================================================
 
 const BUILDINGS = {
+  bldg04: {
+    id: 'bldg04',
+    badge: 'BLDG 04 · BUILT',
+    title: 'The Central Civic Athenaeum & Metro Pavilion',
+    address: '1 Civic Plaza',
+    dims: '26.0m × 19.0m × 28.72m',
+    url: './models/bldg_04_athenaeum_metro.glb',
+    poster: '/models/poster_bldg_04.png',
+    cutawayHide: ['05_Glass_Curtain_Bays_And_Mullions', '06_BriseSoleil_Bronze_Fins'],
+    warmLights: [
+      { pos: [-2.0, 5.0, 7.4], intensity: 20, distance: 18 },    // Grand reading hall
+      { pos: [4.0, 5.0, 7.4], intensity: 16, distance: 16 },     // East stacks reading room
+      { pos: [0.0, 11.6, 7.4], intensity: 14, distance: 14 },    // Upper reading room under sawtooth
+      { pos: [2.0, 14.5, 6.0], intensity: 12, distance: 12 },    // Clock belfry
+      { pos: [15.5, 4.5, 3.7], intensity: 16, distance: 15 },    // Metro pavilion interior
+      { pos: [19.5, 7.0, 4.0], intensity: 14, distance: 13 },    // Metro escalator canopy
+    ],
+    cameras: [
+      { key: 'hero', label: 'Hero Civic Plaza', pos: [34.0, 20.0, 38.0], target: [4.5, 12.0, 2.0] },
+      { key: 'steps', label: 'Monumental Steps', pos: [8.0, 3.5, 26.0], target: [0.0, 4.0, 2.5] },
+      { key: 'clock', label: 'Clock Tower & Frieze', pos: [22.0, 16.0, 24.0], target: [0.0, 17.0, -2.0] },
+      { key: 'sawtooth', label: 'Sawtooth Clerestory', pos: [-20.0, 15.0, 26.0], target: [0.0, 13.5, 14.5] },
+      { key: 'metro', label: 'Metro Pavilion & Escalator', pos: [24.0, 8.0, 22.0], target: [19.5, 6.0, 3.5] },
+      { key: 'roof', label: 'Rooftop MEP & Antenna', pos: [14.0, 40.0, 30.0], target: [0.0, 17.5, 14.5] },
+      { key: 'interior', label: 'Reading Hall Cutaway', pos: [-18.0, 12.0, 22.0], target: [0.0, 5.0, 7.4] },
+    ],
+    subsystems: {
+      '01_Civic_Plaza_Streetscape': {
+        code: '01',
+        label: 'Civic Plaza & Streetscape',
+        desc: 'Slate paver civic plaza with granite curbs, ADA tactile warning pads, stainless bollards, bronze streetlamps, linden tree planters with canopy, cedar benches, and a civic flagpole.',
+        explode: [0, -2.2, 0],
+      },
+      '02_Granite_Stylobate_Podium': {
+        code: '02',
+        label: 'Granite Stylobate Podium',
+        desc: '1.35m projecting granite stylobate podium with base course, main block, top cornice course, bronze drip edge, and flush water-table base molding.',
+        explode: [0, 0, 0],
+      },
+      '03_Monumental_Steps_And_ADA_Ramp': {
+        code: '03',
+        label: 'Monumental Steps & ADA Ramp',
+        desc: '12.0m-wide monumental granite front steps with bronze nosings and flanking wing walls, code-compliant 1:12 switchback ADA ramp with level landings and dual-height brushed-stainless handrails, plus bronze step-edge LED strips.',
+        explode: [2.4, 0.3, 2.4],
+      },
+      '04_Limestone_Ashlar_Piers': {
+        code: '04',
+        label: 'Limestone Ashlar Piers',
+        desc: 'Full-height fluted limestone ashlar piers on all four facades with projecting base and capital bands, plus fluted corner pilasters on the clock tower shaft.',
+        explode: [0, 2.6, 0],
+      },
+      '05_Glass_Curtain_Bays_And_Mullions': {
+        code: '05',
+        label: 'Glass Curtain Bays & Mullions',
+        desc: '11.0m-tall structural glass curtain bays with steel mullion grids and transoms on all facades, monumental bronze entrance doors with glass insets, bronze entrance canopy, and a book-return sign post.',
+        explode: [4.2, 3.0, 4.2],
+      },
+      '06_BriseSoleil_Bronze_Fins': {
+        code: '06',
+        label: 'Brise-Soleil Bronze Fins',
+        desc: 'Angled patinated-bronze brise-soleil fins shading the glass curtain bays on the front and side facades, with bronze top and bottom rails.',
+        explode: [6.4, 3.4, 6.4],
+      },
+      '07_Interior_Reading_Rooms_And_Stacks': {
+        code: '07',
+        label: 'Interior Reading Rooms & Stacks',
+        desc: 'Multi-story terrazzo floor slabs, ceiling coffer emitters, perimeter book stacks with colored book spines, reading tables, a central stair core, and an upper reading room under the sawtooth with warm ambient glow.',
+        explode: [0, 1.6, 0],
+      },
+      '08_Sawtooth_Clerestory_Roof': {
+        code: '08',
+        label: 'Sawtooth Clerestory Roof',
+        desc: 'North-facing sawtooth clerestory skylight roof with glazed panels, steel mullions, solid limestone back walls, copper ridge caps, and copper eave flashing.',
+        explode: [0, 5.2, 6.8],
+      },
+      '09_Copper_Roof_And_Parapet_Crown': {
+        code: '09',
+        label: 'Copper Roof & Parapet Crown',
+        desc: 'Patinated copper standing-seam roof slab over the main pavilion, limestone parapet walls, projecting copper coping caps, and concealed perimeter box gutters.',
+        explode: [0, 8.0, 0],
+      },
+      '10_Civic_Clock_Tower_And_Frieze': {
+        code: '10',
+        label: 'Civic Clock Tower & Frieze',
+        desc: 'Limestone clock tower shaft with projecting plinth and cornice, recessed clock stage with backlit four-faced civic clocks and brass rims, copper drum and pyramid spire with brass finial, and the Athenaeum entablature frieze sign above the entrance.',
+        explode: [-3.6, 3.6, -2.0],
+      },
+      '11_Metro_Pavilion_And_Escalator': {
+        code: '11',
+        label: 'Metro Pavilion & Escalator',
+        desc: 'Granite metro pavilion plinth with glass curtain walls and steel mullions, bronze entrance doors, fare-gate turnstiles, a portal sign, sloped escalator with steel truss and treads, and a sloped glass escalator canopy with bronze fascia.',
+        explode: [7.0, 1.2, -3.5],
+      },
+      '12_Rooftop_MEP_And_Utilities': {
+        code: '12',
+        label: 'Rooftop MEP & Utilities',
+        desc: 'Acoustic-louvered mechanical penthouse with RTU units and fan cylinders, exhaust stack, communications antenna mast on the clock spire, copper downspouts, roof drains, and an electric meter bank cabinet.',
+        explode: [-4.0, 4.0, -4.0],
+      },
+    },
+  },
+
   bldg03: {
     id: 'bldg03',
     badge: 'BLDG 03 · BUILT',
@@ -320,11 +422,12 @@ const BUILDINGS = {
 };
 
 const AVENUE_CAMERAS = [
-  { key: 'skyline', label: 'Avenue Skyline (01+02+03)', pos: [38.0, 27.0, 74.0], target: [2.0, 17.0, 2.0] },
-  { key: 'street', label: 'Pedestrian Streetfront', pos: [-22.0, 2.8, 34.0], target: [8.0, 8.5, 6.0] },
-  { key: 'courtyard_link', label: 'Tower & Linden Courtyard', pos: [36.0, 14.0, 38.0], target: [18.0, 11.0, 2.0] },
-  { key: 'rooftops', label: 'Rooftop MEP & Green-Roof', pos: [26.0, 60.0, 52.0], target: [2.0, 22.0, 0.0] },
-  { key: 'service_lane', label: 'Rear Alley, Dock & Garage', pos: [-28.0, 22.0, -54.0], target: [2.0, 12.0, -4.0] },
+  { key: 'skyline', label: 'Avenue Skyline (01+02+03+04)', pos: [48.0, 30.0, 95.0], target: [10.0, 17.0, 3.0] },
+  { key: 'street', label: 'Pedestrian Streetfront', pos: [-22.0, 2.8, 40.0], target: [12.0, 8.5, 8.0] },
+  { key: 'courtyard_link', label: 'Tower & Linden Courtyard', pos: [40.0, 14.0, 42.0], target: [20.0, 11.0, 3.0] },
+  { key: 'civic_mile', label: 'Civic Mile — Athenaeum & Metro', pos: [52.0, 16.0, 44.0], target: [50.0, 10.0, 2.0] },
+  { key: 'rooftops', label: 'Rooftop MEP & Green-Roof', pos: [34.0, 62.0, 58.0], target: [2.0, 22.0, 0.0] },
+  { key: 'service_lane', label: 'Rear Alley, Dock & Garage', pos: [-34.0, 22.0, -58.0], target: [2.0, 12.0, -4.0] },
 ];
 
 // ============================================================================
@@ -633,18 +736,20 @@ async function switchBuildingMode(mode, instantCam = false) {
   activeSubsystems.clear();
 
   if (mode === 'avenue') {
-    const [rec01, rec02, rec03] = await Promise.all([
+    const [rec01, rec02, rec03, rec04] = await Promise.all([
       loadBuildingGLB('bldg01'),
       loadBuildingGLB('bldg02'),
       loadBuildingGLB('bldg03'),
+      loadBuildingGLB('bldg04'),
     ]);
     resetSubsystemTransformsAndVisibility();
 
-    // Align all 3 buildings along a continuous 83m city avenue streetfront (Z = +12.5m front edge)
+    // Align all 4 buildings along a continuous 109m city avenue streetfront (Z = +12.5m front edge)
     const placements = [
-      { id: 'bldg01', rec: rec01, x: -28.5, z: 3.35, prefix: '01' },
-      { id: 'bldg02', rec: rec02, x: 0.0, z: 0.0, prefix: '02' },
-      { id: 'bldg03', rec: rec03, x: 31.0, z: 1.5, prefix: '03' },
+      { id: 'bldg01', rec: rec01, x: -36.5, z: 3.35, prefix: '01' },
+      { id: 'bldg02', rec: rec02, x: -8.0, z: 0.0, prefix: '02' },
+      { id: 'bldg03', rec: rec03, x: 23.0, z: 1.5, prefix: '03' },
+      { id: 'bldg04', rec: rec04, x: 54.0, z: 2.0, prefix: '04' },
     ];
 
     const shiftedLights = [];
@@ -669,13 +774,13 @@ async function switchBuildingMode(mode, instantCam = false) {
     sunLight.target.position.set(2, 16, 0);
     rebuildWarmLights(shiftedLights);
 
-    const totalTris = rec01.tris + rec02.tris + rec03.tris;
-    document.getElementById('bldg-badge').textContent = 'CITY AVENUE · 01 + 02 + 03';
-    document.getElementById('bldg-title').textContent = 'Mercer · Meridian · Linden Courtyard';
-    document.getElementById('bldg-addr').textContent = '83.0m Continuous 1:1 Urban Streetfront';
+    const totalTris = rec01.tris + rec02.tris + rec03.tris + rec04.tris;
+    document.getElementById('bldg-badge').textContent = 'CITY AVENUE · 01 + 02 + 03 + 04';
+    document.getElementById('bldg-title').textContent = 'Mercer · Meridian · Linden · Athenaeum';
+    document.getElementById('bldg-addr').textContent = '109.0m Continuous 1:1 Urban Streetfront';
     document.getElementById('scene-metrics').textContent =
-      `83.0m Avenue × 54.85m Peak · 36 Subsystems · ${totalTris.toLocaleString()} Tris · Real-Time PBR`;
-    document.getElementById('panel-subtitle').textContent = '36 Combined Subsystems';
+      `109.0m Avenue × 54.85m Peak · 48 Subsystems · ${totalTris.toLocaleString()} Tris · Real-Time PBR`;
+    document.getElementById('panel-subtitle').textContent = '48 Combined Subsystems';
 
     activePresets = AVENUE_CAMERAS;
   } else {
@@ -965,7 +1070,7 @@ window.addEventListener('resize', () => {
 });
 
 // Boot directly into Building 03: The Linden Courtyard Flats!
-switchBuildingMode('bldg03', true);
+switchBuildingMode('bldg04', true);
 
 const clock = new THREE.Clock();
 function animate() {

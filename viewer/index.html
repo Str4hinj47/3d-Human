@@ -26,14 +26,14 @@
       <!-- Top Architectural Header Bar -->
       <header class="top-bar">
         <div class="brand-block">
-          <span id="bldg-badge" class="badge-pill">BLDG 03 · BUILT</span>
+          <span id="bldg-badge" class="badge-pill">BLDG 04 · BUILT</span>
           <div>
             <div class="title-row">
-              <strong id="bldg-title">The Linden Courtyard Flats</strong>
-              <span id="bldg-addr" class="addr-tag">310 Linden Row</span>
+              <strong id="bldg-title">The Central Civic Athenaeum &amp; Metro Pavilion</strong>
+              <span id="bldg-addr" class="addr-tag">1 Civic Plaza</span>
             </div>
             <div class="metrics-row" id="scene-metrics">
-              26.0m × 22.0m × 23.90m · 12 Subsystems · 50,382 Tris · Cycles PBR
+              26.0m × 19.0m × 28.72m · 12 Subsystems · 18,898 Tris · Cycles PBR
             </div>
           </div>
         </div>
@@ -41,10 +41,11 @@
         <div class="top-controls">
           <!-- Building Switcher -->
           <div class="seg-group bldg-switcher" id="bldg-group" role="group" aria-label="Building Selector">
-            <button class="seg-btn active" data-bldg="bldg03" title="Building 03: 6-Story U-Courtyard Terracotta &amp; Cedar Flats">03 · Linden Courtyard</button>
+            <button class="seg-btn active" data-bldg="bldg04" title="Building 04: Neoclassical Civic Athenaeum &amp; Metro Pavilion">04 · Civic Athenaeum</button>
+            <button class="seg-btn" data-bldg="bldg03" title="Building 03: 6-Story U-Courtyard Terracotta &amp; Cedar Flats">03 · Linden Courtyard</button>
             <button class="seg-btn" data-bldg="bldg02" title="Building 02: 12-Story Class-A Curtain-Wall Tower">02 · Meridian Financial</button>
             <button class="seg-btn" data-bldg="bldg01" title="Building 01: 5-Story Heritage Corner Mixed-Use">01 · Mercer Exchange</button>
-            <button class="seg-btn" data-bldg="avenue" title="Compare All 3 Built Buildings Side-by-Side at 1:1 Urban Scale">City Avenue (01+02+03)</button>
+            <button class="seg-btn" data-bldg="avenue" title="Compare All 4 Built Buildings Side-by-Side at 1:1 Urban Scale">City Avenue (01+02+03+04)</button>
           </div>
 
           <div class="seg-group" id="lighting-group" role="group" aria-label="Lighting Mode">
@@ -110,12 +111,18 @@
         <div class="modal-dialog">
           <div class="modal-header">
             <div>
-              <div class="panel-kicker">CITY ARCHITECTURAL PORTFOLIO · 3 / 6 BUILT</div>
+              <div class="panel-kicker">CITY ARCHITECTURAL PORTFOLIO · 4 / 6 BUILT</div>
               <h2>6-Building Urban Typology Masterplan</h2>
             </div>
             <button id="modal-close" class="pick-close" aria-label="Close">×</button>
           </div>
           <div class="modal-grid">
+            <div class="mp-card active-bldg clickable-card" data-jump-bldg="bldg04">
+              <div class="mp-status">04 · BUILT &amp; LIVE (CLICK TO VIEW)</div>
+              <h3>The Central Civic Athenaeum &amp; Metro Pavilion</h3>
+              <p class="mp-type">Neoclassical Civic Athenaeum &amp; Metro Headhouse · 3F + Clock Tower (28.72m · 18,898 Tris)</p>
+              <p>1.35m granite stylobate with 12.0m monumental steps &amp; ADA switchback ramp, fluted limestone ashlar piers, 11.0m glass curtain bays with patinated-bronze brise-soleil fins, sawtooth clerestory roof, copper standing-seam crown, civic four-faced clock tower, and metro pavilion with sloped escalator canopy.</p>
+            </div>
             <div class="mp-card active-bldg clickable-card" data-jump-bldg="bldg01">
               <div class="mp-status">01 · BUILT &amp; LIVE (CLICK TO VIEW)</div>
               <h3>The Mercer Exchange</h3>
@@ -133,12 +140,6 @@
               <h3>The Linden Courtyard Flats</h3>
               <p class="mp-type">Contemporary Terracotta/Cedar U-Courtyard Mid-Rise · 6F + Green Roof (23.90m · 50,382 Tris)</p>
               <p>Board-formed concrete podium, landscaped garden U-courtyard &amp; commuter bike shelter, underground parking garage ramp with 2.10m clearance bar &amp; traffic signals, fluted terracotta &amp; cedar rainscreen, staggered balconies &amp; bronze sun-louvers, sedum green roof, pergola &amp; 6 VRF heat pumps.</p>
-            </div>
-            <div class="mp-card">
-              <div class="mp-status">04 · MASTERPLANNED</div>
-              <h3>Central Civic Athenaeum &amp; Metro Hub</h3>
-              <p class="mp-type">Monumental Stone &amp; Vaulted Glass Concourse + Transit Headhouse · 3F (~18.5m)</p>
-              <p>Grand limestone portico &amp; civic steps with ADA switchback ramp, vertical bronze brise-soleil fins, cantilevered metro entrance canopy, civic clock totem, and north-light sawtooth skylight roof.</p>
             </div>
             <div class="mp-card">
               <div class="mp-status">05 · MASTERPLANNED</div>

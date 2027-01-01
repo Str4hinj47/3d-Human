@@ -715,6 +715,133 @@ def generate_linden_signage(out_dir: Path) -> None:
     img3.save(out_dir / "sign_garage_clearance.png")
 
 
+def generate_copper_patina_pbr(out_dir: Path) -> None:
+    """Standing-seam verdigris patinated architectural copper roof & cornice (2.4m x 2.4m, 4 standing seams)."""
+    s = 768
+    yy = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[None, :]
+
+    n_patina = _fbm_tileable(s, s, [(10, 10, 1.0), (28, 28, 0.6), (72, 72, 0.35)], seed=401)
+    n_streak = _fbm_tileable(s, s, [(6, 36, 0.9), (14, 72, 0.5)], seed=402)
+
+    # 4 vertical standing seams + subtle 1.2m horizontal cross-lock welts
+    sx = (xx * 4.0) % 1.0
+    standing_rib = np.minimum(sx, 1.0 - sx) < 0.028
+    cross_welt = np.minimum(((yy * 2.0) % 1.0), 1.0 - ((yy * 2.0) % 1.0)) < 0.010
+
+    # Blend oxidized seafoam verdigris with warm aged bronze-copper streaks along ribs
+    pat_mix = np.clip(0.58 + 0.32 * (n_patina - 0.5) + 0.22 * (n_streak - 0.5), 0.12, 0.94)
+    c_verdigris = np.array([86.0, 146.0, 126.0], dtype=np.float32)
+    c_aged_cu = np.array([92.0, 74.0, 62.0], dtype=np.float32)
+    rgb = c_aged_cu[None, None, :] * (1.0 - pat_mix[:, :, None]) + c_verdigris[None, None, :] * pat_mix[:, :, None]
+
+    rib_mask = np.broadcast_to(standing_rib, (s, s))
+    welt_mask = np.broadcast_to(cross_welt, (s, s))
+    rgb[rib_mask] *= 0.76
+    rgb[welt_mask] *= 0.86
+
+    h_map = np.where(rib_mask, 0.95, np.where(welt_mask, 0.72, 0.45 + 0.16 * n_patina))
+    rough = np.where(rib_mask, 0.38, np.clip(0.46 + 0.26 * pat_mix, 0.34, 0.78))
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "copper_patina_albedo.png")
+    Image.fromarray(np.clip(_height_to_normal(h_map, strength=3.8), 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "copper_patina_normal.png")
+    Image.fromarray(np.clip(rough * 255.0, 0, 255).astype(np.uint8), mode="L").save(out_dir / "copper_patina_rough.png")
+
+
+def generate_limestone_fluted_pbr(out_dir: Path) -> None:
+    """Classical vertical-fluted Indiana limestone for monumental portico piers & columns."""
+    s = 768
+    yy = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, s, endpoint=False, dtype=np.float32)[None, :]
+
+    n_stone = _fbm_tileable(s, s, [(16, 16, 0.8), (48, 48, 0.5), (128, 128, 0.35)], seed=411)
+
+    # 12 vertical concave flutes with crisp flat fillets + 3 horizontal drum mortar joints
+    fx = (xx * 12.0) % 1.0
+    in_flute = (fx > 0.12) & (fx < 0.88)
+    u_flute = np.clip((fx - 0.12) / 0.76, 0.0, 1.0)
+    # Concave semicircular profile: 1 at fillet edges, 0.25 at flute center
+    flute_h = np.where(in_flute, 1.0 - 0.72 * np.sin(u_flute * math.pi), 1.0)
+
+    drum_joint = np.broadcast_to(np.minimum((yy * 3.0) % 1.0, 1.0 - ((yy * 3.0) % 1.0)) < 0.012, (s, s))
+
+    shade = np.clip(0.76 + 0.14 * (flute_h - 0.65) + 0.08 * (n_stone - 0.5), 0.48, 0.96)
+    rgb = np.stack([shade * 232.0, shade * 222.0, shade * 202.0], axis=-1)
+    rgb[drum_joint] = np.array([124.0, 118.0, 108.0], dtype=np.float32)
+
+    h_map = np.where(drum_joint, 0.08, 0.25 + 0.65 * flute_h + 0.08 * n_stone)
+    rough = np.clip(0.62 + 0.16 * (1.0 - flute_h) + 0.10 * n_stone, 0.48, 0.86)
+
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "limestone_fluted_albedo.png")
+    Image.fromarray(np.clip(_height_to_normal(h_map, strength=4.2), 0, 255).astype(np.uint8), mode="RGB").save(out_dir / "limestone_fluted_normal.png")
+    Image.fromarray(np.clip(rough * 255.0, 0, 255).astype(np.uint8), mode="L").save(out_dir / "limestone_fluted_rough.png")
+
+
+def generate_athenaeum_signage(out_dir: Path) -> None:
+    """Monumental limestone/gilt frieze, Metro station portal sign, Civic clock dial & Book Return plaque."""
+    # 1. Carved Limestone & Gilded-Bronze Portico Frieze
+    w, h = 1280, 220
+    img = Image.new("RGB", (w, h), (214, 204, 184))
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([10, 10, w - 11, h - 11], outline=(146, 134, 112), width=4)
+    dr.rectangle([20, 20, w - 21, h - 21], outline=(168, 134, 72), width=3)
+    f_serif = _load_best_font(52, bold=True)
+    f_sub = _load_best_font(24, bold=True)
+    dr.text((w // 2, 84), "CENTRAL CIVIC ATHENAEUM", fill=(58, 48, 34), font=f_serif, anchor="mm")
+    dr.text((w // 2, 156), "PUBLIC RESEARCH LIBRARY   ·   CIVIC ARCHIVES   ·   ANNO MCMXXIV", fill=(112, 88, 46), font=f_sub, anchor="mm")
+    img.save(out_dir / "sign_athenaeum_frieze.png")
+
+    # 2. Metro Transit Hub Illuminated Portal Fascia
+    mw, mh = 1024, 240
+    img2 = Image.new("RGB", (mw, mh), (14, 24, 38))
+    dr2 = ImageDraw.Draw(img2)
+    dr2.rectangle([8, 8, mw - 9, mh - 9], outline=(62, 198, 154), width=5)
+    # Green circular [M] Metro emblem on left
+    dr2.ellipse([42, 44, 194, 196], fill=(26, 168, 122), outline=(240, 248, 245), width=5)
+    f_m = _load_sans_font(86, bold=True)
+    f_st = _load_sans_font(44, bold=True)
+    f_ln = _load_sans_font(24, bold=True)
+    dr2.text((118, 120), "M", fill=(248, 252, 250), font=f_m, anchor="mm")
+    dr2.text((625, 84), "ATHENAEUM SQUARE METRO", fill=(242, 247, 252), font=f_st, anchor="mm")
+    dr2.text((625, 166), "CENTRAL EXPRESS M1  ·  CROSSTOWN M2  ·  ELEVATOR", fill=(102, 224, 182), font=f_ln, anchor="mm")
+    img2.save(out_dir / "sign_metro_portal.png")
+
+    # 3. Backlit Architectural Civic Clock Face (512x512)
+    cs = 512
+    img3 = Image.new("RGB", (cs, cs), (24, 28, 34))
+    dr3 = ImageDraw.Draw(img3)
+    dr3.ellipse([18, 18, cs - 19, cs - 19], fill=(244, 238, 224), outline=(188, 152, 84), width=14)
+    dr3.ellipse([38, 38, cs - 39, cs - 39], outline=(64, 58, 48), width=3)
+    cx, cy = cs // 2, cs // 2
+    for hr in range(12):
+        ang = math.radians(hr * 30.0 - 90.0)
+        r0 = 178 if (hr % 3 == 0) else 190
+        r1 = 208
+        w_tick = 8 if (hr % 3 == 0) else 4
+        dr3.line(
+            [(cx + math.cos(ang) * r0, cy + math.sin(ang) * r0), (cx + math.cos(ang) * r1, cy + math.sin(ang) * r1)],
+            fill=(36, 34, 30),
+            width=w_tick,
+        )
+    # Clock hands at classic 10:10
+    ang_h = math.radians(-145.0)
+    ang_m = math.radians(-30.0)
+    dr3.line([(cx, cy), (cx + math.cos(ang_h) * 122, cy + math.sin(ang_h) * 122)], fill=(28, 26, 24), width=12)
+    dr3.line([(cx, cy), (cx + math.cos(ang_m) * 172, cy + math.sin(ang_m) * 172)], fill=(28, 26, 24), width=8)
+    dr3.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=(184, 146, 76))
+    img3.save(out_dir / "sign_clock_face.png")
+
+    # 4. 24H Library Book Return Plaque
+    img4 = Image.new("RGB", (512, 200), (26, 34, 46))
+    dr4 = ImageDraw.Draw(img4)
+    dr4.rectangle([8, 8, 503, 191], outline=(196, 164, 98), width=4)
+    f_b1 = _load_sans_font(34, bold=True)
+    f_b2 = _load_sans_font(22, bold=False)
+    dr4.text((256, 74), "24H BOOK & ARCHIVE DROP", fill=(242, 234, 212), font=f_b1, anchor="mm")
+    dr4.text((256, 140), "CENTRAL CIVIC ATHENAEUM  ·  CIRCULATION DEPT", fill=(198, 174, 120), font=f_b2, anchor="mm")
+    img4.save(out_dir / "sign_book_return.png")
+
+
 def ensure_all_textures(tex_dir: str | Path) -> Path:
     """Generate all PBR architectural textures if missing and return resolved directory."""
     out = Path(tex_dir).resolve()
@@ -770,6 +897,19 @@ def ensure_all_textures(tex_dir: str | Path) -> Path:
         generate_cedar_planks_pbr(out)
         generate_greenroof_sedum_pbr(out)
         generate_linden_signage(out)
+
+    required_b4 = [
+        "copper_patina_albedo.png",
+        "limestone_fluted_albedo.png",
+        "sign_athenaeum_frieze.png",
+        "sign_metro_portal.png",
+        "sign_clock_face.png",
+        "sign_book_return.png",
+    ]
+    if not all((out / r).exists() for r in required_b4):
+        generate_copper_patina_pbr(out)
+        generate_limestone_fluted_pbr(out)
+        generate_athenaeum_signage(out)
 
     return out
 
