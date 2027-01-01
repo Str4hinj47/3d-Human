@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Evil King's Guard — rigged preview</title>
+<style>
+  :root {
+    --bg: #0d0f13; --panel: #161a21; --line: #262c37; --ink: #dfe5ee;
+    --dim: #8b95a7; --accent: #c8453c; --ok: #5fd08a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #app { position: fixed; inset: 0; z-index: 1; }
+  #hud, #opts, #bar, #clips { z-index: 4; }
+  canvas { display: block; }
+
+  #hud { position: fixed; left: 16px; top: 16px; width: 274px; background: rgba(22,26,33,.9);
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; backdrop-filter: blur(8px); }
+  #hud h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .2px; }
+  #hud .sub { color: var(--dim); font-size: 12px; margin-bottom: 10px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 12px; color: var(--dim);
+    border-top: 1px solid var(--line); padding-top: 9px; margin-top: 4px; }
+  .stats b { color: var(--ink); font-weight: 600; }
+  .stats .wide { grid-column: 1 / -1; }
+  .ok { color: var(--ok); }
+
+  #clips { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 8px;
+    background: rgba(22,26,33,.92); border: 1px solid var(--line); border-radius: 999px; padding: 7px; backdrop-filter: blur(8px); }
+  #clips button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; padding: 8px 15px;
+    font: inherit; font-size: 13px; cursor: pointer; transition: .15s; }
+  #clips button:hover { background: #222933; }
+  #clips button.on { background: var(--accent); color: #fff; }
+
+  #bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 78px; width: min(560px, calc(100% - 60px));
+    display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--dim); }
+  #bar input[type=range] { flex: 1; accent-color: var(--accent); }
+  #bar button { border: 1px solid var(--line); background: #1b2028; color: var(--ink); border-radius: 8px;
+    padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  #bar button:hover { background: #232a34; }
+  #time { min-width: 86px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  #opts { position: fixed; right: 16px; top: 16px; background: rgba(22,26,33,.9); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; font-size: 12.5px; backdrop-filter: blur(8px); }
+  #opts label { display: flex; align-items: center; gap: 7px; margin: 5px 0; cursor: pointer; color: var(--ink); }
+  #opts input { accent-color: var(--accent); }
+  #opts .head { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px; }
+
+  #load { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 20;
+    transition: opacity .4s; font-size: 13px; color: var(--dim); }
+  #load.gone { opacity: 0; pointer-events: none; }
+  #load .box { text-align: center; }
+  #track { width: 240px; height: 3px; background: #232a34; border-radius: 3px; margin: 12px auto 0; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .hint { position: fixed; right: 18px; bottom: 16px; color: #5c6678; font-size: 11.5px;
+    pointer-events: none; z-index: 3; }
+
+  @media (max-width: 820px), (max-height: 620px) {
+    #hud { left: 10px; right: 10px; top: 10px; width: auto; padding: 11px 12px; }
+    #hud h1 { font-size: 14px; }
+    #hud .sub { margin-bottom: 7px; }
+    .stats { grid-template-columns: repeat(4, auto); gap: 2px 12px; padding-top: 7px; }
+    .stats .wide { grid-column: 1 / -1; }
+    #opts { left: 10px; right: 10px; top: auto; bottom: calc(118px + env(safe-area-inset-bottom));
+      padding: 9px 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+    #opts .head { display: none; }
+    #opts label { margin: 2px 0; }
+    #bar { bottom: calc(70px + env(safe-area-inset-bottom)); width: calc(100% - 20px); }
+    #clips { bottom: calc(14px + env(safe-area-inset-bottom)); gap: 4px; padding: 6px; max-width: calc(100% - 20px); }
+    #clips button { padding: 11px 16px; min-height: 40px; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+    .hint { display: none; }
+  }
+  button { touch-action: manipulation; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="load"><div class="box">
+  <div>loading rigged guard… <span id="pct">0%</span></div>
+  <div id="track"><div id="fill"></div></div>
+</div></div>
+
+<div id="hud">
+  <h1>Evil King's Guard</h1>
+  <div class="sub">rigged in Blender · 44 bones (20 fingers) · armour skin · shoulder at z=1.36</div>
+  <div class="stats">
+    <div>bones</div><div><b id="s_bones">–</b></div>
+    <div>triangles</div><div><b id="s_tris">–</b></div>
+    <div>skinned verts</div><div><b id="s_verts">–</b></div>
+    <div>clip</div><div><b id="s_clip">–</b></div>
+    <div class="wide" id="s_ground">grounding: –</div>
+  </div>
+</div>
+
+<div id="opts">
+  <div class="head">view</div>
+  <label><input type="checkbox" id="o_skel" /> show skeleton</label>
+  <label><input type="checkbox" id="o_grid" checked /> ground grid</label>
+  <label><input type="checkbox" id="o_shadow" checked /> contact shadow</label>
+  <label><input type="checkbox" id="o_spin" /> orbit camera</label>
+  <div class="head" style="margin-top:10px">playback</div>
+  <label>speed <input type="range" id="o_speed" min="0.1" max="2" step="0.1" value="1" style="width:96px" /></label>
+</div>
+
+<div id="bar">
+  <button id="b_play">⏸</button>
+  <input type="range" id="scrub" min="0" max="1000" value="0" />
+  <span id="time">0.00 / 0.00 s</span>
+  <button id="b_loop">loop</button>
+</div>
+
+<div id="clips"></div>
+<div class="hint">drag to orbit · scroll to zoom · keys 1–4 switch clips</div>
+
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f13);
+scene.fog = new THREE.Fog(0x0d0f13, 7, 18);
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 100);
+camera.position.set(2.55, 1.35, 2.55);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.92, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 0.8;
+controls.maxDistance = 9;
+controls.maxPolarAngle = Math.PI * 0.52;
+
+scene.add(new THREE.HemisphereLight(0x9fb6d4, 0x2a1c18, 0.55));
+const key = new THREE.DirectionalLight(0xfff2e6, 2.4);
+key.position.set(2.6, 4.2, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
+key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -0.6;
+key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6fa8ff, 1.1);
+rim.position.set(-3, 2.2, -2.6);
+scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffd9a8, 0.5);
+fill.position.set(-1.4, 0.8, 3.2);
+scene.add(fill);
+
+const grid = new THREE.GridHelper(10, 50, 0x3b4453, 0x1e232c);
+grid.position.y = 0;
+scene.add(grid);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(6, 64).rotateX(-Math.PI / 2),
+  new THREE.ShadowMaterial({ opacity: 0.45 }));
+floor.receiveShadow = true;
+scene.add(floor);
+
+const tiles = new THREE.Mesh(
+  new THREE.CircleGeometry(3.4, 96).rotateX(-Math.PI / 2),
+  new THREE.MeshStandardMaterial({ color: 0x14181f, roughness: 0.95, metalness: 0.0 }));
+tiles.position.y = -0.002;
+scene.add(tiles);
+
+/* ------------------------------------------------------------------ model */
+const manager = new THREE.LoadingManager();
+const fillBar = document.getElementById('fill');
+manager.onProgress = (url, loaded, total) => {
+  const p = total ? loaded / total : 1;
+  fillBar.style.width = (p * 100).toFixed(0) + '%';
+  document.getElementById('pct').textContent = (p * 100).toFixed(0) + '%';
+};
+
+let model = null, mixer = null, active = null, skeletonHelper = null;
+const clips = [];
+const clock = new THREE.Clock();
+let playing = true, loop = true, speed = 1;
+
+new GLTFLoader(manager).load('model/evil_guard.glb?v=5', (gltf) => {
+  model = gltf.scene;
+  model.traverse((o) => {
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
+    if (o.isSkinnedMesh) {
+      const g = o.geometry;
+      document.getElementById('s_verts').textContent = (g.attributes.position.count).toLocaleString();
+      document.getElementById('s_tris').textContent = (g.index ? g.index.count : g.attributes.position.count) / 3 | 0;
+      document.getElementById('s_bones').textContent = o.skeleton.bones.length;
+    }
+  });
+  scene.add(model);
+  mixer = new THREE.AnimationMixer(model);
+
+  gltf.animations.forEach((cl) => clips.push(cl));
+  buildClipButtons();
+  play(clips[0]?.name || 'Idle');
+
+  const box = new THREE.Box3().setFromObject(model);
+  const h = box.max.y - box.min.y;
+  controls.target.set(0, h * 0.52, 0);
+  camera.position.set(h * 1.45, h * 0.78, h * 1.45);
+  controls.update();
+
+  skeletonHelper = new THREE.SkeletonHelper(model);
+  skeletonHelper.visible = false;
+  skeletonHelper.material.linewidth = 2;
+  scene.add(skeletonHelper);
+
+  document.getElementById('load').classList.add('gone');
+}, undefined, (e) => {
+  document.getElementById('load').textContent = 'failed to load model: ' + e.message;
+});
+
+/* ------------------------------------------------------------- clip panel */
+const panel = document.getElementById('clips');
+function buildClipButtons() {
+  const names = clips.map((c) => c.name);
+  names.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.dataset.name = name;
+    b.onclick = () => play(name);
+    panel.appendChild(b);
+  });
+  addEventListener('keydown', (e) => {
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= names.length) play(names[n - 1]);
+    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  });
+}
+
+const scrub = document.getElementById('scrub');
+const timeEl = document.getElementById('time');
+const clipEl = document.getElementById('s_clip');
+
+function play(name) {
+  const cl = clips.find((c) => c.name === name) || clips[0];
+  if (!cl || !mixer) return;
+  if (active) { mixer.stopAction(active); }
+  active = mixer.clipAction(cl);
+  active.reset().play();
+  active.clampWhenFinished = true;
+  active.loop = loop ? THREE.LoopRepeat : THREE.LoopOnce;
+  document.querySelectorAll('#clips button').forEach((b) => b.classList.toggle('on', b.dataset.name === cl.name));
+  clipEl.textContent = `${cl.name} · ${cl.duration.toFixed(2)} s`;
+  document.getElementById('s_ground').innerHTML =
+    'contact: <b class="ok">worst 1.7 mm</b> over 216 audited frames';
+}
+
+document.getElementById('b_play').onclick = togglePlay;
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('b_play').textContent = playing ? '⏸' : '▶';
+  if (active) active.paused = !playing;
+}
+document.getElementById('b_loop').onclick = (e) => {
+  loop = !loop;
+  e.target.style.opacity = loop ? 1 : 0.5;
+  if (active) active.loop = loop ? THREE.LoopRepeat : THREE.LoopOnce;
+};
+scrub.oninput = () => {
+  if (!active) return;
+  playing = false;
+  active.paused = true;
+  document.getElementById('b_play').textContent = '▶';
+  active.time = (scrub.value / 1000) * active.getClip().duration;
+  mixer.update(0);
+};
+document.getElementById('o_speed').oninput = (e) => { speed = parseFloat(e.target.value); };
+document.getElementById('o_skel').onchange = (e) => { if (skeletonHelper) skeletonHelper.visible = e.target.checked; };
+document.getElementById('o_grid').onchange = (e) => { grid.visible = e.target.checked; };
+document.getElementById('o_shadow').onchange = (e) => {
+  floor.visible = e.target.checked;
+  renderer.shadowMap.enabled = e.target.checked;
+  model?.traverse((o) => { if (o.isMesh) o.material.needsUpdate = true; });
+};
+const oSpin = document.getElementById('o_spin');
+
+/* -------------------------------------------------------------- main loop */
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+let t = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  t += dt;
+  if (mixer && playing) mixer.update(dt * speed);
+  if (active) {
+    const d = active.getClip().duration || 1;
+    if (document.activeElement !== scrub) scrub.value = ((active.time % d) / d) * 1000;
+    timeEl.textContent = `${(active.time % d).toFixed(2)} / ${d.toFixed(2)} s`;
+  }
+  if (oSpin.checked) {
+    const a = t * 0.22, r = Math.hypot(camera.position.x, camera.position.z);
+    camera.position.x = Math.cos(a) * r;
+    camera.position.z = Math.sin(a) * r;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

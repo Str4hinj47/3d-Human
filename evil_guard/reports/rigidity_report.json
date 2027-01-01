@@ -1,0 +1,109 @@
+{
+ "metric": "max per-vertex deviation (mm) from the best-fit rigid motion of each armour region, worst frame of the clip; Procrustes fit on the region's vertices, rest pose vs evaluated pose",
+ "tool": "bpy 5.0.1 Cycles-free evaluated depsgraph over the shipped GLB (real glTF import + skinning)",
+ "before": {
+  "file": "export/evil_guard_rigged.glb (the version you flagged)",
+  "Idle": {
+   "helmet": 3.8,
+   "crest": 21.6,
+   "breastplate": 6.8,
+   "pauldron.L": 10.4,
+   "pauldron.R": 7.1,
+   "upper_arm.L": 13.3,
+   "forearm.L": 10.4,
+   "tassets": 36.2,
+   "greave.L": 0.1
+  },
+  "Walk": {
+   "helmet": 9.1,
+   "crest": 16.9,
+   "breastplate": 5.7,
+   "pauldron.L": 9.0,
+   "pauldron.R": 9.9,
+   "upper_arm.L": 10.5,
+   "forearm.L": 7.2,
+   "tassets": 23.5,
+   "greave.L": 1.6
+  },
+  "Wave": {
+   "helmet": 5.3,
+   "crest": 18.8,
+   "breastplate": 7.2,
+   "pauldron.L": 9.8,
+   "pauldron.R": 21.4,
+   "upper_arm.L": 14.5,
+   "forearm.L": 4.8,
+   "tassets": 35.0,
+   "greave.L": 0.8
+  },
+  "Slash": {
+   "helmet": 14.5,
+   "crest": 49.9,
+   "breastplate": 16.7,
+   "pauldron.L": 15.4,
+   "pauldron.R": 12.7,
+   "upper_arm.L": 25.0,
+   "forearm.L": 8.2,
+   "tassets": 26.9,
+   "greave.L": 1.0
+  }
+ },
+ "after": {
+  "file": "export/evil_guard_final.glb (md5 a461548ae60b...)",
+  "Idle": {
+   "helmet": 0.7,
+   "crest": 0.0,
+   "breastplate": 0.9,
+   "pauldron.L": 0.6,
+   "pauldron.R": 2.0,
+   "upper_arm.L": 1.2,
+   "forearm.L": 0.2,
+   "tassets": 0.5,
+   "greave.L": 0.0
+  },
+  "Walk": {
+   "helmet": 1.2,
+   "crest": 0.0,
+   "breastplate": 0.6,
+   "pauldron.L": 1.4,
+   "pauldron.R": 2.9,
+   "upper_arm.L": 2.8,
+   "forearm.L": 0.1,
+   "tassets": 6.3,
+   "greave.L": 0.2
+  },
+  "Wave": {
+   "helmet": 1.2,
+   "crest": 0.0,
+   "breastplate": 2.2,
+   "pauldron.L": 0.5,
+   "pauldron.R": 4.5,
+   "upper_arm.L": 0.8,
+   "forearm.L": 0.0,
+   "tassets": 0.9,
+   "greave.L": 0.0
+  },
+  "Slash": {
+   "helmet": 2.8,
+   "crest": 0.0,
+   "breastplate": 4.0,
+   "pauldron.L": 2.6,
+   "pauldron.R": 8.7,
+   "upper_arm.L": 4.8,
+   "forearm.L": 0.4,
+   "tassets": 4.8,
+   "greave.L": 0.0
+  }
+ },
+ "causes_fixed": [
+  "RigDriver.apply set pose.bones[n].matrix parent-first without re-evaluating; Blender resolves each set against the parent's current evaluated state -> measured chain drift 17.92 cm / 27.05 deg at the plume. Adding view_layer.update() per bone gives 0.00 cm / 0.04 deg.",
+  "bone-heat skin mis-owned the plates (helmet 85% neck, breastplate 37% split across both shoulders, pauldron 62% upper_arm, tassets shared with forearm). Re-bound with armour rules in scripts/guard_reskin.py."
+ ],
+ "crest_motion_after_mm": {
+  "Idle": 57.9,
+  "Walk": 33.3,
+  "Wave": 158.6,
+  "Slash": 528.0,
+  "note": "rigid travel of the whole crest with the head/torso - 0.00 mm internal deformation; this is intended secondary motion, not stretching"
+ }
+}

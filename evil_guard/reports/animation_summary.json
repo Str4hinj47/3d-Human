@@ -1,0 +1,62 @@
+[
+ {
+  "clip": "Idle",
+  "frames": 60,
+  "fps": 24,
+  "seconds": 2.5,
+  "keyed_bones": 24,
+  "foot_planting": {
+   "max_correction_m": 0.0044,
+   "max_residual_mm": 0.81,
+   "skin_check": {
+    "predicted_cm": -0.45,
+    "blender_min_z_after_shift_cm": -0.12
+   }
+  }
+ },
+ {
+  "clip": "Walk",
+  "frames": 48,
+  "fps": 24,
+  "seconds": 2.0,
+  "keyed_bones": 24,
+  "foot_planting": {
+   "max_correction_m": 0.0282,
+   "max_residual_mm": 33.65,
+   "skin_check": {
+    "predicted_cm": -2.49,
+    "blender_min_z_after_shift_cm": 16.53
+   }
+  }
+ },
+ {
+  "clip": "Wave",
+  "frames": 60,
+  "fps": 24,
+  "seconds": 2.5,
+  "keyed_bones": 24,
+  "foot_planting": {
+   "max_correction_m": 0.0052,
+   "max_residual_mm": 1.68,
+   "skin_check": {
+    "predicted_cm": -0.68,
+    "blender_min_z_after_shift_cm": -1.76
+   }
+  }
+ },
+ {
+  "clip": "Slash",
+  "frames": 48,
+  "fps": 24,
+  "seconds": 2.0,
+  "keyed_bones": 24,
+  "foot_planting": {
+   "max_correction_m": 0.0491,
+   "max_residual_mm": 79.69,
+   "skin_check": {
+    "predicted_cm": -1.27,
+    "blender_min_z_after_shift_cm": 24.09
+   }
+  }
+ }
+]
