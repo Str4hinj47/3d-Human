@@ -106,9 +106,39 @@ def score(P, a, c):
     return -cost, float(np.median(r[idx == 0])) if filled else 0.0, cost
 
 
+def sweep(P):
+    """Largest shaft radius this fist can still enclose - the number the haft is built to."""
+    print('radius sweep on the curled fist (shaft radius -> best cost, enclosed centres)')
+    best = None
+    for R in (0.009, 0.0105, 0.012, 0.0135, 0.015, 0.0165, 0.018, 0.0195, 0.021):
+        globals()['SHAFT_R'] = R
+        cs = np.array([[x, y, z] for x in np.linspace(-0.05, 0.04, 8)
+                       for y in np.linspace(0.004, 0.052, 7) for z in np.linspace(-0.05, 0.04, 8)])
+        res = []
+        for a in dirs():
+            if abs(float(np.dot(a, FINGER_DIR))) > 0.42:
+                continue
+            for c in cs:
+                sc, _, cost = score(P, a, c)
+                if sc < -0.5:
+                    continue
+                res.append((cost, a.copy(), c.copy()))
+        res.sort(key=lambda t: t[0])
+        print('  r %5.1f mm  enclosed %6d  best cost %s' % (R * 1000, len(res),
+              ('%.2f' % res[0][0]) if res else 'none'))
+        if res:
+            best = (R, res[0][1], res[0][2])
+    return best
+
+
+FINGER_DIR = np.array([0.158, 0.977, 0.141])
+FINGER_DIR = FINGER_DIR / np.linalg.norm(FINGER_DIR)
+
+
 if __name__ == '__main__':
     glb, bc, blob = read_glb('/home/user/work/export/evil_guard_final.glb')
     CURLED = '--curled' in sys.argv
+    SWEEP = '--sweep' in sys.argv
     P, n_hand, n_dig = (json.load(open('/home/user/work/export/grip_curl.json'))['curled_pts'], 0, 0) \
         if CURLED else hand_verts(glb, bc)
     P = np.array(P, dtype=float)
@@ -116,6 +146,18 @@ if __name__ == '__main__':
     print(f'fist skin: {len(P)} verts ({n_hand} on hand.R, {n_dig} on digits) in hand.R space')
     print('  bounds', np.round(P.min(0), 3).tolist(), np.round(P.max(0), 3).tolist())
     # a fist bore sits in the palm, not in the wrist: hand local +Y runs to the knuckles
+    if SWEEP:
+        b = sweep(P)
+        if b:
+            R, a, c = b
+            out = {'grip_local': [round(float(v), 5) for v in c], 'axis_local': [round(float(v), 5) for v in a],
+                   'shaft_r': round(float(R), 4), 'shaft_d_mm': round(float(R) * 2000, 1),
+                   'note': 'largest bore the curled fist encloses; grip_curl.py produced the pose',
+                   'source': 'curled'}
+            json.dump(out, open('/home/user/work/export/grip_bore.json', 'w'), indent=1)
+            print('wrote export/grip_bore.json: shaft d = %.1f mm, axis %s, centre %s'
+                  % (R * 2000, np.round(a, 3).tolist(), np.round(c, 3).tolist()))
+        sys.exit(0)
     cs = []
     for x in np.linspace(-0.05, 0.04, 8):
         for y in np.linspace(0.004, 0.052, 7):

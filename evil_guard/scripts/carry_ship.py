@@ -94,6 +94,13 @@ def render_set(path, tag, frames=(1, 16, 40), views=(('front', (0, -1, 0.04)),
     for o in list(bpy.data.objects):
         if o.name.startswith(('EvilGuard', 'hires_', 'TEST_SHAFT')) or o.type in ('MESH', 'ARMATURE'):
             bpy.data.objects.remove(o, do_unlink=True)
+    # the importer reuses same-named data-blocks, so three imports in one session would all
+    # animate with the FIRST candidate's baked keys - purge them between sets
+    for coll in (bpy.data.actions, bpy.data.meshes, bpy.data.armatures, bpy.data.materials,
+                 bpy.data.images, bpy.data.node_groups):
+        for d in list(coll):
+            if d.users == 0:
+                coll.remove(d)
     bpy.ops.import_scene.gltf(filepath=path)
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     act = next(a for a in bpy.data.actions if a.name.split('.')[0] == 'Idle')

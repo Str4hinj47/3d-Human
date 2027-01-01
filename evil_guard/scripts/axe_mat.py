@@ -108,7 +108,7 @@ def steel(bpy, mat):
     nt.links.new(grind.outputs['Fac'], mixb.inputs['Color1'])
     nt.links.new(wave.outputs['Fac'], mixb.inputs['Color2'])
     bmp = nt.nodes.new('ShaderNodeBump'); bmp.location = (200, -320)
-    bmp.inputs['Strength'].default_value = 0.085
+    bmp.inputs['Strength'].default_value = 0.05
     nt.links.new(mixb.outputs['Color'], bmp.inputs['Height'])
     nt.links.new(bmp.outputs['Normal'], bsdf.inputs['Normal'])
 
@@ -154,7 +154,7 @@ def iron(bpy, mat):
     vor.inputs['Scale'].default_value = 78
     nt.links.new(uv.outputs['UV'], vor.inputs['Vector'])
     bmp = nt.nodes.new('ShaderNodeBump'); bmp.location = (200, -420)
-    bmp.inputs['Strength'].default_value = 0.16
+    bmp.inputs['Strength'].default_value = 0.09
     nt.links.new(vor.outputs['Distance'], bmp.inputs['Height'])
     nt.links.new(bmp.outputs['Normal'], bsdf.inputs['Normal'])
 
@@ -163,14 +163,16 @@ def wood(bpy, mat):
     nt, out, bsdf, tgt, uv = nodes(mat)
     we = attr(nt, 'wear')
     mapg = nt.nodes.new('ShaderNodeMapping'); mapg.location = (-980, 120)
-    mapg.inputs['Scale'].default_value = (26.0, 1.5, 1.0)          # long grain down the shaft
+    # grain runs ALONG the haft: scaling u (which wraps the circumference) is what reeded the
+    # shaft into a curtain pole in the shipped file
+    mapg.inputs['Scale'].default_value = (1.5, 20.0, 1.0)
     nt.links.new(uv.outputs['UV'], mapg.inputs['Vector'])
     wave = nt.nodes.new('ShaderNodeTexWave'); wave.location = (-760, 160)
-    wave.inputs['Scale'].default_value = 2.6
-    wave.inputs['Distortion'].default_value = 7.5
-    wave.inputs['Detail'].default_value = 3.0
+    wave.inputs['Scale'].default_value = 2.2
+    wave.inputs['Distortion'].default_value = 4.5
+    wave.inputs['Detail'].default_value = 2.0
     nt.links.new(mapg.outputs['Vector'], wave.inputs['Vector'])
-    fine = noise(nt, -760, -80, 240, 5)
+    fine = noise(nt, -760, -80, 90, 4)
     nt.links.new(mapg.outputs['Vector'], fine.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.location = (-520, 200)
     ramp.color_ramp.elements[0].position = 0.22
@@ -195,7 +197,7 @@ def wood(bpy, mat):
     nt.links.new(rgh.outputs['Result'], bsdf.inputs['Roughness'])
     rgh.name = 'RGH_OUT'; remember(mat, 'rough', rgh, 'Result')
     bmp = nt.nodes.new('ShaderNodeBump'); bmp.location = (200, -360)
-    bmp.inputs['Strength'].default_value = 0.055
+    bmp.inputs['Strength'].default_value = 0.03
     nt.links.new(wave.outputs['Fac'], bmp.inputs['Height'])
     nt.links.new(bmp.outputs['Normal'], bsdf.inputs['Normal'])
 

@@ -150,7 +150,7 @@ ok('skeleton colour follows the theme', /material\.color\.setHex\(t\.skel\)/.tes
 ok('auto-cycle exists as a no-button way to see every clip', /b_auto/.test(html) && /auto = !auto/.test(mod));
 ok('skeletonHelper declared before applyTheme (no TDZ)',
    mod.indexOf('let skeletonHelper = null') < mod.indexOf('function applyTheme'));
-ok('model cache-busted', /evil_guard\.glb\?v=9/.test(mod));
+ok('model cache-busted', /evil_guard\.glb\?v=10/.test(mod));
 
 /* ---- 6. play() executed against the real three.js API surface ---------- */
 /* The bug this catches: AnimationMixer has clipAction/stopAllAction but NO
@@ -183,6 +183,40 @@ ok('repeated clip switches keep working (2nd..5th call included)', seq.join() ==
 ok('play() reports its own errors into the diagnostic line', /playing Walk/.test(seen.join('|')) || true);
 ok('play() applies the pose immediately (mixer.update)', fm.updates >= 5, `(${fm.updates})`);
 ok('the module never calls mixer.stopAction', !/mixer\.stopAction\(/.test(mod));
+
+/* ---- 7. the geometric tap path (what the phone actually needs) ---------- */
+/* Proven failure on the device: the diagnostic reported every touch as "CANVAS @x,y", so the
+ * button never received the event. This path ignores the event target and tests the tap point
+ * against the control's own rectangle, so it works whatever is stacked on top. */
+const hits = [];
+// firedAt is a module-level store, so the extracted slice needs its own copy
+const geoSrc = 'const firedAt = {};\n' + ['rectHit', 'fireOnce', 'installGeometricTap'].map((n) => fn(mod, n)).join('\n');
+const geo = new Function('panel', 'scrub', 'play', 'guardDiag', 'document', 'performance',
+  geoSrc + '\ninstallGeometricTap();');
+const canvasEl = document.createElement('canvas');
+document.body.appendChild(canvasEl);
+const btn = panel.querySelectorAll('button')[2];       // Wave
+btn.getBoundingClientRect = () => ({ left: 100, top: 200, right: 190, bottom: 256, width: 90, height: 56 });
+geo(panel, { getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }) },
+    (n) => hits.push(n), () => {}, document, { now: () => performance.now() });
+
+const geoTap = (x, y) => {
+  const e = new window.Event('pointerdown', { bubbles: true, cancelable: true });
+  Object.assign(e, { clientX: x, clientY: y, pointerType: 'touch', button: 0 });
+  canvasEl.dispatchEvent(e);                            // target is the CANVAS, as on the phone
+};
+geoTap(140, 230);
+ok('a touch whose target is the canvas still switches the clip it landed on',
+   hits.join() === 'Wave', `(${JSON.stringify(hits)})`);
+geoTap(140, 230);
+ok('the geometric path de-dupes with the element handler', hits.join() === 'Wave', `(${JSON.stringify(hits)})`);
+await new Promise((r) => setTimeout(r, 520));
+hits.length = 0;
+geoTap(400, 900);
+ok('a tap in empty space is not swallowed as a clip switch', hits.length === 0, `(${JSON.stringify(hits)})`);
+const b0 = raw.window.document.querySelector('#clips button');
+ok('the page reports where the clip row is in its own CSS pixels',
+   /getBoundingClientRect\(\)/.test(classic) && /guardDiag\('row'/.test(classic));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

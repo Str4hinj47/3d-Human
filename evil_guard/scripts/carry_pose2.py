@@ -126,7 +126,10 @@ def quick(ch, hf, clip, params, nf=6):
     A = A / np.linalg.norm(A, axis=1, keepdims=True)
     m = A.mean(0)
     m /= np.linalg.norm(m)
-    return {'align': float(np.degrees(np.arccos(np.clip(abs(np.dot(m, TARGET_DIR)), 0, 1)))),
+    # SIGNED alignment on purpose: with abs() the solver happily accepts the shaft pointing
+    # the other way, which ships the weapon upside down (shoe in the air, spike in the floor).
+    return {'align': float(np.degrees(np.arccos(np.clip(np.dot(m, TARGET_DIR), -1, 1)))),
+            'flip': float(np.dot(m, TARGET_DIR)),
             'axis': m, 'grip': G.mean(0), 'gy': (float(G[:, 1].min()), float(G[:, 1].max())),
             'elbow': float(np.mean(E)), 'wrist_dev': float(np.mean(WD)), 'wrist_max': float(np.max(WD)),
             'thumb_up': float(np.mean(TU)), 'knuckle_out': float(np.mean(KO)),
@@ -143,8 +146,10 @@ def cost(q):
         c += min(abs(q['elbow'] - 60), abs(q['elbow'] - 140)) * 4.0
     c += max(0.0, q['wrist_dev'] - 40.0) * 10.0          # the wrist stays inside a real range
     c += max(0.0, q['wrist_max'] - 52.0) * 6.0
-    c += max(0.0, 0.45 - q['thumb_up']) * 60.0           # no pronated, thumb-down fist
-    c += max(0.0, 0.10 - q['knuckle_out']) * 60.0
+    # thumb_up is measured but NOT optimised: with the shaft signed upward (spike in the air)
+    # every wrist-straight solution puts the thumb side down, and the candidates that raise the
+    # thumb are the flipped ones. Trying to have both is what produced the contorted shipped pose.
+    c += max(0.0, 0.00 - q['knuckle_out']) * 90.0
     return c
 
 

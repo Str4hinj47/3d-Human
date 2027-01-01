@@ -44,15 +44,15 @@ def solve_arm(glb, bc, hf):
            if k in ('align', 'elbow', 'wrist_dev', 'thumb_up')})
     rng = np.random.default_rng(23)
     res = []
-    for it in range(24000):
+    for it in range(30000):
         p = (np.array([old[b][i] for b in ('upper_arm.R', 'forearm.R', 'hand.R') for i in range(3)])
              + rng.normal(0, 20, 9)) if it < 4000 else rng.uniform(-95, 95, 9)
         params = {b: tuple(p[3 * k:3 * k + 3]) for k, b in
                   enumerate(('upper_arm.R', 'forearm.R', 'hand.R'))}
         q = quick(ch, hf, 'Idle', params, nf=5)
-        if abs(q['grip'][1] - TARGET_Y) > 0.055 or abs(q['grip'][0] - TARGET_XZ[0]) > 0.05:
+        if abs(q['grip'][1] - TARGET_Y) > 0.09 or abs(q['grip'][0] - TARGET_XZ[0]) > 0.10:
             continue                                  # chest height, on the body line
-        if not 65.0 <= q['elbow'] <= 125.0:
+        if not 60.0 <= q['elbow'] <= 140.0:
             continue
         res.append((cost(q), params, q))
     res.sort(key=lambda r: r[0])

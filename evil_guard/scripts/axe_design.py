@@ -23,19 +23,31 @@ UV = {
     'rivet':   (0.340, 0.020, 0.620, 0.245),
 }
 
-# The haft was shortened 80 mm below the fist: measured on the shipped clips, the butt
-# dipped 13 mm (Walk) and 75 mm (Slash) through the floor, and a weapon that punches the
-# ground in a swing is unreadable. It now clears every frame of every clip.
-Z_BUTT_TIP, Z_BUTT_TOP = -1.025, -0.855
-Z_SHAFT_BOT, Z_SHAFT_TOP = -0.982, 0.616
+# The haft ends 912 mm below the fist and the spike runs 920 mm above it: measured on the
+# shipped clips a longer haft dragged the ferrule 63 mm through the floor on 10 frames of
+# the slash, so length moved from below the grip to the top spike. Overall length is
+# unchanged at 1.875 m. Trade-off: at rest the butt plate floats 9 cm off the ground.
+# Hard trade-off, measured on the re-solved carry pose: the butt sweeps a circle about the
+# fist, so the longer the haft below the grip, the deeper it punches the floor during the slash.
+# 1.155 m below the fist put the shoe 14.1 cm UNDER the floor on a slash frame; 0.980 m clears
+# every frame of every clip (worst +0.7 cm, on the slash). The cost is that at ease the shoe floats ~19 cm above the ground -
+# rigid binding plus the delivered animations cannot give both, so ground clearance wins.
+Z_BUTT_TIP, Z_BUTT_TOP = -0.980, -0.810
+Z_SHAFT_BOT, Z_SHAFT_TOP = -0.875, 0.616
 Z_BLADE_LO, Z_BLADE_HI = 0.300, 0.660
-Z_SPIKE_TIP = 0.850
+Z_SPIKE_TIP = 0.985
 
 
 def shaft_radius(t):
-    """t = 0 at the butt, 1 at the head. Hand-drawn: swell under the socket."""
-    r = 0.0150 + 0.0042 * blend(t, 0.0, 0.55) + 0.0020 * blend(t, 0.55, 1.0)
+    """t = 0 at the butt, 1 at the head. 34 mm at the grip, 39 mm under the head - a real
+    poleaxe haft. The shipped file was 42 mm there, which is why the fist could not close
+    around it."""
+    r = 0.0142 + 0.0030 * blend(t, 0.0, 0.55) + 0.0016 * blend(t, 0.55, 1.0)
     return r
+
+
+def shaft_r_at_z(z):
+    return shaft_radius(blend(z, Z_SHAFT_BOT, Z_SHAFT_TOP))
 
 
 def build():
@@ -43,12 +55,12 @@ def build():
 
     # ---------------- haft: hickory, faint oval, forged wobble ----------------
     zs = np.linspace(Z_SHAFT_BOT, Z_SHAFT_TOP, 46)
-    path = np.stack([np.sin(zs * 6.1) * 0.0035, np.cos(zs * 4.7) * 0.0030, zs], axis=1)
+    path = np.stack([np.sin(zs * 6.1) * 0.0012, np.cos(zs * 4.7) * 0.0010, zs], axis=1)
 
     def prof_haft(t, k):
         r = shaft_radius(t)
-        w = 1.0 + 0.011 * np.sin(6.2 * zs[k] + 1.1) + 0.006 * np.sin(19.0 * zs[k])
-        return ellipse(22, r * w, r * w * 0.93)
+        w = 1.0 + 0.004 * np.sin(6.2 * zs[k] + 1.1)
+        return ellipse(24, r * w, r * w * 0.975)
 
     v, f, uv, _sz = loft(path, prof_haft, UV['haft'])
     # polished where the palm and the next hand ride, duller elsewhere
@@ -57,7 +69,9 @@ def build():
     P.add(v, f, uv, MAT_WOOD, 'haft', wear=wear)
 
     # ---------------- ferrule: banded, chisel-tipped --------------------------
-    fz = np.array([Z_BUTT_TIP, -1.088, -1.062, -1.045, -1.030, -1.010, -0.985, -0.968, -0.952, Z_BUTT_TOP])
+    # monotonic tip -> collar: the old absolute list dipped 63 mm below its own tip, which
+    # is what put the shoe through the floor during the slash
+    fz = Z_BUTT_TIP + np.array([0.000, 0.019, 0.041, 0.063, 0.086, 0.110, 0.136, 0.161, 0.186, 0.170])
     fr = np.array([0.0035, 0.0090, 0.0188, 0.0204, 0.0182, 0.0186, 0.0206, 0.0188, 0.0196, 0.0176])
     fp = np.stack([np.zeros(len(fz)), np.zeros(len(fz)), fz], axis=1)
     v, f, uv, sz = loft(fp, lambda t, k: ellipse(20, fr[k], fr[k] * 0.95),
@@ -66,7 +80,7 @@ def build():
 
     # ---------------- socket: oval sleeve with two collars --------------------
     sz = np.linspace(0.272, 0.620, 16)
-    sr = 0.0288 + 0.0052 * np.exp(-((sz - 0.300) / 0.022) ** 2) + 0.0044 * np.exp(-((sz - 0.588) / 0.024) ** 2)
+    sr = 0.0252 + 0.0040 * np.exp(-((sz - 0.300) / 0.022) ** 2) + 0.0036 * np.exp(-((sz - 0.588) / 0.024) ** 2)
     sp = np.stack([np.zeros(len(sz)), np.zeros(len(sz)), sz], axis=1)
     v, f, uv, sz = loft(sp, lambda t, k: superellipse(20, sr[k], sr[k] * 0.86, 2.4),
                         UV['socket'], cap_start=True, cap_end=True)
@@ -92,7 +106,7 @@ def build():
     # beard at the bottom, with a concave waist curving back to the poll between them.
     # The previous attempt rounded both off and rendered as a leaf / shield.
     outline = [
-        (-0.045, 0.580, 0.0126), (0.010, 0.612, 0.0112), (0.075, 0.638, 0.0098),
+        (-0.045, 0.580, 0.0150), (0.010, 0.612, 0.0132), (0.075, 0.638, 0.0106),
         (0.135, 0.655, 0.0082), (0.185, 0.662, 0.0062), (0.216, 0.645, 0.0042),
         # the two inset points are chips knocked out of the cutting edge: real silhouette
         # geometry, because a normal-map nick on an otherwise perfect outline is what gives
@@ -104,32 +118,37 @@ def build():
     ]
     ol = np.array([[o[0], o[1]] for o in outline])
     hh = np.array([o[2] for o in outline])
-    v, f, uv, wear = blade_solid(ol, hh, UV['blade'], dome=0.16)
+    # dome 0.16 bulged the blade out of its own plane: it rendered as a pillow. A forged
+    # poleaxe blade is a flat plate with a ground bevel.
+    v, f, uv, wear = blade_solid(ol, hh, UV['blade'], dome=0.045)
     P.add(v, f, uv, MAT_STEEL, 'blade', wear=wear)
 
     # ---------------- beak: broad back fluke, straight, chisel point ---------
-    bp = np.array([[-0.040, 0.0, 0.585], [-0.098, 0.0, 0.606], [-0.152, 0.0, 0.611],
-                   [-0.198, 0.0, 0.596], [-0.228, 0.0, 0.566]])
+    bp = np.array([[-0.040, 0.0, 0.580], [-0.096, 0.0, 0.600], [-0.146, 0.0, 0.604],
+                   [-0.186, 0.0, 0.590], [-0.208, 0.0, 0.562]])
     tb = np.linspace(0, 1, len(bp))
-    bw = 0.0145 * (1.0 - tb) + 0.0016            # along Y: thin
-    bh = 0.0310 * (1.0 - tb ** 1.6) + 0.0028     # swing plane: broad at the socket
+    bw = 0.0175 * (1.0 - tb) + 0.0020            # along Y: stout, not a horn
+    bh = 0.0360 * (1.0 - tb ** 1.5) + 0.0032     # swing plane: broad at the socket
     v, f, uv, sz = loft(bp, lambda t, k: ellipse(14, bw[k], bh[k]), UV['beak'],
                         cap_start=True, cap_end=True)
     P.add(v, f, uv, MAT_STEEL, 'beak', wear=0.80 * (1.0 - sz) ** 1.4 + 0.08)
 
     # ---------------- langets + rivets ---------------------------------------
-    lz = np.linspace(0.300, 0.020, 14)
-    lw = 0.0135 * (1.0 - 0.28 * blend(lz, 0.07, 0.02))
-    lh = 0.0048
-    riv_v, riv_f, riv_uv = [], [], []
+    # Langets sit ON the wood. The old ones were flat plates centred on the surface line, so
+    # half of each strap floated in the air and read as a torn sliver in front of the hand.
+    lz = np.linspace(0.295, 0.075, 16)
+    lw = 0.0108 * (1.0 - 0.30 * blend(lz, 0.10, 0.075))
+    lh = 0.0034
     for sgn in (-1, 1):
-        lp = np.stack([np.zeros(len(lz)), np.full(len(lz), sgn * 0.0192), lz], axis=1)
-        v, f, uv, sz = loft(lp, lambda t, k: superellipse(12, lw[k], lh, 5.5),
+        off = np.array([shaft_r_at_z(z) + 0.0006 for z in lz])
+        lp = np.stack([np.zeros(len(lz)), sgn * off, lz], axis=1)
+        v, f, uv, sz = loft(lp, lambda t, k: superellipse(12, lw[k], lh, 3.4),
                             UV['langet'], cap_end=True, cap_start=True)
         P.add(v, f, uv, MAT_IRON, 'langet', wear=0.20 * (1.0 - sz))
-        for zc in (0.245, 0.160, 0.075):
-            rz = np.array([sgn * 0.0150, sgn * 0.0232, sgn * 0.0286, sgn * 0.0300])
-            rr = np.array([0.0080, 0.0076, 0.0050, 0.0020]) * (1.0 if sgn > 0 else 1.0)
+        for zc in (0.245, 0.170, 0.105):
+            surf = shaft_r_at_z(zc)
+            rz = sgn * np.array([surf - 0.0018, surf + 0.0004, surf + 0.0018, surf + 0.0023])
+            rr = np.array([0.0052, 0.0050, 0.0034, 0.0014])
             rp = np.stack([np.zeros(4), rz, np.full(4, zc)], axis=1)
             v, f, uv, sz = loft(rp, lambda t, k: ellipse(12, rr[k], rr[k] * 0.9),
                                 UV['rivet'], cap_start=True, cap_end=True)

@@ -9,7 +9,7 @@
 <!-- Classic script on purpose: it runs even if the module below dies, so a device-side
      failure becomes a readable message instead of a page with dead buttons. -->
 <script>
-window.__diag = { taps: 0, last: '-', js: 'booting' };
+window.__diag = { taps: 0, last: '-', js: 'booting', row: '-' };
 function guardDiag(k, v) {
   if (k in window.__diag) window.__diag[k] = v;
   var el = document.getElementById('diag');
@@ -28,6 +28,15 @@ addEventListener('pointerdown', function (e) {
   if (t.dataset && t.dataset.name) lbl = t.dataset.name;
   guardDiag('taps', window.__diag.taps + 1);
   guardDiag('last', lbl + ' @' + Math.round(e.clientX) + ',' + Math.round(e.clientY));
+  // Where the clip row actually sits in this viewport, in the same CSS pixels as the touch
+  // coordinates. If the two disagree, the page is being zoomed/scaled by the viewer and the
+  // finger is not landing where it looks like it is - which no handler can fix.
+  var b0 = document.querySelector('#clips button');
+  if (b0) {
+    var r = b0.getBoundingClientRect();
+    guardDiag('row', 'row: ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' +
+      Math.round(r.width) + 'x' + Math.round(r.height) + ' vw' + window.innerWidth + 'x' + window.innerHeight);
+  }
 }, true);
 </script>
 
@@ -370,7 +379,7 @@ const clips = [];
 const clock = new THREE.Clock();
 let playing = true, speed = 1, auto = false, autoT = 0;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=9', (gltf) => {
+new GLTFLoader(manager).load('model/evil_guard.glb?v=10', (gltf) => {
   model = gltf.scene;
   let nV = 0, nT = 0, nB = 0;
   model.traverse((o) => {
@@ -443,9 +452,59 @@ function play(name) {
   guardDiag('js', 'module ok \u00b7 playing ' + cl.name);
 }
 
+/* Fire an action at most once per 500 ms per key. Several paths can reach the same control
+   (element handler, geometric hit-test, real click), and a double switch is invisible but
+   confusing when the diagnostic says the tap landed. */
+const firedAt = {};
+function fireOnce(key, fn) {
+  const now = performance.now();
+  if (firedAt[key] && now - firedAt[key] < 500) return;
+  firedAt[key] = now;
+  fn();
+}
+
+function rectHit(el, x, y, slop) {
+  const r = el.getBoundingClientRect();
+  if (!r || (!r.width && !r.height)) return false;
+  return x >= r.left - slop && x <= r.right + slop && y >= r.top - slop && y <= r.bottom + slop;
+}
+
+/* The tap path that does not care what element is on top: on any pointerdown anywhere in the
+   document, test the tap point against each control's own rectangle and act on it. Every
+   previous attempt relied on the event reaching the button; on the phone the diagnostic showed
+   the target was always CANVAS, so the button never saw the touch at all. Coordinates are the
+   same CSS pixels getBoundingClientRect reports, so this cannot be fooled by z-order,
+   pointer-events, an overlay, or a transformed ancestor. */
+function installGeometricTap() {
+  document.addEventListener('pointerdown', (e) => {
+    const x = e.clientX, y = e.clientY;
+    const clip = [...panel.querySelectorAll('button[data-name]')].find((b) => rectHit(b, x, y, 16));
+    if (clip) {
+      guardDiag('last', 'GEOM clip ' + clip.dataset.name + ' @' + Math.round(x) + ',' + Math.round(y));
+      fireOnce('clip:' + clip.dataset.name, () => play(clip.dataset.name));
+      return;
+    }
+    for (const id of ['b_play', 'b_auto', 'b_theme', 'b_opts']) {
+      const el = document.getElementById(id);
+      if (el && rectHit(el, x, y, 12)) {
+        fireOnce('ctl:' + id, () => el.click());
+        return;
+      }
+    }
+    const sc = scrub;
+    if (sc && rectHit(sc, x, y, 10)) {
+      const r = sc.getBoundingClientRect();
+      const f = Math.max(0, Math.min(1, (x - r.left) / Math.max(1, r.width)));
+      sc.value = String(Math.round(f * 1000));
+      sc.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }, true);
+}
+installGeometricTap();
+
 function wireStaticButtons() {
   panel.querySelectorAll('button').forEach((b) => {
-    onTap(b, () => play(b.dataset.name));
+    onTap(b, () => fireOnce('clip:' + b.dataset.name, () => play(b.dataset.name)));
   });
   // Replace the placeholder set only if the GLB actually carries different names.
   const names = clips.map((c) => c.name);
@@ -457,7 +516,7 @@ function wireStaticButtons() {
       b.type = 'button';
       b.dataset.name = n;
       b.textContent = n;
-      onTap(b, () => play(n));
+      onTap(b, () => fireOnce('clip:' + n, () => play(n)));
       panel.appendChild(b);
     });
   }
