@@ -18,7 +18,7 @@ from glb_read import read_glb, accessor, image_bytes
 from rig_eval import Rig
 from weapon_glb import add_accessor, add_image, add_skinned_primitive, write_glb
 
-SRC = '/home/user/work/export/carry_v2.glb'
+SRC = '/home/user/work/export/carry_v4.glb'
 OUT = '/home/user/work/export/evil_guard_axe.glb'
 HAND_JOINT = 25                     # hand.R
 PERM = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=np.float64)   # Blender z-up -> glTF y-up

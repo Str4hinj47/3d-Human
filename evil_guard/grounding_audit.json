@@ -1,10 +1,12 @@
 {
  "source": "Meshy_AI_Evil_Kings_Guard_rigged.glb (with the poleaxe primitive)",
- "generated": "2027-01-01 (rev 4: softer finger curl 45/30, straps lifted clear of the fist)",
+ "generated": "2027-01-01 (rev 12: build record inside the file; geometry identical to rev 4)",
  "method": "blender_vision/animation_vision.py, every frame of every clip, --ground 0",
  "file": {
-  "bytes": 18427384,
-  "md5": "b3cd6f641def3e24828204038d1136d8"
+  "bytes": 18428208,
+  "md5": "0f1748988de2ea5205346b90a8528324",
+  "fnv1a32": "0xb4d068f1",
+  "build_record": "asset.extras.build -> rev 12, built 2027-01-01 14:53 UTC"
  },
  "model_ground_clearance_cm": {
   "Idle": {
@@ -37,7 +39,7 @@
   }
  },
  "weapon": {
-  "name": "EvilGuard_Weapon (poleaxe, own mesh + node, skinned 100 % to hand.R)",
+  "name": "EvilGuard_Axe (mesh + node 46, material EvilGuard_Weapon, skinned 100 % to hand.R)",
   "length_m": 1.965,
   "grip_diameter_mm": 34.8,
   "skin_deviation_vs_blender_evaluated_m": 1e-06,
@@ -59,13 +61,30 @@
   "any_part_below_floor": false,
   "orientation_verified": "spike/beak/blade above the fist, shoe below, measured per part"
  },
- "sword_on_belt": "none present in the source mesh",
+ "sword_on_belt": "none present in the source mesh; re-checked per contact sheet",
  "changes": [
-  "preview: AnimationMixer.stopAction() does not exist - clip switching threw on every tap; cross-fade used instead, plus a geometric tap layer that ignores the event target",
-  "carry pose re-solved with wrist, thumb and signed-shaft terms: wrist bend 127 deg -> 29 deg, fist at chest height, shaft spike-up (the previous signed-abs metric had shipped the weapon upside down)",
-  "finger joints curled (the source hand is open)",
+  "preview: AnimationMixer.stopAction() does not exist - clip switching threw on every tap; cross-fade used instead",
+  "preview: geometric capture-phase tap layer - a touch is hit-tested against each control's getBoundingClientRect(), so it works even when the event target is the canvas (which is what the phone reported)",
+  "preview: the GLB is fetched with cache:no-store and served with no-store, removing the stale-page/stale-model failure mode",
+  "preview: build badge (rev, byte count, hash, axe orientation) so an outdated viewer is visible instead of arguable",
+  "the repo copy of the preview was serving a pre-axe model (md5 21fa1d2d, one mesh, no weapon) and had no vendor/ - refreshed to rev 12 with vendored three.js r180",
+  "carry pose re-solved with wrist, thumb and signed-shaft terms: wrist bend 127 deg -> 29 deg, fist at chest height, shaft spike-up (the earlier abs(dot) metric had shipped the weapon upside down)",
+  "finger joints curled 45/30 about their own hinge axes (the source hand is an open gauntlet)",
   "shaft 34.8 mm at the grip, grain re-oriented along the haft, langets on the wood, blade flattened, beak stouter",
-  "finger curl reduced 55/40 -> 45/30 (the stiff gauntlet plates crumpled at 55)",
-  "langets and their rivets now stop at z=0.155, clear of the knuckles"
+  "langets and rivets stop at z=0.155, clear of the knuckles"
+ ],
+ "geometry_note": "the BIN chunk is byte-identical to rev 4 (b3cd6f641def3e24828204038d1136d8, 18427384 B); rev 12 adds only glTF metadata, so every measurement below applies unchanged",
+ "preview": {
+  "url": "model/evil_guard.glb?v=12",
+  "cache": "no-store on every response (preview/serve.py)",
+  "self_check": "the page reads asset.extras.build out of the fetched bytes, verifies size + FNV-1a32, and prints \"rev 12 - verified\" or a red STALE COPY badge",
+  "axe_orientation": "measured on the loaded skin (SkinnedMesh.applyBoneTransform) and reported on the panel",
+  "tests": "node preview/tap_test.mjs -> 56 passed, 0 failed"
+ },
+ "known_defects": [
+  "the fingers hook over the haft rather than enclosing it: grip_fit2.py finds 0 vertices inside a bore at any radius 9-21 mm, so the source hand cannot wrap a 34.8 mm shaft - fixing this needs new hand geometry, not more rotation",
+  "blade silhouette and beak still read crude at macro range (deferred: the user ranked wrist+grip first)",
+  "the butt shoe floats 0.21 m above the floor at rest; 15 cm more haft drove it 14.1 cm under the floor during the Slash, so the reference rake and the floor constraint conflict",
+  "clip-button response on the user's phone is not yet confirmed by the user"
  ]
 }

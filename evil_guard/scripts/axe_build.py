@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, '/home/user/work')
 from axe_design import build as build_axe
 
-CARRY = '/home/user/work/export/carry_v2.glb'
+CARRY = '/home/user/work/export/carry_v4.glb'
 OUT_BLEND = '/home/user/work/axe_stage1.blend'
 probe = json.load(open('/home/user/work/export/grip_probe.json'))
 GRIP_L = np.append(np.array(probe['grip_local']), 1.0)

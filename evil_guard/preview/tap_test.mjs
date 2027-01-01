@@ -12,9 +12,16 @@
  *     to reach the clip row
  */
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 
-const html = fs.readFileSync('/home/user/work/preview/index.html', 'utf8');
+/* Runs against whatever preview folder it lives in, so the copy inside the repo is a real test
+   of the delivered files and not of my scratch directory. */
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = process.env.PREVIEW_ROOT ||
+  (fs.existsSync(path.join(here, 'index.html')) ? here : '/home/user/work/preview');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const mod = html.split('<script type="module">')[1].split('</script>')[0];
 const classic = html.split('<script>')[1].split('</script>')[0];
 const styles = html.split('<style>')[1].split('</style>')[0];
@@ -150,7 +157,8 @@ ok('skeleton colour follows the theme', /material\.color\.setHex\(t\.skel\)/.tes
 ok('auto-cycle exists as a no-button way to see every clip', /b_auto/.test(html) && /auto = !auto/.test(mod));
 ok('skeletonHelper declared before applyTheme (no TDZ)',
    mod.indexOf('let skeletonHelper = null') < mod.indexOf('function applyTheme'));
-ok('model cache-busted', /evil_guard\.glb\?v=11/.test(mod));
+ok('model cache-busted from the build const',
+   /evil_guard\.glb\?v=' \+ BUILD\.rev/.test(mod) && !/evil_guard\.glb\?v=\d/.test(mod));
 
 /* ---- 6. play() executed against the real three.js API surface ---------- */
 /* The bug this catches: AnimationMixer has clipAction/stopAllAction but NO
@@ -218,5 +226,49 @@ const b0 = raw.window.document.querySelector('#clips button');
 ok('the page reports where the clip row is in its own CSS pixels',
    /getBoundingClientRect\(\)/.test(classic) && /guardDiag\('row'/.test(classic));
 
-console.log(`\n${pass} passed, ${fail} failed`);
+
+/* ---- 8. build identity: the page proves which file it actually loaded ------------- */
+const glbPath = process.env.GLB || path.join(ROOT, 'model', 'evil_guard.glb');
+const bm = mod.match(/const BUILD = (\{[^}]*\})/);
+ok('the page declares the build it expects', !!bm, 'no BUILD const');
+const B = bm ? bm[1] : '';
+const bRev = +(B.match(/rev:\s*(\d+)/) || [])[1];
+const bBytes = +(B.match(/bytes:\s*(\d+)/) || [])[1];
+const bFnv = parseInt((B.match(/fnv:\s*0x([0-9a-f]+)/) || [])[1], 16);
+const bMd5 = (B.match(/md5:\s*'([0-9a-f]+)'/) || [])[1];
+ok('declaring rev, size, hash and a stamp',
+   bRev > 0 && bBytes > 1e6 && Number.isFinite(bFnv) && /^[0-9a-f]{6,}$/.test(String(bMd5)),
+   `rev ${bRev} · ${bBytes} B · 0x${(bFnv || 0).toString(16)} · ${bMd5}`);
+ok('a badge element exists before any script runs', /id="revtag"/.test(html));
+ok('the bytes are fetched with cache: no-store', /fetch\(url, \{ cache: 'no-store' \}\)/.test(mod));
+ok('a mismatch is shown as STALE, not swallowed', /stampBadge\('bad'/.test(mod) && /STALE/.test(mod));
+ok('the axe is measured on the loaded skin', /applyBoneTransform/.test(mod) && /UPSIDE DOWN/.test(mod));
+ok('a missing axe mesh is reported', /NOT IN THIS FILE/.test(mod));
+
+const idFn = new Function('buf', fn(mod, 'fnv1a32') + '\n' + fn(mod, 'glbBuildRecord') +
+  '\nreturn { fnv: fnv1a32(new Uint8Array(buf)), rec: glbBuildRecord(buf) };');
+const buf = fs.readFileSync(glbPath);
+const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+const got = idFn(ab);
+ok('the served GLB carries a build record', !!got.rec, String(got.rec && got.rec.rev));
+ok('served GLB revision matches the page', !!got.rec && got.rec.rev === bRev,
+   `file ${got.rec && got.rec.rev} vs page ${bRev}`);
+ok('served GLB size matches the page', buf.length === bBytes, `${buf.length} vs ${bBytes}`);
+ok('served GLB hash matches the page', got.fnv === bFnv,
+   `0x${(got.fnv >>> 0).toString(16)} vs 0x${(bFnv || 0).toString(16)}`);
+ok('the record describes the shipped model',
+   !!got.rec && Array.isArray(got.rec.meshes) && got.rec.meshes.indexOf('EvilGuard_Axe') >= 0 &&
+   got.rec.clips.length === 4 && got.rec.joints === 44 && got.rec.spike_up === true,
+   got.rec ? JSON.stringify(got.rec.meshes) + ' ' + JSON.stringify(got.rec.clips) : 'none');
+const oldPath = process.env.OLDGLB || '/home/user/work/export/evil_guard_final.glb';
+if (fs.existsSync(oldPath)) {                     // the pre-axe build: must be rejected
+  const ob = fs.readFileSync(oldPath);
+  const oab = ob.buffer.slice(ob.byteOffset, ob.byteOffset + ob.byteLength);
+  const old = idFn(oab);
+  ok('an older model is detected as stale',
+     !(old.rec && old.rec.rev === bRev && ob.length === bBytes && old.fnv === bFnv),
+     `old rev ${old.rec && old.rec.rev} · ${ob.length} B`);
+}
+
+console.log(`\nroot ${ROOT}\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

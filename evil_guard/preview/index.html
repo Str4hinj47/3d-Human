@@ -74,6 +74,7 @@ addEventListener('pointerdown', function (e) {
     border-top: 1px solid var(--line); padding-top: 9px; }
   .stats b { color: var(--ink); font-weight: 600; }
   .stats .wide { grid-column: 1 / -1; }
+  .stats .bad { color: #ff6b62; }
   .stats.hide { display: none; }
   #oneline { display: none; color: var(--dim); font-size: 11.5px; margin-top: 4px; }
   .ok { color: var(--ok); }
@@ -82,6 +83,14 @@ addEventListener('pointerdown', function (e) {
     padding: 7px 12px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
   .chip:hover { background: var(--hover); }
   .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Build badge. Stays visible on phones (unlike .sub/.stats, which the narrow layout
+     hides), because "am I looking at the new build?" has to be answerable on the device. */
+  .tag { border: 1px solid var(--line); background: var(--flat); color: var(--dim); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    max-width: 148px; overflow: hidden; text-overflow: ellipsis; }
+  .tag.ok { color: var(--ok); border-color: #2f6b4a; }
+  .tag.bad { color: #fff; background: #b3261e; border-color: #b3261e; font-weight: 700; }
 
   /* Wide screens: clip dock bottom-centred, options top-right. */
   #clips { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; gap: 8px;
@@ -127,6 +136,7 @@ addEventListener('pointerdown', function (e) {
     #clips button { flex: 1 1 0; padding: 13px 4px; min-height: 48px; font-size: 15px; }
     #hud { padding: 8px 10px; }
     #hud h1 { font-size: 13.5px; }
+    #hud .row { flex-wrap: wrap; }
     #hud .sub, .stats { display: none; }
     #oneline { display: block; }
     #bar { gap: 7px; padding: 2px 3px; }
@@ -158,6 +168,9 @@ addEventListener('pointerdown', function (e) {
   <div id="hud">
     <div class="row">
       <h1>Evil King's Guard</h1>
+      <!-- Filled from the fetched file's own build record, not from this page's constants:
+           if the two disagree the badge goes red and says STALE. -->
+      <span class="tag" id="revtag">rev &ndash;</span>
       <div style="display:flex;gap:6px">
         <button type="button" class="chip" id="b_theme">light</button>
         <button type="button" class="chip" id="b_opts">view</button>
@@ -171,6 +184,9 @@ addEventListener('pointerdown', function (e) {
       <div>skinned verts</div><div><b id="s_verts">–</b></div>
       <div>clip</div><div><b id="s_clip">–</b></div>
       <div class="wide" id="s_ground">grounding: –</div>
+      <div>build</div><div><b id="s_build">–</b></div>
+      <div>axe length</div><div><b id="s_len">–</b></div>
+      <div class="wide" id="s_axe">axe: –</div>
     </div>
   </div>
 
@@ -374,12 +390,77 @@ manager.onProgress = (url, loaded, total) => {
   document.getElementById('pct').textContent = (p * 100).toFixed(0) + '%';
 };
 
+/* --------------------------------------------- build identity / stale-cache proof
+   What these bytes are supposed to be. Written by evil_guard/scripts/axe_stamp.py, which
+   puts the same record *inside* the GLB (asset.extras.build). The page below compares the
+   record read out of the file it actually received against these constants and against the
+   byte count and hash - so "the viewer is showing an old model" becomes something the screen
+   answers instead of something I have to guess at. */
+const BUILD = { rev: 12, bytes: 18428208, fnv: 0xb4d068f1, md5: '0f174898', built: '2027-01-01 14:53 UTC' };
+
+function fnv1a32(u8) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < u8.length; i++) { h ^= u8[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+
+/* Read asset.extras.build straight out of the GLB container: 12-byte header, then the JSON
+   chunk as (uint32 length, 'JSON'), then the data. No three.js, so this also works when the
+   three.js parse is what failed. */
+function glbBuildRecord(buf) {
+  const dv = new DataView(buf);
+  if (dv.byteLength < 28 || dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a GLB container');
+  const jl = dv.getUint32(12, true);
+  if (dv.getUint32(16, true) !== 0x4E4F534A) throw new Error('GLB has no JSON chunk');
+  if (20 + jl > dv.byteLength) throw new Error('JSON chunk overruns file');
+  const json = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf, 20, jl)));
+  const b = json.asset && json.asset.extras && json.asset.extras.build;
+  return b || (json.extras && json.extras.build) || null;
+}
+
+function stampBadge(state, text) {
+  const tag = document.getElementById('revtag');
+  tag.textContent = text;
+  tag.className = 'tag ' + state;
+  tag.title = 'page wants rev ' + BUILD.rev + ' · ' + BUILD.bytes.toLocaleString() + ' B · 0x' +
+    (BUILD.fnv >>> 0).toString(16) + '\nbuilt ' + BUILD.built;
+}
+
+/* Verdict from three sources: the file's own record, the byte count, the hash. */
+function reportIdentity(rec) {
+  const got = BUILD.got || {};
+  const bytesOk = got.bytes === BUILD.bytes;
+  const hashOk = got.fnv === BUILD.fnv;
+  const revOk = !!rec && rec.rev === BUILD.rev;
+  const fileRev = rec ? 'rev ' + rec.rev : (got.bytes ? 'rev-less file' : 'no file');
+  document.getElementById('s_build').textContent = fileRev + ' · ' + (got.bytes || 0).toLocaleString() + ' B';
+  let msg = 'want rev ' + BUILD.rev + ', file says ' + (rec ? rec.rev : 'nothing') +
+    ' · ' + (got.bytes || 0).toLocaleString() + '/' + BUILD.bytes.toLocaleString() + ' B' +
+    ' · fnv ' + (hashOk ? 'match' : 'MISMATCH 0x' + (got.fnv >>> 0).toString(16));
+  guardDiag('build', msg);
+  if (revOk && bytesOk && hashOk) {
+    stampBadge('ok', 'rev ' + BUILD.rev + ' · verified');
+    document.getElementById('s_build').className = 'ok';
+    return;
+  }
+  if ((revOk || !rec) && bytesOk && !hashOk) {
+    stampBadge('bad', 'STALE · same size, different bytes');
+    return;
+  }
+  if (!bytesOk) {
+    // Same revision but not the same file, or an older model entirely. Say what was found.
+    stampBadge('bad', 'STALE COPY · got ' + (got.bytes || 0).toLocaleString() + ' B (' + fileRev + ')');
+    return;
+  }
+  stampBadge('bad', 'STALE · file is rev ' + (rec ? rec.rev : '?'));
+}
+
 let model = null, mixer = null, active = null;
 const clips = [];
 const clock = new THREE.Clock();
 let playing = true, speed = 1, auto = false, autoT = 0;
 
-new GLTFLoader(manager).load('model/evil_guard.glb?v=11', (gltf) => {
+function onModel(gltf) {
   model = gltf.scene;
   let nV = 0, nT = 0, nB = 0;
   model.traverse((o) => {
@@ -414,10 +495,78 @@ new GLTFLoader(manager).load('model/evil_guard.glb?v=11', (gltf) => {
   scene.add(skeletonHelper);
 
   document.getElementById('load').classList.add('gone');
-}, undefined, (e) => {
-  guardDiag('js', 'model failed: ' + e.message);
-  document.getElementById('load').textContent = 'failed to load model: ' + e.message;
-});
+  reportAxe();
+}
+
+function failModel(msg) {
+  guardDiag('js', 'model failed: ' + msg);
+  stampBadge('bad', 'MODEL FAILED · ' + msg);
+  reportIdentity(BUILD.rec || null);
+  const l = document.getElementById('load');
+  l.textContent = 'failed to load model: ' + msg;
+  l.classList.remove('gone');
+}
+
+/* Measured on the loaded skin, at the pose the screen is actually showing: the vertical
+   extent of the axe and where the gripping hand sits inside it. The build before this one
+   shipped with the haft end up and the spike in the floor, and a number on this panel would
+   have caught it without anyone having to recognise it from the silhouette. */
+function reportAxe() {
+  let axe = null, fist = null;
+  model.traverse((o) => {
+    if (o.isSkinnedMesh && /axe|weapon/i.test(o.name || '')) axe = o;
+    if (o.isBone && o.name === 'hand.R') fist = o;
+  });
+  const lenEl = document.getElementById('s_len');
+  const rec = BUILD.rec;
+  lenEl.textContent = rec && rec.axe_len_m ? rec.axe_len_m.toFixed(2) + ' m' : '-';
+  const el = document.getElementById('s_axe');
+  if (!axe) {
+    el.textContent = 'axe: NOT IN THIS FILE';
+    el.className = 'wide bad';
+    guardDiag('axe', 'missing');
+    return;
+  }
+  model.updateMatrixWorld(true);
+  const pos = axe.geometry.attributes.position, v = new THREE.Vector3();
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < pos.count; i += 2) {
+    v.fromBufferAttribute(pos, i);
+    axe.applyBoneTransform(i, v);
+    if (v.y < lo) lo = v.y;
+    if (v.y > hi) hi = v.y;
+  }
+  const fy = fist ? fist.getWorldPosition(new THREE.Vector3()).y : (lo + hi) / 2;
+  const headUp = (hi - fy) >= (fy - lo);
+  el.textContent = 'axe ' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ' m · fist ' + fy.toFixed(2) +
+    ' m · ' + (headUp ? 'head up' : 'UPSIDE DOWN');
+  el.className = 'wide ' + (headUp ? 'ok' : 'bad');
+  guardDiag('axe', lo.toFixed(2) + '..' + hi.toFixed(2) + ' m, fist ' + fy.toFixed(2) + ', ' + (headUp ? 'head up' : 'INVERTED'));
+}
+
+/* Fetch the bytes ourselves, so the page can hash what it actually received and read the
+   build record out of the file. cache:'no-store' takes the browser cache out of the argument. */
+(function loadModel() {
+  const url = 'model/evil_guard.glb?v=' + BUILD.rev;
+  guardDiag('fetch', url);
+  fetch(url, { cache: 'no-store' }).then((res) => {
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + url);
+    return res.arrayBuffer();
+  }).then((buf) => {
+    BUILD.got = { bytes: buf.byteLength, fnv: fnv1a32(new Uint8Array(buf)) };
+    fillBar.style.width = '70%';
+    document.getElementById('pct').textContent = '70%';
+    let rec = null;
+    try {
+      rec = glbBuildRecord(buf);
+    } catch (e) {
+      guardDiag('js', 'no build record: ' + e.message);
+    }
+    BUILD.rec = rec;
+    reportIdentity(rec);
+    new GLTFLoader(manager).parse(buf, '', onModel, (e) => failModel('parse: ' + (e && e.message ? e.message : e)));
+  }).catch((e) => failModel(e && e.message ? e.message : String(e)));
+})();
 
 /* --------------------------------------------------------- clip selection */
 const panel = document.getElementById('clips');
