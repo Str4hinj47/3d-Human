@@ -454,10 +454,10 @@ scene.fog = new THREE.FogExp2(0x131922, 0.0024);
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.2, 450);
 
-// Mobile / touch detection — drives phone-tuned gesture + UI behavior
-const isMobile =
-  window.matchMedia('(max-width: 640px)').matches ||
-  ('ontouchstart' in window && window.innerWidth < 900);
+// Mobile / touch detection — drives phone-tuned gesture + UI behavior.
+// Must match the CSS breakpoint (@media max-width: 640px) so the JS behavior
+// (panel collapse, pinch-zoom) and the CSS layout never disagree.
+const isMobile = window.matchMedia('(max-width: 640px)').matches;
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
