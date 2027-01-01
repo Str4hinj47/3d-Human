@@ -220,6 +220,42 @@ const BUILDINGS = {
         desc: 'Granite foundation footings below the stylobate, concrete basement walls with vertical fluting, steel basement access hatch with handle, stepped granite retaining wall at the rear, bronze weep holes for drainage, utility conduit markers, column footings under the portico, and a steel utility vault cover.',
         explode: [0, -12.0, 0],
       },
+      '31_Clock_Tower_Interior_And_Bell_Mechanism': {
+        code: '31',
+        label: 'Clock Tower Interior & Bell',
+        desc: 'Tower interior belfry floors, fluted limestone structural columns, cast bronze bell with yoke and rope, decorative clock mechanism gears, brass dial ring with hour markers, arched belfry openings with bronze surrounds, balustrade railing, and steel spire access ladder.',
+        explode: [-10.4, 6.4, 10.4],
+      },
+      '32_Interior_Reading_Room_Furniture_And_Fixtures': {
+        code: '32',
+        label: 'Interior Furniture & Fixtures',
+        desc: 'Oak reading desks with brass lamps and drawer pulls, study carrel dividers with individual lamps, card catalog cabinets with brass pulls, periodical display shelves with colored spines, reading lounge armchairs, and a central lectern.',
+        explode: [0, 13.6, 0],
+      },
+      '33_Metro_Pavilion_Interior_Details': {
+        code: '33',
+        label: 'Metro Pavilion Interior Details',
+        desc: 'Stainless ticket machines with glowing screens, fare gate barrier arms, extended tactile platform paving, stainless platform benches, backlit platform signage, linear ceiling light fixtures, terrazzo floor with bronze divider lines, and interior wall paneling.',
+        explode: [8.4, 8.4, -10.4],
+      },
+      '34_Facade_Carved_Reliefs_And_Ornaments': {
+        code: '34',
+        label: 'Facade Carved Reliefs & Ornaments',
+        desc: 'Carved limestone keystones above glass bays, circular stone medallions on pier faces, triangular limestone window pediments, coat-of-arms medallion above the entrance, bronze window grilles on upper bays, spandrel relief panels, and bronze louver vents above the entrance doors.',
+        explode: [6.4, 10.4, 6.4],
+      },
+      '35_Rooftop_Water_Systems_And_Piping': {
+        code: '35',
+        label: 'Rooftop Water Systems & Piping',
+        desc: 'Steel water storage tank with copper roof and access hatch, louvered pump equipment enclosure, steel piping runs with elbow joints across the roof, pipe support brackets, steel rooftop access ladder, bronze valve fittings, condensate drain pipes, and an expansion tank.',
+        explode: [-11.2, -11.2, -11.2],
+      },
+      '36_Site_Infrastructure_And_Utilities': {
+        code: '36',
+        label: 'Site Infrastructure & Utilities',
+        desc: 'Bronze storm drain inlets with steel grate bars along the roadway, steel utility cabinets with vented faces on the perimeter wall, bronze electrical handhole covers, irrigation controller, steel service gate with bars and latch, street sweeper station, utility pipe markers, and a water meter vault.',
+        explode: [12.0, -12.0, 12.0],
+      },
     },
   },
 
