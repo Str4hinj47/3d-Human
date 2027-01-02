@@ -1,3 +1,9 @@
+> **Current shipped archer: the 13bec99 build (`archer_final.glb`, md5 `a864f510…`, preview BUILD rev 2).**
+> Rev 3 (cut weld triangles) and rev 4 (rip seam) were rolled back because the elbow and hand
+> came apart at Idle: rev 3 showed black holes at the elbow, and rev 4 showed a jagged torn edge
+> in the same place. The rev-4 files remain in git history (commit `36196f7`). The elbow tear
+> at Slash is **not yet fixed** on this build.
+
 # Evil King's Guard — Archer · rigged, animated, audited
 
 The second Meshy asset rigged the same way as [`../evil_guard/`](../evil_guard): built from its own
