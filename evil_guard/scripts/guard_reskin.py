@@ -29,6 +29,19 @@ COP_Z = float(os.environ.get("COP_Z", 1.260))
 COP_R = float(os.environ.get("COP_R", 0.115))
 COP_W = float(os.environ.get("COP_W", 1.00))
 D_COP_LO = float(os.environ.get("D_COP_LO", 0.09))
+# elbow hinge field (see the arm section): the bend happens over this band of the
+# shoulder->elbow->wrist chain, |u| in metres either side of the joint.
+BAND_UP = float(os.environ.get("BAND_UP", "-0.030"))
+BAND_LO = float(os.environ.get("BAND_LO", "0.020"))
+SH_SHARE = float(os.environ.get("SH_SHARE", "0.14"))     # shoulder's share at the top of the arm
+HAND_CAP = float(os.environ.get("HAND_CAP", "0.18"))     # hand's share at the vambrace cuff
+# elbow hinge refinement (elbow_geo.py): edges longer than these inside +-ELBOW_BAND of the
+# joint get split, once per entry, before the skin is written.
+ELBOW_BAND = float(os.environ.get("ELBOW_BAND", "0.055"))
+ELBOW_RADIUS = float(os.environ.get("ELBOW_RADIUS", "0.125"))
+ELBOW_RELAX = int(os.environ.get("ELBOW_RELAX", "12"))
+ELBOW_DFMAX = float(os.environ.get("ELBOW_DFMAX", "0.09"))
+ELBOW_LENGTHS = tuple(float(x) for x in os.environ.get("ELBOW_LENGTHS", "0.012,0.006").split(","))
 JOINT = {
     "L": {"shoulder": (0.270, 0.025, 1.360), "elbow": (0.378, -0.03, 1.105),
           "wrist": (0.505, -0.105, 0.925), "hand": (0.548, -0.128, 0.868)},
@@ -102,6 +115,17 @@ def main():
     bpy.ops.wm.open_mainfile(filepath=src)
     ob = bpy.data.objects["EvilGuard"]
     me, rig = ob.data, bpy.data.objects["EvilGuard_Rig"]
+    # ---- elbow hinge refinement (see elbow_geo.py for the measurements) ----------
+    # Inside 90 mm of the joint this sculpt has 9.1 mm edges at p90 and 27 mm at worst, and
+    # exactly those long edges straddle the hinge: with the weight field the fix needs, each
+    # one stretched 20..50 mm at 49 degrees of flex -- the black hole between couter and
+    # vambrace. Splitting them first (before anything is bound, so regions.npz stays indexed
+    # against the shipping mesh) cuts that per-edge weight step by 4-6x.
+    import elbow_geo
+    _n0 = len(me.vertices)
+    elbow_geo.refine(me, rig, band=ELBOW_BAND, radius=ELBOW_RADIUS,
+                     lengths=ELBOW_LENGTHS, log=print)
+    print("  elbow refine: %d -> %d verts" % (_n0, len(me.vertices)))
     n = len(me.vertices)
     V = np.empty(n * 3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
 
@@ -134,6 +158,24 @@ def main():
         for nm, w in weights.items():
             if nm in col:
                 after[idx, col[nm]] = w
+        stamp[label] = int(len(idx))
+
+    def bind_var(mask, arrs, label):
+        """Same contract as bind(), but each bone takes a per-vertex weight ARRAY.
+
+        Needed by the elbow hinge, which is a smooth field and not a constant triple."""
+        m = mask & ~taken
+        taken[m] = True
+        idx = np.flatnonzero(m)
+        if label not in REGION_LABELS:
+            REGION_LABELS.append(label)
+        region[idx] = REGION_LABELS.index(label)
+        if not len(idx):
+            return
+        after[idx] = 0.0
+        for nm, arr in arrs.items():
+            if nm in col:
+                after[idx, col[nm]] = arr[idx]
         stamp[label] = int(len(idx))
 
     # ---- 1. crest: top knot + the tail that hangs down the back -> plume bone
@@ -215,12 +257,73 @@ def main():
             stamp[f"finger.{dn}.{side}"] = int(len(idx))
         bind(hand, {f"hand.{side}": 1.0}, f"hand.{side}")
         bind(cop, {f"shoulder.{side}": COP_W, f"upper_arm.{side}": round(1 - COP_W, 2)}, f"pauldron.{side}")
-        bind(up & (z >= 1.13) & ~cop, {f"upper_arm.{side}": 0.86, f"shoulder.{side}": 0.14},
-             f"upper_arm.{side}")
-        bind(up & ~cop, {f"upper_arm.{side}": 0.62, f"forearm.{side}": 0.38}, f"elbow.{side}")
-        bind(fn & (d_fn < 0.090), {f"forearm.{side}": 0.93, f"hand.{side}": 0.07}, f"forearm.{side}")
-        bind(fn, {f"forearm.{side}": 0.55, f"upper_arm.{side}": 0.20, f"hand.{side}": 0.25},
-             f"forearm_edge.{side}")
+        # ---- elbow hinge: ONE continuous field instead of four constant bands.
+        # The bands above gave each strip a fixed weight triple, so neighbouring strips
+        # differed by 13..55 % of forearm weight across a 2..3 mm edge. At max flexion
+        # (49.0 deg, Slash f15) that step tore the arm open: 43.5 mm of edge growth at
+        # Slash f17, exactly on the z 1.130 band boundary, and because the stretched strip
+        # is edge-on it rendered as the black hole between the couter and the vambrace.
+        # u = signed position along the shoulder->elbow->wrist chain (u<0 above the joint,
+        # u>0 below, metres); the hinge weight is one smoothstep over BAND_UP..BAND_LO, so
+        # every strip agrees with its neighbour by construction. Strip masks and names are
+        # untouched, so regions.npz and the audits built on it do not move.
+        eJ, sJ, wJ = np.array(J["elbow"]), np.array(J["shoulder"]), np.array(J["wrist"])
+        vUA = (eJ - sJ) / max(float(np.linalg.norm(eJ - sJ)), 1e-9)
+        vFA = (wJ - eJ) / max(float(np.linalg.norm(wJ - eJ)), 1e-9)
+        # u is measured as the projection on BOTH limb axes and averaged: vUA points from the
+        # shoulder to the elbow and vFA from the elbow to the wrist, so both are positive below
+        # the joint. (Subtracting them cancels - the two axes are nearly parallel, so their
+        # difference is noise: that read u ~ 0 all the way down the forearm and the "smooth"
+        # field came out as a new step, worse than the bands it replaced.)
+        dJ = XZc - eJ
+        uu = 0.5 * (dJ @ vUA + dJ @ vFA)
+
+        def _ss(x):
+            x = np.clip(x, 0.0, 1.0)
+            return x * x * (3 - 2 * x)
+
+        fh = _ss((uu - BAND_UP) / (BAND_LO - BAND_UP))     # 0 = upper arm, 1 = forearm side
+        hh = HAND_CAP * _ss((uu - 0.015) / 0.055)          # wrist end of the vambrace cuff
+        wv = {f"upper_arm.{side}": (1.0 - fh) * (1.0 - SH_SHARE),
+              f"shoulder.{side}": (1.0 - fh) * SH_SHARE,
+              f"forearm.{side}": fh * (1.0 - hh),
+              f"hand.{side}": fh * hh}
+        bind_var(up & (z >= 1.130) & ~cop, wv, f"upper_arm.{side}")
+        bind_var(up & ~cop, wv, f"elbow.{side}")
+        bind_var(fn & (d_fn < 0.090), wv, f"forearm.{side}")
+        bind_var(fn, wv, f"forearm_edge.{side}")
+
+    # ---- 3b. elbow hinge: one field, applied last, to every arm vertex in the band ------
+    # The band rules above leave holes -- a vertex the masks missed keeps its bone-heat row,
+    # and a bone-heat row with 0 % shoulder sitting next to a field row with 7 % shoulder tears
+    # 20 mm at the elbow (shoulder is 28 cm away, so 0.01 of shoulder weight is ~3 mm of swing).
+    # This pass is the last word on the upper_arm / shoulder / forearm split inside the hinge.
+    import elbow_geo
+    for side in ("L", "R"):
+        m, rows, uu2, f2 = elbow_geo.hinge_weights(V, rig, side, names, after,
+                                                   band=(BAND_UP, BAND_LO),
+                                                   radius=ELBOW_RADIUS, sh_share=SH_SHARE)
+        idx = np.flatnonzero(m)
+        if not len(idx):
+            continue
+        after[idx] = 0.0
+        for c, arr in rows.items():
+            after[idx, c] = arr[idx]
+        print("  elbow hinge field: side %s %d verts, forearm share %.2f..%.2f"
+              % (side, len(idx), float(f2[idx].min()), float(f2[idx].max())))
+        if os.environ.get("ELBOW_DEBUG"):
+            for j in idx[:4]:
+                print("    dbg v%-6d u=%+.3f near=%.3f f=%.2f | up %.3f sh %.3f fa %.3f hd %.3f"
+                      % (j, uu2[j], float(np.linalg.norm(V[j] - np.array(rig.data.bones["forearm.%s" % side].head_local))), f2[j],
+                         after[j, rows and list(rows)[0]], after[j, list(rows)[1]],
+                         after[j, list(rows)[2]], after[j, list(rows)[3]]))
+        # then cap the per-edge step: the field's own outliers (0.13 of forearm share across one
+        # 4 mm edge, on the folded couter rim) are what actually tears
+        if os.environ.get("ELBOW_CLAMP"):
+            after, _cl = elbow_geo.clamp_hinge(me, after, names, side, m, dfmax=ELBOW_DFMAX)
+            print("  elbow hinge clamp: side %s %d violating edges repaired" % (side, _cl))
+        else:
+            after = elbow_geo.relax_weights(me, after, m, iters=ELBOW_RELAX)
 
     # ---- 4. torso armour belongs to the spine
     torso = ax < 0.245
@@ -259,13 +362,28 @@ def main():
     print("region verts:", json.dumps(stamp, indent=0).replace("\n", " "))
 
     # normalise, drop stragglers, cap influences
-    after[after < 0.06] = 0.0
+    # prune with a TAPER, not a cut. A hard "drop everything under 0.06" threshold turns the
+    # hinge field's shoulder term (0.14 * (1 - f)) into a 0.06 step across the single ring of
+    # vertices where it crosses 0.06 (f = 0.57) - measured as 30 mm of tear at the elbow, because
+    # a 0.01 shoulder weight is worth ~3 mm at 60 degrees (shoulder is 28 cm from the joint).
+    # A smoothstep taper spreads the same pruning over w = 0.02..0.06, i.e. over ~30 % of the
+    # hinge band, and the field stays continuous.
+    _tp = np.clip((after - 0.02) / (0.06 - 0.02), 0.0, 1.0)
+    after *= _tp * _tp * (3 - 2 * _tp)
     after = after / np.maximum(after.sum(1, keepdims=True), 1e-6)
     after[after.sum(1) == 0] = 0.0
     drop = np.argsort(-after, axis=1)[:, 4:]
     after[np.arange(n)[:, None], drop] = 0.0
     after = after / np.maximum(after.sum(1, keepdims=True), 1e-6)
 
+    if os.environ.get("ELBOW_DEBUG"):
+        from mathutils import kdtree as _kdt
+        for q in ((-0.396, 0.033, 1.078), (-0.443, 0.051, 1.099)):
+            d = np.linalg.norm(V - np.array(q), axis=1)
+            for j in np.argsort(d)[:3]:
+                row = after[j]
+                top = [(names[c], round(float(row[c]), 3)) for c in np.argsort(-row)[:4] if row[c] > 0.01]
+                print("    post v%-6d d=%.3f %s | %s" % (j, d[j], np.round(V[j], 3), top))
     calls = write_W(ob, names, after)
     chk = read_W(ob, names)
     good = chk.sum(1) > 0.5

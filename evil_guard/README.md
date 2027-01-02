@@ -3,6 +3,44 @@
 Everything here was built from the model in Google Drive (`Knight game` → `Evil_guard`),
 driven through the user's own Blender vision tool (`blender-vision` / `animation_vision.py`).
 
+## Elbow fix (rev 5): the couter/vambrace tear
+
+The slit at each elbow came from three things in the skin weights, all of which are now fixed
+in `scripts/guard_reskin.py` + `scripts/elbow_geo.py`:
+
+1. **Coarse hinge triangles.** The band around each elbow had triangles too big to carry the
+   weight change. `elbow_geo.refine` subdivides the band (edges 3.8 / 5.5 / 9.9 mm median/p90/p99,
+   up from 4.8 / 9.1 / 19.1 mm; 87,712 → 91,753 verts).
+2. **A hard weight-prune threshold** (`after < 0.06 → 0`) produced a weight step across one ring.
+   It is replaced by a smoothstep taper (0.02 → 0.06) before normalisation.
+3. **A folded couter rim.** Layers 3–5 mm apart joined by one edge got different forearm shares
+   (0.70 vs 0.50). `elbow_geo.relax_weights` relaxes the shares over the band's edge graph.
+
+The hinge field itself (`elbow_geo.hinge_weights`: smoothstep of the signed position along the
+elbow chain, 0 at upper arm → 1 at forearm) is written into the band with a gate of 0.50.
+
+Measured on the shipped bytes (`elbow_diag.py`, worst face, mm of stretch at the elbow):
+
+| clip | R before → after | L before → after |
+|---|---|---|
+| Slash | 43.5 → **23.4** | 30.8 → **14.1** |
+| Walk | 16.2 → **7.6** | 17.2 → **7.5** |
+| Wave | 51.1 → **19.2** | 5.8 → **1.6** |
+| Idle | 7.3 → **2.2** | 8.5 → **2.4** |
+
+Grounding is unchanged on the merged file (Idle −0.39, Walk −2.55, Wave −0.60, Slash −5.83 mm).
+Close-up at Slash f17, right elbow: `renders/elbow_rev5_R_f17.png` (the couter/vambrace junction
+reads as one continuous plate, no slit from this angle).
+
+**Not fully solved.** 14–23 mm of worst-face stretch remains at the most bent frames (Slash f16–17,
+Wave f18), where the forearm and upper arm disagree by 19–35 mm. The clamp experiment
+(`ELBOW_CLAMP=1`, caps per-edge share steps at 0.09) was tried and made the worst face worse
+(R 29.8 / L 25.8), so it is off by default. Further reduction likely needs a dedicated elbow
+crease bone or a pose-space correction, not more weight tuning.
+
+Tools: `scripts/elbow_diag.py` (worst faces per joint per clip), `scripts/elbow_probe.py`
+(close-up at a given frame), `scripts/elbow_field_check.py` (band weights vs the hinge field).
+
 ## Result
 
 | item | value |
